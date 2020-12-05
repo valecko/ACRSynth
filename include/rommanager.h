@@ -23,25 +23,17 @@
 
 #include <mt32emu/mt32emu.h>
 
-#include "utility.h"
+#include "synth/mt32romset.h"
 
 class CROMManager
 {
 public:
-	#define ENUM_ROMSET(ENUM) \
-		ENUM(MT32Old, old)    \
-		ENUM(MT32New, new)    \
-		ENUM(CM32L, cm32l)    \
-		ENUM(Any, any)
-
-	CONFIG_ENUM(TROMSet, ENUM_ROMSET);
-
 	CROMManager();
 	~CROMManager();
 
 	bool ScanROMs();
-	bool HaveROMSet(TROMSet ROMSet) const;
-	bool GetROMSet(TROMSet ROMSet, const MT32Emu::ROMImage*& pOutControl, const MT32Emu::ROMImage*& pOutPCM) const;
+	bool HaveROMSet(TMT32ROMSet ROMSet) const;
+	bool GetROMSet(TMT32ROMSet ROMSet, const MT32Emu::ROMImage*& pOutControl, const MT32Emu::ROMImage*& pOutPCM) const;
 
 private:
 	bool CheckROM(const char* pPath);
