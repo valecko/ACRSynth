@@ -24,7 +24,19 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
     všech třech deskách. Build padl na prostředí runneru: CMake 4.5 odmítá
     `cmake_minimum_required` < 3.5 v Munt a FluidSynth nenašel `glib-2.0`.
     Opraveno v `ci.yml` (`CMAKE_POLICY_VERSION_MINIMUM=3.5`, instalace
-    `libglib2.0-dev`). **Čeká na push a ověření.**
+    `libglib2.0-dev`).
+  - Běh #3 (`338327b`, 2026-12-06): **lint i build pi2, pi3-64, pi4-64 prošly**,
+    kernely jsou v artefaktech (`kernels-pi3-64` 573 KB atd.). Padá jen job
+    `package`: `gdown` neumí stáhnout GeneralUser GS z Google Drive (odkaz
+    upstreamu už není veřejně dostupný). Návrh: stahovat GeneralUser GS z
+    oficiálního zdroje autora (GitHub S. Christian Collins), nebo SoundFont do
+    balíčku nedávat a jen zapsat do README, odkud ho stáhnout.
+  - Opraveno (2026-12-06): `package` stahuje GeneralUser GS **v2.0.3** curlem
+    z autorova repozitáře `mrbumpy409/GeneralUser-GS`, který podle README slouží
+    i pro automatické balení. Stahuje se z commitu `684543d` (repozitář nemá
+    vydání). Do balíčku jde `soundfonts/GeneralUser-GS.sf2` (32,3 MB) a do
+    `docs/` jeho CHANGELOG a LICENSE (licence v2.0 dovoluje volné šíření).
+    Oproti upstreamu (v1.511) je SoundFont novější. Čeká na ověření během #4.
 
 ## recommended
 
