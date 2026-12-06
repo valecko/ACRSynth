@@ -206,6 +206,19 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
   `default_synth = hammond`, `split_lower = 60`, `hammond/default.cfg|pgm`).
 - **Neověřeno na desce**: zvuk, zátěž CPU, LCD, split, načtení souborů z SD.
 
+## Stav – engine DX7 (Synth_Dexed, 2026-12-06)
+
+- Kandidát č. 1 zrealizován jako 4. engine: `CDexedSynth`
+  (`src/synth/dexedsynth.cpp`), Synth_Dexed jako submodul `external/Synth_Dexed`
+  (`e3f524c`), `default_synth = dexed`, sekce `[dexed]` (viz `ACRSynth_changes.md`).
+- Jeden hlasový generátor (16 not, mono), banky `.syx` ze `SD:dexed`, program
+  change / bank select, tlačítko 2 = další banka, SysEx DX7 (hlas, banka, parametry).
+- Implementační podrobnosti v `ACRSynth_internals.md`, testy v `TESTS_DEXED.md`,
+  úkoly v `TODO_DEXED.md`.
+- Build v Dockeru: 0 varování, kernel 616 481 B gzip. Render na PC (Docker, g++) OK.
+- **Neověřeno na desce.** Enginy se zatím pořád inicializují všechny při startu
+  (výběr z menu s inicializací jen vybraného enginu je v `TODO_ACRSynth.md`).
+
 ## Kandidáti na další enginy (průzkum 2026-12-06)
 
 Enginy **neběží souběžně**. Engine se vybírá tlačítkem z menu a teprve pak se
@@ -215,7 +228,7 @@ Podmínky: přenositelné C/C++ bez OS (Circle), licence slučitelná s GPLv3.
 
 | Pořadí | Engine | Co to je | Licence | Poznámky |
 |---|---|---|---|---|
-| 1 | **MiniDexed / Synth_Dexed** | FM à la Yamaha DX7, až 8 hlasových generátorů (TG) | GPLv3 | Už běží na Circle a Pi 3 – nejkratší cesta. Banky `.syx` z SD. https://github.com/probonopd/MiniDexed |
+| 1 ✓ | **MiniDexed / Synth_Dexed** | FM à la Yamaha DX7, až 8 hlasových generátorů (TG) | GPLv3 | **Hotovo 2026-12-06** (1 TG), viz Stav výše. https://github.com/probonopd/MiniDexed |
 | 2 | **OPL2/OPL3** (ymfm nebo Nuked-OPL3) | Yamaha OPL, zvuk AdLib/SoundBlaster | ymfm BSD-3, Nuked-OPL3 LGPL-2.1 | Pro DOSové uživatele mt32-pi přirozený doplněk (dnes jen SoundFont imitace). ymfm už je v ACRComp. Nutná vrstva MIDI→OPL + banka nástrojů (GENMIDI/OP2, WOPL). |
 | 3 | **MiniSynth Pi** (rsta2) | polyfonní virtuálně analogový syntezátor | GPLv3 | Psaný přímo pro Circle, malý. https://github.com/rsta2/minisynth |
 | 3 | **Open303** | emulace basového syntezátoru TB-303 | MIT (ověřit) | Jádro v C++ nezávislé na platformě, existuje port pro ESP32. Jen jednohlasý. https://sourceforge.net/projects/open303 |

@@ -47,8 +47,9 @@ private:
 		SysExByte
 	};
 
-	// Matches mt32emu's SysEx buffer size
-	static constexpr size_t SysExBufferSize = 1000;
+	// ACRSynth: large enough for a DX7 32-voice bulk dump (4104 bytes, Dexed engine);
+	// upstream used 1000 bytes to match mt32emu's SysEx buffer size
+	static constexpr size_t SysExBufferSize = 4104;
 
 	void ParseStatusByte(u8 nByte);
 	bool CheckCompleteShortMessage(bool bIgnoreNoteOns = false);

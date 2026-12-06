@@ -38,7 +38,8 @@ public:
 	#define ENUM_SYSTEMDEFAULTSYNTH(ENUM) \
 		ENUM(MT32, mt32)                  \
 		ENUM(SoundFont, soundfont)        \
-		ENUM(Hammond, hammond)
+		ENUM(Hammond, hammond)            \
+		ENUM(Dexed, dexed)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

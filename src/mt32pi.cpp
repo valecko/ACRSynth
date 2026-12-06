@@ -120,7 +120,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pCurrentSynth(nullptr),
 	  m_pMT32Synth(nullptr),
 	  m_pSoundFontSynth(nullptr),
-	  m_pHammondSynth(nullptr)
+	  m_pHammondSynth(nullptr),
+	  m_pDexedSynth(nullptr)
 {
 	s_pThis = this;
 }
@@ -279,6 +280,9 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init setBfree");
 	InitHammondSynth();
 
+	LCDLog(TLCDLogType::Startup, "Init Synth_Dexed");
+	InitDexedSynth();
+
 	// Set initial synthesizer
 	if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::MT32)
 		m_pCurrentSynth = m_pMT32Synth;
@@ -286,6 +290,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pSoundFontSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Hammond)
 		m_pCurrentSynth = m_pHammondSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Dexed)
+		m_pCurrentSynth = m_pDexedSynth;
 
 	if (!m_pCurrentSynth)
 	{
@@ -298,6 +304,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pSoundFontSynth;
 		else if (m_pHammondSynth)
 			m_pCurrentSynth = m_pHammondSynth;
+		else if (m_pDexedSynth)
+			m_pCurrentSynth = m_pDexedSynth;
 		else
 		{
 			LOGPANIC("No synths available; ROMs/SoundFonts not found");
@@ -432,6 +440,24 @@ bool CMT32Pi::InitHammondSynth()
 	}
 
 	m_pHammondSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitDexedSynth()
+{
+	assert(m_pDexedSynth == nullptr);
+
+	m_pDexedSynth = new CDexedSynth(m_pConfig->AudioSampleRate);
+	if (!m_pDexedSynth->Initialize())
+	{
+		LOGWARN("Synth_Dexed init failed");
+		delete m_pDexedSynth;
+		m_pDexedSynth = nullptr;
+		return false;
+	}
+
+	m_pDexedSynth->SetUserInterface(&m_UserInterface);
 
 	return true;
 }
@@ -1071,6 +1097,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pSoundFontSynth->AllSoundOff();
 				if (m_pHammondSynth)
 					m_pHammondSynth->AllSoundOff();
+				if (m_pDexedSynth)
+					m_pDexedSynth->AllSoundOff();
 				break;
 
 			case TEventType::DisplayImage:
@@ -1097,9 +1125,9 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 
 	if (Event.Button == TButton::Button1 && !Event.bRepeat)
 	{
-		// Cycle synths: MT-32 -> SoundFont -> Hammond -> MT-32 (skipping unavailable ones)
-		CSynthBase* const Order[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth};
-		const TSynth OrderIDs[] = {TSynth::MT32, TSynth::SoundFont, TSynth::Hammond};
+		// Cycle synths: MT-32 -> SoundFont -> Hammond -> DX7 -> MT-32 (skipping unavailable ones)
+		CSynthBase* const Order[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth};
+		const TSynth OrderIDs[] = {TSynth::MT32, TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed};
 		size_t nCurrent = 0;
 		for (size_t i = 0; i < Utility::ArraySize(Order); ++i)
 			if (Order[i] == m_pCurrentSynth)
@@ -1123,6 +1151,11 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 		{
 			// Hammond is controlled from MIDI (drawbars, Leslie, programs)
 			m_pHammondSynth->ReportStatus();
+		}
+		else if (m_pCurrentSynth == m_pDexedSynth)
+		{
+			// Next DX7 voice bank (voices are selected with program change)
+			m_pDexedSynth->NextBank();
 		}
 		else if (m_pSoundFontSynth)
 		{
@@ -1170,6 +1203,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 		pNewSynth = m_pSoundFontSynth;
 	else if (NewSynth == TSynth::Hammond)
 		pNewSynth = m_pHammondSynth;
+	else if (NewSynth == TSynth::Dexed)
+		pNewSynth = m_pDexedSynth;
 
 	if (pNewSynth == nullptr)
 	{
@@ -1185,7 +1220,10 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 
 	m_pCurrentSynth->AllSoundOff();
 	m_pCurrentSynth = pNewSynth;
-	const char* pMode = NewSynth == TSynth::MT32 ? "MT-32 mode" : NewSynth == TSynth::SoundFont ? "SoundFont mode" : "Hammond mode";
+	const char* pMode = NewSynth == TSynth::MT32        ? "MT-32 mode"
+	                    : NewSynth == TSynth::SoundFont ? "SoundFont mode"
+	                    : NewSynth == TSynth::Hammond   ? "Hammond mode"
+	                                                    : "DX7 mode";
 	LOGNOTE("Switching to %s", pMode);
 	LCDLog(TLCDLogType::Notice, pMode);
 }
@@ -1249,8 +1287,10 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pSoundFontSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pHammondSynth)
 		m_pHammondSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pDexedSynth)
+		m_pDexedSynth->SetMasterVolume(m_nMasterVolume);
 
-	if (m_pCurrentSynth == m_pSoundFontSynth || m_pCurrentSynth == m_pHammondSynth)
+	if (m_pCurrentSynth != m_pMT32Synth)
 		LCDLog(TLCDLogType::Notice, "Volume: %d", m_nMasterVolume);
 }
 

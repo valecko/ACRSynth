@@ -11,6 +11,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - **Další enginy** (navrženo 2026-12-06): pořadí a popis kandidátů je v
   `docs/NAVRH_MT32PI_SETBFREE.md`, sekce „Kandidáti na další enginy“
   (MiniDexed → OPL3 přes ymfm → MiniSynth Pi / Open303 → Plaits, AMY).
+  DX7 (MiniDexed/Synth_Dexed) hotový 2026-12-06 (`TODO_DEXED.md`). Další na řadě
+  je OPL3 přes ymfm: potřebuje vrstvu MIDI → OPL (přidělování hlasů, 2op/4op)
+  a banku nástrojů s jasnou licencí (WOPL/OP2), ymfm lze převzít z ACRComp.
+- **Inicializace jen vybraného enginu** (navrženo 2026-12-06): dnes se při startu
+  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7). S dalšími enginy
+  to zdržuje start a drží paměť; patří k výběru z menu výše.
 
 ## bugs
 
@@ -36,7 +42,11 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
     i pro automatické balení. Stahuje se z commitu `684543d` (repozitář nemá
     vydání). Do balíčku jde `soundfonts/GeneralUser-GS.sf2` (32,3 MB) a do
     `docs/` jeho CHANGELOG a LICENSE (licence v2.0 dovoluje volné šíření).
-    Oproti upstreamu (v1.511) je SoundFont novější. Čeká na ověření během #4.
+    Oproti upstreamu (v1.511) je SoundFont novější.
+  - Běh #4 (`4e986e1`, 2026-12-06): **celý workflow prošel** včetně `package`.
+    Zbývá jen varování GitHubu o Node.js 20 u akcí (zatím neškodí).
+  - Engine DX7 (Synth_Dexed, submodul z codeberg.org) zatím na GitHubu neověřen –
+    ověří příští běh po commitu.
 
 ## recommended
 
@@ -55,3 +65,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 - 2026-12-06: build v Dockeru po přesunu do `D:\Sources\CPP\ACRSynth` ověřen
   (0 varování, `out/kernel8.img` 586 217 B, zkopírováno do `out/sdcard/`).
+- 2026-12-06: GitHub Actions běh #4 prošel celý (oprava SoundFontu v `package`).
+- 2026-12-06: přidán engine DX7 (Synth_Dexed), kernel 616 481 B, zkopírován do
+  `out/sdcard/` (+ složka `dexed/`). Na desce neověřeno.

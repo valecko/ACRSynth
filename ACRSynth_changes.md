@@ -1,0 +1,34 @@
+# ACRSynth – změny vůči mt32-pi (uživatelský pohled)
+
+Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstreamu
+(dwhinham/mt32-pi `075b528`). Podrobnosti v komentářích `sdcard/mt32-pi.cfg`.
+
+## mt32-pi.cfg
+
+| Sekce / klíč | Změna | Od |
+|---|---|---|
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed` | 2026-12-05 / 2026-12-06 |
+| `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
+| `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
+
+## SysEx
+
+| Zpráva | Význam | Od |
+|---|---|---|
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7 | 2026-12-05 / 2026-12-06 |
+| Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
+| obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
+
+## Tlačítka
+
+| Tlačítko | Změna | Od |
+|---|---|---|
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 | 2026-12-05 / 2026-12-06 |
+| 2 | Hammond: zobrazí stav; DX7: další banka | 2026-12-05 / 2026-12-06 |
+
+## MIDI CC v enginu DX7
+
+0/32 bank select, 1 mod wheel, 2 breath, 4 foot, 5 portamento time, 7 volume,
+11 expression, 64 sustain, 65 portamento, 66 sostenuto, 71 resonance filtru,
+74 cutoff filtru, 120/121/123. Program change 0–31 = hlas v bance, 32–127 =
+další tři banky. Pitch bend, channel aftertouch.

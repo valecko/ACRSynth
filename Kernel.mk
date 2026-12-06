@@ -29,6 +29,7 @@ OBJS		:=	src/config.o \
 			src/power.o \
 			src/rommanager.o \
 			src/soundfontmanager.o \
+			src/synth/dexedsynth.o \
 			src/synth/hammondsynth.o \
 			src/synth/mt32synth.o \
 			src/synth/soundfontsynth.o \
@@ -48,6 +49,20 @@ OBJS		+=	$(INIHHOME)/ini.o
 INCLUDE		+=	-I $(INIHHOME)
 EXTRACLEAN	+=	$(INIHHOME)/ini.d \
 			$(INIHHOME)/ini.o
+
+#
+# Synth_Dexed (6-operator FM). Built with the kernel's flags, but warnings are
+# disabled for the third-party sources (the kernel uses -Werror -Wextra).
+# include/dexedcompat provides a minimal CMSIS-DSP arm_math.h.
+#
+DEXED_SRCS	:=	PluginFx.cpp dexed.cpp dx7note.cpp env.cpp exp2.cpp fm_core.cpp \
+			fm_op_kernel.cpp freqlut.cpp lfo.cpp pitchenv.cpp porta.cpp sin.cpp \
+			EngineMkI.cpp EngineMsfa.cpp EngineOpl.cpp
+DEXED_OBJS	:=	$(addprefix $(DEXEDHOME)/src/,$(DEXED_SRCS:.cpp=.o))
+OBJS		+=	$(DEXED_OBJS)
+INCLUDE		+=	-isystem $(DEXEDHOME)/src \
+			-isystem include/dexedcompat
+EXTRACLEAN	+=	$(DEXEDHOME)/src/*.d $(DEXEDHOME)/src/*.o
 
 include $(CIRCLEHOME)/Rules.mk
 
@@ -91,6 +106,9 @@ INCLUDE		+=	-isystem $(SETBFREEHOME)/src \
 			-isystem $(SETBFREEHOME)/b_reverb \
 			-isystem $(SETBFREEHOME)/b_whirl
 EXTRALIBS	+=	$(SETBFREELIB)
+
+# Synth_Dexed sources (see above) are third-party code: no warnings for them
+$(DEXED_OBJS): CFLAGS += -w
 
 #
 # Generate version string from git tag

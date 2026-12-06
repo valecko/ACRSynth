@@ -99,4 +99,6 @@ SETBFREEHOME=$(realpath external/setBfree)
 SETBFREEBUILDDIR=build-setbfree
 SETBFREELIB=$(SETBFREEBUILDDIR)/libsetbfree.a
 
+DEXEDHOME=$(realpath external/Synth_Dexed)
+
 INIHHOME=$(realpath external/inih)

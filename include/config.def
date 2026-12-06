@@ -100,6 +100,14 @@ CFG(config_file,		CString,			HammondConfigFile,			"hammond/default.cfg"				)
 CFG(program_file,		CString,			HammondProgramFile,			"hammond/default.pgm"				)
 END_SECTION
 
+BEGIN_SECTION(dexed)
+CFG(gain,			float,				DexedGain,				0.5f						)
+CFG(channel,			int,				DexedChannel,				0						)
+CFG(polyphony,		int,				DexedPolyphony,				16						)
+CFG(engine,			int,				DexedEngine,				1						)
+CFG(pitch_bend_range,		int,				DexedPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

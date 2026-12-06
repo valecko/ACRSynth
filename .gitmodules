@@ -18,3 +18,7 @@
 	path = external/setBfree
 	url = https://github.com/pantherb/setBfree.git
 	ignore = dirty
+[submodule "external/Synth_Dexed"]
+	path = external/Synth_Dexed
+	url = https://codeberg.org/dcoredump/Synth_Dexed.git
+	ignore = dirty
