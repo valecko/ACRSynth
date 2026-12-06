@@ -19,8 +19,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   `lint` spadl na shellcheck SC2337 v `scripts/mt32pi_installer.sh` (grep -q v
   rouře s pipefail). Opraveno lokálně v `ci.yml` (artefakty v4 s názvy podle
   desky, checkout v4, setup-python v5, cache v4, `$GITHUB_OUTPUT`, bez Discord
-  notifikace upstreamu) a ve skriptu. **Čeká na push a ověření**, zda build
-  projde i pro `pi2` a `pi4-64` se setBfree.
+  notifikace upstreamu) a ve skriptu.
+  - Běh #2 (`f75dd49`): lint prošel, setBfree se přeložil (`libsetbfree.a`) na
+    všech třech deskách. Build padl na prostředí runneru: CMake 4.5 odmítá
+    `cmake_minimum_required` < 3.5 v Munt a FluidSynth nenašel `glib-2.0`.
+    Opraveno v `ci.yml` (`CMAKE_POLICY_VERSION_MINIMUM=3.5`, instalace
+    `libglib2.0-dev`). **Čeká na push a ověření.**
 
 ## recommended
 

@@ -5,6 +5,8 @@ on: [push, pull_request]
 env:
   toolchain-version: 11.3.rel1
   python-version: 3.11
+  # Munt and FluidSynth declare cmake_minimum_required < 3.5, which CMake 4 rejects
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
 
 jobs:
   lint:
@@ -45,6 +47,11 @@ jobs:
 
     - name: Fetch submodules
       run: make submodules
+
+    - name: Install build dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends libglib2.0-dev pkg-config
 
     - name: Setup ccache
       uses: hendrikmuhs/ccache-action@v1.2
