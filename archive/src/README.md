@@ -8,6 +8,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `mt32-pi/mt32-pi/` | git https://github.com/dwhinham/mt32-pi.git | `075b528` (2025-02-04) | 2026-12-05 | GPLv3+ |
 | `dexed/Synth_Dexed/` | git https://codeberg.org/dcoredump/Synth_Dexed.git | `e3f524c` (2025-09-10) | 2026-12-06 | GPLv3 (MSFA část Apache 2.0) |
 | `ymfm/ymfm/` | git https://github.com/aaronsgiles/ymfm.git | `81aec25` (2026-07-27) | 2026-12-06 | BSD-3-Clause |
+| `minisynth/minisynth/` | git https://github.com/rsta2/minisynth.git | `b8bfff3` (2026-09-25) | 2026-12-06 | GPLv3 |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

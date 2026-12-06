@@ -40,7 +40,8 @@ public:
 		ENUM(SoundFont, soundfont)        \
 		ENUM(Hammond, hammond)            \
 		ENUM(Dexed, dexed)                \
-		ENUM(OPL3, opl3)
+		ENUM(OPL3, opl3)                  \
+		ENUM(MiniSynth, minisynth)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

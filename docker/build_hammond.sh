@@ -7,6 +7,7 @@ set -e
 SETBFREE_SHA=39a2106444ed253912ccae10ee0e2ec1476f5863
 DEXED_SHA=e3f524c8bd92cdd37d0aea2728ea991254dda8ab
 YMFM_SHA=81aec25ccbb98f4873a255f7551ac4dadac59b4a
+MINISYNTH_SHA=b8bfff3482bd67235fc7a415a829383e8eaefda6
 
 cd /work
 if [ ! -d hammond ]; then
@@ -33,6 +34,11 @@ fi
 if [ ! -d external/ymfm/src ]; then
     git clone -q https://github.com/aaronsgiles/ymfm.git external/ymfm
     git -C external/ymfm checkout -q $YMFM_SHA
+fi
+
+if [ ! -d external/minisynth/src ]; then
+    git clone -q https://github.com/rsta2/minisynth.git external/minisynth
+    git -C external/minisynth checkout -q $MINISYNTH_SHA
 fi
 
 make -j"$(nproc)" BOARD=pi3-64 > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }

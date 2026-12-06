@@ -103,4 +103,6 @@ DEXEDHOME=$(realpath external/Synth_Dexed)
 
 YMFMHOME=$(realpath external/ymfm)
 
+MINISYNTHHOME=$(realpath external/minisynth)
+
 INIHHOME=$(realpath external/inih)

@@ -26,3 +26,7 @@
 	path = external/ymfm
 	url = https://github.com/aaronsgiles/ymfm.git
 	ignore = dirty
+[submodule "external/minisynth"]
+	path = external/minisynth
+	url = https://github.com/rsta2/minisynth.git
+	ignore = dirty

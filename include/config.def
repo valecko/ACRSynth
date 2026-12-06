@@ -114,6 +114,12 @@ CFG(bank_file,		CString,			OPL3BankFile,				"opl3/GENMIDI.op2"				)
 CFG(pitch_bend_range,		int,				OPL3PitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(minisynth)
+CFG(gain,			float,				MiniSynthGain,				0.5f						)
+CFG(channel,			int,				MiniSynthChannel,			0						)
+CFG(polyphony,		int,				MiniSynthPolyphony,			8						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

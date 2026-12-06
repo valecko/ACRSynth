@@ -61,6 +61,7 @@
 #include "ringbuffer.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
+#include "synth/minisynthsynth.h"
 #include "synth/mt32romset.h"
 #include "synth/opl3synth.h"
 #include "synth/mt32synth.h"
@@ -118,6 +119,7 @@ private:
 	bool InitHammondSynth();
 	bool InitDexedSynth();
 	bool InitOPL3Synth();
+	bool InitMiniSynthSynth();
 
 	// Tasks for specific CPU cores
 	void MainTask();
@@ -221,6 +223,7 @@ private:
 	CHammondSynth* m_pHammondSynth;
 	CDexedSynth* m_pDexedSynth;
 	COPL3Synth* m_pOPL3Synth;
+	CMiniSynthSynth* m_pMiniSynthSynth;
 
 	// MIDI receive buffer
 	CRingBuffer<u8, MIDIRxBufferSize> m_MIDIRxBuffer;

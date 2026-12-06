@@ -26,6 +26,18 @@
   - Hlasitost: GM křivka 40·log10(velocity·volume·expression) v krocích 0,75 dB
     přičtená k úrovni nosiče (u aditivního spojení i modulátoru).
   - ymfm běží na 49 716 Hz (14,318 MHz / 288), na výstup lineární interpolace.
+- **MiniSynth** (2026-12-06): `CMiniSynthSynth` (`src/synth/minisynthsynth.cpp`)
+  obaluje jádro `CMiniSynthCore` (`src/synth/minisynth/minisynthcore.cpp`).
+  MiniSynth Pi jako submodul `external/minisynth` (`b8bfff3`); moduly `CVoice`,
+  `CPatch`, `CReverbModule` a další se překládají beze změny (s `-w`), spolu s
+  addonem Circle `Properties` (čtení patchů).
+  - Vlastní správce hlasů na jednom jádře (MiniSynth rozkládá hlasy na 4 jádra
+    přes `CMultiCoreSupport`, které v mt32-pi používá sám `CMT32Pi`). Přidělení:
+    stejná klávesa → volný → nejstarší v release → nejstarší hrající.
+  - Adresář MiniSynth se přidává jen přes `-iquote` a jen pro `minisynthcore.o/.d`:
+    obsahuje vlastní `math.h` a `config.h`, které nesmí zastínit systémové.
+  - Moduly mají pevně 48 kHz (`SAMPLE_RATE`); při jiné vzorkovací frekvenci se
+    engine nespustí.
 
 ## Úpravy upstream kódu
 
@@ -33,6 +45,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

@@ -31,6 +31,8 @@ OBJS		:=	src/config.o \
 			src/soundfontmanager.o \
 			src/synth/dexedsynth.o \
 			src/synth/hammondsynth.o \
+			src/synth/minisynth/minisynthcore.o \
+			src/synth/minisynthsynth.o \
 			src/synth/mt32synth.o \
 			src/synth/opl3/oplmidi.o \
 			src/synth/opl3synth.o \
@@ -43,7 +45,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/lcd/drivers/*.d src/lcd/drivers/*.o \
 			src/net/*.d src/net/*.o \
 			src/synth/*.d src/synth/*.o \
-			src/synth/opl3/*.d src/synth/opl3/*.o
+			src/synth/opl3/*.d src/synth/opl3/*.o \
+			src/synth/minisynth/*.d src/synth/minisynth/*.o
 
 #
 # inih
@@ -76,6 +79,20 @@ YMFM_OBJS	:=	$(addprefix $(YMFMHOME)/src/,$(YMFM_SRCS:.cpp=.o))
 OBJS		+=	$(YMFM_OBJS)
 INCLUDE		+=	-isystem $(YMFMHOME)/src
 EXTRACLEAN	+=	$(YMFMHOME)/src/*.d $(YMFMHOME)/src/*.o
+
+#
+# MiniSynth Pi synthesis modules (virtual analog engine) and Circle's Properties
+# addon, which MiniSynth uses to read patch files. The MiniSynth directory is only
+# added with -iquote for the files that need it: it contains headers named
+# math.h and config.h, which must not shadow the system / mt32-pi ones.
+#
+MINISYNTH_SRCS	:=	amplifier.cpp envelopegenerator.cpp filter.cpp mixer.cpp oscillator.cpp \
+			parameter.cpp patch.cpp reverbmodule.cpp voice.cpp
+MINISYNTH_OBJS	:=	$(addprefix $(MINISYNTHHOME)/src/,$(MINISYNTH_SRCS:.cpp=.o))
+PROPERTIES_OBJS	:=	$(addprefix $(CIRCLEHOME)/addon/Properties/,properties.o propertiesbasefile.o propertiesfatfsfile.o)
+OBJS		+=	$(MINISYNTH_OBJS) $(PROPERTIES_OBJS)
+EXTRACLEAN	+=	$(MINISYNTHHOME)/src/*.d $(MINISYNTHHOME)/src/*.o \
+			$(PROPERTIES_OBJS) $(PROPERTIES_OBJS:.o=.d)
 
 include $(CIRCLEHOME)/Rules.mk
 
@@ -123,6 +140,8 @@ EXTRALIBS	+=	$(SETBFREELIB)
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w
 $(YMFM_OBJS): CFLAGS += -w
+$(MINISYNTH_OBJS) $(PROPERTIES_OBJS): CFLAGS += -w
+src/synth/minisynth/minisynthcore.o src/synth/minisynth/minisynthcore.d: CFLAGS += -iquote $(MINISYNTHHOME)/src
 
 #
 # Generate version string from git tag

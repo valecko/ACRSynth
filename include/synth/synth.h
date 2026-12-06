@@ -30,6 +30,7 @@ enum class TSynth
 	Hammond,
 	Dexed,
 	OPL3,
+	MiniSynth,
 };
 
 #endif

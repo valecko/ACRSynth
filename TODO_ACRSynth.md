@@ -12,9 +12,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   `docs/NAVRH_MT32PI_SETBFREE.md`, sekce „Kandidáti na další enginy“
   (MiniDexed → OPL3 přes ymfm → MiniSynth Pi / Open303 → Plaits, AMY).
   DX7 (MiniDexed/Synth_Dexed) hotový 2026-12-06 (`TODO_DEXED.md`), OPL3 přes
-  ymfm hotový 2026-12-06 (`TODO_OPL3.md`). Další na řadě MiniSynth Pi / Open303.
+  ymfm hotový 2026-12-06 (`TODO_OPL3.md`), MiniSynth Pi hotový 2026-12-06
+  (`TODO_MINISYNTH.md`). Další na řadě Open303, pak Plaits / AMY.
 - **Inicializace jen vybraného enginu** (navrženo 2026-12-06): dnes se při startu
-  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3). S dalšími enginy
+  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth). S dalšími enginy
   to zdržuje start a drží paměť; patří k výběru z menu výše.
 
 ## bugs
@@ -69,3 +70,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-06: GitHub Actions běh #5 (DX7, submodul z codeberg.org) prošel celý.
 - 2026-12-06: přidán engine OPL3 (ymfm + banka DMXOPL3), kernel 633 263 B,
   zkopírován do `out/sdcard/` (+ složka `opl3/`). Na desce neověřeno.
+- 2026-12-06: GitHub Actions běh #6 (OPL3, submodul ymfm) prošel celý.
+- 2026-12-06: přidán engine MiniSynth (MiniSynth Pi), kernel 647 029 B,
+  zkopírován do `out/sdcard/` (+ složka `minisynth/` s patchi). Na desce neověřeno.
