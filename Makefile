@@ -5,7 +5,7 @@
 include Config.mk
 
 .DEFAULT_GOAL=all
-.PHONY: submodules circle-stdlib mt32emu fluidsynth all clean veryclean
+.PHONY: submodules circle-stdlib mt32emu fluidsynth setbfree all clean veryclean
 
 #
 # Functions to apply/reverse patches only if not completely applied/reversed already
@@ -133,9 +133,15 @@ $(FLUIDSYNTHBUILDDIR)/.done: $(CIRCLESTDLIBHOME)/.done
 	@touch $@
 
 #
+# Build setBfree (tonewheel organ DSP core)
+#
+setbfree: $(CIRCLESTDLIBHOME)/.done
+	@$(MAKE) -f setbfree.mk
+
+#
 # Build kernel itself
 #
-all: circle-stdlib mt32emu fluidsynth
+all: circle-stdlib mt32emu fluidsynth setbfree
 	@$(MAKE) -f Kernel.mk $(KERNEL).img $(KERNEL).hex
 
 #
@@ -163,3 +169,6 @@ mrproper: clean
 
 # Clean FluidSynth
 	@$(RM) -r $(FLUIDSYNTHBUILDDIR)
+
+# Clean setBfree
+	@$(RM) -r $(SETBFREEBUILDDIR)

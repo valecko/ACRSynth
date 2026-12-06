@@ -14,3 +14,7 @@
 	path = external/fluidsynth
 	url = https://github.com/FluidSynth/fluidsynth.git
 	ignore = dirty
+[submodule "external/setBfree"]
+	path = external/setBfree
+	url = https://github.com/pantherb/setBfree.git
+	ignore = dirty

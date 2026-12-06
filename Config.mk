@@ -95,4 +95,8 @@ FLUIDSYNTHHOME=$(realpath external/fluidsynth)
 FLUIDSYNTHBUILDDIR=build-fluidsynth
 FLUIDSYNTHLIB=$(FLUIDSYNTHBUILDDIR)/src/libfluidsynth.a
 
+SETBFREEHOME=$(realpath external/setBfree)
+SETBFREEBUILDDIR=build-setbfree
+SETBFREELIB=$(SETBFREEBUILDDIR)/libsetbfree.a
+
 INIHHOME=$(realpath external/inih)

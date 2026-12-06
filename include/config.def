@@ -89,6 +89,17 @@ CFG(chorus_voices,		int,				FluidSynthDefaultChorusVoices,		3						)
 CFG(chorus_speed,		float,				FluidSynthDefaultChorusSpeed,		0.3						)
 END_SECTION
 
+BEGIN_SECTION(hammond)
+CFG(gain,			float,				HammondGain,				0.5f						)
+CFG(upper_channel,		int,				HammondUpperChannel,			1						)
+CFG(lower_channel,		int,				HammondLowerChannel,			2						)
+CFG(pedal_channel,		int,				HammondPedalChannel,			3						)
+CFG(split_pedals,		int,				HammondSplitPedals,			0						)
+CFG(split_lower,		int,				HammondSplitLower,			0						)
+CFG(config_file,		CString,			HammondConfigFile,			"hammond/default.cfg"				)
+CFG(program_file,		CString,			HammondProgramFile,			"hammond/default.pgm"				)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)
