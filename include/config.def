@@ -126,6 +126,14 @@ CFG(channel,			int,				Open303Channel,				0						)
 CFG(pitch_bend_range,		int,				Open303PitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(plaits)
+CFG(gain,			float,				PlaitsGain,				1.0f						)
+CFG(channel,			int,				PlaitsChannel,				0						)
+CFG(polyphony,		int,				PlaitsPolyphony,			4						)
+CFG(model,			int,				PlaitsModel,				9						)
+CFG(pitch_bend_range,		int,				PlaitsPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

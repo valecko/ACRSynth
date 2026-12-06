@@ -107,4 +107,7 @@ MINISYNTHHOME=$(realpath external/minisynth)
 
 OPEN303HOME=$(realpath external/open303)
 
+EURORACKHOME=$(realpath external/eurorack)
+STMLIBHOME=$(realpath external/stmlib)
+
 INIHHOME=$(realpath external/inih)

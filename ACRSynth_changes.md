@@ -7,18 +7,19 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303` | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits` | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
 | `[minisynth]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (8); vyžaduje `sample_rate = 48000` | 2026-12-06 |
 | `[open303]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `pitch_bend_range` (2) | 2026-12-06 |
+| `[plaits]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (4), `model` (1–24, výchozí 9), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-06 |
 
 ## SysEx
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303 | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
@@ -27,8 +28,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Tlačítko | Změna | Od |
 |---|---|---|
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 | 2026-12-05 / 2026-12-06 |
-| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits | 2026-12-05 / 2026-12-06 |
+| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model | 2026-12-05 / 2026-12-06 |
 
 ## MIDI CC v enginu DX7
 
@@ -55,3 +56,9 @@ Jednohlasý. Legato (překrývající se noty) = slide, velocity ≥ 100 = accen
 Program change 0–5 = vestavěný preset. CC 1 a 12 envelope mod, 5 délka slide,
 7 volume, 11 expression, 16 accent, 64 sustain, 70 tvar vlny (pila → čtverec),
 71 rezonance, 74 cutoff, 75 decay, 120/121/123. Pitch bend.
+
+## MIDI v enginu Plaits
+
+Program change 0–23 = model. CC 70 harmonics, 74 timbre, 71 a 1 morph, 72 decay,
+73 barva low-pass gate, 7 volume, 11 expression, 64 sustain, 120/121/123. Gate =
+vstup TRIG, velocity = vstup LEVEL (u bicích accent). Pitch bend.

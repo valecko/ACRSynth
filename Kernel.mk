@@ -38,6 +38,8 @@ OBJS		:=	src/config.o \
 			src/synth/open303synth.o \
 			src/synth/opl3/oplmidi.o \
 			src/synth/opl3synth.o \
+			src/synth/plaits/plaitscore.o \
+			src/synth/plaitssynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -49,7 +51,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/*.d src/synth/*.o \
 			src/synth/opl3/*.d src/synth/opl3/*.o \
 			src/synth/minisynth/*.d src/synth/minisynth/*.o \
-			src/synth/open303/*.d src/synth/open303/*.o
+			src/synth/open303/*.d src/synth/open303/*.o \
+			src/synth/plaits/*.d src/synth/plaits/*.o
 
 #
 # inih
@@ -107,6 +110,27 @@ OPEN303_C_OBJS	:=	$(OPEN303DSP)/fft4g.o
 OBJS		+=	$(OPEN303_CPP_OBJS) $(OPEN303_C_OBJS)
 EXTRACLEAN	+=	$(OPEN303DSP)/*.d $(OPEN303DSP)/*.o
 
+#
+# Plaits (Mutable Instruments macro-oscillator) and stmlib, unchanged sources.
+# Built with -DTEST: portable C instead of Cortex-M assembly, factory FM banks
+# instead of the module's flash user data. Include roots ("plaits/...",
+# "stmlib/...") are only added with -iquote for the files that need them.
+#
+PLAITS_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/plaits/dsp/*.cc $(EURORACKHOME)/plaits/dsp/*/*.cc)) \
+			$(EURORACKHOME)/plaits/resources.o \
+			$(STMLIBHOME)/dsp/units.o $(STMLIBHOME)/utils/random.o
+OBJS		+=	$(PLAITS_OBJS)
+EXTRACLEAN	+=	$(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d)
+
+# Plaits / stmlib use the .cc extension, for which Circle's Rules.mk has no rule
+# (make would fall back to its built-in rule and the host compiler); same as %.cpp
+%.o: %.cc
+	@echo "  CPP   $@"
+	@$(CPP) $(CPPFLAGS) -c -o $@ $<
+
+%.d: %.cc
+	@$(CPP) $(CPPFLAGS) -M -MG -MT $*.o -MT $@ -MF $@ $<
+
 include $(CIRCLEHOME)/Rules.mk
 
 CFLAGS		+=	-Werror -Wextra -Wno-unused-parameter
@@ -161,6 +185,12 @@ $(OPEN303_C_OBJS): CFLAGS += -w
 $(OPEN303_CPP_OBJS) $(OPEN303_CPP_OBJS:.o=.d): CFLAGS += -w -fno-strict-aliasing
 $(OPEN303_CPP_OBJS) $(OPEN303_CPP_OBJS:.o=.d): CPPFLAGS += -include include/open303compat/open303_prefix.h
 src/synth/open303/open303core.o src/synth/open303/open303core.d: CFLAGS += -iquote $(OPEN303DSP) -fno-strict-aliasing
+PLAITS_FLAGS	:=	-DTEST -iquote $(EURORACKHOME) -iquote $(dir $(STMLIBHOME))
+$(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d): CFLAGS += -w $(PLAITS_FLAGS)
+$(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+# stmlib STATIC_ASSERT expands to unused local typedefs in Plaits headers
+src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
+src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
 
 #
 # Generate version string from git tag

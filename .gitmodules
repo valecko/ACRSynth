@@ -34,3 +34,11 @@
 	path = external/open303
 	url = https://github.com/RobinSchmidt/Open303.git
 	ignore = dirty
+[submodule "external/eurorack"]
+	path = external/eurorack
+	url = https://github.com/pichenettes/eurorack.git
+	ignore = dirty
+[submodule "external/stmlib"]
+	path = external/stmlib
+	url = https://github.com/pichenettes/stmlib.git
+	ignore = dirty

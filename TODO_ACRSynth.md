@@ -13,10 +13,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   (MiniDexed → OPL3 přes ymfm → MiniSynth Pi / Open303 → Plaits, AMY).
   DX7 (MiniDexed/Synth_Dexed) hotový 2026-12-06 (`TODO_DEXED.md`), OPL3 přes
   ymfm hotový 2026-12-06 (`TODO_OPL3.md`), MiniSynth Pi hotový 2026-12-06
-  (`TODO_MINISYNTH.md`), Open303 hotový 2026-12-06 (`TODO_OPEN303.md`).
-  Další na řadě Plaits / AMY.
+  (`TODO_MINISYNTH.md`), Open303 hotový 2026-12-06 (`TODO_OPEN303.md`),
+  Plaits hotový 2026-12-06 (`TODO_PLAITS.md`). Z kandidátů zbývá AMY.
 - **Inicializace jen vybraného enginu** (navrženo 2026-12-06): dnes se při startu
-  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth, Open303). S dalšími enginy
+  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth, Open303, Plaits). S dalšími enginy
   to zdržuje start a drží paměť; patří k výběru z menu výše.
 
 ## bugs
@@ -76,4 +76,7 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   zkopírován do `out/sdcard/` (+ složka `minisynth/` s patchi). Na desce neověřeno.
 - 2026-12-06: GitHub Actions běh #7 (MiniSynth) prošel celý.
 - 2026-12-06: přidán engine Open303, kernel 664 482 B, zkopírován do
+  `out/sdcard/`. Na desce neověřeno.
+- 2026-12-06: GitHub Actions běh #8 (Open303) prošel celý.
+- 2026-12-06: přidán engine Plaits, kernel 793 842 B, zkopírován do
   `out/sdcard/`. Na desce neověřeno.

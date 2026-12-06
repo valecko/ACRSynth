@@ -49,6 +49,21 @@
     i `open303core.o` (jinak hrozí chybný překlad při `-O2`).
   - Adresář Open303 jen přes `-iquote` pro `open303core.o/.d` (obecné názvy hlaviček).
   - Vestavěný sekvencer Open303 (`AcidSequencer`) se zatím nepoužívá.
+- **Plaits** (2026-12-06): `CPlaitsSynth` (`src/synth/plaitssynth.cpp`) obaluje
+  jádro `CPlaitsCore` (`src/synth/plaits/plaitscore.cpp`): N celých `plaits::Voice`
+  (každý 16 KB RAM pro enginy), gate → TRIG, velocity → LEVEL. Submoduly
+  `external/eurorack` (`f4cfa76`, Plaits) a `external/stmlib` (`e3bd7c9`), MIT.
+  - Plaits/stmlib s `-DTEST`: přenositelné C místo asembleru Cortex-M (na AArch64
+    nejde), tovární FM banky místo flash modulu, bez sekce `.ramtext`.
+  - Vynucená hlavička `include/plaitscompat/plaits_prefix.h` (`<cstdio>`, `M_PI` –
+    newlib ho v `-std=c++14` nedefinuje).
+  - Circle nemá pravidlo pro `.cc` → `Kernel.mk` přidává `%.o/%.d: %.cc` (jinak by
+    make použil vestavěné pravidlo s hostitelským g++).
+  - Kořeny `plaits/...` a `stmlib/...` jen přes `-iquote` pro soubory, které je
+    potřebují; pro `plaitscore.o` navíc `-Wno-unused-local-typedefs` (STATIC_ASSERT).
+  - Hlas ×0,3 (jeden hlas má plný rozsah Eurorack), korekce ladění −4,6 centu
+    (Plaits je laděný na 47 872 Hz), Chiptune se hraje bez TRIG (jinak je TRIG
+    takt arpeggiátoru), drahé modely (Particle, String, Modal, kick, snare) max. 2 hlasy.
 
 ## Úpravy upstream kódu
 
@@ -56,6 +71,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

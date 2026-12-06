@@ -249,6 +249,16 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
 - Build v Dockeru: 0 varování, kernel 664 482 B gzip. Test na PC OK
   (`TESTS_OPEN303.md`), úkoly v `TODO_OPEN303.md`. **Neověřeno na desce.**
 
+## Stav – engine Plaits (2026-12-06)
+
+- Kandidát č. 4 zrealizován jako 8. engine: `CPlaitsSynth` + jádro `CPlaitsCore`
+  (`src/synth/plaits/`), Plaits a stmlib (MIT) jako submoduly `external/eurorack`
+  a `external/stmlib`, `default_synth = plaits`, sekce `[plaits]`.
+- Polyfonní (výchozí 4 hlasy, drahé modely 2), všech 24 modelů Plaits 1.2,
+  gate → TRIG, velocity → LEVEL, CC pro harmonics/timbre/morph/decay/LPG.
+- Build v Dockeru: 0 varování, kernel 793 842 B gzip. Test na PC OK
+  (`TESTS_PLAITS.md`), úkoly v `TODO_PLAITS.md`. **Neověřeno na desce.**
+
 ## Kandidáti na další enginy (průzkum 2026-12-06)
 
 Enginy **neběží souběžně**. Engine se vybírá tlačítkem z menu a teprve pak se
@@ -263,7 +273,7 @@ Podmínky: přenositelné C/C++ bez OS (Circle), licence slučitelná s GPLv3.
 | 3 ✓ | **MiniSynth Pi** (rsta2) | polyfonní virtuálně analogový syntezátor | GPLv3 | Psaný přímo pro Circle, malý. https://github.com/rsta2/minisynth |
 | 3 ✓ | **Open303** | emulace basového syntezátoru TB-303 | MIT (ověřeno) | Jádro v C++ nezávislé na platformě, existuje port pro ESP32. Jen jednohlasý. https://sourceforge.net/projects/open303 |
 | ? | **Mini-JV880** (giulioz) | emulace ROMpleru Roland JV-880 | ověřit | Pod Circle na Pi 3B běží, ale na hraně výkonu (32 kHz, hlášené výpadky zvuku). Vyžaduje originální ROM Roland – nelze distribuovat, uživatel si ji nahraje sám. |
-| 4 | **Plaits** (Mutable Instruments, 2018; předchůdce **Braids** 2013) | „makrooscilátor“ pro Eurorack: jeden modul, desítky syntézních modelů | MIT | Viz níže. Jednohlasý, polyfonii (N instancí) a mapování MIDI je nutné dopsat. https://github.com/pichenettes/eurorack |
+| 4 ✓ | **Plaits** (Mutable Instruments, 2018; předchůdce **Braids** 2013) | „makrooscilátor“ pro Eurorack: jeden modul, desítky syntézních modelů | MIT | Viz níže. Jednohlasý, polyfonii (N instancí) a mapování MIDI je nutné dopsat. https://github.com/pichenettes/eurorack |
 | 4 | **AMY** (shorepine) | syntezátorová knihovna v C | MIT | Viz níže. Více syntéz v jedné knihovně, MIDI už umí. https://github.com/shorepine/amy |
 | ✗ | Nuked-SC55 | emulace Roland SC-55 | – | Port pro Pi neexistuje, na Pi 3 výkonově nereálné. |
 

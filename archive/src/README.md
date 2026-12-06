@@ -10,6 +10,8 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `ymfm/ymfm/` | git https://github.com/aaronsgiles/ymfm.git | `81aec25` (2026-07-27) | 2026-12-06 | BSD-3-Clause |
 | `minisynth/minisynth/` | git https://github.com/rsta2/minisynth.git | `b8bfff3` (2026-09-25) | 2026-12-06 | GPLv3 |
 | `open303/Open303/` | git https://github.com/RobinSchmidt/Open303.git | `313bf0d` (2024-03-29) | 2026-12-06 | MIT |
+| `plaits/eurorack/` | git https://github.com/pichenettes/eurorack.git (Plaits) | `f4cfa76` (2026-10-12) | 2026-12-06 | MIT (kód) |
+| `plaits/stmlib/` | git https://github.com/pichenettes/stmlib.git | `e3bd7c9` (2023-05-30) | 2026-12-06 | MIT |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

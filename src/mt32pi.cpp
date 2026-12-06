@@ -124,7 +124,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pDexedSynth(nullptr),
 	  m_pOPL3Synth(nullptr),
 	  m_pMiniSynthSynth(nullptr),
-	  m_pOpen303Synth(nullptr)
+	  m_pOpen303Synth(nullptr),
+	  m_pPlaitsSynth(nullptr)
 {
 	s_pThis = this;
 }
@@ -295,6 +296,9 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init Open303");
 	InitOpen303Synth();
 
+	LCDLog(TLCDLogType::Startup, "Init Plaits");
+	InitPlaitsSynth();
+
 	// Set initial synthesizer
 	if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::MT32)
 		m_pCurrentSynth = m_pMT32Synth;
@@ -310,6 +314,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pMiniSynthSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Open303)
 		m_pCurrentSynth = m_pOpen303Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Plaits)
+		m_pCurrentSynth = m_pPlaitsSynth;
 
 	if (!m_pCurrentSynth)
 	{
@@ -330,6 +336,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pMiniSynthSynth;
 		else if (m_pOpen303Synth)
 			m_pCurrentSynth = m_pOpen303Synth;
+		else if (m_pPlaitsSynth)
+			m_pCurrentSynth = m_pPlaitsSynth;
 		else
 		{
 			LOGPANIC("No synths available; ROMs/SoundFonts not found");
@@ -536,6 +544,24 @@ bool CMT32Pi::InitOpen303Synth()
 	}
 
 	m_pOpen303Synth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitPlaitsSynth()
+{
+	assert(m_pPlaitsSynth == nullptr);
+
+	m_pPlaitsSynth = new CPlaitsSynth(m_pConfig->AudioSampleRate);
+	if (!m_pPlaitsSynth->Initialize())
+	{
+		LOGWARN("Plaits init failed");
+		delete m_pPlaitsSynth;
+		m_pPlaitsSynth = nullptr;
+		return false;
+	}
+
+	m_pPlaitsSynth->SetUserInterface(&m_UserInterface);
 
 	return true;
 }
@@ -1183,6 +1209,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pMiniSynthSynth->AllSoundOff();
 				if (m_pOpen303Synth)
 					m_pOpen303Synth->AllSoundOff();
+				if (m_pPlaitsSynth)
+					m_pPlaitsSynth->AllSoundOff();
 				break;
 
 			case TEventType::DisplayImage:
@@ -1209,9 +1237,12 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 
 	if (Event.Button == TButton::Button1 && !Event.bRepeat)
 	{
-		// Cycle synths: MT-32 -> SoundFont -> Hammond -> DX7 -> OPL3 -> MiniSynth -> Open303 -> MT-32 (skipping unavailable ones)
-		CSynthBase* const Order[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth, m_pOpen303Synth};
-		const TSynth OrderIDs[] = {TSynth::MT32, TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth, TSynth::Open303};
+		// Cycle synths: MT-32 -> SoundFont -> Hammond -> DX7 -> OPL3 -> MiniSynth -> Open303 -> Plaits -> MT-32
+		// (skipping unavailable ones)
+		CSynthBase* const Order[] = {m_pMT32Synth,       m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth,
+		                             m_pOPL3Synth,       m_pMiniSynthSynth, m_pOpen303Synth, m_pPlaitsSynth};
+		const TSynth OrderIDs[] = {TSynth::MT32,       TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed,
+		                           TSynth::OPL3,       TSynth::MiniSynth, TSynth::Open303, TSynth::Plaits};
 		size_t nCurrent = 0;
 		for (size_t i = 0; i < Utility::ArraySize(Order); ++i)
 			if (Order[i] == m_pCurrentSynth)
@@ -1255,6 +1286,11 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 		{
 			// Next built-in Open303 preset
 			m_pOpen303Synth->NextPreset();
+		}
+		else if (m_pCurrentSynth == m_pPlaitsSynth)
+		{
+			// Next Plaits synthesis model
+			m_pPlaitsSynth->NextModel();
 		}
 		else if (m_pSoundFontSynth)
 		{
@@ -1310,6 +1346,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 		pNewSynth = m_pMiniSynthSynth;
 	else if (NewSynth == TSynth::Open303)
 		pNewSynth = m_pOpen303Synth;
+	else if (NewSynth == TSynth::Plaits)
+		pNewSynth = m_pPlaitsSynth;
 
 	if (pNewSynth == nullptr)
 	{
@@ -1331,7 +1369,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 	                    : NewSynth == TSynth::Dexed     ? "DX7 mode"
 	                    : NewSynth == TSynth::OPL3      ? "OPL3 mode"
 	                    : NewSynth == TSynth::MiniSynth ? "MiniSynth mode"
-	                                                    : "Open303 mode";
+	                    : NewSynth == TSynth::Open303   ? "Open303 mode"
+	                                                    : "Plaits mode";
 	LOGNOTE("Switching to %s", pMode);
 	LCDLog(TLCDLogType::Notice, pMode);
 }
@@ -1403,6 +1442,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pMiniSynthSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pOpen303Synth)
 		m_pOpen303Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pPlaitsSynth)
+		m_pPlaitsSynth->SetMasterVolume(m_nMasterVolume);
 
 	if (m_pCurrentSynth != m_pMT32Synth)
 		LCDLog(TLCDLogType::Notice, "Volume: %d", m_nMasterVolume);

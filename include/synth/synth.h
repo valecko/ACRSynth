@@ -32,6 +32,7 @@ enum class TSynth
 	OPL3,
 	MiniSynth,
 	Open303,
+	Plaits,
 };
 
 #endif
