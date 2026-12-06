@@ -105,4 +105,6 @@ YMFMHOME=$(realpath external/ymfm)
 
 MINISYNTHHOME=$(realpath external/minisynth)
 
+OPEN303HOME=$(realpath external/open303)
+
 INIHHOME=$(realpath external/inih)

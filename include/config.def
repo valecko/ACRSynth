@@ -120,6 +120,12 @@ CFG(channel,			int,				MiniSynthChannel,			0						)
 CFG(polyphony,		int,				MiniSynthPolyphony,			8						)
 END_SECTION
 
+BEGIN_SECTION(open303)
+CFG(gain,			float,				Open303Gain,				1.0f						)
+CFG(channel,			int,				Open303Channel,				0						)
+CFG(pitch_bend_range,		int,				Open303PitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

@@ -38,6 +38,17 @@
     obsahuje vlastní `math.h` a `config.h`, které nesmí zastínit systémové.
   - Moduly mají pevně 48 kHz (`SAMPLE_RATE`); při jiné vzorkovací frekvenci se
     engine nespustí.
+- **Open303** (2026-12-06): `COpen303Synth` (`src/synth/open303synth.cpp`) obaluje
+  jádro `COpen303Core` (`src/synth/open303/open303core.cpp`, 6 vestavěných presetů
+  s vyrovnanou hlasitostí). Open303 (MIT) jako submodul `external/open303`
+  (`313bf0d`), zdroje z `Source/DSPCode` beze změny.
+  - Kód je psaný pro MSVC: chybějící `<cstring>`/`<climits>` doplňuje vynucená
+    hlavička `include/open303compat/open303_prefix.h` (`-include` jen pro C++
+    zdroje Open303), `fft4g.c` se překládá jako C.
+  - Makro `EXPOFDBL` obchází strict aliasing → `-fno-strict-aliasing` pro Open303
+    i `open303core.o` (jinak hrozí chybný překlad při `-O2`).
+  - Adresář Open303 jen přes `-iquote` pro `open303core.o/.d` (obecné názvy hlaviček).
+  - Vestavěný sekvencer Open303 (`AcidSequencer`) se zatím nepoužívá.
 
 ## Úpravy upstream kódu
 
@@ -45,6 +56,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

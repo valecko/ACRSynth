@@ -31,6 +31,7 @@ enum class TSynth
 	Dexed,
 	OPL3,
 	MiniSynth,
+	Open303,
 };
 
 #endif

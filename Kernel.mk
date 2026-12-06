@@ -34,6 +34,8 @@ OBJS		:=	src/config.o \
 			src/synth/minisynth/minisynthcore.o \
 			src/synth/minisynthsynth.o \
 			src/synth/mt32synth.o \
+			src/synth/open303/open303core.o \
+			src/synth/open303synth.o \
 			src/synth/opl3/oplmidi.o \
 			src/synth/opl3synth.o \
 			src/synth/soundfontsynth.o \
@@ -46,7 +48,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/net/*.d src/net/*.o \
 			src/synth/*.d src/synth/*.o \
 			src/synth/opl3/*.d src/synth/opl3/*.o \
-			src/synth/minisynth/*.d src/synth/minisynth/*.o
+			src/synth/minisynth/*.d src/synth/minisynth/*.o \
+			src/synth/open303/*.d src/synth/open303/*.o
 
 #
 # inih
@@ -93,6 +96,16 @@ PROPERTIES_OBJS	:=	$(addprefix $(CIRCLEHOME)/addon/Properties/,properties.o prop
 OBJS		+=	$(MINISYNTH_OBJS) $(PROPERTIES_OBJS)
 EXTRACLEAN	+=	$(MINISYNTHHOME)/src/*.d $(MINISYNTHHOME)/src/*.o \
 			$(PROPERTIES_OBJS) $(PROPERTIES_OBJS:.o=.d)
+
+#
+# Open303 (TB-303 engine), unchanged sources. Like MiniSynth, its directory is only
+# added with -iquote for the files that need it (generic header names).
+#
+OPEN303DSP	:=	$(OPEN303HOME)/Source/DSPCode
+OPEN303_CPP_OBJS	:=	$(patsubst %.cpp,%.o,$(wildcard $(OPEN303DSP)/rosic_*.cpp)) $(OPEN303DSP)/GlobalFunctions.o
+OPEN303_C_OBJS	:=	$(OPEN303DSP)/fft4g.o
+OBJS		+=	$(OPEN303_CPP_OBJS) $(OPEN303_C_OBJS)
+EXTRACLEAN	+=	$(OPEN303DSP)/*.d $(OPEN303DSP)/*.o
 
 include $(CIRCLEHOME)/Rules.mk
 
@@ -142,6 +155,12 @@ $(DEXED_OBJS): CFLAGS += -w
 $(YMFM_OBJS): CFLAGS += -w
 $(MINISYNTH_OBJS) $(PROPERTIES_OBJS): CFLAGS += -w
 src/synth/minisynth/minisynthcore.o src/synth/minisynth/minisynthcore.d: CFLAGS += -iquote $(MINISYNTHHOME)/src
+# Open303 was written for MSVC: force-include <cstring>/<climits> for its C++ sources.
+# Its EXPOFDBL macro type-puns a double, so strict aliasing is off for all Open303 code.
+$(OPEN303_C_OBJS): CFLAGS += -w
+$(OPEN303_CPP_OBJS) $(OPEN303_CPP_OBJS:.o=.d): CFLAGS += -w -fno-strict-aliasing
+$(OPEN303_CPP_OBJS) $(OPEN303_CPP_OBJS:.o=.d): CPPFLAGS += -include include/open303compat/open303_prefix.h
+src/synth/open303/open303core.o src/synth/open303/open303core.d: CFLAGS += -iquote $(OPEN303DSP) -fno-strict-aliasing
 
 #
 # Generate version string from git tag

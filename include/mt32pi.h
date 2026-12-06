@@ -63,6 +63,7 @@
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
 #include "synth/mt32romset.h"
+#include "synth/open303synth.h"
 #include "synth/opl3synth.h"
 #include "synth/mt32synth.h"
 #include "synth/soundfontsynth.h"
@@ -120,6 +121,7 @@ private:
 	bool InitDexedSynth();
 	bool InitOPL3Synth();
 	bool InitMiniSynthSynth();
+	bool InitOpen303Synth();
 
 	// Tasks for specific CPU cores
 	void MainTask();
@@ -224,6 +226,7 @@ private:
 	CDexedSynth* m_pDexedSynth;
 	COPL3Synth* m_pOPL3Synth;
 	CMiniSynthSynth* m_pMiniSynthSynth;
+	COpen303Synth* m_pOpen303Synth;
 
 	// MIDI receive buffer
 	CRingBuffer<u8, MIDIRxBufferSize> m_MIDIRxBuffer;

@@ -30,3 +30,7 @@
 	path = external/minisynth
 	url = https://github.com/rsta2/minisynth.git
 	ignore = dirty
+[submodule "external/open303"]
+	path = external/open303
+	url = https://github.com/RobinSchmidt/Open303.git
+	ignore = dirty

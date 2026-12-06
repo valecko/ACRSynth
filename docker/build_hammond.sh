@@ -8,6 +8,7 @@ SETBFREE_SHA=39a2106444ed253912ccae10ee0e2ec1476f5863
 DEXED_SHA=e3f524c8bd92cdd37d0aea2728ea991254dda8ab
 YMFM_SHA=81aec25ccbb98f4873a255f7551ac4dadac59b4a
 MINISYNTH_SHA=b8bfff3482bd67235fc7a415a829383e8eaefda6
+OPEN303_SHA=313bf0d9ade7c1dcb6b3a74f5ea1780a29d70074
 
 cd /work
 if [ ! -d hammond ]; then
@@ -39,6 +40,11 @@ fi
 if [ ! -d external/minisynth/src ]; then
     git clone -q https://github.com/rsta2/minisynth.git external/minisynth
     git -C external/minisynth checkout -q $MINISYNTH_SHA
+fi
+
+if [ ! -d external/open303/Source ]; then
+    git clone -q https://github.com/RobinSchmidt/Open303.git external/open303
+    git -C external/open303 checkout -q $OPEN303_SHA
 fi
 
 make -j"$(nproc)" BOARD=pi3-64 > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }

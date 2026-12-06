@@ -41,7 +41,8 @@ public:
 		ENUM(Hammond, hammond)            \
 		ENUM(Dexed, dexed)                \
 		ENUM(OPL3, opl3)                  \
-		ENUM(MiniSynth, minisynth)
+		ENUM(MiniSynth, minisynth)        \
+		ENUM(Open303, open303)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \
