@@ -63,6 +63,11 @@ endif
 # Enable PWM audio output on GPIO 12/13 for the Pi Zero 2 W
 	@echo "DEFINE += -DUSE_PWM_AUDIO_ON_ZERO" >> $(CIRCLE_CONFIG)
 
+# ACRSynth: the extra engines (Plaits tables, AMY patches and samples) make the kernel
+# (code + data + bss) larger than Circle's default limit of 2 MB, above which the
+# boot stacks start. Must stay a multiple of 16 KB.
+	@echo "DEFINE += -DKERNEL_MAX_SIZE=0x800000" >> $(CIRCLE_CONFIG)
+
 #
 # Build circle-stdlib
 #

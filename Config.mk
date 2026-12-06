@@ -110,4 +110,6 @@ OPEN303HOME=$(realpath external/open303)
 EURORACKHOME=$(realpath external/eurorack)
 STMLIBHOME=$(realpath external/stmlib)
 
+AMYHOME=$(realpath external/amy)
+
 INIHHOME=$(realpath external/inih)

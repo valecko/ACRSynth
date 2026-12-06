@@ -42,3 +42,7 @@
 	path = external/stmlib
 	url = https://github.com/pichenettes/stmlib.git
 	ignore = dirty
+[submodule "external/amy"]
+	path = external/amy
+	url = https://github.com/shorepine/amy.git
+	ignore = dirty

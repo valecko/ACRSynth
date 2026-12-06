@@ -29,6 +29,9 @@ OBJS		:=	src/config.o \
 			src/power.o \
 			src/rommanager.o \
 			src/soundfontmanager.o \
+			src/synth/amy/amycore.o \
+			src/synth/amy/amyglue.o \
+			src/synth/amysynth.o \
 			src/synth/dexedsynth.o \
 			src/synth/hammondsynth.o \
 			src/synth/minisynth/minisynthcore.o \
@@ -52,7 +55,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/opl3/*.d src/synth/opl3/*.o \
 			src/synth/minisynth/*.d src/synth/minisynth/*.o \
 			src/synth/open303/*.d src/synth/open303/*.o \
-			src/synth/plaits/*.d src/synth/plaits/*.o
+			src/synth/plaits/*.d src/synth/plaits/*.o \
+			src/synth/amy/*.d src/synth/amy/*.o
 
 #
 # inih
@@ -131,6 +135,18 @@ EXTRACLEAN	+=	$(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d)
 %.d: %.cc
 	@$(CPP) $(CPPFLAGS) -M -MG -MT $*.o -MT $@ -MF $@ $<
 
+#
+# AMY (Juno-6 / DX7 / drums synthesizer library, C), unchanged sources.
+# Built without audio/MIDI device layers (src/synth/amy/amyglue.c provides the host
+# platform functions); its directory only via -iquote for the files that need it.
+#
+AMY_SRCS	:=	algorithms amy envelope examples parse filters oscillators pcm interp_partials \
+			custom delay log2_exp2 patches transfer sequencer instrument amy_midi api \
+			midi_mappings cv_trigger note_output
+AMY_OBJS	:=	$(addprefix $(AMYHOME)/src/,$(addsuffix .o,$(AMY_SRCS)))
+OBJS		+=	$(AMY_OBJS)
+EXTRACLEAN	+=	$(AMY_OBJS) $(AMY_OBJS:.o=.d)
+
 include $(CIRCLEHOME)/Rules.mk
 
 CFLAGS		+=	-Werror -Wextra -Wno-unused-parameter
@@ -191,6 +207,8 @@ $(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/p
 # stmlib STATIC_ASSERT expands to unused local typedefs in Plaits headers
 src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
 src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
+$(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 
 #
 # Generate version string from git tag

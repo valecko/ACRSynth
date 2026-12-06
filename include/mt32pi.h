@@ -59,6 +59,7 @@
 #include "pisound.h"
 #include "power.h"
 #include "ringbuffer.h"
+#include "synth/amysynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -124,6 +125,7 @@ private:
 	bool InitMiniSynthSynth();
 	bool InitOpen303Synth();
 	bool InitPlaitsSynth();
+	bool InitAmySynth();
 
 	// Tasks for specific CPU cores
 	void MainTask();
@@ -230,6 +232,7 @@ private:
 	CMiniSynthSynth* m_pMiniSynthSynth;
 	COpen303Synth* m_pOpen303Synth;
 	CPlaitsSynth* m_pPlaitsSynth;
+	CAmySynth* m_pAmySynth;
 
 	// MIDI receive buffer
 	CRingBuffer<u8, MIDIRxBufferSize> m_MIDIRxBuffer;

@@ -259,6 +259,18 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
 - Build v Dockeru: 0 varování, kernel 793 842 B gzip. Test na PC OK
   (`TESTS_PLAITS.md`), úkoly v `TODO_PLAITS.md`. **Neověřeno na desce.**
 
+## Stav – engine AMY (2026-12-06)
+
+- Kandidát č. 4 (druhá část) zrealizován jako 9. engine: `CAmySynth` + jádro
+  `CAmyCore` + C vrstva `amyglue.c` (`src/synth/amy/`), AMY (MIT) jako submodul
+  `external/amy`, `default_synth = amy`, sekce `[amy]`.
+- Multitimbrální: Juno-6 na kanálu 1, DX7 na 2, bicí na 10 (výchozí syntezátory
+  AMY), převzorkování 44,1 → 48 kHz.
+- Build v Dockeru: 0 varování, kernel 1 172 607 B gzip (2,66 MB v paměti) –
+  kvůli tomu zvýšen `KERNEL_MAX_SIZE` Circle na 8 MB (už Plaits byl nad 2 MB).
+  Test na PC OK (`TESTS_AMY.md`), úkoly v `TODO_AMY.md`. **Neověřeno na desce.**
+- Tím jsou všichni kandidáti z průzkumu kromě Mini-JV880 (vyžaduje ROM) hotoví.
+
 ## Kandidáti na další enginy (průzkum 2026-12-06)
 
 Enginy **neběží souběžně**. Engine se vybírá tlačítkem z menu a teprve pak se
@@ -274,7 +286,7 @@ Podmínky: přenositelné C/C++ bez OS (Circle), licence slučitelná s GPLv3.
 | 3 ✓ | **Open303** | emulace basového syntezátoru TB-303 | MIT (ověřeno) | Jádro v C++ nezávislé na platformě, existuje port pro ESP32. Jen jednohlasý. https://sourceforge.net/projects/open303 |
 | ? | **Mini-JV880** (giulioz) | emulace ROMpleru Roland JV-880 | ověřit | Pod Circle na Pi 3B běží, ale na hraně výkonu (32 kHz, hlášené výpadky zvuku). Vyžaduje originální ROM Roland – nelze distribuovat, uživatel si ji nahraje sám. |
 | 4 ✓ | **Plaits** (Mutable Instruments, 2018; předchůdce **Braids** 2013) | „makrooscilátor“ pro Eurorack: jeden modul, desítky syntézních modelů | MIT | Viz níže. Jednohlasý, polyfonii (N instancí) a mapování MIDI je nutné dopsat. https://github.com/pichenettes/eurorack |
-| 4 | **AMY** (shorepine) | syntezátorová knihovna v C | MIT | Viz níže. Více syntéz v jedné knihovně, MIDI už umí. https://github.com/shorepine/amy |
+| 4 ✓ | **AMY** (shorepine) | syntezátorová knihovna v C | MIT | Viz níže. Více syntéz v jedné knihovně, MIDI už umí. https://github.com/shorepine/amy |
 | ✗ | Nuked-SC55 | emulace Roland SC-55 | – | Port pro Pi neexistuje, na Pi 3 výkonově nereálné. |
 
 ### Plaits / Braids

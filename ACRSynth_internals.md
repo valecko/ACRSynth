@@ -64,13 +64,31 @@
   - Hlas ×0,3 (jeden hlas má plný rozsah Eurorack), korekce ladění −4,6 centu
     (Plaits je laděný na 47 872 Hz), Chiptune se hraje bez TRIG (jinak je TRIG
     takt arpeggiátoru), drahé modely (Particle, String, Modal, kick, snare) max. 2 hlasy.
+- **AMY** (2026-12-06): `CAmySynth` (`src/synth/amysynth.cpp`) obaluje jádro
+  `CAmyCore` (`src/synth/amy/amycore.cpp`), které volá C vrstvu
+  `src/synth/amy/amyglue.c` (C++ tak nemusí vkládat hlavičky AMY). AMY (MIT)
+  jako submodul `external/amy` (`1f65265`), zdroje beze změny.
+  - Bez audio a MIDI ovladačů: `-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI`, platformní
+    funkce (`amy_platform_init`, `run_midi`, `midi_out`, …) jsou prázdné v `amyglue.c`.
+  - Výchozí syntezátory AMY: Juno-6 (kanál 1), DX7 (2), bicí (10); MIDI bajty se
+    předávají `amy_event_midi_message_received`.
+  - AMY má pevně 44,1 kHz → lineární převzorkování na 48 kHz v `CAmyCore`.
+  - AMY má globální stav: smí existovat jen jedna instance.
+
+## Velikost kernelu
+
+- 2026-12-06: kód + data + BSS s Plaits (~2,05 MB) a s AMY (2,66 MB) přesáhly
+  výchozí `KERNEL_MAX_SIZE` Circle (2 MB), nad kterým začínají zásobníky. `Makefile`
+  teď do konfigurace Circle přidává `-DKERNEL_MAX_SIZE=0x800000` (8 MB); existující
+  Docker svazek se přeloží skriptem `docker/rebuild_circle.sh`.
 
 ## Úpravy upstream kódu
 
 - `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7).
+- `Makefile`: `KERNEL_MAX_SIZE=0x800000` v konfiguraci Circle (viz výše).
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

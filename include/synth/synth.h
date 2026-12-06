@@ -33,6 +33,7 @@ enum class TSynth
 	MiniSynth,
 	Open303,
 	Plaits,
+	Amy,
 };
 
 #endif

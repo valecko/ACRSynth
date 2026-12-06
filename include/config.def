@@ -134,6 +134,12 @@ CFG(model,			int,				PlaitsModel,				9						)
 CFG(pitch_bend_range,		int,				PlaitsPitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(amy)
+CFG(gain,			float,				AmyGain,				1.0f						)
+CFG(juno_voices,		int,				AmyJunoVoices,				6						)
+CFG(dx7_voices,		int,				AmyDX7Voices,				6						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

@@ -11,6 +11,7 @@ MINISYNTH_SHA=b8bfff3482bd67235fc7a415a829383e8eaefda6
 OPEN303_SHA=313bf0d9ade7c1dcb6b3a74f5ea1780a29d70074
 EURORACK_SHA=f4cfa7697095a28d292bff758beb51deb49b5a86
 STMLIB_SHA=e3bd7c9cc00e4364166f9905c0509b6ffd0535ec
+AMY_SHA=1f6526510a141ace3846eaf8b8773dbb404535c2
 
 cd /work
 if [ ! -d hammond ]; then
@@ -58,6 +59,11 @@ if [ ! -f external/stmlib/stmlib.h ]; then
     rm -rf external/stmlib
     git clone -q https://github.com/pichenettes/stmlib.git external/stmlib
     git -C external/stmlib checkout -q $STMLIB_SHA
+fi
+
+if [ ! -d external/amy/src ]; then
+    git clone -q https://github.com/shorepine/amy.git external/amy
+    git -C external/amy checkout -q $AMY_SHA
 fi
 
 make -j"$(nproc)" BOARD=pi3-64 > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }

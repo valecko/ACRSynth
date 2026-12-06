@@ -43,7 +43,8 @@ public:
 		ENUM(OPL3, opl3)                  \
 		ENUM(MiniSynth, minisynth)        \
 		ENUM(Open303, open303)            \
-		ENUM(Plaits, plaits)
+		ENUM(Plaits, plaits)              \
+		ENUM(Amy, amy)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

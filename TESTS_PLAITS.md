@@ -43,3 +43,11 @@ pravidlo Circle pro `.cc` (překládal hostitelský g++).
 ## Neověřeno
 - Běh na Pi 3: zvuk, **zátěž CPU** (kolik hlasů zvládne jedno jádro u každého
   modelu), LCD, tlačítko 2. Na desku jen po dotazu.
+
+## 2026-12-06 18-33-00 velikost kernelu s Plaits
+- Stav: **ZASTARALÉ** · Opakovat: ne · Prostředí: Docker · Klíče: PLAITS, KERNEL, KERNEL_MAX_SIZE, CIRCLE
+
+Build kernelu s Plaits (commit `b5d1172`, 1 589 880 B nekomprimovaně + BSS
+~457 KB ≈ 2,05 MB) byl nad výchozím `KERNEL_MAX_SIZE` Circle (2 MB). Zjištěno až
+při buildu s AMY; opraveno zvýšením limitu na 8 MB, viz `TESTS_AMY.md`. Kernel z
+`b5d1172` na desku nedávat.

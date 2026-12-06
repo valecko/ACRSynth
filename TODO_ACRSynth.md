@@ -14,9 +14,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   DX7 (MiniDexed/Synth_Dexed) hotový 2026-12-06 (`TODO_DEXED.md`), OPL3 přes
   ymfm hotový 2026-12-06 (`TODO_OPL3.md`), MiniSynth Pi hotový 2026-12-06
   (`TODO_MINISYNTH.md`), Open303 hotový 2026-12-06 (`TODO_OPEN303.md`),
-  Plaits hotový 2026-12-06 (`TODO_PLAITS.md`). Z kandidátů zbývá AMY.
+  Plaits hotový 2026-12-06 (`TODO_PLAITS.md`), AMY hotový 2026-12-06
+  (`TODO_AMY.md`). Z průzkumu zbývá jen Mini-JV880 (vyžaduje ROM Roland).
 - **Inicializace jen vybraného enginu** (navrženo 2026-12-06): dnes se při startu
-  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth, Open303, Plaits). S dalšími enginy
+  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth, Open303, Plaits, AMY). S dalšími enginy
   to zdržuje start a drží paměť; patří k výběru z menu výše.
 
 ## bugs
@@ -79,4 +80,11 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   `out/sdcard/`. Na desce neověřeno.
 - 2026-12-06: GitHub Actions běh #8 (Open303) prošel celý.
 - 2026-12-06: přidán engine Plaits, kernel 793 842 B, zkopírován do
+  `out/sdcard/`. Na desce neověřeno.
+- 2026-12-06: GitHub Actions běh #9 (Plaits) prošel celý.
+- 2026-12-06: **kernel nad limitem Circle**: s Plaits ~2,05 MB, s AMY 2,66 MB
+  (kód + data + BSS) > výchozí `KERNEL_MAX_SIZE` 2 MB → zvýšeno na 8 MB
+  (`Makefile`, `docker/rebuild_circle.sh`). Kernel z commitu Plaits (`b5d1172`)
+  proto na desku nedávat.
+- 2026-12-06: přidán engine AMY, kernel 1 172 607 B gzip, zkopírován do
   `out/sdcard/`. Na desce neověřeno.
