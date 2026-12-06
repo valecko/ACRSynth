@@ -1,0 +1,11 @@
+# archive/src – stažené zdrojové kódy
+
+Originály beze změn. Vlastní úpravy patří do `mt32-pi-hammond/`, ne sem.
+
+| Složka | Původ | Verze | Staženo | Licence |
+|---|---|---|---|---|
+| `beatrix/` | https://people.dsv.su.se/~fk/beatrix-v041-2004-11-28.tgz (tgz + rozbaleno v `src/`) | 0.4.1 (2004-11-28) | 2026-12-05 | vlastní, zakazuje úpravy a šíření – jen pro srovnání |
+| `mt32-pi/mt32-pi/` | git https://github.com/dwhinham/mt32-pi.git | `075b528` (2025-02-04) | 2026-12-05 | GPLv3+ |
+| `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
+
+Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

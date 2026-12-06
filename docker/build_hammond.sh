@@ -1,0 +1,29 @@
+#!/bin/sh
+# Build mt32-pi with setBfree (Hammond) for Raspberry Pi 3 (64-bit) inside container.
+#   /src   = D:\Sources\CPP\ACRSynth (repository root, read-only bind mount, our changes)
+#   /work  = docker volume with prebuilt externals (from build_baseline.sh)
+#   /out   = D:\Sources\CPP\ACRSynth\out
+set -e
+SETBFREE_SHA=39a2106444ed253912ccae10ee0e2ec1476f5863
+
+cd /work
+if [ ! -d hammond ]; then
+    echo "Creating /work/hammond from baseline build..."
+    cp -a mt32-pi hammond
+fi
+cd hammond
+
+# Our sources (no .git, externals or build dirs)
+for f in Makefile Kernel.mk Config.mk setbfree.mk .gitmodules; do cp /src/$f .; done
+rm -rf src include sdcard
+cp -r /src/src /src/include /src/sdcard .
+
+if [ ! -d external/setBfree/src ]; then
+    git clone -q https://github.com/pantherb/setBfree.git external/setBfree
+    git -C external/setBfree checkout -q $SETBFREE_SHA
+fi
+
+make -j"$(nproc)" BOARD=pi3-64 > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }
+tail -4 /out/build_hammond.log
+cp kernel8.img /out/kernel8.img
+ls -la /out/kernel8.img

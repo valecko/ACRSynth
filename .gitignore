@@ -48,3 +48,24 @@ sdcard/*
 *.exe
 *.out
 *.app
+
+#
+# ACRSynth
+#
+
+# Build outputs (kernel images, logs, SD card package)
+/out/
+
+# Downloaded originals stay local, only README.md files go to the repository
+/archive/*
+!/archive/README.md
+!/archive/src/
+/archive/src/*
+!/archive/src/README.md
+
+# Windows test build and generated audio
+/wintest/build/
+/wintest/*.wav
+
+# Exported Claude sessions
+/claude_sessions/
