@@ -51,9 +51,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## recommended
 
-- **README pro ACRSynth** (navrženo 2026-12-06). Na GitHubu se zobrazuje README
-  převzaté z mt32-pi. Napsat vlastní (co je ACRSynth, enginy, build, SD karta) a
-  upstream README ponechat odkazem.
+- **README pro ACRSynth** (navrženo 2026-12-06): návod `README_ACRSynth.md` je
+  hotový (2026-12-06); na GitHubu se pořád zobrazuje `README.md` z mt32-pi –
+  zvážit odkaz na návod na jeho začátku.
+- **Vyrovnat hlasitost enginů** (navrženo 2026-12-06, z ukázky `tests/demo`):
+  Hammond s výchozím `[hammond] gain = 0.5` má špičku 0,23, ostatní 0,6–0,95
+  (~10 dB rozdíl). Zvážit výchozí gain Hammondu kolem 1,5 a ověřit limiterem.
 - **Evidence podle CLAUDE.md** (navrženo 2026-12-06): `TODO_HAMMOND.md`,
   `TESTS_HAMMOND.md`, přesun `wintest/` do `tests/hammond/`, převzetí
   `tools/tests_index.py` z ACRComp, `ACRSynth_changes.md` (klíče cfg, SysEx,
@@ -88,3 +91,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   proto na desku nedávat.
 - 2026-12-06: přidán engine AMY, kernel 1 172 607 B gzip, zkopírován do
   `out/sdcard/`. Na desce neověřeno.
+- 2026-12-06: GitHub Actions běh #10 (AMY, Circle s KERNEL_MAX_SIZE 8 MB) prošel celý.
+- 2026-12-06: ukázka zvuků (`tests/demo`, `out/demo/ACRSynth_demo.wav`) a návod
+  `README_ACRSynth.md`.

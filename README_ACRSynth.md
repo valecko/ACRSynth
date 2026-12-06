@@ -1,0 +1,326 @@
+# ACRSynth – návod k použití
+
+ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
+I2S, OLED displej 128×32). Vychází z projektu
+[mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
+SoundFont) přidává dalších sedm. Najednou hraje vždy **jeden engine**; mezi enginy
+se přepíná tlačítkem nebo SysExem.
+
+| # | Engine | Co to je | Hlasy | Potřebuje |
+|---|---|---|---|---|
+| 0 | **MT-32** (`mt32`) | emulace Roland MT-32 / CM-32L (Munt) | 32 částí | ROM Roland na SD |
+| 1 | **SoundFont** (`soundfont`) | General MIDI přehrávač SoundFontů (FluidSynth) | 256 | soubor `.sf2` na SD |
+| 2 | **Hammond** (`hammond`) | tónové varhany s Leslie (setBfree) | všechny klávesy | nic (cfg/pgm volitelně) |
+| 3 | **DX7** (`dexed`) | 6operátorová FM syntéza, Yamaha DX7 (Synth_Dexed) | 16 | banky `.syx` (volitelně) |
+| 4 | **OPL3** (`opl3`) | General MIDI na čipu Yamaha OPL3 – AdLib/Sound Blaster (ymfm) | 18 | nic (banka vestavěná) |
+| 5 | **MiniSynth** (`minisynth`) | polyfonní virtuální analog (MiniSynth Pi) | 8 | patche na SD (6 přibaleno) |
+| 6 | **Open303** (`open303`) | basový syntezátor TB-303 | 1 | nic |
+| 7 | **Plaits** (`plaits`) | makrooscilátor Mutable Instruments, 24 modelů | 4 | nic |
+| 8 | **AMY** (`amy`) | Juno-6 + DX7 + GM bicí v jedné knihovně | 6 + 6 | nic |
+
+Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
+v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
+
+> **Stav:** enginy 2–8 jsou ověřené v Dockeru (build) a testy na PC (render do
+> WAV), **na desce Pi 3 zatím ne**. Kernel z commitu `b5d1172` (Plaits) na desku
+> nedávat – překračoval limit velikosti Circle, opraveno v `9d6fb05`.
+
+## Ukázky zvuků
+
+`out/demo/` (vytváří `tests/demo/build_demo.sh`, spojuje `tests/demo/concat_demo.py`):
+
+- `ACRSynth_demo.wav` – všech 7 nových enginů za sebou (5 minut), seznam zvuků s
+  časy v `ACRSynth_demo.txt`
+- `hammond.wav`, `dexed.wav`, `opl3.wav`, `minisynth.wav`, `open303.wav`,
+  `plaits.wav`, `amy.wav` – každý engine zvlášť (10–13 zvuků), seznam v `<engine>.txt`
+
+Ukázky hrají přes stejné jádro enginu jako kernel, s výchozím zesílením a
+limiterem. MT-32 a SoundFont v ukázce nejsou (MT-32 potřebuje ROM, SoundFont je
+původní engine mt32-pi). Hlasy DX7 v ukázce jsou z továrních bank v příkladu
+Synth_Dexed – na SD kartě ACRSynth nejsou.
+
+## Instalace na SD kartu
+
+1. SD karta s jedním oddílem FAT32.
+2. Zkopírovat obsah `out/sdcard/` (kernel, boot soubory, `mt32-pi.cfg`, složky
+   `hammond/`, `dexed/`, `opl3/`, `minisynth/`).
+3. Pro MT-32 přidat ROM do `roms/`, pro SoundFont soubor `.sf2` do `soundfonts/`.
+4. V `mt32-pi.cfg` nastavit `default_synth` (engine po zapnutí) a výstup zvuku
+   (`[audio] output_device`). **MiniSynth a Plaits potřebují `sample_rate = 48000`**
+   (výchozí hodnota).
+
+## Společné ovládání
+
+### Tlačítka (`[control] scheme = simple_buttons`)
+
+| Tlačítko | Funkce |
+|---|---|
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY (nedostupné enginy přeskočí) |
+| 2 | akce enginu (viz u každého enginu) |
+| 3 / 4 | hlasitost − / + (také otočný enkodér) |
+
+### Vlastní SysEx (`F0 7D …`)
+
+| Zpráva | Funkce |
+|---|---|
+| `F0 7D 00 F7` | restart |
+| `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
+| `F0 7D 02 xx F7` | SoundFont číslo `xx` |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–08 podle tabulky nahoře) |
+| `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
+
+### Co platí pro všechny nové enginy
+
+- Hlasitost z tlačítek a enkodéru se násobí s `gain` v sekci enginu.
+- Výstup prochází měkkým limiterem: husté akordy se nezkreslí tvrdým ořezem.
+- **CC 120 / 123** (all sound off / all notes off) zastaví všechny noty.
+- Zpráva System Reset (`FF`) zastaví zvuk.
+
+---
+
+## 0 · MT-32 (Munt)
+
+**Co to je:** emulace zvukových modulů Roland MT-32 a CM-32L, které používala
+většina DOSových her. Původní engine mt32-pi.
+
+**Potřebuje:** soubory ROM (control + PCM) MT-32 nebo CM-32L ve složce `roms/`.
+ROM nejsou volně šiřitelné, musíte je mít vlastní.
+
+**MIDI:** kanály 2–10 (výchozí rozložení MT-32), program change, pitch bend,
+CC 1 modulace, 7 hlasitost, 10 panorama, 11 expression, 64 sustain, RPN 0
+(rozsah pitch bendu), 121 reset ovladačů, 123 all notes off. Zvuky, dozvuk a
+další nastavení se řídí SysExem Roland – ten posílá hra nebo MIDI soubor.
+
+**Tlačítko 2:** další sada ROM (MT-32 old → MT-32 new → CM-32L).
+
+**Nastavení:** sekce `[mt32emu]` v `mt32-pi.cfg` (sada ROM, zesílení, převzorkování…).
+
+## 1 · SoundFont (FluidSynth)
+
+**Co to je:** General MIDI / GS přehrávač SoundFontů (`.sf2`). Původní engine mt32-pi.
+
+**Potřebuje:** aspoň jeden `.sf2` ve složce `soundfonts/` (SD nebo USB). Balíček SD
+karty z GitHub Actions obsahuje GeneralUser GS v2.0.3.
+
+**MIDI:** 16 kanálů, kanál 10 bicí. Program change, bank select (CC 0/32), pitch
+bend, CC 1 modulace, 7 hlasitost, 10 panorama, 11 expression, 64 sustain,
+91 dozvuk, 93 chorus, RPN (rozsah pitch bendu, ladění), GM/GS reset. Další CC podle
+modulátorů v SoundFontu.
+
+**Tlačítko 2:** další SoundFont.
+
+**Nastavení:** sekce `[fluidsynth]` (zesílení, polyfonie, dozvuk, chorus).
+
+## 2 · Hammond (setBfree)
+
+**Co to je:** model tónových varhan Hammond B-3 s Leslie reproduktorem, perkusí,
+vibratem/chorusem a overdrivem (setBfree, nástupce Beatrix).
+
+**Potřebuje:** nic. Volitelně `hammond/default.cfg` (mapování CC, ladění modelu) a
+`hammond/default.pgm` (128 registrací pro program change) – obojí je přibalené.
+
+**MIDI kanály:** horní manuál 1, dolní 2, pedál 3 (`[hammond] upper_channel`,
+`lower_channel`, `pedal_channel`). Pro hru z jedné klávesnice lze nastavit split
+(`split_pedals`, `split_lower` = MIDI číslo noty): pod `split_pedals` hraje pedál,
+pod `split_lower` dolní manuál, výš horní.
+
+**MIDI kontrolery** (na kanálu horního manuálu, podle `hammond/default.cfg`):
+
+| CC | Funkce |
+|---|---|
+| 70–78 | táhla horního manuálu 16′ 5⅓′ 8′ 4′ 2⅔′ 2′ 1⅗′ 1⅓′ 1′ (0 = vytažené naplno, 127 = zasunuté) |
+| 102–110 | táhla dolního manuálu (stejné pořadí) |
+| 111 / 112 | táhla pedálu 16′ / 8′ |
+| 1 | Leslie: 0–42 pomalu, 43–85 stop, 86–127 rychle |
+| 64 | Leslie pomalu/rychle (sustain pedál) |
+| 80 / 81 / 82 / 83 | perkuse: zapnout, hlasitost, doznívání, harmonická (2./3.) |
+| 92 | vibrato/chorus V1 C1 V2 C2 V3 C3 |
+| 30 / 31 | vibrato na dolním / horním manuálu |
+| 65 / 93 | overdrive zap/vyp, charakter overdrivu |
+| 91 | dozvuk |
+| 7 / 11 | hlasitost / swell pedál |
+| program change | registrace z `default.pgm` (PC 0 = registrace 1) |
+
+**Tlačítko 2:** zobrazí číslo programu. **Displej:** 9 sloupců táhel horního
+manuálu, rychlost Leslie, perkuse a vibrato.
+
+**Nastavení:** `[hammond] gain` (0,5), kanály, split, `config_file`, `program_file`.
+Pozn.: s výchozím `gain = 0.5` je Hammond asi o 10 dB tišší než ostatní enginy
+(viz ukázka) – zesílení lze zvýšit.
+
+## 3 · DX7 (Synth_Dexed)
+
+**Co to je:** 6operátorová FM syntéza kompatibilní s Yamaha DX7 (jádro Dexed,
+stejné jako v MiniDexed). Elektrická piana, zvony, basy, žestě…
+
+**Potřebuje:** volitelně banky DX7 – soubory `.syx` (32 hlasů, přesně 4104 B) ve
+složce `dexed/`, řazené podle názvu. Bez bank hraje vestavěné FM piano.
+
+**MIDI:** kanál `[dexed] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–31 | hlas v aktuální bance (32–127 = hlasy dalších tří bank) |
+| CC 0 / 32 | bank select (MSB × 128 + LSB) |
+| CC 1 / 2 / 4 | mod wheel / breath / foot controller (modulace podle hlasu) |
+| aftertouch (kanálový) | modulace podle hlasu |
+| pitch bend | ± `pitch_bend_range` půltónů |
+| CC 5 / 65 | délka / zapnutí portamenta |
+| CC 64 / 66 | sustain / sostenuto |
+| CC 74 / 71 | cutoff / rezonance výstupního filtru |
+| CC 7 / 11 | hlasitost / expression |
+| SysEx Yamaha | změna parametru, hlas (163 B), banka 32 hlasů (4104 B) – banka se stane bankou „SysEx“ |
+
+**Tlačítko 2:** další banka. **Displej:** číslo a název hlasu, název banky, úroveň.
+
+**Nastavení:** `[dexed] gain` (0,5), `channel`, `polyphony` (16), `engine`
+(0 moderní MSFA, 1 Mark I, 2 OPL), `pitch_bend_range` (2).
+
+## 4 · OPL3 (ymfm)
+
+**Co to je:** General MIDI na emulovaném čipu Yamaha YMF262 (OPL3) – zvuk karet
+AdLib a Sound Blaster z DOSových her a Doomu. 18 dvouoperátorových hlasů.
+
+**Potřebuje:** nic – banka nástrojů DMXOPL3 (licence MIT) je vestavěná. Vlastní
+banka DMX GENMIDI (`.op2`, 11 908 B) jako `opl3/GENMIDI.op2`.
+
+**MIDI:** 16 kanálů, kanál 10 bicí (noty 35–81).
+
+| Zpráva | Funkce |
+|---|---|
+| program change | nástroj GM |
+| pitch bend | ± `pitch_bend_range` (RPN 0 mění rozsah po kanálech) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 10 | panorama (OPL3 umí jen vlevo / obě / vpravo) |
+| CC 64 | sustain |
+| CC 100 / 101 / 6 | RPN (rozsah pitch bendu) |
+| CC 121 | reset ovladačů |
+| SysEx GM / GS reset | vynuluje všechny kanály |
+
+**Tlačítko 2:** zobrazí nástroj na kanálu 1. **Displej:** 16 sloupců úrovně kanálů.
+
+**Nastavení:** `[opl3] gain` (1,0), `bank_file`, `pitch_bend_range` (2).
+
+## 5 · MiniSynth (MiniSynth Pi)
+
+**Co to je:** polyfonní virtuálně analogový syntezátor (VCO s LFO, filtr s obálkou,
+VCA s obálkou, dozvuk) z projektu MiniSynth Pi.
+
+**Potřebuje:** patche `patch0.txt` … `patch47.txt` ve složce `minisynth/` (formát
+MiniSynth Pi). Přibaleno 6 ukázkových (DIGI-PIANO, CHIPTUNE80, POLY-BRASS,
+PIPE-ORGAN, STRNG-MACH, SPACE-PAD), chybějící čísla mají výchozí parametry.
+**Vyžaduje `sample_rate = 48000`.**
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–47 | patch |
+| CC 74 / 71 | cutoff / rezonance filtru |
+| CC 94 | rozladění oscilátorů |
+| CC 91 | hlasitost dozvuku |
+| CC 7 | hlasitost patche |
+| CC 64 | sustain |
+
+Změny přes CC platí pro aktivní patch do jeho dalšího výběru (neukládají se).
+Pitch bend a mod wheel MiniSynth nemá.
+
+**Tlačítko 2:** další patch. **Displej:** číslo a název patche, počet hlasů, úroveň.
+
+**Nastavení:** `[minisynth] gain` (0,5), `channel` (0 = všechny), `polyphony` (8 –
+každý hlas je na CPU znatelný).
+
+## 6 · Open303 (TB-303)
+
+**Co to je:** emulace basového syntezátoru Roland TB-303 (acid). Jednohlasý:
+**překrývající se noty (legato) dělají slide**, **velocity 100 a víc hraje accent**.
+
+**Potřebuje:** nic. 6 vestavěných presetů: Classic, Acid Squelch, Square Bass,
+Soft Saw, Resonant Pluck, Band Pass.
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–5 | preset |
+| CC 74 | cutoff filtru (314–2394 Hz) |
+| CC 71 | rezonance |
+| CC 1 nebo 12 | envelope mod (jak moc obálka otvírá filtr) |
+| CC 75 | decay obálky filtru (200–2000 ms) |
+| CC 16 | síla accentu |
+| CC 70 | tvar vlny: pila (0) → čtverec (127) |
+| CC 5 | délka slidu (10–500 ms) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 64 | sustain (drží noty, i slide mezi nimi) |
+| pitch bend | ± `pitch_bend_range` |
+
+**Tlačítko 2:** další preset. **Displej:** preset, cutoff, rezonance, úroveň.
+
+**Nastavení:** `[open303] gain` (1,0), `channel` (0), `pitch_bend_range` (2).
+
+## 7 · Plaits (Mutable Instruments)
+
+**Co to je:** makrooscilátor z modulu Plaits pro Eurorack – 24 syntézních modelů
+v jednom, tady polyfonně (každý hlas je celý Plaits). Klávesa = vstup TRIG,
+velocity = vstup LEVEL (u bicích síla úderu).
+**Vyžaduje `sample_rate = 48000`.**
+
+Modely (program change 0–23, v `mt32-pi.cfg` a na displeji 1–24):
+
+| | | | |
+|---|---|---|---|
+| 1 VA + filtr | 2 phase distortion | 3–5 six-op FM (3 banky) | 6 wave terrain |
+| 7 string machine | 8 chiptune | 9 virtuální analog | 10 waveshaping |
+| 11 dvouoperátorové FM | 12 granulární | 13 aditivní | 14 wavetable |
+| 15 akordy | 16 řeč | 17 swarm | 18 filtrovaný šum |
+| 19 částice | 20 struna | 21 modální rezonátor | 22–24 kick, snare, hi-hat |
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–23 | model |
+| CC 70 | HARMONICS (význam podle modelu) |
+| CC 74 | TIMBRE (jas, index modulace…) |
+| CC 71 nebo 1 | MORPH (tvar, varianta…) |
+| CC 72 | DECAY – délka doznění |
+| CC 73 | barva low-pass gate (VCA → VCF) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 64 | sustain |
+| pitch bend | ± `pitch_bend_range` |
+
+Modely 19–23 (částice, struna, modální, kick, snare) jsou výpočetně náročné a
+mají nejvýš 2 hlasy.
+
+**Tlačítko 2:** další model. **Displej:** číslo a název modelu, počet hlasů, úroveň.
+
+**Nastavení:** `[plaits] gain` (1,0), `channel` (0), `polyphony` (4), `model` (9 =
+virtuální analog), `pitch_bend_range` (2).
+
+## 8 · AMY
+
+**Co to je:** syntezátorová knihovna AMY – multitimbrálně **Juno-6 na kanálu 1**,
+**DX7 na kanálu 2** a **GM bicí na kanálu 10**, každý s vlastní sadou 128 patchů.
+
+**Potřebuje:** nic (patche i vzorky bicích jsou vestavěné).
+
+| Zpráva | Funkce |
+|---|---|
+| program change (kanál 1) | patch Juno-6 0–127 |
+| program change (kanál 2) | patch DX7 0–127 |
+| CC 70 / 71 (kanál 1) | cutoff / rezonance filtru Juno-6 |
+| CC 64 | sustain |
+| pitch bend | podle patche |
+| SysEx | wire protokol AMY (pokročilé nastavení syntezátorů) |
+
+Nota poslaná přesně se změnou programu se může ztratit (AMY ještě načítá patch) –
+viz `TODO_AMY.md`.
+
+**Tlačítko 2:** zobrazí patche kanálů 1 a 2. **Displej:** 16 sloupců úrovně kanálů.
+
+**Nastavení:** `[amy] gain` (1,0), `juno_voices` (6), `dx7_voices` (6).
+
+---
+
+## Kde najít víc
+
+- `ACRSynth_changes.md` – stručný přehled klíčů cfg, SysExu, tlačítek a CC
+- `ACRSynth_internals.md` – jak jsou enginy zapojené do mt32-pi
+- `TESTS_<ENGINE>.md`, `TODO_<ENGINE>.md` – testy, známé chyby a plány
+- `docs/NAVRH_MT32PI_SETBFREE.md` – návrh, stav a průzkum kandidátů
+- `sdcard/mt32-pi.cfg` – všechny volby s komentáři
+- Build: `EXE_PERMIT.md` (Docker), ukázky: `tests/demo/build_demo.sh`
