@@ -219,6 +219,16 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
 - **Neověřeno na desce.** Enginy se zatím pořád inicializují všechny při startu
   (výběr z menu s inicializací jen vybraného enginu je v `TODO_ACRSynth.md`).
 
+## Stav – engine OPL3 (ymfm, 2026-12-06)
+
+- Kandidát č. 2 zrealizován jako 5. engine: `COPL3Synth` + jádro `COPLMidi`
+  (`src/synth/opl3/`), ymfm jako submodul `external/ymfm` (`81aec25`),
+  `default_synth = opl3`, sekce `[opl3]`.
+- General MIDI s bankou DMX GENMIDI (`.op2`); vestavěná DMXOPL3 (MIT), vlastní
+  banka ze `SD:opl3/GENMIDI.op2`. 18 hlasů, bicí na kanálu 10.
+- Build v Dockeru: 0 varování, kernel 633 263 B gzip. Test na PC OK
+  (`TESTS_OPL3.md`), úkoly v `TODO_OPL3.md`. **Neověřeno na desce.**
+
 ## Kandidáti na další enginy (průzkum 2026-12-06)
 
 Enginy **neběží souběžně**. Engine se vybírá tlačítkem z menu a teprve pak se
@@ -229,7 +239,7 @@ Podmínky: přenositelné C/C++ bez OS (Circle), licence slučitelná s GPLv3.
 | Pořadí | Engine | Co to je | Licence | Poznámky |
 |---|---|---|---|---|
 | 1 ✓ | **MiniDexed / Synth_Dexed** | FM à la Yamaha DX7, až 8 hlasových generátorů (TG) | GPLv3 | **Hotovo 2026-12-06** (1 TG), viz Stav výše. https://github.com/probonopd/MiniDexed |
-| 2 | **OPL2/OPL3** (ymfm nebo Nuked-OPL3) | Yamaha OPL, zvuk AdLib/SoundBlaster | ymfm BSD-3, Nuked-OPL3 LGPL-2.1 | Pro DOSové uživatele mt32-pi přirozený doplněk (dnes jen SoundFont imitace). ymfm už je v ACRComp. Nutná vrstva MIDI→OPL + banka nástrojů (GENMIDI/OP2, WOPL). |
+| 2 ✓ | **OPL2/OPL3** (ymfm nebo Nuked-OPL3) | Yamaha OPL, zvuk AdLib/SoundBlaster | ymfm BSD-3, Nuked-OPL3 LGPL-2.1 | Pro DOSové uživatele mt32-pi přirozený doplněk (dnes jen SoundFont imitace). ymfm už je v ACRComp. Nutná vrstva MIDI→OPL + banka nástrojů (GENMIDI/OP2, WOPL). |
 | 3 | **MiniSynth Pi** (rsta2) | polyfonní virtuálně analogový syntezátor | GPLv3 | Psaný přímo pro Circle, malý. https://github.com/rsta2/minisynth |
 | 3 | **Open303** | emulace basového syntezátoru TB-303 | MIT (ověřit) | Jádro v C++ nezávislé na platformě, existuje port pro ESP32. Jen jednohlasý. https://sourceforge.net/projects/open303 |
 | ? | **Mini-JV880** (giulioz) | emulace ROMpleru Roland JV-880 | ověřit | Pod Circle na Pi 3B běží, ale na hraně výkonu (32 kHz, hlášené výpadky zvuku). Vyžaduje originální ROM Roland – nelze distribuovat, uživatel si ji nahraje sám. |

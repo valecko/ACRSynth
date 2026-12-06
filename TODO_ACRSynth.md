@@ -11,11 +11,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - **Další enginy** (navrženo 2026-12-06): pořadí a popis kandidátů je v
   `docs/NAVRH_MT32PI_SETBFREE.md`, sekce „Kandidáti na další enginy“
   (MiniDexed → OPL3 přes ymfm → MiniSynth Pi / Open303 → Plaits, AMY).
-  DX7 (MiniDexed/Synth_Dexed) hotový 2026-12-06 (`TODO_DEXED.md`). Další na řadě
-  je OPL3 přes ymfm: potřebuje vrstvu MIDI → OPL (přidělování hlasů, 2op/4op)
-  a banku nástrojů s jasnou licencí (WOPL/OP2), ymfm lze převzít z ACRComp.
+  DX7 (MiniDexed/Synth_Dexed) hotový 2026-12-06 (`TODO_DEXED.md`), OPL3 přes
+  ymfm hotový 2026-12-06 (`TODO_OPL3.md`). Další na řadě MiniSynth Pi / Open303.
 - **Inicializace jen vybraného enginu** (navrženo 2026-12-06): dnes se při startu
-  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7). S dalšími enginy
+  inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3). S dalšími enginy
   to zdržuje start a drží paměť; patří k výběru z menu výše.
 
 ## bugs
@@ -45,8 +44,7 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
     Oproti upstreamu (v1.511) je SoundFont novější.
   - Běh #4 (`4e986e1`, 2026-12-06): **celý workflow prošel** včetně `package`.
     Zbývá jen varování GitHubu o Node.js 20 u akcí (zatím neškodí).
-  - Engine DX7 (Synth_Dexed, submodul z codeberg.org) zatím na GitHubu neověřen –
-    ověří příští běh po commitu.
+  - Běh #5 (`b90644d`, DX7 se submodulem z codeberg.org) prošel celý.
 
 ## recommended
 
@@ -68,3 +66,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-06: GitHub Actions běh #4 prošel celý (oprava SoundFontu v `package`).
 - 2026-12-06: přidán engine DX7 (Synth_Dexed), kernel 616 481 B, zkopírován do
   `out/sdcard/` (+ složka `dexed/`). Na desce neověřeno.
+- 2026-12-06: GitHub Actions běh #5 (DX7, submodul z codeberg.org) prošel celý.
+- 2026-12-06: přidán engine OPL3 (ymfm + banka DMXOPL3), kernel 633 263 B,
+  zkopírován do `out/sdcard/` (+ složka `opl3/`). Na desce neověřeno.

@@ -7,24 +7,26 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed` | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3` | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
+| `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
 
 ## SysEx
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7 | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3 | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
+| GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 
 ## Tlačítka
 
 | Tlačítko | Změna | Od |
 |---|---|---|
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 | 2026-12-05 / 2026-12-06 |
-| 2 | Hammond: zobrazí stav; DX7: další banka | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 | 2026-12-05 / 2026-12-06 |
+| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1 | 2026-12-05 / 2026-12-06 |
 
 ## MIDI CC v enginu DX7
 
@@ -32,3 +34,9 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 11 expression, 64 sustain, 65 portamento, 66 sostenuto, 71 resonance filtru,
 74 cutoff filtru, 120/121/123. Program change 0–31 = hlas v bance, 32–127 =
 další tři banky. Pitch bend, channel aftertouch.
+
+## MIDI v enginu OPL3
+
+General MIDI na 16 kanálech, kanál 10 bicí (noty 35–81). CC 6 + RPN 0 (rozsah
+pitch bendu), 7 volume, 10 pan (OPL3 umí jen vlevo / oba / vpravo), 11
+expression, 64 sustain, 100/101 RPN, 120/121/123. Program change, pitch bend.

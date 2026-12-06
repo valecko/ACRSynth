@@ -22,3 +22,7 @@
 	path = external/Synth_Dexed
 	url = https://codeberg.org/dcoredump/Synth_Dexed.git
 	ignore = dirty
+[submodule "external/ymfm"]
+	path = external/ymfm
+	url = https://github.com/aaronsgiles/ymfm.git
+	ignore = dirty

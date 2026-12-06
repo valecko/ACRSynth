@@ -101,4 +101,6 @@ SETBFREELIB=$(SETBFREEBUILDDIR)/libsetbfree.a
 
 DEXEDHOME=$(realpath external/Synth_Dexed)
 
+YMFMHOME=$(realpath external/ymfm)
+
 INIHHOME=$(realpath external/inih)

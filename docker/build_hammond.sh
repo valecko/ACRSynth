@@ -6,6 +6,7 @@
 set -e
 SETBFREE_SHA=39a2106444ed253912ccae10ee0e2ec1476f5863
 DEXED_SHA=e3f524c8bd92cdd37d0aea2728ea991254dda8ab
+YMFM_SHA=81aec25ccbb98f4873a255f7551ac4dadac59b4a
 
 cd /work
 if [ ! -d hammond ]; then
@@ -27,6 +28,11 @@ fi
 if [ ! -d external/Synth_Dexed/src ]; then
     git clone -q https://codeberg.org/dcoredump/Synth_Dexed.git external/Synth_Dexed
     git -C external/Synth_Dexed checkout -q $DEXED_SHA
+fi
+
+if [ ! -d external/ymfm/src ]; then
+    git clone -q https://github.com/aaronsgiles/ymfm.git external/ymfm
+    git -C external/ymfm checkout -q $YMFM_SHA
 fi
 
 make -j"$(nproc)" BOARD=pi3-64 > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }

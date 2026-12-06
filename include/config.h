@@ -39,7 +39,8 @@ public:
 		ENUM(MT32, mt32)                  \
 		ENUM(SoundFont, soundfont)        \
 		ENUM(Hammond, hammond)            \
-		ENUM(Dexed, dexed)
+		ENUM(Dexed, dexed)                \
+		ENUM(OPL3, opl3)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

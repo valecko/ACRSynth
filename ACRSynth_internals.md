@@ -15,6 +15,17 @@
     nových not do fáze 3 – viz `TESTS_DEXED.md`).
   - Banky `.syx` (4104 B) ze `SD:dexed`, max. 128 + 1 banka přijatá SysExem,
     drží se v RAM (~520 KB).
+- **OPL3** (2026-12-06): `COPL3Synth` (`src/synth/opl3synth.cpp`) obaluje
+  přenositelné jádro `COPLMidi` (`src/synth/opl3/oplmidi.cpp`, bez závislostí na
+  Circle – stejný kód běží v `tests/opl3`). ymfm jako submodul `external/ymfm`
+  (`81aec25`), v `Kernel.mk` se překládá jen `ymfm_opl/adpcm/pcm.cpp` s `-w`.
+  - Čip YMF262 v režimu OPL3, 18 dvouoperátorových hlasů, přidělování: volný →
+    nejstarší uvolněný → krádež nejstaršího. Dvojhlasé nástroje DMX zaberou 2 hlasy.
+  - Banka DMX GENMIDI (`.op2`); DMXOPL3 (MIT) vložená jako
+    `include/synth/opl3/genmidi_dmxopl3.h`.
+  - Hlasitost: GM křivka 40·log10(velocity·volume·expression) v krocích 0,75 dB
+    přičtená k úrovni nosiče (u aditivního spojení i modulátoru).
+  - ymfm běží na 49 716 Hz (14,318 MHz / 288), na výstup lineární interpolace.
 
 ## Úpravy upstream kódu
 
@@ -22,6 +33,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

@@ -108,6 +108,12 @@ CFG(engine,			int,				DexedEngine,				1						)
 CFG(pitch_bend_range,		int,				DexedPitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(opl3)
+CFG(gain,			float,				OPL3Gain,				1.0f						)
+CFG(bank_file,		CString,			OPL3BankFile,				"opl3/GENMIDI.op2"				)
+CFG(pitch_bend_range,		int,				OPL3PitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

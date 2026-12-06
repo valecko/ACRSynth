@@ -32,6 +32,8 @@ OBJS		:=	src/config.o \
 			src/synth/dexedsynth.o \
 			src/synth/hammondsynth.o \
 			src/synth/mt32synth.o \
+			src/synth/opl3/oplmidi.o \
+			src/synth/opl3synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -40,7 +42,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/lcd/*.d src/lcd/*.o \
 			src/lcd/drivers/*.d src/lcd/drivers/*.o \
 			src/net/*.d src/net/*.o \
-			src/synth/*.d src/synth/*.o
+			src/synth/*.d src/synth/*.o \
+			src/synth/opl3/*.d src/synth/opl3/*.o
 
 #
 # inih
@@ -63,6 +66,16 @@ OBJS		+=	$(DEXED_OBJS)
 INCLUDE		+=	-isystem $(DEXEDHOME)/src \
 			-isystem include/dexedcompat
 EXTRACLEAN	+=	$(DEXEDHOME)/src/*.d $(DEXEDHOME)/src/*.o
+
+#
+# ymfm (Yamaha FM chip emulation, OPL3 engine). Only the OPL family is needed;
+# ymfm_opl.cpp also contains the Y8950/YMF278B, which pull in the ADPCM/PCM units.
+#
+YMFM_SRCS	:=	ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp
+YMFM_OBJS	:=	$(addprefix $(YMFMHOME)/src/,$(YMFM_SRCS:.cpp=.o))
+OBJS		+=	$(YMFM_OBJS)
+INCLUDE		+=	-isystem $(YMFMHOME)/src
+EXTRACLEAN	+=	$(YMFMHOME)/src/*.d $(YMFMHOME)/src/*.o
 
 include $(CIRCLEHOME)/Rules.mk
 
@@ -109,6 +122,7 @@ EXTRALIBS	+=	$(SETBFREELIB)
 
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w
+$(YMFM_OBJS): CFLAGS += -w
 
 #
 # Generate version string from git tag

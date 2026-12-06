@@ -29,6 +29,7 @@ enum class TSynth
 	SoundFont,
 	Hammond,
 	Dexed,
+	OPL3,
 };
 
 #endif
