@@ -194,7 +194,9 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
   jako v CI mt32-pi). Prostředí pro build je ve svazku `mt32pi-work`.
   - `docker/build_baseline.sh` přeloží původní mt32-pi (`out/kernel8_baseline.img`)
   - `docker/build_hammond.sh` zkopíruje zdroje z kořene repozitáře do svazku a přeloží
-    (`out/kernel8.img`, log `out/build_hammond.log`)
+    (`out/kernel8.img`, log `out/build_hammond.log`). Spuštění z kořene:
+    `docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-build sh /src/docker/build_hammond.sh`
+    (ověřeno po přesunu do ACRSynth 2026-12-06: 0 varování, kernel 586 217 B gzip)
   - `docker/check_setbfree.sh` kontroluje implicitní deklarace v setBfree na aarch64
 - Hotovo: `libsetbfree.a` (`setbfree.mk`), `CHammondSynth`, `TSynth::Hammond`,
   `default_synth = hammond`, sekce `[hammond]`, tlačítko 1 přepíná enginy
