@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších sedm. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších devět. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -18,6 +18,7 @@ se přepíná tlačítkem nebo SysExem.
 | 7 | **Plaits** (`plaits`) | makrooscilátor Mutable Instruments, 24 modelů | 4 | nic |
 | 8 | **AMY** (`amy`) | Juno-6 + DX7 + GM bicí v jedné knihovně | 6 + 6 | nic |
 | 9 | **JV-880** (`jv880`) | emulace Roland JV-880 (Mini-JV880) – **jen lokální build** | 28 | ROM Roland na SD |
+| 10 | **Physical** (`physical`) | fyzikální modely: smyčec, dech, úder, struny (Mutable Instruments Elements + Rings) | 4 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -82,7 +83,7 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY (→ JV-880) (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -93,7 +94,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–09 podle tabulky nahoře) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0A podle tabulky nahoře, Physical = `0A`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -382,6 +383,61 @@ displej JV-880 (zkrácený na šířku OLED).
 
 > **Výkon:** emulace je náročná (na PC 0,23 s CPU na 1 s zvuku). Na Pi 3 zatím
 > neověřeno – může nestíhat (Mini-JV880 sám rozkládá emulaci na dvě jádra).
+
+## 10 · Physical (Elements + Rings)
+
+**Co to je:** fyzikální modelování – zvuk vzniká tak, že **budič** (smyčec, dech,
+úder, drnknutí) rozkmitá **rezonátor** (struna, deska, trubice, zvon). Odpovídá
+oscilátorům Brass / Reed / Bowed / Plucked String syntezátorů Korg MOSS (Z1,
+Prophecy) a enginu STR-1 Korg Kronos. Jádro tvoří dva moduly Mutable
+Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–12).
+
+**Potřebuje:** nic. `sample_rate = 48000` (výchozí).
+
+**Modely** (program change 0–11 nebo tlačítko 2):
+
+| # | Model | Modul | Jak hraje |
+|---|---|---|---|
+| 1 | Bowed Str – smyčcová struna | Elements | zní, dokud držíš klávesu |
+| 2 | Flute – flétna (dech) | Elements | zní, dokud držíš klávesu |
+| 3 | Reed Brass – plátek / žestě (dech + trubice) | Elements | zní, dokud držíš klávesu |
+| 4 | Mallet – palička (marimba, vibrafon) | Elements | úder, doznívá |
+| 5 | Plucked Str – drnkaná struna | Elements | drnknutí, doznívá |
+| 6 | Bell – zvon | Elements | úder, dlouhé doznívání |
+| 7 | Modal Res – modální rezonátor | Rings | každá nota drnkne další strunu, struny doznívají |
+| 8 | Sympath Str – struna se sympatickými strunami | Rings | dtto |
+| 9 | Inharm Str – neharmonická struna | Rings | dtto |
+| 10 | FM Voice – FM hlas | Rings | dtto |
+| 11 | Sympath Chrd – sympatické struny laděné do akordu | Rings | dtto (akord volí CC 71) |
+| 12 | String Verb – struna s dozvukem | Rings | dtto |
+
+**MIDI:** kanál `[physical] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–11 | model (přepnutí vrátí parametry na hodnoty modelu) |
+| velocity | síla úderu / smyčce (Elements) |
+| CC 71 | geometrie rezonátoru (Elements: materiál od struny po zvon; Rings: struktura / akord) |
+| CC 74 | jas |
+| CC 72 | tlumení (délka doznívání) |
+| CC 70 | poloha budiče na rezonátoru |
+| CC 73 | barva budiče (Elements) |
+| CC 91 | prostor: stereo šířka a dozvuk (Elements) |
+| CC 1 | vibrato (mod wheel) |
+| CC 2 | tlak smyčce / dechu (breath controller, Elements) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 64 | sustain (Elements) |
+| pitch bend | ± `pitch_bend_range` půltónů |
+
+**Tlačítko 2:** další model. **Displej:** číslo a název modelu, modul (Elements /
+Rings), počet znějících hlasů a úroveň.
+
+**Nastavení:** `[physical] gain` (1,0), `channel`, `polyphony` (hlasy Elements,
+4), `rings_polyphony` (struny Rings, 1–4), `model` (1–12), `pitch_bend_range` (2).
+
+> **Výkon:** na PC se 4 hlasy nejvýš 0,05 s CPU na 1 s zvuku (Reed Brass),
+> ostatní modely 0,01–0,04 s. Na Pi 3 zatím neověřeno – engine každých 10 s hry
+> zapisuje do logu zátěž („Render load …“); kdyby nestíhal, sniž `polyphony`.
 
 ---
 

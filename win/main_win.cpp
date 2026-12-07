@@ -622,7 +622,8 @@ namespace
 			// Banks (button 2): play a short chord on each one, including the wrap back to the first
 			const unsigned nBanks = Name == "DX7" ? CountFiles(Root + "\\dexed\\*.syx", 4104)
 			                      : Name == "OPL3" ? CountFiles(Root + "\\opl3\\*.op2", 11908) + 1
-			                                       : 0;
+			                      : Name == "Physical" ? 12 // models
+			                                           : 0;
 			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
 			{
 				Hat::Button(1, false);

@@ -73,6 +73,24 @@
   - Výchozí syntezátory AMY: Juno-6 (kanál 1), DX7 (2), bicí (10); MIDI bajty se
     předávají `amy_event_midi_message_received`.
   - AMY má pevně 44,1 kHz → lineární převzorkování na 48 kHz v `CAmyCore`.
+- **Physical** (2026-12-07): `CPhysicalSynth` (`src/synth/physicalsynth.cpp`) obaluje
+  jádro `CPhysicalCore` (`src/synth/physical/physicalcore.cpp`). Zdroje Elements a
+  Rings z téhož `external/eurorack` (`f4cfa76`, MIT) beze změny, stejné přepínače
+  jako Plaits (`-DTEST`, `plaits_prefix.h`, `-iquote`), sdílené objekty stmlib.
+  - Elements (modely 1–6): místo `elements::Part` (jeden hlas) N × `elements::Voice`
+    se sdíleným `elements::Reverb`; mix, stereo a dozvuk podle `Part::Process`.
+    Elements běží na 32 kHz → kubická Hermitova interpolace na 48 kHz.
+    Presety = nastavení budičů (smyčec, dech + trubice, úder) a rezonátoru.
+  - Rings (modely 7–12): jeden `rings::Part` s vlastní polyfonií 1–4; note-on =
+    „strum“ s notou (jeden za blok 24 vzorků, další noty akordu čekají ve frontě),
+    interní budič, note-off se ignoruje. **Vlastní překladová jednotka**
+    `ringspart.cpp` (`CRingsPart`): `elements/resources.h` a `rings/resources.h`
+    definují stejná makra `LUT_*` s jinými hodnotami (s `-Werror` chyba).
+  - **Flush-to-zero:** doznívající modální filtry vyrábějí denormální čísla (x86 až
+    20× pomalejší; Circle nechává `FPCR.FZ` vypnuté) → `CPhysicalCore::Render`
+    zapne FZ (AArch64 `FPCR` bit 24, x86 `MXCSR` FTZ|DAZ) na vlákně / jádru renderu.
+  - Zátěž: `CPhysicalSynth::Render` měří čas `CTimer::GetClockTicks()` a každých
+    10 s hry ji zapíše do logu (z `UpdateLCD`, ne z audio jádra).
   - AMY má globální stav: smí existovat jen jedna instance.
 
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
@@ -126,6 +144,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

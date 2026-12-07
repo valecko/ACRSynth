@@ -1,7 +1,7 @@
 # TESTS – ACRSynth (společné)
 
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
-`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`.
+`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`.
 
 <!-- INDEX:START -->
 <!-- INDEX:END -->

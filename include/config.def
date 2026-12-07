@@ -140,6 +140,15 @@ CFG(juno_voices,		int,				AmyJunoVoices,				6						)
 CFG(dx7_voices,		int,				AmyDX7Voices,				6						)
 END_SECTION
 
+BEGIN_SECTION(physical)
+CFG(gain,			float,				PhysicalGain,				1.0f						)
+CFG(channel,			int,				PhysicalChannel,			0						)
+CFG(polyphony,		int,				PhysicalPolyphony,			4						)
+CFG(rings_polyphony,		int,				PhysicalRingsPolyphony,			4						)
+CFG(model,			int,				PhysicalModel,				1						)
+CFG(pitch_bend_range,		int,				PhysicalPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

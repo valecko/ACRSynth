@@ -13,7 +13,8 @@ CXX		:= x86_64-w64-mingw32-g++
 CC		:= x86_64-w64-mingw32-gcc
 JV880		?= 1
 
-COMMON		:= -O2 -w -I $(SRC)/win/shim -I $(SRC)/include -I $(EXT)/inih \
+# -MMD -MP: header dependencies (.d next to each object), included at the end
+COMMON		:= -O2 -w -MMD -MP -I $(SRC)/win/shim -I $(SRC)/include -I $(EXT)/inih \
 		   -I $(MUNT)/include -I $(EXT)/munt/mt32emu/src
 CXXFLAGS	:= $(COMMON) -std=gnu++14
 CFLAGS		:= $(COMMON) -std=gnu11
@@ -30,7 +31,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/minisynthsynth.cpp src/synth/minisynth/minisynthcore.cpp \
 		   src/synth/open303synth.cpp src/synth/open303/open303core.cpp \
 		   src/synth/plaitssynth.cpp src/synth/plaits/plaitscore.cpp \
-		   src/synth/amysynth.cpp src/synth/amy/amycore.cpp
+		   src/synth/amysynth.cpp src/synth/amy/amycore.cpp \
+		   src/synth/physicalsynth.cpp src/synth/physical/physicalcore.cpp src/synth/physical/ringspart.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -45,6 +47,8 @@ MS_SRCS		:= amplifier envelopegenerator filter mixer oscillator parameter patch 
 O3_SRCS		:= $(notdir $(wildcard $(EXT)/open303/Source/DSPCode/rosic_*.cpp)) GlobalFunctions.cpp
 PL_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/plaits/dsp/*.cc $(EXT)/eurorack/plaits/dsp/*/*.cc)) \
 		   eurorack/plaits/resources.cc stmlib/dsp/units.cc stmlib/utils/random.cc
+PH_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/elements/dsp/*.cc $(EXT)/eurorack/rings/dsp/*.cc)) \
+		   eurorack/elements/resources.cc eurorack/rings/resources.cc
 AMY_SRCS	:= algorithms amy envelope examples parse filters oscillators pcm interp_partials custom delay \
 		   log2_exp2 patches transfer sequencer instrument amy_midi api midi_mappings cv_trigger note_output
 JV_SRCS		:= mcu mcu_opcodes pcm lcd
@@ -55,6 +59,7 @@ LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 		   $(addprefix $(OBJ)/minisynth/,$(addsuffix .o,$(MS_SRCS))) \
 		   $(addprefix $(OBJ)/open303/,$(O3_SRCS:.cpp=.o)) $(OBJ)/open303/fft4g.o \
 		   $(addprefix $(OBJ)/plaits/,$(PL_SRCS:.cc=.o)) \
+		   $(addprefix $(OBJ)/plaits/,$(PH_SRCS:.cc=.o)) \
 		   $(addprefix $(OBJ)/amy/,$(addsuffix .o,$(AMY_SRCS)))
 ifeq ($(JV880),1)
 LIB_OBJS	+= $(addprefix $(OBJ)/jv880/,$(addsuffix .o,$(JV_SRCS)))
@@ -87,7 +92,7 @@ $(OBJ)/core/src/synth/dexedsynth.o: XFLAGS := $(DX_FLAGS)
 $(OBJ)/core/src/synth/opl3/oplmidi.o $(OBJ)/core/src/synth/opl3synth.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/minisynth/minisynthcore.o: XFLAGS := $(MS_FLAGS)
 $(OBJ)/core/src/synth/open303/open303core.o: XFLAGS := $(O3_FLAGS)
-$(OBJ)/core/src/synth/plaits/plaitscore.o: XFLAGS := $(PL_FLAGS)
+$(OBJ)/core/src/synth/plaits/plaitscore.o $(OBJ)/core/src/synth/physical/physicalcore.o $(OBJ)/core/src/synth/physical/ringspart.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
@@ -149,3 +154,6 @@ $(OBJ)/jv880/%.o: $(EXT)/mini-jv880/src/emulator/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "  CPP   mini-jv880/$*"
 	@$(CXX) $(CXXFLAGS) $(JV_FLAGS) -c -o $@ $<
+
+# Header dependencies written by -MMD (missing on the first build)
+-include $(CORE_OBJS:.o=.d) $(LIB_OBJS:.o=.d)

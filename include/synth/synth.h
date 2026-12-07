@@ -35,6 +35,7 @@ enum class TSynth
 	Plaits,
 	Amy,
 	JV880, // only built with JV880=1 (ACRSYNTH_JV880)
+	Physical,
 };
 
 #endif

@@ -43,6 +43,9 @@ OBJS		:=	src/config.o \
 			src/synth/opl3synth.o \
 			src/synth/plaits/plaitscore.o \
 			src/synth/plaitssynth.o \
+			src/synth/physical/physicalcore.o \
+			src/synth/physical/ringspart.o \
+			src/synth/physicalsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -56,6 +59,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/minisynth/*.d src/synth/minisynth/*.o \
 			src/synth/open303/*.d src/synth/open303/*.o \
 			src/synth/plaits/*.d src/synth/plaits/*.o \
+			src/synth/physical/*.d src/synth/physical/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -125,6 +129,13 @@ PLAITS_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/plaits/dsp/*.cc $(
 			$(STMLIBHOME)/dsp/units.o $(STMLIBHOME)/utils/random.o
 OBJS		+=	$(PLAITS_OBJS)
 EXTRACLEAN	+=	$(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d)
+
+# Elements and Rings (Mutable Instruments) for the Physical engine: same eurorack
+# repository and stmlib objects as Plaits, same flags
+PHYSICAL_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/elements/dsp/*.cc $(EURORACKHOME)/rings/dsp/*.cc)) \
+			$(EURORACKHOME)/elements/resources.o $(EURORACKHOME)/rings/resources.o
+OBJS		+=	$(PHYSICAL_OBJS)
+EXTRACLEAN	+=	$(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d)
 
 # Plaits / stmlib use the .cc extension, for which Circle's Rules.mk has no rule
 # (make would fall back to its built-in rule and the host compiler); same as %.cpp
@@ -228,6 +239,12 @@ $(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/p
 # stmlib STATIC_ASSERT expands to unused local typedefs in Plaits headers
 src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
 src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+$(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d): CFLAGS += -w $(PLAITS_FLAGS)
+$(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+PHYSICAL_CORE	:=	src/synth/physical/physicalcore.o src/synth/physical/physicalcore.d \
+			src/synth/physical/ringspart.o src/synth/physical/ringspart.d
+$(PHYSICAL_CORE): CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
+$(PHYSICAL_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 
