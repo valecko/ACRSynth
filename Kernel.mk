@@ -147,6 +147,12 @@ AMY_OBJS	:=	$(addprefix $(AMYHOME)/src/,$(addsuffix .o,$(AMY_SRCS)))
 OBJS		+=	$(AMY_OBJS)
 EXTRACLEAN	+=	$(AMY_OBJS) $(AMY_OBJS:.o=.d)
 
+# Roland JV-880 objects (optional, see the JV880 block below Rules.mk for the licence note)
+ifeq ($(strip $(JV880)),1)
+JV880_EMU_OBJS	:=	$(addprefix $(MINIJV880HOME)/src/emulator/,mcu.o mcu_opcodes.o pcm.o lcd.o)
+OBJS		+=	$(JV880_EMU_OBJS) src/synth/jv880/jv880core.o src/synth/jv880synth.o
+endif
+
 include $(CIRCLEHOME)/Rules.mk
 
 CFLAGS		+=	-Werror -Wextra -Wno-unused-parameter
@@ -189,6 +195,21 @@ INCLUDE		+=	-isystem $(SETBFREEHOME)/src \
 			-isystem $(SETBFREEHOME)/b_reverb \
 			-isystem $(SETBFREEHOME)/b_whirl
 EXTRALIBS	+=	$(SETBFREELIB)
+
+#
+# Roland JV-880 (Mini-JV880 emulator, Nuked-SC55 licence: no sale / no commercial
+# use, NOT GPL-compatible). Only built on request: make JV880=1 (local builds); a
+# kernel built with it must not be distributed. See synth/jv880/jv880core.h.
+#
+ifeq ($(strip $(JV880)),1)
+DEFINE		+=	-D ACRSYNTH_JV880
+EXTRACLEAN	+=	$(JV880_EMU_OBJS) $(JV880_EMU_OBJS:.o=.d) src/synth/jv880/*.d src/synth/jv880/*.o
+JV880_FLAGS	:=	-iquote $(MINIJV880HOME)/src
+$(JV880_EMU_OBJS) $(JV880_EMU_OBJS:.o=.d): CFLAGS += -w $(JV880_FLAGS)
+$(JV880_EMU_OBJS) $(JV880_EMU_OBJS:.o=.d) src/synth/jv880/jv880core.o src/synth/jv880/jv880core.d: CPPFLAGS += -include include/jv880compat/jv880_prefix.h
+# the emulator headers use "pcm_t pcm = {0};" (partial initialiser)
+src/synth/jv880/jv880core.o src/synth/jv880/jv880core.d: CFLAGS += $(JV880_FLAGS) -Wno-missing-field-initializers
+endif
 
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w

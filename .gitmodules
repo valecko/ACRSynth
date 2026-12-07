@@ -46,3 +46,7 @@
 	path = external/amy
 	url = https://github.com/shorepine/amy.git
 	ignore = dirty
+[submodule "external/mini-jv880"]
+	path = external/mini-jv880
+	url = https://github.com/giulioz/mini-jv880.git
+	ignore = dirty

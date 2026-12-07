@@ -44,7 +44,8 @@ public:
 		ENUM(MiniSynth, minisynth)        \
 		ENUM(Open303, open303)            \
 		ENUM(Plaits, plaits)              \
-		ENUM(Amy, amy)
+		ENUM(Amy, amy)                    \
+		ENUM(JV880, jv880)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

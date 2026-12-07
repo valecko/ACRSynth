@@ -8,6 +8,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `mt32-pi/mt32-pi/` | git https://github.com/dwhinham/mt32-pi.git | `075b528` (2025-02-04) | 2026-12-05 | GPLv3+ |
 | `dexed/Synth_Dexed/` | git https://codeberg.org/dcoredump/Synth_Dexed.git | `e3f524c` (2025-09-10) | 2026-12-06 | GPLv3 (MSFA část Apache 2.0) |
 | `ymfm/ymfm/` | git https://github.com/aaronsgiles/ymfm.git | `81aec25` (2026-07-27) | 2026-12-06 | BSD-3-Clause |
+| `minijv880/mini-jv880/` | git https://github.com/giulioz/mini-jv880.git | `126bf6e` (2024-09-13) | 2026-12-07 | emulátor: licence Nuked-SC55 (nekomerční, s GPL neslučitelná); zbytek bez licence |
 | `minisynth/minisynth/` | git https://github.com/rsta2/minisynth.git | `b8bfff3` (2026-09-25) | 2026-12-06 | GPLv3 |
 | `open303/Open303/` | git https://github.com/RobinSchmidt/Open303.git | `313bf0d` (2024-03-29) | 2026-12-06 | MIT |
 | `plaits/eurorack/` | git https://github.com/pichenettes/eurorack.git (Plaits) | `f4cfa76` (2026-10-12) | 2026-12-06 | MIT (kód) |

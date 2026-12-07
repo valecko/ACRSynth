@@ -17,6 +17,7 @@ se přepíná tlačítkem nebo SysExem.
 | 6 | **Open303** (`open303`) | basový syntezátor TB-303 | 1 | nic |
 | 7 | **Plaits** (`plaits`) | makrooscilátor Mutable Instruments, 24 modelů | 4 | nic |
 | 8 | **AMY** (`amy`) | Juno-6 + DX7 + GM bicí v jedné knihovně | 6 + 6 | nic |
+| 9 | **JV-880** (`jv880`) | emulace Roland JV-880 (Mini-JV880) – **jen lokální build** | 28 | ROM Roland na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -55,7 +56,7 @@ Synth_Dexed – na SD kartě ACRSynth nejsou.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -66,7 +67,7 @@ Synth_Dexed – na SD kartě ACRSynth nejsou.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–08 podle tabulky nahoře) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–09 podle tabulky nahoře) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -313,6 +314,38 @@ viz `TODO_AMY.md`.
 **Tlačítko 2:** zobrazí patche kanálů 1 a 2. **Displej:** 16 sloupců úrovně kanálů.
 
 **Nastavení:** `[amy] gain` (1,0), `juno_voices` (6), `dx7_voices` (6).
+
+## 9 · JV-880 (Mini-JV880) – jen lokální build
+
+**Co to je:** emulace ROMpleru Roland JV-880 (1992) včetně jeho vlastního
+firmwaru – emulátor Mini-JV880 (na bázi Nuked-SC55) spouští originální procesor a
+zvukový čip z ROM. Hraje tedy přesně jako JV-880: 64 vnitřních patchů, 2 banky
+presetů, režim Performance (multitimbrální, 8 částí + bicí), efekty.
+
+**Licence:** emulátor je pod licencí Nuked-SC55 (zákaz prodeje a komerčního
+použití), která není slučitelná s GPLv3. Engine se proto překládá jen
+v lokálním buildu (`make JV880=1`, výchozí v `docker/build_hammond.sh`), ne na
+GitHubu, a **kernel s JV-880 se nesmí dál šířit**.
+
+**Potřebuje:** vlastní ROM Roland ve složce `jv880/` na SD kartě:
+`jv880_rom1.bin` (32 KB), `jv880_rom2.bin` (256 KB, **firmware 1.0.0**),
+`jv880_waverom1.bin` a `jv880_waverom2.bin` (2× 2 MB). `jv880_nvram.bin` je
+volitelný: bez něj engine při prvním startu sám provede Utility → Factory preset
+(jako skutečný JV-880) a soubor na SD uloží.
+
+**MIDI:** vše jde nezměněně do emulovaného JV-880 – kanály, program change,
+kontrolery a Roland SysEx podle MIDI implementace JV-880. Po startu je v režimu
+Performance; na kterých kanálech části hrají, určuje nastavení Performance
+(MIDI kanál jednotlivých částí). V testu hraje kanál 1. Změny patchů se ukládají
+jen do emulované paměti (do restartu).
+
+**Tlačítko 2:** tlačítko PATCH/PERFORM předního panelu. **Displej:** zrcadlí
+displej JV-880 (zkrácený na šířku OLED).
+
+**Nastavení:** `[jv880] gain` (1,0).
+
+> **Výkon:** emulace je náročná (na PC 0,23 s CPU na 1 s zvuku). Na Pi 3 zatím
+> neověřeno – může nestíhat (Mini-JV880 sám rozkládá emulaci na dvě jádra).
 
 ---
 

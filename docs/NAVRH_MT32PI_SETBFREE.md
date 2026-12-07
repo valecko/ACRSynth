@@ -271,6 +271,16 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
   Test na PC OK (`TESTS_AMY.md`), úkoly v `TODO_AMY.md`. **Neověřeno na desce.**
 - Tím jsou všichni kandidáti z průzkumu kromě Mini-JV880 (vyžaduje ROM) hotoví.
 
+## Stav – engine JV-880 (Mini-JV880, 2026-12-07)
+
+- Zrealizován jako volitelný 10. engine: `CJV880Synth` + jádro `CJV880Core`,
+  Mini-JV880 jako submodul `external/mini-jv880`, jen při buildu `JV880=1`
+  (licence Nuked-SC55 není slučitelná s GPLv3 – kernel s JV-880 nešířit).
+- ROM uživatele (`archive\roms\jv880\`, na SD `jv880/`), ROM2 v1.0.0, tovární
+  inicializace NVRAM emulovanými tlačítky.
+- Test na PC OK (`TESTS_JV880.md`). **Hlavní riziko: výkon na Pi 3** – emulace
+  stojí na PC 0,23 s CPU na 1 s zvuku; Mini-JV880 rozkládá MCU a PCM na dvě jádra.
+
 ## Kandidáti na další enginy (průzkum 2026-12-06)
 
 Enginy **neběží souběžně**. Engine se vybírá tlačítkem z menu a teprve pak se
@@ -284,7 +294,7 @@ Podmínky: přenositelné C/C++ bez OS (Circle), licence slučitelná s GPLv3.
 | 2 ✓ | **OPL2/OPL3** (ymfm nebo Nuked-OPL3) | Yamaha OPL, zvuk AdLib/SoundBlaster | ymfm BSD-3, Nuked-OPL3 LGPL-2.1 | Pro DOSové uživatele mt32-pi přirozený doplněk (dnes jen SoundFont imitace). ymfm už je v ACRComp. Nutná vrstva MIDI→OPL + banka nástrojů (GENMIDI/OP2, WOPL). |
 | 3 ✓ | **MiniSynth Pi** (rsta2) | polyfonní virtuálně analogový syntezátor | GPLv3 | Psaný přímo pro Circle, malý. https://github.com/rsta2/minisynth |
 | 3 ✓ | **Open303** | emulace basového syntezátoru TB-303 | MIT (ověřeno) | Jádro v C++ nezávislé na platformě, existuje port pro ESP32. Jen jednohlasý. https://sourceforge.net/projects/open303 |
-| ? | **Mini-JV880** (giulioz) | emulace ROMpleru Roland JV-880 | ověřit | Pod Circle na Pi 3B běží, ale na hraně výkonu (32 kHz, hlášené výpadky zvuku). Vyžaduje originální ROM Roland – nelze distribuovat, uživatel si ji nahraje sám. |
+| ✓* | **Mini-JV880** (giulioz) | emulace ROMpleru Roland JV-880 | ověřit | Pod Circle na Pi 3B běží, ale na hraně výkonu (32 kHz, hlášené výpadky zvuku). Vyžaduje originální ROM Roland – nelze distribuovat, uživatel si ji nahraje sám. |
 | 4 ✓ | **Plaits** (Mutable Instruments, 2018; předchůdce **Braids** 2013) | „makrooscilátor“ pro Eurorack: jeden modul, desítky syntézních modelů | MIT | Viz níže. Jednohlasý, polyfonii (N instancí) a mapování MIDI je nutné dopsat. https://github.com/pichenettes/eurorack |
 | 4 ✓ | **AMY** (shorepine) | syntezátorová knihovna v C | MIT | Viz níže. Více syntéz v jedné knihovně, MIDI už umí. https://github.com/shorepine/amy |
 | ✗ | Nuked-SC55 | emulace Roland SC-55 | – | Port pro Pi neexistuje, na Pi 3 výkonově nereálné. |

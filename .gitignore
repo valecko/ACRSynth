@@ -3,6 +3,14 @@ build-*
 sdcard/*
 !sdcard/*.cfg
 !sdcard/*.txt
+# ACRSynth engine folders (configs, patches, READMEs)
+!sdcard/hammond/
+!sdcard/dexed/
+!sdcard/opl3/
+!sdcard/minisynth/
+!sdcard/jv880/
+# Roland ROMs / NVRAM are never committed
+sdcard/jv880/*.bin
 
 # Kernel files
 *.elf

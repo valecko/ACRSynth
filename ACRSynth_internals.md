@@ -75,6 +75,22 @@
   - AMY má pevně 44,1 kHz → lineární převzorkování na 48 kHz v `CAmyCore`.
   - AMY má globální stav: smí existovat jen jedna instance.
 
+- **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
+  jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
+  (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
+  - **Licence:** emulátor je pod licencí Nuked-SC55 (zákaz prodeje a komerčního
+    použití) – s GPLv3 neslučitelná. Engine se proto překládá jen s `make JV880=1`
+    (lokální Docker build ano, GitHub ne) a kernel s ním se nesmí šířit.
+  - ROM uživatele ze `SD:jv880/`; ROM2 musí být verze 1.0.0 (emulátor při startu
+    přepisuje bajt 0x318F7 – vypnutí intra; u 1.0.1 to rozbije kód).
+  - Bez `jv880_nvram.bin` je paměť prázdná (firmware hlásí „Internal RAM read
+    error“, patche prázdné, příjem MIDI vypnutý) → `FactoryPreset()` provede
+    Utility → Factory preset emulovanými tlačítky podle textu na emulovaném LCD a
+    výsledek se uloží na SD.
+  - MCU a PCM běží v jednom vlákně; `CSpinLock` emulátoru nahrazuje prázdná třída
+    (`include/jv880compat/jv880_prefix.h`, přes strážné makro hlavičky Circle).
+  - Výstup 32 kHz → lineární převzorkování na 48 kHz.
+
 ## Velikost kernelu
 
 - 2026-12-06: kód + data + BSS s Plaits (~2,05 MB) a s AMY (2,66 MB) přesáhly
@@ -86,6 +102,10 @@
 
 - `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7).
 - `Makefile`: `KERNEL_MAX_SIZE=0x800000` v konfiguraci Circle (viz výše).
+- `Kernel.mk`: volitelný blok `JV880=1` (`-D ACRSYNTH_JV880`); `docker/build_hammond.sh`
+  ho zapíná (`JV880=${JV880:-1}`).
+- `.github/workflows/ci.yml`: automatické buildy vypnuté (jen ruční spuštění),
+  2026-12-07 na přání uživatele.
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce

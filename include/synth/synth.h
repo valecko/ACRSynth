@@ -34,6 +34,7 @@ enum class TSynth
 	Open303,
 	Plaits,
 	Amy,
+	JV880, // only built with JV880=1 (ACRSYNTH_JV880)
 };
 
 #endif

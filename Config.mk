@@ -112,4 +112,6 @@ STMLIBHOME=$(realpath external/stmlib)
 
 AMYHOME=$(realpath external/amy)
 
+MINIJV880HOME=$(realpath external/mini-jv880)
+
 INIHHOME=$(realpath external/inih)

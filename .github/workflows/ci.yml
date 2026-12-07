@@ -1,6 +1,9 @@
 name: ACRSynth CI
 
-on: [push, pull_request]
+# Automatic builds are switched off for now (2026-12-07, at the user's request):
+# the workflow only runs when started by hand (Actions -> ACRSynth CI -> Run workflow).
+# To switch them back on: on: [push, pull_request, workflow_dispatch]
+on: [workflow_dispatch]
 
 env:
   toolchain-version: 11.3.rel1

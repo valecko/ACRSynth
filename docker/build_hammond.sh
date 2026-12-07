@@ -12,6 +12,7 @@ OPEN303_SHA=313bf0d9ade7c1dcb6b3a74f5ea1780a29d70074
 EURORACK_SHA=f4cfa7697095a28d292bff758beb51deb49b5a86
 STMLIB_SHA=e3bd7c9cc00e4364166f9905c0509b6ffd0535ec
 AMY_SHA=1f6526510a141ace3846eaf8b8773dbb404535c2
+MINIJV880_SHA=126bf6ef9410e8336c441eec7c0b016bf2e87a32
 
 cd /work
 if [ ! -d hammond ]; then
@@ -66,7 +67,14 @@ if [ ! -d external/amy/src ]; then
     git -C external/amy checkout -q $AMY_SHA
 fi
 
-make -j"$(nproc)" BOARD=pi3-64 > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }
+if [ ! -d external/mini-jv880/src ]; then
+    git clone -q https://github.com/giulioz/mini-jv880.git external/mini-jv880
+    git -C external/mini-jv880 checkout -q $MINIJV880_SHA
+fi
+
+# JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,
+# see synth/jv880/jv880core.h). Override with JV880=0 in the environment.
+make -j"$(nproc)" BOARD=pi3-64 JV880=${JV880:-1} > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }
 tail -4 /out/build_hammond.log
 cp kernel8.img /out/kernel8.img
 ls -la /out/kernel8.img

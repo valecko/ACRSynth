@@ -62,6 +62,9 @@
 #include "synth/amysynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
+#ifdef ACRSYNTH_JV880
+#include "synth/jv880synth.h"
+#endif
 #include "synth/minisynthsynth.h"
 #include "synth/mt32romset.h"
 #include "synth/open303synth.h"
@@ -126,6 +129,9 @@ private:
 	bool InitOpen303Synth();
 	bool InitPlaitsSynth();
 	bool InitAmySynth();
+#ifdef ACRSYNTH_JV880
+	bool InitJV880Synth();
+#endif
 
 	// Tasks for specific CPU cores
 	void MainTask();
@@ -233,6 +239,9 @@ private:
 	COpen303Synth* m_pOpen303Synth;
 	CPlaitsSynth* m_pPlaitsSynth;
 	CAmySynth* m_pAmySynth;
+#ifdef ACRSYNTH_JV880
+	CJV880Synth* m_pJV880Synth;
+#endif
 
 	// MIDI receive buffer
 	CRingBuffer<u8, MIDIRxBufferSize> m_MIDIRxBuffer;

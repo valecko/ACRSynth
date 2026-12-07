@@ -140,6 +140,10 @@ CFG(juno_voices,		int,				AmyJunoVoices,				6						)
 CFG(dx7_voices,		int,				AmyDX7Voices,				6						)
 END_SECTION
 
+BEGIN_SECTION(jv880)
+CFG(gain,			float,				JV880Gain,				1.0f						)
+END_SECTION
+
 BEGIN_SECTION(lcd)
 CFG(type,			TLCDType,			LCDType,				TLCDType::None					)
 CFG(width,			int,				LCDWidth,				20						)

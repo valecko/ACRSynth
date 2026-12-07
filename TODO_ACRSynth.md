@@ -15,7 +15,7 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   ymfm hotový 2026-12-06 (`TODO_OPL3.md`), MiniSynth Pi hotový 2026-12-06
   (`TODO_MINISYNTH.md`), Open303 hotový 2026-12-06 (`TODO_OPEN303.md`),
   Plaits hotový 2026-12-06 (`TODO_PLAITS.md`), AMY hotový 2026-12-06
-  (`TODO_AMY.md`). Z průzkumu zbývá jen Mini-JV880 (vyžaduje ROM Roland).
+  (`TODO_AMY.md`), JV-880 hotový 2026-12-07 jen pro lokální build (`TODO_JV880.md`).
 - **Inicializace jen vybraného enginu** (navrženo 2026-12-06): dnes se při startu
   inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth, Open303, Plaits, AMY). S dalšími enginy
   to zdržuje start a drží paměť; patří k výběru z menu výše.
@@ -50,6 +50,11 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   - Běh #5 (`b90644d`, DX7 se submodulem z codeberg.org) prošel celý.
 
 ## recommended
+
+- **GitHub Actions vypnuté** (2026-12-07, na přání uživatele): `ci.yml` se spouští
+  jen ručně (Actions → ACRSynth CI → Run workflow). Zapnout zpět:
+  `on: [push, pull_request, workflow_dispatch]`. Build s JV-880 (`JV880=1`) na
+  GitHubu nedělat (licence).
 
 - **README pro ACRSynth** (navrženo 2026-12-06): návod `README_ACRSynth.md` je
   hotový (2026-12-06); na GitHubu se pořád zobrazuje `README.md` z mt32-pi –
@@ -94,3 +99,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-06: GitHub Actions běh #10 (AMY, Circle s KERNEL_MAX_SIZE 8 MB) prošel celý.
 - 2026-12-06: ukázka zvuků (`tests/demo`, `out/demo/ACRSynth_demo.wav`) a návod
   `README_ACRSynth.md`.
+- 2026-12-07: GitHub Actions přepnuté na ruční spouštění.
+- 2026-12-07: engine JV-880 (Mini-JV880, ROM uživatele) za přepínačem `JV880=1`,
+  lokální kernel 1 194 252 B, bez JV-880 1 172 620 B. Na desce neověřeno.
