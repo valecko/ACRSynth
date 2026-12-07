@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -55,13 +56,16 @@ namespace
 	// ---------------------------------------------------------------------
 	// Audio (waveOut, event driven)
 	// ---------------------------------------------------------------------
-	constexpr unsigned AudioBuffers = 4;
-	constexpr unsigned AudioFrames = 256;
+	// 6 x 512 frames = 64 ms at 48 kHz: the waveOut mapper (shared-mode mixer)
+	// needs well over 20 ms of queued audio, otherwise it stutters
+	constexpr unsigned AudioBuffers = 6;
+	constexpr unsigned AudioFrames = 512;
 	std::atomic<bool> bAudioRunning{false};
 	std::thread AudioThread;
 
 	void AudioThreadMain(unsigned nSampleRate)
 	{
+		SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
 		HANDLE hEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
 		WAVEFORMATEX Format = {};
 		Format.wFormatTag = WAVE_FORMAT_PCM;
@@ -102,12 +106,17 @@ namespace
 			Fill(Headers[i]);
 		}
 
+		// Refill strictly in playback order: waveOut plays headers in the order they
+		// were written, so filling by index after a wrap-around would reorder audio
+		unsigned nNext = 0;
 		while (bAudioRunning)
 		{
 			WaitForSingleObject(hEvent, 100);
-			for (unsigned i = 0; i < AudioBuffers; ++i)
-				if (Headers[i].dwFlags & WHDR_DONE)
-					Fill(Headers[i]);
+			while (Headers[nNext].dwFlags & WHDR_DONE)
+			{
+				Fill(Headers[nNext]);
+				nNext = (nNext + 1) % AudioBuffers;
+			}
 		}
 
 		waveOutReset(hWaveOut);
@@ -525,6 +534,10 @@ namespace
 		fclose(f);
 	}
 
+	// Render time statistics for the self test (CPU load of an engine)
+	double nRenderSeconds = 0;
+	uint64_t nRenderedFrames = 0;
+
 	// Renders nSeconds in small blocks and keeps the UI running, like the device
 	void RunFor(float nSeconds, unsigned nRate, std::vector<float>* pSamples, float* pPeak)
 	{
@@ -534,7 +547,10 @@ namespace
 		const unsigned nBlocks = static_cast<unsigned>(nSeconds * nRate / AudioFrames);
 		for (unsigned b = 0; b < nBlocks; ++b)
 		{
+			const auto Start = std::chrono::steady_clock::now();
 			Hat::Render(Block.data(), AudioFrames);
+			nRenderSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
+			nRenderedFrames += AudioFrames;
 			for (float s : Block)
 			{
 				if (pPeak)
@@ -546,6 +562,20 @@ namespace
 				Hat::UpdateDisplay(Pixels, nW, nH);
 			Sleep(1); // let the UI timers (message display time) advance in real time
 		}
+	}
+
+	unsigned CountFiles(const std::string& Pattern, DWORD nSize)
+	{
+		WIN32_FIND_DATAA Data;
+		HANDLE hFind = FindFirstFileA(Pattern.c_str(), &Data);
+		unsigned nCount = 0;
+		if (hFind == INVALID_HANDLE_VALUE)
+			return 0;
+		do
+			nCount += Data.nFileSizeLow == nSize && !(Data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY);
+		while (FindNextFileA(hFind, &Data));
+		FindClose(hFind);
+		return nCount;
 	}
 
 	int SelfTest(const std::string& Root)
@@ -564,6 +594,8 @@ namespace
 
 			std::vector<float> Samples;
 			float nPeak = 0;
+			nRenderSeconds = 0;
+			nRenderedFrames = 0;
 			RunFor(1.0f, nRate, &Samples, nullptr); // engine name message on the display
 			WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_switch.pbm");
 
@@ -584,7 +616,36 @@ namespace
 			WriteWav(Dir + "\\" + std::to_string(nEngine) + "_" + Name + ".wav", Samples, nRate);
 
 			if (pReport)
-				fprintf(pReport, "%d %-10s peak %.3f %s\n", nEngine, Name.c_str(), nPeak, nPeak > 0.01f ? "OK" : "TICHO");
+				fprintf(pReport, "%d %-10s peak %.3f %s, render %.1f ms per 1 s of audio\n", nEngine, Name.c_str(), nPeak,
+				        nPeak > 0.01f ? "OK" : "TICHO", 1000.0 * nRenderSeconds * nRate / std::max<uint64_t>(nRenderedFrames, 1));
+
+			// Banks (button 2): play a short chord on each one, including the wrap back to the first
+			const unsigned nBanks = Name == "DX7" ? CountFiles(Root + "\\dexed\\*.syx", 4104)
+			                      : Name == "OPL3" ? CountFiles(Root + "\\opl3\\*.op2", 11908) + 1
+			                                       : 0;
+			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
+			{
+				Hat::Button(1, false);
+				float nBankPeak = 0;
+				RunFor(0.1f, nRate, nullptr, nullptr);
+				WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_bank" + std::to_string(nBank) + ".pbm");
+				for (uint8_t n : Chord)
+				{
+					const uint8_t On[3] = {0x90, n, 100};
+					Hat::ParseMIDIBytes(On, 3);
+				}
+				const uint8_t Drum[3] = {0x99, 38, 100}; // snare on channel 10 (GM engines)
+				Hat::ParseMIDIBytes(Drum, 3);
+				RunFor(0.4f, nRate, nullptr, &nBankPeak);
+				for (uint8_t n : Chord)
+				{
+					const uint8_t Off[3] = {0x80, n, 0};
+					Hat::ParseMIDIBytes(Off, 3);
+				}
+				RunFor(0.2f, nRate, nullptr, nullptr);
+				if (pReport)
+					fprintf(pReport, "    bank %2u peak %.3f %s\n", nBank % nBanks, nBankPeak, nBankPeak > 0.01f ? "OK" : "TICHO");
+			}
 
 			Hat::Button(0, false); // next engine
 		}

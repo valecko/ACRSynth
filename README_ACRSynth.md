@@ -70,6 +70,8 @@ Windows.
 2. Zkopírovat obsah `out/sdcard/` (kernel, boot soubory, `mt32-pi.cfg`, složky
    `hammond/`, `dexed/`, `opl3/`, `minisynth/`).
 3. Pro MT-32 přidat ROM do `roms/`, pro SoundFont soubor `.sf2` do `soundfonts/`.
+   Banky DX7 a OPL stažené z internetu (viz níže) se do `out/sdcard` a `out/win`
+   dostanou příkazem `python tools/install_banks.py`.
 4. V `mt32-pi.cfg` nastavit `default_synth` (engine po zapnutí) a výstup zvuku
    (`[audio] output_device`). **MiniSynth a Plaits potřebují `sample_rate = 48000`**
    (výchozí hodnota).
@@ -180,6 +182,9 @@ stejné jako v MiniDexed). Elektrická piana, zvony, basy, žestě…
 
 **Potřebuje:** volitelně banky DX7 – soubory `.syx` (32 hlasů, přesně 4104 B) ve
 složce `dexed/`, řazené podle názvu. Bez bank hraje vestavěné FM piano.
+`tools/install_banks.py` nainstaluje 41 bank (1 312 hlasů): tovární cartridge
+Yamaha DX7 ROM1A–ROM4B (`DX7_ROM…`) a banky přibalené k Dexedu (`Dexed_01`,
+`SynprezFM_01`–`32`). Zdroje a licence: `archive/banks/dexed/README.md`.
 
 **MIDI:** kanál `[dexed] channel` (0 = všechny).
 
@@ -206,8 +211,13 @@ složce `dexed/`, řazené podle názvu. Bez bank hraje vestavěné FM piano.
 **Co to je:** General MIDI na emulovaném čipu Yamaha YMF262 (OPL3) – zvuk karet
 AdLib a Sound Blaster z DOSových her a Doomu. 18 dvouoperátorových hlasů.
 
-**Potřebuje:** nic – banka nástrojů DMXOPL3 (licence MIT) je vestavěná. Vlastní
-banka DMX GENMIDI (`.op2`, 11 908 B) jako `opl3/GENMIDI.op2`.
+**Potřebuje:** nic – banka nástrojů DMXOPL3 (licence MIT) je vestavěná. Další
+banky DMX GENMIDI (`.op2`, 11 908 B) ve složce `opl3/` se přepínají tlačítkem 2.
+`tools/install_banks.py` nainstaluje 13 bank: Doom, Doom1, Heretic, Raptor, Strife
+(originální `.op2`) a převedené z formátu WOPL (libADLMIDI) – Apogee, FatMan,
+FatManMod, NguyenWohlstand, MSAdLib, DMXOPL3-GS, MasterOfMagic, Monopoly. Vlastní
+banky WOPL (OPL3 Bank Editor) převede `tools/wopl2op2.py vstup.wopl výstup.op2`
+(4operátorové nástroje se zjednoduší na 2 operátory).
 
 **MIDI:** 16 kanálů, kanál 10 bicí (noty 35–81).
 
@@ -222,9 +232,11 @@ banka DMX GENMIDI (`.op2`, 11 908 B) jako `opl3/GENMIDI.op2`.
 | CC 121 | reset ovladačů |
 | SysEx GM / GS reset | vynuluje všechny kanály |
 
-**Tlačítko 2:** zobrazí nástroj na kanálu 1. **Displej:** 16 sloupců úrovně kanálů.
+**Tlačítko 2:** další banka (vestavěná DMXOPL3, pak soubory `opl3/*.op2` podle
+názvu; na displeji „OPL <název>“). **Displej:** 16 sloupců úrovně kanálů.
 
-**Nastavení:** `[opl3] gain` (1,0), `bank_file`, `pitch_bend_range` (2).
+**Nastavení:** `[opl3] gain` (1,0), `bank_file` (banka po zapnutí),
+`pitch_bend_range` (2).
 
 ## 5 · MiniSynth (MiniSynth Pi)
 

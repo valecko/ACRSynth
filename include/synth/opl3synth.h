@@ -50,11 +50,24 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// Button 2: next bank (built-in DMXOPL3, then *.op2 files in SD:opl3 by name)
+	void NextBank();
+
 private:
+	static constexpr size_t MaxBanks = 64;
+	static constexpr size_t BankNameSize = 24;
+
 	bool LoadBankFile(const char* pPath);
+	void ScanBanks();
+	bool SelectBank(size_t nBank);
 
 	COPLMidi* m_pOPL;
 	bool m_bCustomBank;
+
+	// Bank 0 = built-in, 1..m_nBanks = files found in SD:opl3
+	char (*m_pBankNames)[BankNameSize];
+	size_t m_nBanks;
+	size_t m_nCurrentBank;
 
 	float m_nGain;
 	float m_nVolume;

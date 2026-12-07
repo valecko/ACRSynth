@@ -101,6 +101,10 @@
   hlasitost, vlastní SysEx); `win/main_win.cpp`: okno (GDI), waveOut, MIDI vstupy
   (winmm), klávesnice PC, `--selftest`. Windows API a Circle shim jsou v oddělených
   překladových jednotkách (kolize typu `boolean`).
+- Zvuk: waveOut, 6 bufferů × 512 vzorků (64 ms), plněné přísně v pořadí
+  přehrávání (plnění podle indexu po přetečení kruhu přehazovalo bloky = trhání),
+  vlákno `THREAD_PRIORITY_TIME_CRITICAL`. Selftest měří čas `Render()` enginů
+  (všechny pod 5 % jednoho jádra).
 - Překlad MinGW-w64 v Dockeru (`docker/win/Dockerfile`, `win/Makefile`,
   `win/build_win.sh`), Munt přes CMake; bez SoundFontu.
 

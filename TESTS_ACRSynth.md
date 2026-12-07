@@ -6,6 +6,33 @@ Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH
 <!-- INDEX:START -->
 <!-- INDEX:END -->
 
+## 2026-12-07 15-30-00 Banky DX7 a OPL, přepínání bank OPL3, trhání zvuku ve Windows
+- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Win · Klíče: DEXED, OPL3, BANKY, WOPL, WAVEOUT, SELFTEST
+
+Banky (stažené do `archive/banks`, viz README tam) do `out/sdcard` a `out/win`:
+
+```powershell
+C:\ProgramData\anaconda3\python.exe tools\install_banks.py
+```
+
+Selftest (rozšířený: u DX7 a OPL3 projde tlačítkem 2 všechny banky a na každé
+zahraje akord + virbl na kanálu 10; měří čas `Render()`):
+
+```powershell
+D:\Sources\CPP\ACRSynth\out\win\ACRSynth.exe --selftest
+```
+
+Výsledek (`out\win\selftest\report.txt`): DX7 41 bank – 40 hraje, `SynprezFM_30`
+má na prvním hlasu pomalý náběh (špička 0,004 za 0,4 s, není chyba). OPL3 14 bank
+(vestavěná + 13 souborů) – všechny hrají, displej „OPL <název>“. Převodník
+`tools/wopl2op2.py` ověřen na DMXOPL (113/175 nástrojů shodných bajt po bajtu,
+zbytek = jiná verze banky). Čas výpočtu na 1 s zvuku: Hammond 31 ms, DX7 9, OPL3
+24, MiniSynth 41, Open303 16, Plaits 18, AMY 10 → trhání nezpůsoboval výkon.
+
+Trhání ve Windows: waveOut buffery se plnily podle indexu, po přetečení kruhu
+v nesprávném pořadí, a 4 × 256 vzorků (21 ms) je pro mixér Windows málo. Opraveno
+(pořadí, 6 × 512 vzorků = 64 ms, priorita vlákna). **Neověřeno poslechem.**
+
 ## 2026-12-07 11-36-00 Windows verze – build a selftest
 - Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Win · Klíče: WINDOWS, MINGW, SELFTEST, DISPLEJ, SSD1306
 

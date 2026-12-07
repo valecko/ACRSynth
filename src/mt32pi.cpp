@@ -1352,8 +1352,8 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 		}
 		else if (m_pCurrentSynth == m_pOPL3Synth)
 		{
-			// OPL3 is a General MIDI module: show the program on channel 1
-			m_pOPL3Synth->ReportStatus();
+			// Next OPL instrument bank (built-in, then *.op2 in SD:opl3)
+			m_pOPL3Synth->NextBank();
 		}
 		else if (m_pCurrentSynth == m_pMiniSynthSynth)
 		{

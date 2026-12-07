@@ -330,6 +330,8 @@ namespace
 			}
 			else if (p == m_pDexedSynth)
 				m_pDexedSynth->NextBank();
+			else if (p == m_pOPL3Synth)
+				m_pOPL3Synth->NextBank();
 			else if (p == m_pMiniSynthSynth)
 				m_pMiniSynthSynth->NextPatch();
 			else if (p == m_pOpen303Synth)
@@ -341,7 +343,7 @@ namespace
 				m_pJV880Synth->TogglePatchPerform();
 #endif
 			else if (p)
-				p->ReportStatus(); // Hammond, OPL3, AMY
+				p->ReportStatus(); // Hammond, AMY
 		}
 		else if (Button == TButton::Button3)
 			SetMasterVolume(m_nMasterVolume - 1);

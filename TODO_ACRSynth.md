@@ -56,7 +56,7 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   (jako záplata pro Circle `patches/fluidsynth-2.3.1-circle.patch`).
 - **Windows verze – volby** (navrženo 2026-12-07): výběr MIDI vstupu a zvukového
   výstupu (dnes všechny MIDI vstupy a výchozí výstup), nižší latence (WASAPI místo
-  waveOut, dnes 4 × 256 vzorků ≈ 21 ms), čeština s diakritikou v okně (W API).
+  waveOut, dnes 6 × 512 vzorků ≈ 64 ms; se 4 × 256 zvuk trhal), čeština s diakritikou v okně (W API).
 
 - **GitHub Actions vypnuté** (2026-12-07, na přání uživatele): `ci.yml` se spouští
   jen ručně (Actions → ACRSynth CI → Run workflow). Zapnout zpět:
@@ -112,3 +112,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 - 2026-12-07: verze pro Windows (`win/`, `out/win/ACRSynth.exe`): stejné enginy,
   displej, tlačítka, MIDI IN a zvuk; selftest OK, okno zatím nespuštěno.
+- 2026-12-07: Windows – trhaný zvuk opraven (buffery plněné v pořadí přehrávání,
+  6 × 512 vzorků, vlákno s vysokou prioritou); OPL3 přepíná banky tlačítkem 2;
+  staženo 41 bank DX7 a 13 bank OPL (`tools/install_banks.py`, `tools/wopl2op2.py`).

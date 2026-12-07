@@ -59,12 +59,18 @@ namespace
 
 	// GENMIDI.op2 is always 11908 bytes; allow a little slack for padded files
 	constexpr size_t MaxBankFileSize = 16384;
+	constexpr size_t Op2BankFileSize = 11908;
+
+	const char* const BankDirectory = "SD:opl3";
 }
 
 COPL3Synth::COPL3Synth(unsigned nSampleRate)
 	: CSynthBase(nSampleRate),
 	  m_pOPL(nullptr),
 	  m_bCustomBank(false),
+	  m_pBankNames(nullptr),
+	  m_nBanks(0),
+	  m_nCurrentBank(0),
 	  m_nGain(1.0f),
 	  m_nVolume(1.0f),
 	  m_nSilentFrames(0)
@@ -74,6 +80,7 @@ COPL3Synth::COPL3Synth(unsigned nSampleRate)
 COPL3Synth::~COPL3Synth()
 {
 	delete m_pOPL;
+	delete[] m_pBankNames;
 }
 
 bool COPL3Synth::Initialize()
@@ -105,8 +112,106 @@ bool COPL3Synth::Initialize()
 
 	m_pOPL->Reset();
 
-	LOGNOTE("OPL3 (ymfm) initialized at %d Hz, %s bank", m_nSampleRate, m_bCustomBank ? "custom" : "built-in DMXOPL3");
+	m_pBankNames = new char[MaxBanks][BankNameSize];
+	if (m_pBankNames)
+		ScanBanks();
+
+	LOGNOTE("OPL3 (ymfm) initialized at %d Hz, %s bank, %d banks in '%s'", m_nSampleRate,
+	        m_bCustomBank ? "custom" : "built-in DMXOPL3", m_nBanks, BankDirectory);
 	return true;
+}
+
+void COPL3Synth::ScanBanks()
+{
+	DIR Dir;
+	FILINFO FileInfo;
+
+	m_nBanks = 0;
+	FRESULT Result = f_findfirst(&Dir, &FileInfo, BankDirectory, "*");
+	while (Result == FR_OK && *FileInfo.fname && m_nBanks < MaxBanks)
+	{
+		const char* pDot = strrchr(FileInfo.fname, '.');
+		if (!(FileInfo.fattrib & (AM_DIR | AM_HID | AM_SYS)) && FileInfo.fsize == Op2BankFileSize && pDot &&
+		    strcasecmp(pDot, ".op2") == 0)
+		{
+			snprintf(m_pBankNames[m_nBanks], BankNameSize, "%.*s", static_cast<int>(pDot - FileInfo.fname), FileInfo.fname);
+			++m_nBanks;
+		}
+		Result = f_findnext(&Dir, &FileInfo);
+	}
+	f_closedir(&Dir);
+
+	// Sort by name (insertion sort; few entries, called once)
+	for (size_t i = 1; i < m_nBanks; ++i)
+		for (size_t j = i; j > 0 && strcasecmp(m_pBankNames[j - 1], m_pBankNames[j]) > 0; --j)
+		{
+			char Temp[BankNameSize];
+			memcpy(Temp, m_pBankNames[j], BankNameSize);
+			memcpy(m_pBankNames[j], m_pBankNames[j - 1], BankNameSize);
+			memcpy(m_pBankNames[j - 1], Temp, BankNameSize);
+		}
+
+	for (size_t i = 0; i < m_nBanks; ++i)
+		LOGNOTE("%d: %s", i + 1, m_pBankNames[i]);
+}
+
+bool COPL3Synth::SelectBank(size_t nBank)
+{
+	// Read the file before taking the lock (no SD card access with the spin lock held)
+	u8* pBuffer = nullptr;
+	if (nBank > 0)
+	{
+		char Path[64];
+		snprintf(Path, sizeof(Path), "%s/%s.op2", BankDirectory, m_pBankNames[nBank - 1]);
+
+		FIL File;
+		if (f_open(&File, Path, FA_READ) != FR_OK)
+			return false;
+		UINT nRead = 0;
+		pBuffer = new u8[Op2BankFileSize];
+		const bool bRead = pBuffer && f_read(&File, pBuffer, Op2BankFileSize, &nRead) == FR_OK && nRead == Op2BankFileSize;
+		f_close(&File);
+		if (!bRead)
+		{
+			delete[] pBuffer;
+			return false;
+		}
+	}
+
+	m_Lock.Acquire();
+	m_pOPL->AllNotesOff(true);
+	const bool bResult = pBuffer ? m_pOPL->LoadBank(pBuffer, Op2BankFileSize) : m_pOPL->LoadBank(GenMidiDMXOPL3, sizeof(GenMidiDMXOPL3));
+	m_Lock.Release();
+
+	delete[] pBuffer;
+	if (!bResult)
+		LOGWARN("OPL bank %d is not a valid DMX GENMIDI (.op2) bank", nBank);
+
+	if (bResult)
+		m_nCurrentBank = nBank;
+	return bResult;
+}
+
+void COPL3Synth::NextBank()
+{
+	if (m_nBanks == 0)
+	{
+		if (m_pUI)
+			m_pUI->ShowSystemMessage("No OPL banks!");
+		return;
+	}
+
+	// On failure fall back to the built-in bank so that something always plays
+	const size_t nBank = (m_nCurrentBank + 1) % (m_nBanks + 1);
+	if (!SelectBank(nBank))
+		SelectBank(0);
+
+	if (m_pUI)
+	{
+		char Text[24];
+		snprintf(Text, sizeof(Text), "OPL %.19s", m_nCurrentBank ? m_pBankNames[m_nCurrentBank - 1] : "DMXOPL3");
+		m_pUI->ShowSystemMessage(Text);
+	}
 }
 
 bool COPL3Synth::LoadBankFile(const char* pPath)
