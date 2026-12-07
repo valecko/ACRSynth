@@ -91,6 +91,19 @@
     (`include/jv880compat/jv880_prefix.h`, přes strážné makro hlavičky Circle).
   - Výstup 32 kHz → lineární převzorkování na 48 kHz.
 
+## Verze pro Windows (2026-12-07)
+
+- `win/`: stejné třídy enginů, `CConfig`, `CMIDIParser`, `CUserInterface` a driver
+  `CSSD1306` jako kernel; Circle nahrazuje `win/shim` (typy, `CSpinLock` =
+  rekurzivní mutex, `CTimer` v µs, log do `ACRSynth.log`, `CString` s textem na
+  haldě, FatFs nad složkou s EXE, `CI2CMaster` posílá zápisy do emulace SSD1306).
+- `win/hat.cpp`: logika hatu podle `src/mt32pi.cpp` (pořadí enginů, tlačítka,
+  hlasitost, vlastní SysEx); `win/main_win.cpp`: okno (GDI), waveOut, MIDI vstupy
+  (winmm), klávesnice PC, `--selftest`. Windows API a Circle shim jsou v oddělených
+  překladových jednotkách (kolize typu `boolean`).
+- Překlad MinGW-w64 v Dockeru (`docker/win/Dockerfile`, `win/Makefile`,
+  `win/build_win.sh`), Munt přes CMake; bez SoundFontu.
+
 ## Velikost kernelu
 
 - 2026-12-06: kód + data + BSS s Plaits (~2,05 MB) a s AMY (2,66 MB) přesáhly

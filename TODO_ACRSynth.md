@@ -51,6 +51,13 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## recommended
 
+- **Windows verze – SoundFont** (navrženo 2026-12-07): chybí FluidSynth (potřebuje
+  glib, v Ubuntu pro MinGW není). Možnosti: glib z MSYS2, nebo FluidSynth bez glib
+  (jako záplata pro Circle `patches/fluidsynth-2.3.1-circle.patch`).
+- **Windows verze – volby** (navrženo 2026-12-07): výběr MIDI vstupu a zvukového
+  výstupu (dnes všechny MIDI vstupy a výchozí výstup), nižší latence (WASAPI místo
+  waveOut, dnes 4 × 256 vzorků ≈ 21 ms), čeština s diakritikou v okně (W API).
+
 - **GitHub Actions vypnuté** (2026-12-07, na přání uživatele): `ci.yml` se spouští
   jen ručně (Actions → ACRSynth CI → Run workflow). Zapnout zpět:
   `on: [push, pull_request, workflow_dispatch]`. Build s JV-880 (`JV880=1`) na
@@ -102,3 +109,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-07: GitHub Actions přepnuté na ruční spouštění.
 - 2026-12-07: engine JV-880 (Mini-JV880, ROM uživatele) za přepínačem `JV880=1`,
   lokální kernel 1 194 252 B, bez JV-880 1 172 620 B. Na desce neověřeno.
+
+- 2026-12-07: verze pro Windows (`win/`, `out/win/ACRSynth.exe`): stejné enginy,
+  displej, tlačítka, MIDI IN a zvuk; selftest OK, okno zatím nespuštěno.

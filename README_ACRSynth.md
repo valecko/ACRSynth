@@ -40,6 +40,30 @@ limiterem. MT-32 a SoundFont v ukázce nejsou (MT-32 potřebuje ROM, SoundFont j
 původní engine mt32-pi). Hlasy DX7 v ukázce jsou z továrních bank v příkladu
 Synth_Dexed – na SD kartě ACRSynth nejsou.
 
+## Verze pro Windows
+
+`out/win/ACRSynth.exe` dělá na PC totéž co Pi s hatem: stejné enginy (stejný kód),
+**stejný displej** (OLED 128×32 – kreslí ho skutečné UI mt32-pi a driver SSD1306,
+jehož výstup na I2C se zobrazí v okně), **4 tlačítka hatu** se stejnými funkcemi,
+**MIDI IN** (všechny MIDI vstupy Windows najednou) a **zvuk** na výchozí výstup
+Windows.
+
+- **Ovládání:** tlačítka v okně myší nebo klávesy **1–4** (3 a 4 se při držení
+  opakují jako na hatu). Bez MIDI klávesnice lze hrát z klávesnice PC: řada
+  **A W S E D F T G Y H U J K** je oktáva od C4, **Z / X** oktáva dolů / nahoru,
+  **Esc** zastaví všechny noty.
+- **„SD karta“ = složka s EXE:** `mt32-pi.cfg`, `hammond/`, `dexed/`, `opl3/`,
+  `minisynth/`, `jv880/`, `roms/` (build je tam zkopíruje). ROM (MT-32, JV-880) si
+  do složek `roms/` a `jv880/` zkopíruj sám, stejně jako na SD kartu.
+- **Log:** `ACRSynth.log` vedle EXE. **Test bez okna:** `ACRSynth.exe --selftest`
+  (projde všechny enginy, uloží WAV a snímky displeje do `selftest/`).
+- **Chybí:** engine SoundFont (FluidSynth potřebuje knihovnu glib, kterou pro
+  MinGW zatím nemáme). Síť, USB a úsporný režim nejsou potřeba.
+- **JV-880:** EXE obsahuje i JV-880 (lokální build) – stejně jako kernel se
+  nesmí dál šířit.
+- **Build:** Docker obraz `mt32pi-win` (MinGW-w64, `docker/win/Dockerfile`),
+  skript `win/build_win.sh`, viz `TESTS_ACRSynth.md`.
+
 ## Instalace na SD kartu
 
 1. SD karta s jedním oddílem FAT32.

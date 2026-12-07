@@ -6,6 +6,39 @@ Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH
 <!-- INDEX:START -->
 <!-- INDEX:END -->
 
+## 2026-12-07 11-36-00 Windows verze – build a selftest
+- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Win · Klíče: WINDOWS, MINGW, SELFTEST, DISPLEJ, SSD1306
+
+Build (Docker obraz `mt32pi-win` = `mt32pi-build` + MinGW-w64 GCC 10 posix,
+`docker/win/Dockerfile`):
+
+```powershell
+docker build -t mt32pi-win D:\Sources\CPP\ACRSynth\docker\win
+```
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-win sh /src/win/build_win.sh
+```
+
+Test bez okna (povoleno v `EXE_PERMIT.md`):
+
+```powershell
+D:\Sources\CPP\ACRSynth\out\win\ACRSynth.exe --selftest
+```
+
+Výsledek: `ACRSynth.exe` 1 842 688 B (statický, bez DLL). Selftest projde enginy
+tlačítkem 1 a na každém zahraje akord (`out\win\selftest\report.txt`, WAV, PBM):
+Hammond 0,215 · DX7 0,386 · OPL3 0,299 · MiniSynth 0,423 · Open303 0,693 · Plaits
+0,632 · AMY 0,242 – vše OK. Snímky displeje odpovídají hatu (táhla Hammondu,
+hlas DX7, preset Open303 s cutoff/rezonancí, model Plaits, „… mode“, „Volume: 99“).
+MT-32 a JV-880 se nespustily – ve složce nejsou ROM (správně).
+
+Opraveno během testu: setBfree otevírá cfg/pgm přes `fopen` relativně k pracovní
+složce → aplikace nastaví pracovní složku na složku s EXE.
+
+**Neověřeno:** okno (kreslení, myš, klávesy), zvuk přes waveOut a MIDI vstup – GUI
+se spouští jen po dotazu; MT-32 a JV-880 s ROM.
+
 ## 2026-12-06 19-00-00 build_demo – ukázka zvuků všech nových enginů
 - Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Docker · Klíče: DEMO, WAV, HAMMOND, DEXED, OPL3, MINISYNTH, OPEN303, PLAITS, AMY
 

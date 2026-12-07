@@ -1,0 +1,37 @@
+#!/bin/sh
+# Build ACRSynth for Windows inside the mt32pi-win Docker image (MinGW-w64).
+#   docker build -t mt32pi-win D:\Sources\CPP\ACRSynth\docker\win            (once)
+#   docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-win sh /src/win/build_win.sh
+# Engine sources: /work/hammond/external (docker/build_hammond.sh clones them).
+# Output: /out/win/ACRSynth.exe + the SD card files (config, engine folders).
+# JV880=1 (default) includes the JV-880 engine: such a build must not be distributed.
+set -e
+EXT=/work/hammond/external
+W=/work/win
+MUNT=$W/build-munt
+OUT=/out/win
+mkdir -p $W $OUT
+
+# Munt (mt32emu) as a static MinGW library
+if [ ! -f $MUNT/libmt32emu.a ]; then
+    echo "== Munt"
+    cmake -S $EXT/munt/mt32emu -B $MUNT \
+        -DCMAKE_SYSTEM_NAME=Windows \
+        -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2" \
+        -Dlibmt32emu_C_INTERFACE=FALSE -Dlibmt32emu_SHARED=FALSE > $W/munt_cmake.log
+    cmake --build $MUNT -j"$(nproc)" > $W/munt_build.log
+fi
+
+echo "== ACRSynth.exe"
+make -f /src/win/Makefile -j"$(nproc)" SRC=/src EXT=$EXT OBJ=$W/obj MUNT=$MUNT OUT=$OUT JV880=${JV880:-1} \
+    > $OUT/build_win.log 2>&1 || { grep -n -B2 -A8 -E "error|Error" $OUT/build_win.log | head -80; exit 1; }
+tail -2 $OUT/build_win.log
+
+# SD card contents next to the EXE (no ROMs: the user copies them, see README_ACRSynth.md)
+cp /src/sdcard/mt32-pi.cfg $OUT/
+for d in hammond dexed opl3 minisynth jv880 roms soundfonts; do
+    mkdir -p $OUT/$d
+    cp -r /src/sdcard/$d/. $OUT/$d/ 2>/dev/null || true
+done
+ls -la $OUT/ACRSynth.exe

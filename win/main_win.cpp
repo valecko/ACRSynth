@@ -1,0 +1,669 @@
+//
+// main_win.cpp – ACRSynth for Windows: front end of the emulated Raspberry Pi + MT32
+// hat. The window shows the OLED display (SSD1306, scaled up) and the four hat
+// buttons; MIDI comes from every MIDI input of Windows (like the hat's MIDI IN),
+// audio goes to the default output device (waveOut, 16 bit stereo).
+//
+// Keys: 1-4 = hat buttons (3/4 repeat while held), A W S E D F T G Y H U J K =
+// one octave from C4 on the PC keyboard (Z / X = octave down / up), Esc = all notes off.
+//
+// This file is part of ACRSynth (mt32-pi fork), GPLv3+.
+//
+
+#include <windows.h>
+#include <mmsystem.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "hat.h"
+
+namespace
+{
+	// ---------------------------------------------------------------------
+	// Layout and colours
+	// ---------------------------------------------------------------------
+	constexpr int Scale = 4;           // OLED pixel -> 4 x 4 screen pixels
+	constexpr int Margin = 24;
+	constexpr int ButtonHeight = 54;
+	constexpr int ButtonGap = 12;
+	constexpr int StatusHeight = 22;
+	const COLORREF BackgroundColour = RGB(32, 36, 40);
+	const COLORREF BezelColour = RGB(8, 8, 10);
+	const COLORREF PixelOnColour = RGB(170, 220, 255); // SSD1306 white/blue
+	const COLORREF PixelOffColour = RGB(14, 18, 24);
+	const COLORREF TextColour = RGB(200, 200, 200);
+
+	const char* const ButtonLabels[4] = {"1  Engine", "2  Akce", "3  Hlasitost -", "4  Hlasitost +"};
+
+	HWND hMainWindow = nullptr;
+	unsigned nDisplayWidth = 128, nDisplayHeight = 32;
+	uint8_t DisplayPixels[132 * 64];
+	RECT DisplayRect, ButtonRects[4];
+	int nPressedButton = -1;
+	int nRepeatButton = -1;
+	int nOctave = 4;
+	bool KeyDown[256] = {false};
+	std::string StatusText;
+
+	// ---------------------------------------------------------------------
+	// Audio (waveOut, event driven)
+	// ---------------------------------------------------------------------
+	constexpr unsigned AudioBuffers = 4;
+	constexpr unsigned AudioFrames = 256;
+	std::atomic<bool> bAudioRunning{false};
+	std::thread AudioThread;
+
+	void AudioThreadMain(unsigned nSampleRate)
+	{
+		HANDLE hEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+		WAVEFORMATEX Format = {};
+		Format.wFormatTag = WAVE_FORMAT_PCM;
+		Format.nChannels = 2;
+		Format.nSamplesPerSec = nSampleRate;
+		Format.wBitsPerSample = 16;
+		Format.nBlockAlign = 4;
+		Format.nAvgBytesPerSec = nSampleRate * 4;
+
+		HWAVEOUT hWaveOut = nullptr;
+		if (waveOutOpen(&hWaveOut, WAVE_MAPPER, &Format, reinterpret_cast<DWORD_PTR>(hEvent), 0, CALLBACK_EVENT) != MMSYSERR_NOERROR)
+		{
+			StatusText = "Zvukovy vystup nelze otevrit";
+			return;
+		}
+
+		std::vector<int16_t> Data(AudioBuffers * AudioFrames * 2, 0);
+		WAVEHDR Headers[AudioBuffers] = {};
+		std::vector<float> Float(AudioFrames * 2);
+
+		auto Fill = [&](WAVEHDR& Header) {
+			int16_t* pOut = reinterpret_cast<int16_t*>(Header.lpData);
+			Hat::Render(Float.data(), AudioFrames);
+			for (unsigned i = 0; i < AudioFrames * 2; ++i)
+			{
+				float s = Float[i] * 32767.0f;
+				s = s > 32767.0f ? 32767.0f : (s < -32768.0f ? -32768.0f : s);
+				pOut[i] = static_cast<int16_t>(s);
+			}
+			waveOutWrite(hWaveOut, &Header, sizeof(WAVEHDR));
+		};
+
+		for (unsigned i = 0; i < AudioBuffers; ++i)
+		{
+			Headers[i].lpData = reinterpret_cast<LPSTR>(&Data[i * AudioFrames * 2]);
+			Headers[i].dwBufferLength = AudioFrames * 4;
+			waveOutPrepareHeader(hWaveOut, &Headers[i], sizeof(WAVEHDR));
+			Fill(Headers[i]);
+		}
+
+		while (bAudioRunning)
+		{
+			WaitForSingleObject(hEvent, 100);
+			for (unsigned i = 0; i < AudioBuffers; ++i)
+				if (Headers[i].dwFlags & WHDR_DONE)
+					Fill(Headers[i]);
+		}
+
+		waveOutReset(hWaveOut);
+		for (unsigned i = 0; i < AudioBuffers; ++i)
+			waveOutUnprepareHeader(hWaveOut, &Headers[i], sizeof(WAVEHDR));
+		waveOutClose(hWaveOut);
+		CloseHandle(hEvent);
+	}
+
+	// ---------------------------------------------------------------------
+	// MIDI input: every MIDI input device of Windows, like the hat's MIDI IN
+	// ---------------------------------------------------------------------
+	constexpr unsigned SysExBuffers = 4;
+	constexpr unsigned SysExBufferSize = 8192;
+
+	struct TMIDIInput
+	{
+		HMIDIIN hMIDIIn;
+		MIDIHDR Headers[SysExBuffers];
+		std::vector<char> Buffers[SysExBuffers];
+		std::string Name;
+	};
+
+	std::vector<TMIDIInput*> MIDIInputs;
+	std::atomic<bool> bMIDIClosing{false};
+
+	void CALLBACK MIDIInProc(HMIDIIN hMIDIIn, UINT nMessage, DWORD_PTR pInstance, DWORD_PTR nParam1, DWORD_PTR nParam2)
+	{
+		(void)nParam2;
+		TMIDIInput* pInput = reinterpret_cast<TMIDIInput*>(pInstance);
+		if (nMessage == MIM_DATA)
+		{
+			const uint8_t Bytes[3] = {static_cast<uint8_t>(nParam1), static_cast<uint8_t>(nParam1 >> 8), static_cast<uint8_t>(nParam1 >> 16)};
+			const uint8_t nStatus = Bytes[0];
+			size_t nLength = 3;
+			if ((nStatus & 0xF0) == 0xC0 || (nStatus & 0xF0) == 0xD0 || nStatus == 0xF1 || nStatus == 0xF3)
+				nLength = 2;
+			else if (nStatus >= 0xF4)
+				nLength = 1;
+			Hat::ParseMIDIBytes(Bytes, nLength);
+		}
+		else if (nMessage == MIM_LONGDATA)
+		{
+			MIDIHDR* pHeader = reinterpret_cast<MIDIHDR*>(nParam1);
+			if (pHeader->dwBytesRecorded)
+				Hat::ParseMIDIBytes(reinterpret_cast<const uint8_t*>(pHeader->lpData), pHeader->dwBytesRecorded);
+			if (!bMIDIClosing)
+				midiInAddBuffer(hMIDIIn, pHeader, sizeof(MIDIHDR));
+		}
+	}
+
+	void OpenMIDIInputs()
+	{
+		const UINT nDevices = midiInGetNumDevs();
+		for (UINT nDevice = 0; nDevice < nDevices; ++nDevice)
+		{
+			MIDIINCAPSA Caps;
+			if (midiInGetDevCapsA(nDevice, &Caps, sizeof(Caps)) != MMSYSERR_NOERROR)
+				continue;
+
+			TMIDIInput* pInput = new TMIDIInput();
+			pInput->Name = Caps.szPname;
+			if (midiInOpen(&pInput->hMIDIIn, nDevice, reinterpret_cast<DWORD_PTR>(MIDIInProc), reinterpret_cast<DWORD_PTR>(pInput), CALLBACK_FUNCTION) != MMSYSERR_NOERROR)
+			{
+				delete pInput;
+				continue;
+			}
+			for (unsigned i = 0; i < SysExBuffers; ++i)
+			{
+				pInput->Buffers[i].resize(SysExBufferSize);
+				MIDIHDR& Header = pInput->Headers[i];
+				Header = {};
+				Header.lpData = pInput->Buffers[i].data();
+				Header.dwBufferLength = SysExBufferSize;
+				midiInPrepareHeader(pInput->hMIDIIn, &Header, sizeof(MIDIHDR));
+				midiInAddBuffer(pInput->hMIDIIn, &Header, sizeof(MIDIHDR));
+			}
+			midiInStart(pInput->hMIDIIn);
+			MIDIInputs.push_back(pInput);
+		}
+	}
+
+	void CloseMIDIInputs()
+	{
+		bMIDIClosing = true;
+		for (TMIDIInput* pInput : MIDIInputs)
+		{
+			midiInStop(pInput->hMIDIIn);
+			midiInReset(pInput->hMIDIIn);
+			for (unsigned i = 0; i < SysExBuffers; ++i)
+				midiInUnprepareHeader(pInput->hMIDIIn, &pInput->Headers[i], sizeof(MIDIHDR));
+			midiInClose(pInput->hMIDIIn);
+			delete pInput;
+		}
+		MIDIInputs.clear();
+	}
+
+	// ---------------------------------------------------------------------
+	// PC keyboard as a small MIDI keyboard (channel 1)
+	// ---------------------------------------------------------------------
+	int NoteForKey(WPARAM nKey)
+	{
+		static const char Keys[] = "AWSEDFTGYHUJK";
+		const char* p = strchr(Keys, static_cast<int>(nKey));
+		if (!p || !nKey)
+			return -1;
+		return (nOctave + 1) * 12 + static_cast<int>(p - Keys);
+	}
+
+	void SendNote(int nNote, bool bOn)
+	{
+		const uint8_t Message[3] = {static_cast<uint8_t>(bOn ? 0x90 : 0x80), static_cast<uint8_t>(nNote), static_cast<uint8_t>(bOn ? 100 : 0)};
+		Hat::ParseMIDIBytes(Message, 3);
+	}
+
+	// ---------------------------------------------------------------------
+	// Window
+	// ---------------------------------------------------------------------
+	void Layout(int nClientWidth)
+	{
+		const int nDisplayW = static_cast<int>(nDisplayWidth) * Scale, nDisplayH = static_cast<int>(nDisplayHeight) * Scale;
+		const int nLeft = (nClientWidth - nDisplayW) / 2;
+		DisplayRect = {nLeft, Margin, nLeft + nDisplayW, Margin + nDisplayH};
+
+		const int nTop = DisplayRect.bottom + Margin;
+		const int nButtonW = (nClientWidth - 2 * Margin - 3 * ButtonGap) / 4;
+		for (int i = 0; i < 4; ++i)
+		{
+			const int x = Margin + i * (nButtonW + ButtonGap);
+			ButtonRects[i] = {x, nTop, x + nButtonW, nTop + ButtonHeight};
+		}
+	}
+
+	void Paint(HDC hDC, const RECT& Client)
+	{
+		HBRUSH hBackground = CreateSolidBrush(BackgroundColour);
+		FillRect(hDC, &Client, hBackground);
+		DeleteObject(hBackground);
+
+		// Display bezel and pixels
+		RECT Bezel = DisplayRect;
+		InflateRect(&Bezel, 10, 10);
+		HBRUSH hBezel = CreateSolidBrush(BezelColour);
+		FillRect(hDC, &Bezel, hBezel);
+		DeleteObject(hBezel);
+
+		HBRUSH hOn = CreateSolidBrush(PixelOnColour), hOff = CreateSolidBrush(PixelOffColour);
+		for (unsigned y = 0; y < nDisplayHeight; ++y)
+			for (unsigned x = 0; x < nDisplayWidth; ++x)
+			{
+				const RECT Pixel = {DisplayRect.left + static_cast<int>(x) * Scale, DisplayRect.top + static_cast<int>(y) * Scale,
+				                    DisplayRect.left + static_cast<int>(x) * Scale + Scale - 1, DisplayRect.top + static_cast<int>(y) * Scale + Scale - 1};
+				FillRect(hDC, &Pixel, DisplayPixels[y * nDisplayWidth + x] ? hOn : hOff);
+			}
+		DeleteObject(hOn);
+		DeleteObject(hOff);
+
+		// Buttons
+		SetBkMode(hDC, TRANSPARENT);
+		HFONT hFont = CreateFontA(18, 0, 0, 0, FW_SEMIBOLD, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
+		HGDIOBJ hOldFont = SelectObject(hDC, hFont);
+		for (int i = 0; i < 4; ++i)
+		{
+			const bool bPressed = i == nPressedButton;
+			HBRUSH hButton = CreateSolidBrush(bPressed ? RGB(90, 96, 104) : RGB(60, 64, 70));
+			HPEN hPen = CreatePen(PS_SOLID, 1, RGB(110, 116, 124));
+			HGDIOBJ hOldBrush = SelectObject(hDC, hButton), hOldPen = SelectObject(hDC, hPen);
+			RoundRect(hDC, ButtonRects[i].left, ButtonRects[i].top, ButtonRects[i].right, ButtonRects[i].bottom, 14, 14);
+			SelectObject(hDC, hOldBrush);
+			SelectObject(hDC, hOldPen);
+			DeleteObject(hButton);
+			DeleteObject(hPen);
+			SetTextColor(hDC, RGB(235, 235, 235));
+			RECT Text = ButtonRects[i];
+			DrawTextA(hDC, ButtonLabels[i], -1, &Text, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		}
+
+		// Status line
+		SelectObject(hDC, hOldFont);
+		DeleteObject(hFont);
+		hFont = CreateFontA(15, 0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, "Segoe UI");
+		hOldFont = SelectObject(hDC, hFont);
+		SetTextColor(hDC, TextColour);
+		RECT Status = {Margin, Client.bottom - StatusHeight - 6, Client.right - Margin, Client.bottom - 4};
+		DrawTextA(hDC, StatusText.c_str(), -1, &Status, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+		SelectObject(hDC, hOldFont);
+		DeleteObject(hFont);
+	}
+
+	int ButtonAt(int x, int y)
+	{
+		const POINT Point = {x, y};
+		for (int i = 0; i < 4; ++i)
+			if (PtInRect(&ButtonRects[i], Point))
+				return i;
+		return -1;
+	}
+
+	void PressButton(int nButton)
+	{
+		nPressedButton = nButton;
+		Hat::Button(static_cast<unsigned>(nButton), false);
+		if (nButton >= 2)
+		{
+			// Volume buttons repeat while held, like the hat's simple_buttons scheme
+			nRepeatButton = nButton;
+			SetTimer(hMainWindow, 2, 400, nullptr);
+		}
+		InvalidateRect(hMainWindow, nullptr, FALSE);
+	}
+
+	void ReleaseButton()
+	{
+		nPressedButton = -1;
+		nRepeatButton = -1;
+		KillTimer(hMainWindow, 2);
+		InvalidateRect(hMainWindow, nullptr, FALSE);
+	}
+
+	void UpdateStatus()
+	{
+		char Text[512];
+		std::string Inputs;
+		for (const TMIDIInput* p : MIDIInputs)
+			Inputs += (Inputs.empty() ? "" : ", ") + p->Name;
+		snprintf(Text, sizeof(Text), "%s  |  MIDI IN: %s  |  %u Hz  |  klavesy 1-4 tlacitka, A-K noty (oktava %d, Z/X)",
+		         Hat::GetEngineName(), Inputs.empty() ? "zadny" : Inputs.c_str(), Hat::GetSampleRate(), nOctave);
+		StatusText = Text;
+
+		char Title[128];
+		snprintf(Title, sizeof(Title), "ACRSynth - %s", Hat::GetEngineName());
+		SetWindowTextA(hMainWindow, Title);
+	}
+
+	LRESULT CALLBACK WindowProc(HWND hWnd, UINT nMessage, WPARAM wParam, LPARAM lParam)
+	{
+		switch (nMessage)
+		{
+			case WM_SIZE:
+				Layout(LOWORD(lParam));
+				return 0;
+
+			case WM_TIMER:
+				if (wParam == 1)
+				{
+					// Display refresh (and the UI state machine of mt32-pi) at ~60 Hz
+					uint8_t Pixels[sizeof(DisplayPixels)];
+					unsigned nW = 0, nH = 0;
+					Hat::UpdateDisplay(Pixels, nW, nH);
+					if (nW != nDisplayWidth || nH != nDisplayHeight || memcmp(Pixels, DisplayPixels, nW * nH))
+					{
+						nDisplayWidth = nW;
+						nDisplayHeight = nH;
+						memcpy(DisplayPixels, Pixels, nW * nH);
+						InvalidateRect(hWnd, &DisplayRect, FALSE);
+					}
+					static unsigned nCount = 0;
+					if (++nCount % 30 == 0)
+					{
+						UpdateStatus();
+						RECT Client;
+						GetClientRect(hWnd, &Client);
+						RECT Status = {0, Client.bottom - StatusHeight - 8, Client.right, Client.bottom};
+						InvalidateRect(hWnd, &Status, FALSE);
+					}
+				}
+				else if (wParam == 2 && nRepeatButton >= 0)
+				{
+					Hat::Button(static_cast<unsigned>(nRepeatButton), true);
+					SetTimer(hWnd, 2, 60, nullptr);
+				}
+				return 0;
+
+			case WM_LBUTTONDOWN:
+			{
+				const int nButton = ButtonAt(LOWORD(lParam), HIWORD(lParam));
+				if (nButton >= 0)
+				{
+					SetCapture(hWnd);
+					PressButton(nButton);
+				}
+				return 0;
+			}
+
+			case WM_LBUTTONUP:
+				if (nPressedButton >= 0)
+				{
+					ReleaseCapture();
+					ReleaseButton();
+				}
+				return 0;
+
+			case WM_KEYDOWN:
+			{
+				const bool bRepeat = (lParam & (1 << 30)) != 0;
+				if (wParam >= '1' && wParam <= '4')
+				{
+					if (!bRepeat)
+						PressButton(static_cast<int>(wParam - '1'));
+				}
+				else if (wParam == 'Z' && !bRepeat)
+					nOctave = nOctave > 0 ? nOctave - 1 : 0;
+				else if (wParam == 'X' && !bRepeat)
+					nOctave = nOctave < 8 ? nOctave + 1 : 8;
+				else if (wParam == VK_ESCAPE)
+				{
+					for (uint8_t nChannel = 0; nChannel < 16; ++nChannel)
+					{
+						const uint8_t Off[3] = {static_cast<uint8_t>(0xB0 | nChannel), 123, 0};
+						Hat::ParseMIDIBytes(Off, 3);
+					}
+				}
+				else if (!bRepeat && wParam < 256 && !KeyDown[wParam])
+				{
+					const int nNote = NoteForKey(wParam);
+					if (nNote >= 0)
+					{
+						KeyDown[wParam] = true;
+						SendNote(nNote, true);
+					}
+				}
+				return 0;
+			}
+
+			case WM_KEYUP:
+				if (wParam >= '1' && wParam <= '4')
+					ReleaseButton();
+				else if (wParam < 256 && KeyDown[wParam])
+				{
+					KeyDown[wParam] = false;
+					const int nNote = NoteForKey(wParam);
+					if (nNote >= 0)
+						SendNote(nNote, false);
+				}
+				return 0;
+
+			case WM_ERASEBKGND:
+				return 1;
+
+			case WM_PAINT:
+			{
+				PAINTSTRUCT PaintStruct;
+				HDC hDC = BeginPaint(hWnd, &PaintStruct);
+				RECT Client;
+				GetClientRect(hWnd, &Client);
+				// Double buffering against flicker
+				HDC hMemDC = CreateCompatibleDC(hDC);
+				HBITMAP hBitmap = CreateCompatibleBitmap(hDC, Client.right, Client.bottom);
+				HGDIOBJ hOld = SelectObject(hMemDC, hBitmap);
+				Paint(hMemDC, Client);
+				BitBlt(hDC, 0, 0, Client.right, Client.bottom, hMemDC, 0, 0, SRCCOPY);
+				SelectObject(hMemDC, hOld);
+				DeleteObject(hBitmap);
+				DeleteDC(hMemDC);
+				EndPaint(hWnd, &PaintStruct);
+				return 0;
+			}
+
+			case WM_DESTROY:
+				PostQuitMessage(0);
+				return 0;
+		}
+		return DefWindowProcA(hWnd, nMessage, wParam, lParam);
+	}
+
+	std::string ExeDirectory()
+	{
+		char Path[MAX_PATH];
+		GetModuleFileNameA(nullptr, Path, MAX_PATH);
+		char* pSlash = strrchr(Path, '\\');
+		if (pSlash)
+			*pSlash = '\0';
+		return Path;
+	}
+
+	// ---------------------------------------------------------------------
+	// Self test without window, audio device or MIDI device (--selftest):
+	// cycles through all engines with button 1, plays a chord on each and
+	// writes selftest\<n>.wav and selftest\<n>.pbm (display) next to the EXE
+	// ---------------------------------------------------------------------
+	void WriteWav(const std::string& Path, const std::vector<float>& Samples, unsigned nRate)
+	{
+		FILE* f = fopen(Path.c_str(), "wb");
+		if (!f)
+			return;
+		const uint32_t nData = static_cast<uint32_t>(Samples.size() * 2), nRiff = 36 + nData, nFmt = 16, nByteRate = nRate * 4;
+		const uint16_t nPcm = 1, nCh = 2, nAlign = 4, nBits = 16;
+		fwrite("RIFF", 1, 4, f); fwrite(&nRiff, 4, 1, f); fwrite("WAVEfmt ", 1, 8, f);
+		fwrite(&nFmt, 4, 1, f); fwrite(&nPcm, 2, 1, f); fwrite(&nCh, 2, 1, f); fwrite(&nRate, 4, 1, f);
+		fwrite(&nByteRate, 4, 1, f); fwrite(&nAlign, 2, 1, f); fwrite(&nBits, 2, 1, f);
+		fwrite("data", 1, 4, f); fwrite(&nData, 4, 1, f);
+		for (float s : Samples)
+		{
+			const int16_t v = static_cast<int16_t>((s > 1 ? 1 : (s < -1 ? -1 : s)) * 32767);
+			fwrite(&v, 2, 1, f);
+		}
+		fclose(f);
+	}
+
+	void WriteDisplay(const std::string& Path)
+	{
+		uint8_t Pixels[sizeof(DisplayPixels)];
+		unsigned nW = 0, nH = 0;
+		Hat::UpdateDisplay(Pixels, nW, nH);
+		FILE* f = fopen(Path.c_str(), "w");
+		if (!f)
+			return;
+		fprintf(f, "P1\n%u %u\n", nW, nH);
+		for (unsigned y = 0; y < nH; ++y)
+		{
+			for (unsigned x = 0; x < nW; ++x)
+				fputc(Pixels[y * nW + x] ? '1' : '0', f);
+			fputc('\n', f);
+		}
+		fclose(f);
+	}
+
+	// Renders nSeconds in small blocks and keeps the UI running, like the device
+	void RunFor(float nSeconds, unsigned nRate, std::vector<float>* pSamples, float* pPeak)
+	{
+		std::vector<float> Block(AudioFrames * 2);
+		uint8_t Pixels[sizeof(DisplayPixels)];
+		unsigned nW, nH;
+		const unsigned nBlocks = static_cast<unsigned>(nSeconds * nRate / AudioFrames);
+		for (unsigned b = 0; b < nBlocks; ++b)
+		{
+			Hat::Render(Block.data(), AudioFrames);
+			for (float s : Block)
+			{
+				if (pPeak)
+					*pPeak = std::max(*pPeak, std::fabs(s));
+				if (pSamples)
+					pSamples->push_back(s);
+			}
+			if (b % 4 == 0)
+				Hat::UpdateDisplay(Pixels, nW, nH);
+			Sleep(1); // let the UI timers (message display time) advance in real time
+		}
+	}
+
+	int SelfTest(const std::string& Root)
+	{
+		const std::string Dir = Root + "\\selftest";
+		CreateDirectoryA(Dir.c_str(), nullptr);
+		FILE* pReport = fopen((Dir + "\\report.txt").c_str(), "w");
+		const unsigned nRate = Hat::GetSampleRate();
+
+		std::string First = Hat::GetEngineName();
+		for (int nEngine = 0; nEngine < 12; ++nEngine)
+		{
+			const std::string Name = Hat::GetEngineName();
+			if (nEngine > 0 && Name == First)
+				break;
+
+			std::vector<float> Samples;
+			float nPeak = 0;
+			RunFor(1.0f, nRate, &Samples, nullptr); // engine name message on the display
+			WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_switch.pbm");
+
+			const uint8_t Chord[] = {48, 60, 64, 67};
+			for (uint8_t n : Chord)
+			{
+				const uint8_t On[3] = {0x90, n, 100};
+				Hat::ParseMIDIBytes(On, 3);
+			}
+			RunFor(1.5f, nRate, &Samples, &nPeak);
+			WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_play.pbm");
+			for (uint8_t n : Chord)
+			{
+				const uint8_t Off[3] = {0x80, n, 0};
+				Hat::ParseMIDIBytes(Off, 3);
+			}
+			RunFor(1.5f, nRate, &Samples, nullptr);
+			WriteWav(Dir + "\\" + std::to_string(nEngine) + "_" + Name + ".wav", Samples, nRate);
+
+			if (pReport)
+				fprintf(pReport, "%d %-10s peak %.3f %s\n", nEngine, Name.c_str(), nPeak, nPeak > 0.01f ? "OK" : "TICHO");
+
+			Hat::Button(0, false); // next engine
+		}
+
+		// Volume buttons
+		Hat::Button(2, false);
+		RunFor(0.3f, nRate, nullptr, nullptr);
+		WriteDisplay(Dir + "\\volume.pbm");
+
+		if (pReport)
+			fclose(pReport);
+		return 0;
+	}
+}
+
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR pCommandLine, int nShow)
+{
+	const std::string Root = ExeDirectory();
+	// The application folder is the "SD card": some engine code (setBfree) opens
+	// files with plain fopen() and relative paths, as on the Pi
+	SetCurrentDirectoryA(Root.c_str());
+	const bool bSelfTest = pCommandLine && strstr(pCommandLine, "--selftest");
+	if (!Hat::Initialize(Root.c_str()))
+	{
+		if (!bSelfTest)
+			MessageBoxA(nullptr, ("ACRSynth se nepodarilo spustit: zadny engine.\nPodrobnosti: " + Root + "\\ACRSynth.log").c_str(),
+			            "ACRSynth", MB_ICONERROR);
+		return 1;
+	}
+	if (bSelfTest)
+		return SelfTest(Root);
+
+	WNDCLASSA WindowClass = {};
+	WindowClass.lpfnWndProc = WindowProc;
+	WindowClass.hInstance = hInstance;
+	WindowClass.lpszClassName = "ACRSynthHat";
+	WindowClass.hCursor = LoadCursor(nullptr, IDC_ARROW);
+	WindowClass.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
+	RegisterClassA(&WindowClass);
+
+	const int nClientW = 132 * Scale + 2 * Margin + 40;
+	const int nClientH = Margin + 32 * Scale + Margin + ButtonHeight + Margin + StatusHeight;
+	RECT Window = {0, 0, nClientW, nClientH};
+	const DWORD nStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
+	AdjustWindowRect(&Window, nStyle, FALSE);
+	hMainWindow = CreateWindowA("ACRSynthHat", "ACRSynth", nStyle, CW_USEDEFAULT, CW_USEDEFAULT, Window.right - Window.left,
+	                            Window.bottom - Window.top, nullptr, nullptr, hInstance, nullptr);
+
+	// 64-pixel displays need a taller window
+	unsigned nW = 0, nH = 0;
+	Hat::UpdateDisplay(DisplayPixels, nW, nH);
+	nDisplayWidth = nW;
+	nDisplayHeight = nH;
+	if (nH > 32)
+	{
+		Window = {0, 0, nClientW, nClientH + static_cast<int>(nH - 32) * Scale};
+		AdjustWindowRect(&Window, nStyle, FALSE);
+		SetWindowPos(hMainWindow, nullptr, 0, 0, Window.right - Window.left, Window.bottom - Window.top, SWP_NOMOVE | SWP_NOZORDER);
+	}
+
+	OpenMIDIInputs();
+	bAudioRunning = true;
+	AudioThread = std::thread(AudioThreadMain, Hat::GetSampleRate());
+
+	UpdateStatus();
+	ShowWindow(hMainWindow, nShow);
+	SetTimer(hMainWindow, 1, 16, nullptr);
+
+	MSG Message;
+	while (GetMessageA(&Message, nullptr, 0, 0) > 0)
+	{
+		TranslateMessage(&Message);
+		DispatchMessageA(&Message);
+	}
+
+	CloseMIDIInputs();
+	bAudioRunning = false;
+	if (AudioThread.joinable())
+		AudioThread.join();
+	Hat::Shutdown();
+	return 0;
+}

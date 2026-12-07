@@ -1,0 +1,151 @@
+#
+# win/Makefile – ACRSynth for Windows (MinGW-w64), run by win/build_win.sh inside
+# the mt32pi-win Docker image:
+#   SRC = repository root (/src), EXT = engine sources (/work/hammond/external),
+#   OBJ = object directory, MUNT = Munt build directory (libmt32emu.a)
+#
+# Uses the same engine code as the kernel; the Circle library is replaced by the
+# stand-ins in win/shim. JV880=1 (default) includes the Roland JV-880 engine – a
+# build with it must not be distributed (see src/synth/jv880/jv880core.h).
+#
+
+CXX		:= x86_64-w64-mingw32-g++
+CC		:= x86_64-w64-mingw32-gcc
+JV880		?= 1
+
+COMMON		:= -O2 -w -I $(SRC)/win/shim -I $(SRC)/include -I $(EXT)/inih \
+		   -I $(MUNT)/include -I $(EXT)/munt/mt32emu/src
+CXXFLAGS	:= $(COMMON) -std=gnu++14
+CFLAGS		:= $(COMMON) -std=gnu11
+ifeq ($(JV880),1)
+CXXFLAGS	+= -D ACRSYNTH_JV880
+endif
+
+# --- mt32-pi code and the Windows front end ---------------------------------
+CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
+		   src/config.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
+		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
+		   src/synth/mt32synth.cpp src/synth/hammondsynth.cpp src/synth/dexedsynth.cpp \
+		   src/synth/opl3synth.cpp src/synth/opl3/oplmidi.cpp \
+		   src/synth/minisynthsynth.cpp src/synth/minisynth/minisynthcore.cpp \
+		   src/synth/open303synth.cpp src/synth/open303/open303core.cpp \
+		   src/synth/plaitssynth.cpp src/synth/plaits/plaitscore.cpp \
+		   src/synth/amysynth.cpp src/synth/amy/amycore.cpp
+ifeq ($(JV880),1)
+CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
+endif
+CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy/amyglue.o $(OBJ)/inih/ini.o
+
+# --- engine libraries (unchanged sources) -------------------------------------
+SB_SRCS		:= src/tonegen.c src/vibrato.c src/midi.c src/program.c src/pgmParser.c src/cfgParser.c src/state.c \
+		   b_overdrive/overdrive.c b_reverb/reverb.c b_whirl/whirl.c b_whirl/eqcomp.c
+DX_SRCS		:= PluginFx dexed dx7note env exp2 fm_core fm_op_kernel freqlut lfo pitchenv porta sin EngineMkI EngineMsfa EngineOpl
+YM_SRCS		:= ymfm_opl ymfm_adpcm ymfm_pcm
+MS_SRCS		:= amplifier envelopegenerator filter mixer oscillator parameter patch reverbmodule voice
+O3_SRCS		:= $(notdir $(wildcard $(EXT)/open303/Source/DSPCode/rosic_*.cpp)) GlobalFunctions.cpp
+PL_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/plaits/dsp/*.cc $(EXT)/eurorack/plaits/dsp/*/*.cc)) \
+		   eurorack/plaits/resources.cc stmlib/dsp/units.cc stmlib/utils/random.cc
+AMY_SRCS	:= algorithms amy envelope examples parse filters oscillators pcm interp_partials custom delay \
+		   log2_exp2 patches transfer sequencer instrument amy_midi api midi_mappings cv_trigger note_output
+JV_SRCS		:= mcu mcu_opcodes pcm lcd
+
+LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
+		   $(addprefix $(OBJ)/dexed/,$(addsuffix .o,$(DX_SRCS))) \
+		   $(addprefix $(OBJ)/ymfm/,$(addsuffix .o,$(YM_SRCS))) \
+		   $(addprefix $(OBJ)/minisynth/,$(addsuffix .o,$(MS_SRCS))) \
+		   $(addprefix $(OBJ)/open303/,$(O3_SRCS:.cpp=.o)) $(OBJ)/open303/fft4g.o \
+		   $(addprefix $(OBJ)/plaits/,$(PL_SRCS:.cc=.o)) \
+		   $(addprefix $(OBJ)/amy/,$(addsuffix .o,$(AMY_SRCS)))
+ifeq ($(JV880),1)
+LIB_OBJS	+= $(addprefix $(OBJ)/jv880/,$(addsuffix .o,$(JV_SRCS)))
+endif
+
+# Per-engine flags (as in Kernel.mk and the host tests)
+SB_FLAGS	:= -DNDEBUG -DSHAREDIR=\".\" -isystem $(EXT)/setBfree/src -isystem $(EXT)/setBfree/b_overdrive \
+		   -isystem $(EXT)/setBfree/b_reverb -isystem $(EXT)/setBfree/b_whirl
+DX_FLAGS	:= -D__circle__ -isystem $(EXT)/Synth_Dexed/src -isystem $(SRC)/include/dexedcompat
+YM_FLAGS	:= -isystem $(EXT)/ymfm/src
+MS_FLAGS	:= -DRASPPI=3 -include $(SRC)/tests/minisynth/compat/minisynth_prefix.h -iquote $(EXT)/minisynth/src
+O3_FLAGS	:= -fno-strict-aliasing -iquote $(EXT)/open303/Source/DSPCode
+O3_PREFIX	:= -include $(SRC)/include/open303compat/open303_prefix.h
+PL_FLAGS	:= -DTEST -include $(SRC)/include/plaitscompat/plaits_prefix.h -iquote $(EXT)/eurorack -iquote $(EXT)
+AMY_FLAGS	:= -DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(EXT)/amy/src
+JV_FLAGS	:= -include $(SRC)/include/jv880compat/jv880_prefix.h -iquote $(EXT)/mini-jv880/src
+
+.PHONY: all
+all: $(OUT)/ACRSynth.exe
+
+$(OUT)/ACRSynth.exe: $(CORE_OBJS) $(LIB_OBJS) $(MUNT)/libmt32emu.a
+	@mkdir -p $(dir $@)
+	@echo "  LINK  $@"
+	@$(CXX) -static -mwindows -o $@ $^ -lwinmm -lgdi32
+	@x86_64-w64-mingw32-strip $@
+
+# mt32-pi / ACRSynth code (engine wrappers get their engine's include paths)
+$(OBJ)/core/src/synth/hammondsynth.o: XFLAGS := $(SB_FLAGS)
+$(OBJ)/core/src/synth/dexedsynth.o: XFLAGS := $(DX_FLAGS)
+$(OBJ)/core/src/synth/opl3/oplmidi.o $(OBJ)/core/src/synth/opl3synth.o: XFLAGS := $(YM_FLAGS)
+$(OBJ)/core/src/synth/minisynth/minisynthcore.o: XFLAGS := $(MS_FLAGS)
+$(OBJ)/core/src/synth/open303/open303core.o: XFLAGS := $(O3_FLAGS)
+$(OBJ)/core/src/synth/plaits/plaitscore.o: XFLAGS := $(PL_FLAGS)
+$(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
+$(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
+
+$(OBJ)/core/%.o: $(SRC)/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   $*"
+	@$(CXX) $(CXXFLAGS) $(XFLAGS) -c -o $@ $<
+
+$(OBJ)/core/src/synth/amy/amyglue.o: $(SRC)/src/synth/amy/amyglue.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    amyglue"
+	@$(CC) $(CFLAGS) $(AMY_FLAGS) -c -o $@ $<
+
+$(OBJ)/inih/ini.o: $(EXT)/inih/ini.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(CFLAGS) -c -o $@ $<
+
+# Engine libraries
+$(OBJ)/setbfree/%.o: $(EXT)/setBfree/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    setBfree/$*"
+	@$(CC) $(CFLAGS) $(SB_FLAGS) -c -o $@ $<
+
+$(OBJ)/dexed/%.o: $(EXT)/Synth_Dexed/src/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   Synth_Dexed/$*"
+	@$(CXX) $(CXXFLAGS) $(DX_FLAGS) -c -o $@ $<
+
+$(OBJ)/ymfm/%.o: $(EXT)/ymfm/src/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   ymfm/$*"
+	@$(CXX) $(CXXFLAGS) $(YM_FLAGS) -c -o $@ $<
+
+$(OBJ)/minisynth/%.o: $(EXT)/minisynth/src/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   minisynth/$*"
+	@$(CXX) $(CXXFLAGS) $(MS_FLAGS) -c -o $@ $<
+
+$(OBJ)/open303/fft4g.o: $(EXT)/open303/Source/DSPCode/fft4g.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(CFLAGS) -c -o $@ $<
+
+$(OBJ)/open303/%.o: $(EXT)/open303/Source/DSPCode/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   open303/$*"
+	@$(CXX) $(CXXFLAGS) $(O3_FLAGS) $(O3_PREFIX) -c -o $@ $<
+
+$(OBJ)/plaits/%.o: $(EXT)/%.cc
+	@mkdir -p $(dir $@)
+	@echo "  CPP   $*"
+	@$(CXX) $(CXXFLAGS) $(PL_FLAGS) -c -o $@ $<
+
+$(OBJ)/amy/%.o: $(EXT)/amy/src/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    amy/$*"
+	@$(CC) $(CFLAGS) $(AMY_FLAGS) -c -o $@ $<
+
+$(OBJ)/jv880/%.o: $(EXT)/mini-jv880/src/emulator/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   mini-jv880/$*"
+	@$(CXX) $(CXXFLAGS) $(JV_FLAGS) -c -o $@ $<

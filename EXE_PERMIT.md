@@ -6,6 +6,7 @@ Nástroje, které Claude smí spouštět bez ptaní (viz `CLAUDE.md`).
 |---|---|---|---|
 | Docker | `C:\Program Files\Docker\Docker\resources\bin\docker.exe` | build v kontejneru `mt32pi-build` (`docker/*.sh`) | 2026-12-06 |
 | git | `git` (Git for Windows) | práce s repozitářem ACRSynth; push jen po dotazu | 2026-12-06 |
+| ACRSynth.exe `--selftest` | `out\win\ACRSynth.exe --selftest` | test Windows verze bez okna, zvuku a MIDI (WAV + snímky displeje do `out\win\selftest`); spuštění s oknem jen po dotazu | 2026-12-07 |
 
 Příkaz pro build Hammondu (z kořene repozitáře):
 
