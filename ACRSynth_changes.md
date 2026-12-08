@@ -7,12 +7,13 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
 | `[minisynth]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (8); vyžaduje `sample_rate = 48000` | 2026-12-06 |
 | `[open303]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `pitch_bend_range` (2) | 2026-12-06 |
+| `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
 | `[epiano]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (16, max 32), `program` (1–8), `pitch_bend_range` (2) | 2026-12-08 |
 | `[physical]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (hlasy Elements, 4), `rings_polyphony` (1–4, 4), `model` (1–12, výchozí 1), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-07 |
 | `[plaits]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (4), `model` (1–24, výchozí 9), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-06 |
@@ -23,7 +24,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
@@ -34,8 +35,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Tlačítko | Změna | Od |
 |---|---|---|
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano (→ JV-880) | 2026-12-05 / 2026-12-06 |
-| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj | 2026-12-05 / 2026-12-06 |
 
 ## MIDI CC v enginu DX7
 
@@ -74,3 +75,12 @@ vstup TRIG, velocity = vstup LEVEL (u bicích accent). Pitch bend.
 Kanál 1 Juno-6 (program change 0–127 = patch Juno), kanál 2 DX7 (0–127 = patch
 DX7), kanál 10 GM bicí. MIDI zpracovává přímo AMY (`amy_midi.c`), včetně jeho
 mapování CC pro Juno-6 (`midi_mappings.c`).
+
+## MIDI v enginu STK
+
+Program change 0–19 = nástroj. STK má vlastní čísla ovladačů, převod: CC 1 → STK 1
+(vibrato / LFO), CC 2 a channel pressure → STK 128 (tlak dechu / smyčce, hlasitost;
+jen znějícím notám), CC 70 → STK 2, CC 71 → STK 4, CC 72 → STK 11, CC 73 → STK 26
+(Saxophone) / 8 (Marimba, Vibraphone). CC 7 volume, 11 expression, 64 sustain,
+120/121/123. Pitch bend (ne Shakers). Význam pro jednotlivé nástroje:
+`README_ACRSynth.md`, kapitola 12.

@@ -157,6 +157,14 @@ CFG(program,			int,				EPianoProgram,				1						)
 CFG(pitch_bend_range,		int,				EPianoPitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(stk)
+CFG(gain,			float,				StkGain,				1.0f						)
+CFG(channel,			int,				StkChannel,				0						)
+CFG(polyphony,		int,				StkPolyphony,				8						)
+CFG(program,			int,				StkProgram,				1						)
+CFG(pitch_bend_range,		int,				StkPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

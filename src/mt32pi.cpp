@@ -128,7 +128,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pPlaitsSynth(nullptr),
 	  m_pAmySynth(nullptr),
 	  m_pPhysicalSynth(nullptr),
-	  m_pEPianoSynth(nullptr)
+	  m_pEPianoSynth(nullptr),
+	  m_pStkSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -315,6 +316,9 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init ePiano");
 	InitEPianoSynth();
 
+	LCDLog(TLCDLogType::Startup, "Init STK");
+	InitStkSynth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
@@ -343,6 +347,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pPhysicalSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::EPiano)
 		m_pCurrentSynth = m_pEPianoSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Stk)
+		m_pCurrentSynth = m_pStkSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -375,6 +381,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pPhysicalSynth;
 		else if (m_pEPianoSynth)
 			m_pCurrentSynth = m_pEPianoSynth;
+		else if (m_pStkSynth)
+			m_pCurrentSynth = m_pStkSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -657,6 +665,24 @@ bool CMT32Pi::InitEPianoSynth()
 	}
 
 	m_pEPianoSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitStkSynth()
+{
+	assert(m_pStkSynth == nullptr);
+
+	m_pStkSynth = new CStkSynth(m_pConfig->AudioSampleRate);
+	if (!m_pStkSynth->Initialize())
+	{
+		LOGWARN("STK init failed");
+		delete m_pStkSynth;
+		m_pStkSynth = nullptr;
+		return false;
+	}
+
+	m_pStkSynth->SetUserInterface(&m_UserInterface);
 
 	return true;
 }
@@ -1332,6 +1358,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pPhysicalSynth->AllSoundOff();
 				if (m_pEPianoSynth)
 					m_pEPianoSynth->AllSoundOff();
+				if (m_pStkSynth)
+					m_pStkSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -1363,16 +1391,16 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 	if (Event.Button == TButton::Button1 && !Event.bRepeat)
 	{
 		// Cycle synths: MT-32 -> SoundFont -> Hammond -> DX7 -> OPL3 -> MiniSynth -> Open303 -> Plaits -> AMY
-		// -> Physical -> ePiano -> MT-32 (skipping unavailable ones)
-		// (with JV880=1 the JV-880 follows ePiano)
+		// -> Physical -> ePiano -> STK -> MT-32 (skipping unavailable ones)
+		// (with JV880=1 the JV-880 follows STK)
 		CSynthBase* const Order[] = {m_pMT32Synth,  m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth,
-		                             m_pMiniSynthSynth, m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth
+		                             m_pMiniSynthSynth, m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth
 #ifdef ACRSYNTH_JV880
 		                             , m_pJV880Synth
 #endif
 		};
 		const TSynth OrderIDs[] = {TSynth::MT32,      TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3,
-		                           TSynth::MiniSynth, TSynth::Open303,   TSynth::Plaits,  TSynth::Amy, TSynth::Physical, TSynth::EPiano
+		                           TSynth::MiniSynth, TSynth::Open303,   TSynth::Plaits,  TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk
 #ifdef ACRSYNTH_JV880
 		                           , TSynth::JV880
 #endif
@@ -1440,6 +1468,11 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 		{
 			// Next electric piano program
 			m_pEPianoSynth->NextProgram();
+		}
+		else if (m_pCurrentSynth == m_pStkSynth)
+		{
+			// Next STK instrument
+			m_pStkSynth->NextProgram();
 		}
 #ifdef ACRSYNTH_JV880
 		else if (m_pCurrentSynth == m_pJV880Synth)
@@ -1510,6 +1543,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 		pNewSynth = m_pPhysicalSynth;
 	else if (NewSynth == TSynth::EPiano)
 		pNewSynth = m_pEPianoSynth;
+	else if (NewSynth == TSynth::Stk)
+		pNewSynth = m_pStkSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -1540,6 +1575,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 	                    : NewSynth == TSynth::Amy       ? "AMY mode"
 	                    : NewSynth == TSynth::Physical  ? "Physical mode"
 	                    : NewSynth == TSynth::EPiano    ? "ePiano mode"
+	                    : NewSynth == TSynth::Stk       ? "STK mode"
 	                                                    : "JV-880 mode";
 	LOGNOTE("Switching to %s", pMode);
 	LCDLog(TLCDLogType::Notice, pMode);
@@ -1620,6 +1656,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pPhysicalSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pEPianoSynth)
 		m_pEPianoSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pStkSynth)
+		m_pStkSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

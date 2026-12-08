@@ -117,4 +117,7 @@ MINIJV880HOME=$(realpath external/mini-jv880)
 # mda ePiano sample data (mda-lv2)
 MDALV2HOME=$(realpath external/mda-lv2)
 
+# Synthesis ToolKit in C++ (STK engine)
+STKHOME=$(realpath external/stk)
+
 INIHHOME=$(realpath external/inih)

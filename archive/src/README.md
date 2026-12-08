@@ -15,6 +15,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `plaits/stmlib/` | git https://github.com/pichenettes/stmlib.git | `e3bd7c9` (2023-05-30) | 2026-12-06 | MIT |
 | `amy/amy/` | git https://github.com/shorepine/amy.git | `1f65265` (2026-12-06) | 2026-12-06 | MIT |
 | `mdaepiano/mda-lv2/` | git https://gitlab.com/drobilla/mda-lv2.git (LV2 port pluginů mda; použit jen `src/mdaEPianoData.h`, DSP podle `src/mdaEPiano.cpp`) | `fb85abe` (2026-06-11) | 2026-12-08 | GPLv3+ (původní mda Paul Kellett: MIT nebo GPLv2+) |
+| `stk/stk/` | git https://github.com/thestk/stk.git (Synthesis ToolKit in C++, `git describe` 5.0.1-8) | `6aacd35` (2025-03-29) | 2026-12-08 | MIT-like (žádost o zaslání úprav je výslovně nezávazná), slučitelná s GPLv3 |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

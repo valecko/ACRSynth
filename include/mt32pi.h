@@ -62,6 +62,7 @@
 #include "synth/amysynth.h"
 #include "synth/physicalsynth.h"
 #include "synth/epianosynth.h"
+#include "synth/stksynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -133,6 +134,7 @@ private:
 	bool InitAmySynth();
 	bool InitPhysicalSynth();
 	bool InitEPianoSynth();
+	bool InitStkSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -245,6 +247,7 @@ private:
 	CAmySynth* m_pAmySynth;
 	CPhysicalSynth* m_pPhysicalSynth;
 	CEPianoSynth* m_pEPianoSynth;
+	CStkSynth* m_pStkSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

@@ -47,7 +47,7 @@ OBJS		:=	src/config.o \
 			src/synth/physical/ringspart.o \
 			src/synth/physicalsynth.o \
 			src/synth/epiano/epianocore.o \
-			src/synth/epianosynth.o \
+			src/synth/epianosynth.o 			src/synth/stk/stkbase.o 			src/synth/stk/stkcore.o 			src/synth/stk/stkfileread.o 			src/synth/stk/stkrawwaves.o 			src/synth/stksynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -62,7 +62,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/open303/*.d src/synth/open303/*.o \
 			src/synth/plaits/*.d src/synth/plaits/*.o \
 			src/synth/physical/*.d src/synth/physical/*.o \
-			src/synth/epiano/*.d src/synth/epiano/*.o \
+			src/synth/epiano/*.d src/synth/epiano/*.o 			src/synth/stk/*.d src/synth/stk/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -161,6 +161,18 @@ AMY_OBJS	:=	$(addprefix $(AMYHOME)/src/,$(addsuffix .o,$(AMY_SRCS)))
 OBJS		+=	$(AMY_OBJS)
 EXTRACLEAN	+=	$(AMY_OBJS) $(AMY_OBJS:.o=.d)
 
+#
+# STK (Synthesis ToolKit in C++), unchanged sources: only the classes used by the
+# STK engine instruments. Stk.cpp and FileRead.cpp are replaced by
+# src/synth/stk/stkbase.cpp (no exceptions) and stkfileread.cpp (embedded
+# rawwaves); STK headers have generic names (Filter.h, Delay.h, ...), so the
+# include directory is only added with -iquote for the files that need it.
+#
+STK_SRCS	:=	ADSR BandedWG BeeThree BiQuad BlowBotl Bowed Clarinet DelayA DelayL Envelope FM FMVoices 			FileLoop FileWvIn Fir Flute FormSwep HevyMetl Mandolin Modal ModalBar Moog Noise OnePole OneZero 			PercFlut Phonemes PoleZero Rhodey Sampler Saxofony Shakers SineWave Sitar StifKarp TubeBell Twang 			TwoZero Wurley
+STK_OBJS	:=	$(addprefix $(STKHOME)/src/,$(addsuffix .o,$(STK_SRCS)))
+OBJS		+=	$(STK_OBJS)
+EXTRACLEAN	+=	$(STK_OBJS) $(STK_OBJS:.o=.d)
+
 # Roland JV-880 objects (optional, see the JV880 block below Rules.mk for the licence note)
 ifeq ($(strip $(JV880)),1)
 JV880_EMU_OBJS	:=	$(addprefix $(MINIJV880HOME)/src/emulator/,mcu.o mcu_opcodes.o pcm.o lcd.o)
@@ -250,6 +262,15 @@ $(PHYSICAL_CORE): CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
 $(PHYSICAL_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
 # mda ePiano sample data (mda-lv2/src/mdaEPianoData.h, only included by epianocore.cpp)
 src/synth/epiano/epianocore.o src/synth/epiano/epianocore.d: CFLAGS += -iquote $(MDALV2HOME)/src
+# STK: third-party sources without warnings; our STK files see the STK headers
+STK_CORE	:=	src/synth/stk/stkbase.o src/synth/stk/stkcore.o src/synth/stk/stkfileread.o
+$(STK_OBJS) $(STK_OBJS:.o=.d): CFLAGS += -w -iquote $(STKHOME)/include
+$(STK_CORE) $(STK_CORE:.o=.d): CFLAGS += -iquote $(STKHOME)/include
+$(STK_OBJS) $(STK_OBJS:.o=.d) $(STK_CORE) $(STK_CORE:.o=.d): CPPFLAGS += -include include/stkcompat/stk_prefix.h
+# stkbase.cpp is a copy of STK Stk.cpp (third-party style, unused parameters)
+src/synth/stk/stkbase.o src/synth/stk/stkbase.d: CFLAGS += -w
+# Rawwaves embedded with .incbin (path given to the assembler)
+src/synth/stk/stkrawwaves.o src/synth/stk/stkrawwaves.d: CFLAGS += -DSTK_RAWWAVES_DIR=\"$(STKHOME)/rawwaves/\"
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

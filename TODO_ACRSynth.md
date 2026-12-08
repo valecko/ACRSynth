@@ -51,6 +51,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## recommended
 
+- **České komentáře ve vlastním kódu** (navrženo 2026-12-08): podle `CLAUDE.md`
+  (sekce Jazyk) mají komentáře ve vlastním kódu být česky, ale engine Physical,
+  ePiano, OPL3 přepínání bank, `tools/*.py` a Windows verze (`win/`) mají
+  komentáře anglicky. Přeložit do češtiny; identifikátory a vypisované texty
+  zůstávají anglicky, komentáře v převzatém kódu se nemění.
+
 - **Windows verze – SoundFont** (navrženo 2026-12-07): chybí FluidSynth (potřebuje
   glib, v Ubuntu pro MinGW není). Možnosti: glib z MSYS2, nebo FluidSynth bez glib
   (jako záplata pro Circle `patches/fluidsynth-2.3.1-circle.patch`).
@@ -118,3 +124,4 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-07: rešerše Kronos / MOSS / Zynthian (`docs/RESERSE_KRONOS_MOSS_ZYNTHIAN.md`)
   a engine Physical (Elements + Rings), viz `TODO_PHYSICAL.md`.
 - 2026-12-08: engine ePiano (Rhodes podle mda ePiano), viz `TODO_EPIANO.md`.
+- 2026-12-08: engine STK (20 nástrojů Synthesis ToolKitu), viz `TODO_STK.md`.

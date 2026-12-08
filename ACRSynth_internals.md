@@ -105,6 +105,39 @@
     nepoužívá, `muffvel` byl neinicializovaný).
   - AMY má globální stav: smí existovat jen jedna instance.
 
+- **STK** (2026-12-08): `CStkSynth` (`src/synth/stksynth.cpp`) obaluje `CStkCore`
+  (`src/synth/stk/stkcore.cpp`): 20 nástrojů STK (thestk/stk `6aacd35`, licence
+  MIT-like, klon `external/stk` v `docker/build_hammond.sh`, `STKHOME` v
+  `Config.mk`). Ze STK se překládá jen 40 tříd, které nástroje potřebují
+  (`STK_SRCS` v `Kernel.mk`), bez RtAudio/RtMidi, vláken, socketů, Skini, Messager,
+  FileWvOut; hlavičky STK jen přes `-iquote`, zdroje STK s `-w`.
+  - **Bez výjimek:** kernel má `-fno-exceptions`, `Stk::handleError` v STK hází
+    `StkError`. `src/synth/stk/stkbase.cpp` je kopie STK `src/Stk.cpp`, jen
+    `handleError` nehází ani nepíše na `std::cerr`, chyby počítá
+    (`CStkCore::GetErrorCount`, test vyžaduje 0). Varování se zahazují.
+  - **Rawwaves v kernelu:** `src/synth/stk/stkfileread.cpp` nahrazuje STK
+    `FileRead.cpp` se stejným rozhraním (`FileRead.h` beze změny): místo `fopen`
+    vrací data podle jména souboru (bez cesty) z tabulky `StkRawwaves`
+    (`stkrawwaves.cpp`). Ta vkládá 17 použitých souborů (37 KB, 16 bit big-endian)
+    direktivou assembleru `.incbin` přímo z klonu STK (`-DSTK_RAWWAVES_DIR=...`),
+    bez generovaného zdrojáku. Ostatní formáty (WAV, AIFF, …) nepodporuje.
+  - `include/stkcompat/stk_prefix.h` (`-include`): `M_PI`, `M_SQRT1_2` (newlib s
+    `-std=c++14` je nedefinuje, STK `BiQuad.h` je potřebuje).
+  - Polyfonie: `polyphony` instancí aktuálního nástroje, vlastní alokátor (stejná
+    nota → stejný hlas, jinak volný, nejstarší uvolněný, nejstarší). Hlas je volný,
+    když je po uvolnění 0,1 s pod −80 dB. Změna programu / all sound off vytvoří
+    hlasy znovu (alokace pod zámkem syntezátoru).
+  - Korekce ladění: nástroje se zpožďovací linkou ladí STK o 10–40 centů vedle;
+    `CStkCore` předává periodu `(P − offset) / scale` podle měření
+    (`tests/stk/fit_tuning.py`). PercFlut (nosná ×1,5) hraje o kvintu níž.
+  - Doplněno: Mandolin po uvolnění tlumí struny (STK 11 → 0, při další notě zpět),
+    Tibetan Bowl (BandedWG) po uvolnění zeslabí na −60 dB za 2 s, zisk každého
+    nástroje (akord 8 not ≈ 0,6), CC 7/11 s rampou po blocích 64 vzorků,
+    flush-to-zero v `Render`. STK Brass vynechán (při 48 kHz pod A4 nezní).
+  - Vzorkovací kmitočet `Stk::setSampleRate(48000)` v konstruktoru `CStkCore`, před
+    vytvořením prvního objektu STK. Statický `std::ostringstream` STK a `<iostream>`
+    zvětšily kernel o ~540 KB.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -156,6 +189,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

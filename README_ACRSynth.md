@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších deset. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších jedenáct. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -20,6 +20,7 @@ se přepíná tlačítkem nebo SysExem.
 | 9 | **JV-880** (`jv880`) | emulace Roland JV-880 (Mini-JV880) – **jen lokální build** | 28 | ROM Roland na SD |
 | 10 | **Physical** (`physical`) | fyzikální modely: smyčec, dech, úder, struny (Mutable Instruments Elements + Rings) | 4 | nic |
 | 11 | **ePiano** (`epiano`) | elektrické piano Fender Rhodes (vzorky, podle mda ePiano) | 16 | nic |
+| 12 | **STK** (`stk`) | 20 nástrojů Synthesis ToolKitu: dechy, smyčec, struny, marimba, FM piana a varhany, chrastítka | 8 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -84,7 +85,7 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano (→ JV-880) (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -95,7 +96,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0B podle tabulky nahoře, Physical = `0A`, ePiano = `0B`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0C podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -477,6 +478,77 @@ znějících hlasů a úroveň.
 `program` (1–8), `pitch_bend_range` (2).
 
 > **Výkon:** nejlehčí engine – na PC 1–5 ms CPU na 1 s zvuku (16 hlasů).
+
+## 12 · STK (Synthesis ToolKit)
+
+**Co to je:** nástroje z knihovny **STK – Synthesis ToolKit in C++** (Perry R.
+Cook, Gary P. Scavone, licence MIT): fyzikální modely dechových a smyčcových
+nástrojů a strun (vlnovody), modální tyče a 4operátorová FM. Odpovídá
+oscilátorům Brass / Reed / Bowed / Plucked Korg MOSS (Z1, Prophecy, Kronos) a FM
+pianům EP-1 (Rhodes / Wurlitzer). Hraje vždy jeden nástroj, polyfonie je z více
+instancí téhož nástroje.
+
+**Potřebuje:** nic – vlnové tabulky STK (`rawwaves`, 37 KB) jsou v kernelu.
+
+**Nástroje** (program change 0–19 nebo tlačítko 2):
+
+| # | Nástroj | Třída STK | Jak hraje |
+|---|---|---|---|
+| 1 | Clarinet – klarinet | `Clarinet` | dech, zní, dokud držíš klávesu |
+| 2 | Saxophone – saxofon | `Saxofony` | dech |
+| 3 | Flute – flétna | `Flute` | dech |
+| 4 | Blow Bottle – foukání do láhve | `BlowBotl` | dech (Helmholtzův rezonátor) |
+| 5 | Bowed String – smyčcová struna | `Bowed` | smyčec, zní, dokud držíš klávesu |
+| 6 | Stiff String – tuhá struna (klavírní) | `StifKarp` | drnknutí, uvolnění tlumí |
+| 7 | Sitar – sitár | `Sitar` | drnknutí |
+| 8 | Mandolin – mandolína | `Mandolin` | drnknutí 2 strun + vzorek těla, uvolnění tlumí |
+| 9 | Marimba | `ModalBar` 0 | úder, doznívá |
+| 10 | Vibraphone – vibrafon | `ModalBar` 1 | úder, doznívá |
+| 11 | Rhodes | `Rhodey` (FM) | elektrické piano |
+| 12 | Wurlitzer | `Wurley` (FM) | elektrické piano |
+| 13 | Tubular Bell – trubicový zvon | `TubeBell` (FM) | úder, dlouhé doznívání |
+| 14 | B3 Organ – varhany | `BeeThree` (FM) | zní, dokud držíš klávesu |
+| 15 | FM Voices – zpěv (samohlásky) | `FMVoices` (FM) | zní, dokud držíš klávesu |
+| 16 | Perc Flute – perkusivní flétna | `PercFlut` (FM) | zní, dokud držíš klávesu |
+| 17 | Heavy Metal – kovový FM zvuk | `HevyMetl` (FM) | zní, dokud držíš klávesu |
+| 18 | Tibetan Bowl – tibetská mísa | `BandedWG` 3 | úder; po uvolnění dozní během 2 s |
+| 19 | Moog – analogový syntezátor | `Moog` | zní, dokud držíš klávesu |
+| 20 | Shakers – chrastítka | `Shakers` | každá klávesa jiné chrastítko (maracas, kabasa, tamburína, rolničky, …) |
+
+STK Brass (žestě) chybí: při 48 kHz pod tónem A4 nezní (TODO_STK.md).
+
+**MIDI:** kanál `[stk] channel` (0 = všechny). STK má vlastní čísla ovladačů;
+ACRSynth je převádí takto:
+
+| Zpráva | → STK | Funkce |
+|---|---|---|
+| program change 0–19 | – | nástroj (nové hlasy, ovladače CC 1 / 70–73 zůstanou) |
+| velocity | – | síla tónu (dech, smyčec, úder) |
+| CC 1 (mod wheel) | 1 | hloubka vibrata / LFO (Stiff String: roztažení alikvót, Mandolin: rozladění strun) |
+| CC 2 (breath) a channel pressure | 128 | tlak dechu / rychlost smyčce / hlasitost **znějících** not |
+| CC 70 | 2 | tuhost plátku (klarinet, saxofon), zpoždění trysky (flétna), tlak smyčce, tvrdost paličky, velikost těla (mandolína), index modulace (FM), samohláska (FM Voices), rezonance filtru (Moog), energie (Shakers); u Tibetan Bowl hodnota > 0 přepne úder na smyčec |
+| CC 71 | 4 | šum dechu, poloha smyčce / paličky / snímače / drnknutí, prolnutí operátorů (FM), rychlost filtru (Moog), tlumení (Shakers) |
+| CC 72 | 11 | rychlost vibrata / LFO, doznívání struny (Stiff String, Mandolin), poloha nátrubku (saxofon), počet zrnek (Shakers) |
+| CC 73 | 26 / 8 | Saxophone: otevření plátku; Marimba, Vibraphone: přímý zvuk paličky |
+| CC 7 / 11 | – | hlasitost / expression |
+| CC 64 | – | sustain |
+| CC 120 / 121 / 123 | – | all sound off / reset ovladačů / all notes off |
+| pitch bend | – | ± `pitch_bend_range` půltónů (ne Shakers) |
+
+**Tlačítko 2:** další nástroj. **Displej:** číslo a název nástroje, počet
+znějících hlasů a úroveň.
+
+**Nastavení:** `[stk] gain` (1,0), `channel`, `polyphony` (8, max 16),
+`program` (1–20), `pitch_bend_range` (2).
+
+> **Ladění:** nástroje se zpožďovací linkou (saxofon, flétna, struny, mandolína)
+> STK ladí o 10–40 centů vedle; ACRSynth to koriguje (A4 do ±3 centů). Hlasitosti
+> nástrojů jsou vyrovnané (akord 8 not ≈ 0,6).
+>
+> **Výkon:** na PC (i5-3570) 12–65 ms CPU na 1 s zvuku s 8 hlasy (nejtěžší FM,
+> Tibetan Bowl, Bowed), STK počítá v `double`. Na Pi 3 zatím neověřeno – engine
+> každých 10 s hry zapisuje do logu zátěž („Render load …“); kdyby nestíhal,
+> sniž `polyphony`.
 
 ---
 

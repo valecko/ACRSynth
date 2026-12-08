@@ -14,6 +14,7 @@ STMLIB_SHA=e3bd7c9cc00e4364166f9905c0509b6ffd0535ec
 AMY_SHA=1f6526510a141ace3846eaf8b8773dbb404535c2
 MINIJV880_SHA=126bf6ef9410e8336c441eec7c0b016bf2e87a32
 MDALV2_SHA=fb85abef3e5400cc8b93fe79b727e8baef9f685c
+STK_SHA=6aacd357d76250bb7da2b1ddf675651828784bbc
 
 cd /work
 if [ ! -d hammond ]; then
@@ -77,6 +78,12 @@ fi
 if [ ! -f external/mda-lv2/src/mdaEPianoData.h ]; then
     git clone -q https://gitlab.com/drobilla/mda-lv2.git external/mda-lv2
     git -C external/mda-lv2 checkout -q $MDALV2_SHA
+fi
+
+# STK (Synthesis ToolKit in C++, MIT-like licence): sources and rawwaves
+if [ ! -f external/stk/include/Stk.h ]; then
+    git clone -q https://github.com/thestk/stk.git external/stk
+    git -C external/stk checkout -q $STK_SHA
 fi
 
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,

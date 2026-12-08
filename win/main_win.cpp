@@ -586,7 +586,7 @@ namespace
 		const unsigned nRate = Hat::GetSampleRate();
 
 		std::string First = Hat::GetEngineName();
-		for (int nEngine = 0; nEngine < 12; ++nEngine)
+		for (int nEngine = 0; nEngine < 16; ++nEngine)
 		{
 			const std::string Name = Hat::GetEngineName();
 			if (nEngine > 0 && Name == First)
@@ -624,6 +624,7 @@ namespace
 			                      : Name == "OPL3" ? CountFiles(Root + "\\opl3\\*.op2", 11908) + 1
 			                      : Name == "Physical" ? 12 // models
 			                      : Name == "ePiano" ? 8 // programs
+			                      : Name == "STK" ? 20 // instruments
 			                                           : 0;
 			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
 			{

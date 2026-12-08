@@ -37,6 +37,7 @@ enum class TSynth
 	JV880, // only built with JV880=1 (ACRSYNTH_JV880)
 	Physical,
 	EPiano,
+	Stk,
 };
 
 #endif

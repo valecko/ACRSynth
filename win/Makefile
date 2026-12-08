@@ -33,7 +33,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/plaitssynth.cpp src/synth/plaits/plaitscore.cpp \
 		   src/synth/amysynth.cpp src/synth/amy/amycore.cpp \
 		   src/synth/physicalsynth.cpp src/synth/physical/physicalcore.cpp src/synth/physical/ringspart.cpp \
-		   src/synth/epianosynth.cpp src/synth/epiano/epianocore.cpp
+		   src/synth/epianosynth.cpp src/synth/epiano/epianocore.cpp \
+		   src/synth/stksynth.cpp src/synth/stk/stkcore.cpp src/synth/stk/stkbase.cpp \
+		   src/synth/stk/stkfileread.cpp src/synth/stk/stkrawwaves.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -53,6 +55,10 @@ PH_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/elements/dsp/*.cc $
 AMY_SRCS	:= algorithms amy envelope examples parse filters oscillators pcm interp_partials custom delay \
 		   log2_exp2 patches transfer sequencer instrument amy_midi api midi_mappings cv_trigger note_output
 JV_SRCS		:= mcu mcu_opcodes pcm lcd
+STK_SRCS	:= ADSR BandedWG BeeThree BiQuad BlowBotl Bowed Clarinet DelayA DelayL Envelope FM FMVoices \
+		   FileLoop FileWvIn Fir Flute FormSwep HevyMetl Mandolin Modal ModalBar Moog Noise OnePole OneZero \
+		   PercFlut Phonemes PoleZero Rhodey Sampler Saxofony Shakers SineWave Sitar StifKarp TubeBell Twang \
+		   TwoZero Wurley
 
 LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 		   $(addprefix $(OBJ)/dexed/,$(addsuffix .o,$(DX_SRCS))) \
@@ -61,7 +67,8 @@ LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 		   $(addprefix $(OBJ)/open303/,$(O3_SRCS:.cpp=.o)) $(OBJ)/open303/fft4g.o \
 		   $(addprefix $(OBJ)/plaits/,$(PL_SRCS:.cc=.o)) \
 		   $(addprefix $(OBJ)/plaits/,$(PH_SRCS:.cc=.o)) \
-		   $(addprefix $(OBJ)/amy/,$(addsuffix .o,$(AMY_SRCS)))
+		   $(addprefix $(OBJ)/amy/,$(addsuffix .o,$(AMY_SRCS))) \
+		   $(addprefix $(OBJ)/stk/,$(addsuffix .o,$(STK_SRCS)))
 ifeq ($(JV880),1)
 LIB_OBJS	+= $(addprefix $(OBJ)/jv880/,$(addsuffix .o,$(JV_SRCS)))
 endif
@@ -76,6 +83,7 @@ O3_FLAGS	:= -fno-strict-aliasing -iquote $(EXT)/open303/Source/DSPCode
 O3_PREFIX	:= -include $(SRC)/include/open303compat/open303_prefix.h
 PL_FLAGS	:= -DTEST -include $(SRC)/include/plaitscompat/plaits_prefix.h -iquote $(EXT)/eurorack -iquote $(EXT)
 AMY_FLAGS	:= -DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(EXT)/amy/src
+STK_FLAGS	:= -include $(SRC)/include/stkcompat/stk_prefix.h -iquote $(EXT)/stk/include
 JV_FLAGS	:= -include $(SRC)/include/jv880compat/jv880_prefix.h -iquote $(EXT)/mini-jv880/src
 
 .PHONY: all
@@ -96,6 +104,8 @@ $(OBJ)/core/src/synth/open303/open303core.o: XFLAGS := $(O3_FLAGS)
 $(OBJ)/core/src/synth/plaits/plaitscore.o $(OBJ)/core/src/synth/physical/physicalcore.o $(OBJ)/core/src/synth/physical/ringspart.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
 $(OBJ)/core/src/synth/epiano/epianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
+$(OBJ)/core/src/synth/stk/stkcore.o $(OBJ)/core/src/synth/stk/stkbase.o $(OBJ)/core/src/synth/stk/stkfileread.o: XFLAGS := $(STK_FLAGS)
+$(OBJ)/core/src/synth/stk/stkrawwaves.o: XFLAGS := -DSTK_RAWWAVES_DIR=\"$(EXT)/stk/rawwaves/\"
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
@@ -151,6 +161,11 @@ $(OBJ)/amy/%.o: $(EXT)/amy/src/%.c
 	@mkdir -p $(dir $@)
 	@echo "  CC    amy/$*"
 	@$(CC) $(CFLAGS) $(AMY_FLAGS) -c -o $@ $<
+
+$(OBJ)/stk/%.o: $(EXT)/stk/src/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   stk/$*"
+	@$(CXX) $(CXXFLAGS) $(STK_FLAGS) -c -o $@ $<
 
 $(OBJ)/jv880/%.o: $(EXT)/mini-jv880/src/emulator/%.cpp
 	@mkdir -p $(dir $@)
