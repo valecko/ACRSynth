@@ -98,6 +98,34 @@ void CEPianoSynth::NextProgram()
 	ReportStatus();
 }
 
+// Preset = program; jen čtení stavu jádra (bez zámku), aktuální i po program change
+size_t CEPianoSynth::GetPresetCount() const
+{
+	return CEPianoCore::Programs;
+}
+
+size_t CEPianoSynth::GetPresetIndex() const
+{
+	return m_pCore ? m_pCore->GetProgram() : 0;
+}
+
+void CEPianoSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	snprintf(pBuffer, nSize, "%s", CEPianoCore::GetProgramName(GetPresetIndex()));
+}
+
+// Stejný zámek jako NextProgram(), ale bez zprávy na LCD
+bool CEPianoSynth::SetPreset(size_t nIndex)
+{
+	if (!m_pCore || nIndex >= GetPresetCount())
+		return false;
+
+	m_Lock.Acquire();
+	m_pCore->SetProgram(static_cast<unsigned>(nIndex));
+	m_Lock.Release();
+	return true;
+}
+
 void CEPianoSynth::HandleMIDIShortMessage(u32 nMessage)
 {
 	const u8 nStatus = nMessage & 0xFF;

@@ -49,11 +49,25 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// ACRSynth: variant/preset selection with the hat buttons (see CSynthBase)
+	virtual size_t GetVariantCount() const override;
+	virtual size_t GetVariantIndex() const override;
+	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetVariant(size_t nIndex) override;
+	virtual size_t GetPresetCount() const override;
+	virtual size_t GetPresetIndex() const override;
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetPreset(size_t nIndex) override;
+
 	bool SwitchSoundFont(size_t nIndex);
 	size_t GetSoundFontIndex() const { return m_nCurrentSoundFontIndex; }
 	CSoundFontManager& GetSoundFontManager() { return m_SoundFontManager; }
 
 private:
+	// ACRSynth: SoundFont switch; LCD messages only if bShowMessages
+	bool DoSwitchSoundFont(size_t nIndex, bool bShowMessages);
+	// ACRSynth: refreshes the cached program/preset name of channel 1 (call with m_Lock held)
+	void UpdateChannel1Preset();
 	bool Reinitialize(const char* pSoundFontPath, const TFXProfile* pFXProfile);
 	void ResetMIDIMonitor();
 #ifndef NDEBUG
@@ -73,6 +87,11 @@ private:
 	size_t m_nCurrentSoundFontIndex;
 
 	CSoundFontManager m_SoundFontManager;
+
+	// ACRSynth: cached channel 1 state for the UI core (read without locking)
+	static constexpr size_t PresetNameSize = 24;
+	volatile u8 m_nChannel1Program;
+	char m_Channel1PresetName[PresetNameSize];
 
 	static void FluidSynthLogCallback(int nLevel, const char* pMessage, void* pUser);
 };

@@ -1,0 +1,95 @@
+//
+// controllermap_test.cpp – host test přiřazení knobů a táhel (CControllerMap)
+//
+// Ověří: profil pro každý engine, převod knobů CC 20-27 a táhel CC 70-78,
+// zahození nepřiřazených, obrácení hodnoty u Hammondu, pevný kanál u
+// mixpultu GM, průchod ostatních zpráv a vypnutí / jiná čísla CC z konfigurace.
+// Vypíše tabulku přiřazení pro README.
+//
+// This file is part of ACRSynth (mt32-pi fork), GPLv3+.
+//
+
+#include <cstdio>
+
+#include "controllermap.h"
+
+static int g_nErrors = 0;
+#define CHECK(cond, ...) do { if (!(cond)) { ++g_nErrors; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
+
+static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | (nCC << 8) | (nValue << 16); }
+
+int main()
+{
+	CControllerMap Map;
+	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
+	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano"};
+
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Piano); ++e)
+	{
+		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
+		CHECK(pProfile, "engine %u has no profile", e);
+		if (!pProfile)
+			continue;
+
+		// Tabulka pro dokumentaci
+		printf("%-9s knobs:", Engines[e]);
+		for (const auto& Target : pProfile->Knobs)
+			printf(" %s;", Target.pName ? Target.pName : "-");
+		printf("\n          faders:");
+		for (const auto& Target : pProfile->Faders)
+			printf(" %s;", Target.pName ? Target.pName : "-");
+		printf("\n");
+
+		// Každý přiřazený cíl má popis a platné CC; žádný cíl není knob/táhlo (jinak by se převod řetězil)
+		for (unsigned i = 0; i < CControllerMap::KnobCount + CControllerMap::FaderCount; ++i)
+		{
+			const auto& Target = i < CControllerMap::KnobCount ? pProfile->Knobs[i] : pProfile->Faders[i - CControllerMap::KnobCount];
+			if (Target.nCC == 0xFF)
+				continue;
+			CHECK(Target.pName && Target.nCC < 128, "engine %u control %u: bad target", e, i);
+			CHECK(Target.nChannel == 0xFF || Target.nChannel < 16, "engine %u control %u: bad channel", e, i);
+		}
+	}
+
+	// Knob 1 na DX7 -> CC 74 se stejným kanálem a hodnotou
+	u32 nMessage = CCMessage(3, 20, 99);
+	CHECK(Map.Translate(TSynth::Dexed, nMessage) && nMessage == CCMessage(3, 74, 99), "DX7 knob 1 -> CC 74 (got %08X)", nMessage);
+	CHECK(Map.LastControl() == 0 && Map.LastValue() == 99, "last control");
+
+	// Táhlo 1 na Hammondu -> CC 70 obráceně (127 -> 0 = rejstřík naplno)
+	nMessage = CCMessage(0, 70, 127);
+	CHECK(Map.Translate(TSynth::Hammond, nMessage) && nMessage == CCMessage(0, 70, 0), "Hammond fader 1 inverted (got %08X)", nMessage);
+
+	// Táhlo 9 na SoundFontu -> hlasitost bicích (kanál 10)
+	nMessage = CCMessage(0, 78, 50);
+	CHECK(Map.Translate(TSynth::SoundFont, nMessage) && nMessage == CCMessage(9, 7, 50), "SoundFont fader 9 -> drums volume (got %08X)", nMessage);
+
+	// Nepřiřazené táhlo 9 na DX7 se zahodí
+	nMessage = CCMessage(0, 78, 50);
+	CHECK(!Map.Translate(TSynth::Dexed, nMessage), "DX7 fader 9 must be dropped");
+
+	// Táhlo 3 (CC 72) na ePiano: nepřiřazeno -> zahodit (nativní CC 72 by změnil release)
+	nMessage = CCMessage(0, 72, 10);
+	CHECK(!Map.Translate(TSynth::EPiano, nMessage), "ePiano fader 3 must be dropped");
+
+	// Ostatní zprávy beze změny
+	nMessage = CCMessage(0, 64, 127);
+	CHECK(Map.Translate(TSynth::Piano, nMessage) && nMessage == CCMessage(0, 64, 127), "sustain unchanged");
+	nMessage = 0x90 | (60 << 8) | (100 << 16);
+	CHECK(Map.Translate(TSynth::Piano, nMessage) && nMessage == (0x90u | (60 << 8) | (100 << 16)), "note unchanged");
+
+	// Vypnuto: CC projde beze změny
+	Map.Configure(false, 20, 70);
+	nMessage = CCMessage(0, 20, 1);
+	CHECK(Map.Translate(TSynth::Dexed, nMessage) && nMessage == CCMessage(0, 20, 1), "disabled map passes CC");
+
+	// Jiná čísla CC (např. knoby od CC 102)
+	Map.Configure(true, 102, 70);
+	nMessage = CCMessage(0, 103, 5);
+	CHECK(Map.Translate(TSynth::JX10, nMessage) && nMessage == CCMessage(0, 71, 5), "custom knob CC (got %08X)", nMessage);
+	nMessage = CCMessage(0, 20, 5);
+	CHECK(Map.Translate(TSynth::JX10, nMessage) && nMessage == CCMessage(0, 20, 5), "old knob CC passes when moved");
+
+	printf(g_nErrors ? "%d error(s)\n" : "OK\n", g_nErrors);
+	return g_nErrors ? 1 : 0;
+}

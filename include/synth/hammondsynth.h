@@ -50,6 +50,12 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// ACRSynth: výběr presetu tlačítky hatu (viz CSynthBase); varianty nemá
+	virtual size_t GetPresetCount() const override;
+	virtual size_t GetPresetIndex() const override;
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetPreset(size_t nIndex) override;
+
 private:
 	// setBfree processes audio in fixed blocks of this many frames (BUFFER_SIZE_SAMPLES)
 	static constexpr size_t BlockFrames = 128;
@@ -70,6 +76,11 @@ private:
 	float m_nVolume;
 	unsigned int m_nSilentBlocks;
 	u8 m_nProgram;
+
+	// Výběr presetu: kanál horního manuálu (0-15) a počet programů do posledního
+	// použitého v tabulce setBfree (default.pgm / vestavěné)
+	u8 m_nUpperChannel;
+	size_t m_nProgramCount;
 };
 
 #endif

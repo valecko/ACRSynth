@@ -161,7 +161,9 @@ CHammondSynth::CHammondSynth(unsigned nSampleRate)
 	  m_nGain(0.5f),
 	  m_nVolume(1.0f),
 	  m_nSilentBlocks(SilentBlocksBeforeInactive),
-	  m_nProgram(0)
+	  m_nProgram(0),
+	  m_nUpperChannel(0),
+	  m_nProgramCount(128)
 {
 }
 
@@ -218,6 +220,7 @@ bool CHammondSynth::Initialize()
 	evaluateConfigKeyValue(m_pInstance, "midi.lower.channel", Value);
 	snprintf(Value, sizeof(Value), "%d", pConfig->HammondPedalChannel);
 	evaluateConfigKeyValue(m_pInstance, "midi.pedals.channel", Value);
+	m_nUpperChannel = static_cast<u8>(Utility::Clamp(static_cast<int>(pConfig->HammondUpperChannel), 1, 16) - 1);
 
 	// Optional setBfree configuration and programme files on the SD card
 	const char* pConfigFile = pConfig->HammondConfigFile;
@@ -284,7 +287,20 @@ bool CHammondSynth::Initialize()
 		LOGNOTE("Keyboard split: pedals < %d, lower < %d, upper from %d", nSplitPedals, nSplitLower, Utility::Max(nSplitPedals, nSplitLower));
 	}
 
-	LOGNOTE("setBfree initialized at %d Hz", m_nSampleRate);
+	// Presety pro tlačítka hatu: program change p vybírá programme[p + offset]
+	// (installProgram() v program.c), počet končí posledním použitým programem
+	const int nOffset = m_pInstance->progs->MIDIControllerPgmOffset;
+	m_nProgramCount = 0;
+	for (int nProgram = 0; nProgram < 128; ++nProgram)
+	{
+		const int nSlot = nProgram + nOffset;
+		if (nSlot > 0 && nSlot < MAXPROGS && (m_pInstance->progs->programmes[nSlot].flags[0] & FL_INUSE))
+			m_nProgramCount = nProgram + 1;
+	}
+	if (m_nProgramCount == 0)
+		m_nProgramCount = 128;
+
+	LOGNOTE("setBfree initialized at %d Hz, %d programs", m_nSampleRate, static_cast<int>(m_nProgramCount));
 	return true;
 }
 
@@ -482,4 +498,66 @@ void CHammondSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 		snprintf(Text + 9, sizeof(Text) - 9, " %s %s", pRotary, VibratoText);
 		LCD.Print(Text, 0, LCD.Height() - 1, true, false);
 	}
+}
+
+size_t CHammondSynth::GetPresetCount() const
+{
+	// Program přijatý z MIDI může ležet i za posledním použitým programem
+	const size_t nProgram = m_nProgram;
+	return Utility::Max(m_nProgramCount, nProgram + 1);
+}
+
+size_t CHammondSynth::GetPresetIndex() const
+{
+	return m_nProgram;
+}
+
+void CHammondSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	if (!nSize)
+		return;
+
+	// Názvy programů z tabulky setBfree se po startu nemění, čtou se bez zámku
+	const char* pName = nullptr;
+	if (m_pInstance && m_pInstance->progs)
+	{
+		const int nSlot = m_nProgram + m_pInstance->progs->MIDIControllerPgmOffset;
+		if (nSlot > 0 && nSlot < MAXPROGS)
+		{
+			const Programme& Program = m_pInstance->progs->programmes[nSlot];
+			if ((Program.flags[0] & FL_INUSE) && Program.name[0])
+				pName = Program.name;
+		}
+	}
+
+	if (!pName)
+	{
+		snprintf(pBuffer, nSize, "(empty)");
+		return;
+	}
+
+	// Jen tisknutelné ASCII, bez mezer na konci
+	size_t nLength = 0;
+	for (; nLength < NAMESZ && pName[nLength] && nLength < nSize - 1; ++nLength)
+	{
+		const char ch = pName[nLength];
+		pBuffer[nLength] = (ch >= 0x20 && ch < 0x7F) ? ch : ' ';
+	}
+	while (nLength && pBuffer[nLength - 1] == ' ')
+		--nLength;
+	pBuffer[nLength] = '\0';
+}
+
+bool CHammondSynth::SetPreset(size_t nIndex)
+{
+	if (!m_pInstance || nIndex > 127 || nIndex >= GetPresetCount())
+		return false;
+
+	// Stejně jako program change z MIDI na kanálu horního manuálu, jen bez hlášení na LCD
+	m_Lock.Acquire();
+	SendMIDI(0xC0 | m_nUpperChannel, static_cast<u8>(nIndex), 0);
+	m_Lock.Release();
+
+	m_nProgram = static_cast<u8>(nIndex);
+	return true;
 }

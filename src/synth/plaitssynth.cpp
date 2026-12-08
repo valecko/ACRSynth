@@ -257,3 +257,58 @@ void CPlaitsSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 		LCD.Print(Text, 0, LCD.Height() - 1, true, false);
 	}
 }
+
+namespace
+{
+	// ACRSynth: krátký název pro OLED – jen tisknutelné ASCII, bez mezer na začátku a konci,
+	// nejvýše nMaxLength znaků (a vždy ukončený nulou)
+	void CopyDisplayName(char* pBuffer, size_t nSize, const char* pName, size_t nMaxLength = 20)
+	{
+		if (nSize == 0)
+			return;
+
+		size_t nLength = 0;
+		if (pName)
+		{
+			while (*pName == ' ')
+				++pName;
+			for (size_t i = 0; pName[i] && i < nMaxLength && nLength + 1 < nSize; ++i)
+			{
+				const char c = pName[i];
+				pBuffer[nLength++] = (c >= 0x20 && c < 0x7F) ? c : ' ';
+			}
+		}
+		while (nLength > 0 && pBuffer[nLength - 1] == ' ')
+			--nLength;
+		pBuffer[nLength] = '\0';
+	}
+}
+
+// ACRSynth: preset = syntézní model Plaits (24 modelů), bez variant
+size_t CPlaitsSynth::GetPresetCount() const
+{
+	if (!m_pCore)
+		return 0;
+	return CPlaitsCore::Engines;
+}
+
+size_t CPlaitsSynth::GetPresetIndex() const
+{
+	return m_pCore ? m_pCore->GetEngine() : 0;
+}
+
+void CPlaitsSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	CopyDisplayName(pBuffer, nSize, m_pCore ? CPlaitsCore::GetEngineName(m_pCore->GetEngine()) : "");
+}
+
+bool CPlaitsSynth::SetPreset(size_t nIndex)
+{
+	if (nIndex >= GetPresetCount())
+		return false;
+
+	m_Lock.Acquire();
+	m_pCore->SetEngine(static_cast<unsigned>(nIndex));
+	m_Lock.Release();
+	return true;
+}

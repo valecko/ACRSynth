@@ -62,6 +62,7 @@ void CSH1106::WriteFrameBuffer(bool bForceFullUpdate) const
 			memcpy(Buffer + 1, &m_FrameBuffers[m_nCurrentFrameBuffer].FrameBuffer[nOffset], nPageSize);
 
 			m_pI2CMaster->Write(m_nAddress, Buffer, sizeof(Buffer));
+			memcpy(&m_ShownFrame[nOffset], Buffer + 1, nPageSize);
 
 		}
 	}

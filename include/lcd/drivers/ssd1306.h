@@ -64,6 +64,9 @@ public:
 
 	virtual void SetBacklightState(bool bEnabled) override;
 
+	// ACRSynth: naposledy odeslaný snímek (formát SSD1306, stránky po 8 řádcích) pro informační displej
+	const u8* GetShownFrame() const { return m_ShownFrame; }
+
 protected:
 	struct TFrameBufferUpdatePacket
 	{
@@ -84,6 +87,9 @@ protected:
 	// Double framebuffers
 	TFrameBufferUpdatePacket m_FrameBuffers[2];
 	u8 m_nCurrentFrameBuffer;
+
+	// ACRSynth: kopie odeslaného snímku (plní WriteFrameBuffer)
+	mutable u8 m_ShownFrame[128 * 64 / 8];
 };
 
 class CSH1106 : public CSSD1306

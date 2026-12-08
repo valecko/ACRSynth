@@ -37,6 +37,15 @@ namespace Hat
 	// one byte per pixel (0/1), row-major, nWidth x nHeight
 	void UpdateDisplay(uint8_t* pPixels, unsigned& nWidth, unsigned& nHeight);
 
+	// Informační displej 320 x 240 (RGB565, řádek = 320 pixelů); volat z UI vlákna po UpdateDisplay
+	static constexpr unsigned InfoScreenWidth = 320;
+	static constexpr unsigned InfoScreenHeight = 240;
+	void UpdateInfoScreen(uint16_t* pPixels);
+
+	// Selftest: co vybírají tlačítka 3/4 (0 engine, 1 varianta, 2 preset) a počty aktuálního enginu
+	void SetSelectMode(unsigned nMode);
+	void GetCounts(unsigned& nVariants, unsigned& nPresets);
+
 	// Name of the current engine, for the window title
 	const char* GetEngineName();
 }

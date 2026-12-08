@@ -9,6 +9,22 @@
 - Hardware: Raspberry Pi 3 + MT32 hat (MIDI IN, DAC Burr-Brown na I2S, OLED SSD1306
   128x32 inverted). Konfigurace uživatele je v `config\mt32-pi.cfg`.
 - Ovládání enginů je z MIDI kontrolerů (táhla, tlačítka klávesnice), ne z tlačítek hatu.
+- **MIDI klávesnice uživatele:** 8 knobů na CC 20–27 (hex 14–1B) a 9 táhel na CC 70–78
+  (hex 46–4E). Převádí je `CControllerMap` (`src\controllermap.cpp`) na parametry
+  enginu. **Každý nový engine** musí v `controllermap.cpp` dostat svůj řádek (profil
+  knobů K1–K8 a táhel F1–F9; nejdůležitější parametry na knoby, hlasitost /
+  expression na táhla, u multitimbrálních enginů hlasitost kanálů), doplnit ho do
+  tabulky „Knoby a táhla MIDI klávesnice“ v `README_ACRSynth.md` a ověřit host
+  testem `tests\infoscreen` (static_assert hlídá počet profilů podle `TSynth`).
+- **Tlačítka a OLED:** tlačítko 1 volí engine / variantu / preset, 3/4 nahoru / dolů,
+  2 stránku OLED (`CPanel`, `src\panel.cpp`). **Každý nový engine** musí
+  implementovat v `CSynthBase` metody `GetVariant…/SetVariant` (banka, SoundFont,
+  režim; jinak počet 0) a `GetPreset…/SetPreset` (program s názvem), přidat se do
+  `m_Panel.AddEngine` v `src\mt32pi.cpp` a `win\hat.cpp`. OLED vždy ukazuje
+  název presetu; maximální úroveň výstupu je jen na informačním displeji.
+- **Informační displej** 320×240 (`src\infoscreen.cpp`, `[lcd] info_screen`) je
+  navíc k OLED: na Pi na video výstupu, ve Windows vedle hatu. Nové údaje pro
+  všechny enginy patří tam, OLED zůstává beze změny.
 - Kandidáti na další enginy (MiniDexed, OPL3, MiniSynth Pi, Open303, Plaits, AMY…)
   jsou v `docs\NAVRH_MT32PI_SETBFREE.md`, sekce „Kandidáti na další enginy“.
 

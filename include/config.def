@@ -47,6 +47,9 @@ BEGIN_SECTION(midi)
 CFG(gpio_baud_rate,		int,				MIDIGPIOBaudRate,			31250						)
 CFG(gpio_thru,			bool,				MIDIGPIOThru,				false						)
 CFG(usb_serial_baud_rate,	int,				MIDIUSBSerialBaudRate,			38400						)
+CFG(controller_map,		bool,				MIDIControllerMap,			true						)
+CFG(controller_knobs,		int,				MIDIControllerKnobs,			20						)
+CFG(controller_faders,		int,				MIDIControllerFaders,			70						)
 END_SECTION
 
 BEGIN_SECTION(audio)
@@ -190,6 +193,14 @@ CFG(program,			int,				ObxdProgram,				1						)
 CFG(pitch_bend_range,		int,				ObxdPitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(piano)
+CFG(gain,			float,				PianoGain,				1.0f						)
+CFG(channel,			int,				PianoChannel,				0						)
+CFG(polyphony,		int,				PianoPolyphony,				32						)
+CFG(program,			int,				PianoProgram,				1						)
+CFG(pitch_bend_range,		int,				PianoPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION
@@ -201,6 +212,7 @@ CFG(height,			int,				LCDHeight,				2						)
 CFG(i2c_lcd_address,		int,				LCDI2CLCDAddress,			0x3c,					true	)
 CFG(rotation,			TLCDRotation,			LCDRotation,				TLCDRotation::Normal				)
 CFG(mirror,			TLCDMirror,			LCDMirror,				TLCDMirror::Normal				)
+CFG(info_screen,		bool,				LCDInfoScreen,				false						)
 END_SECTION
 
 BEGIN_SECTION(network)

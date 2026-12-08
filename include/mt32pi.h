@@ -24,6 +24,7 @@
 #define _mt32pi_h
 
 #include <circle/actled.h>
+#include <circle/bcmframebuffer.h>
 #include <circle/bcm54213.h>
 #include <circle/bcmrandom.h>
 #include <circle/cputhrottle.h>
@@ -50,7 +51,10 @@
 #include "config.h"
 #include "control/control.h"
 #include "control/mister.h"
+#include "controllermap.h"
 #include "event.h"
+#include "infoscreen.h"
+#include "panel.h"
 #include "lcd/ui.h"
 #include "midiparser.h"
 #include "net/applemidi.h"
@@ -66,6 +70,7 @@
 #include "synth/aeolussynth.h"
 #include "synth/jx10synth.h"
 #include "synth/obxdsynth.h"
+#include "synth/pianosynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -82,7 +87,7 @@
 
 //#define MONITOR_TEMPERATURE
 
-class CMT32Pi : CMultiCoreSupport, CPower, CMIDIParser, CAppleMIDIHandler, CUDPMIDIHandler
+class CMT32Pi : CMultiCoreSupport, CPower, CMIDIParser, CAppleMIDIHandler, CUDPMIDIHandler, CPanel::IHost
 {
 public:
 	CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSystem* pInterrupt, CGPIOManager* pGPIOManager, CSerialDevice* pSerialDevice, CUSBHCIDevice* pUSBHCI);
@@ -141,6 +146,7 @@ private:
 	bool InitAeolusSynth();
 	bool InitJX10Synth();
 	bool InitObxdSynth();
+	bool InitPianoSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -148,6 +154,10 @@ private:
 	// Tasks for specific CPU cores
 	void MainTask();
 	void UITask();
+	void UpdateInfoScreen(unsigned nTicks);
+	const char* CurrentEngineName(unsigned& nNumber) const;
+	TSynth CurrentSynthID() const;
+	virtual void PanelSwitchSynth(TSynth Synth) override;
 	void AudioTask();
 
 	void UpdateUSB(bool bStartup = false);
@@ -201,6 +211,16 @@ private:
 	CLCD* m_pLCD;
 	unsigned m_nLCDUpdateTime;
 	CUserInterface m_UserInterface;
+
+	// ACRSynth: velký informační displej na video výstupu ([lcd] info_screen)
+	CInfoScreen* m_pInfoScreen;
+	CControllerMap m_ControllerMap;
+	CPanel m_Panel;
+	CBcmFrameBuffer* m_pInfoFrameBuffer;
+	u16* m_pInfoPixels;
+	unsigned m_nInfoUpdateTime;
+	unsigned m_nInfoTempTime;
+	int m_nInfoTemperature;
 #ifdef MONITOR_TEMPERATURE
 	unsigned m_nTempUpdateTime;
 #endif
@@ -257,6 +277,7 @@ private:
 	CAeolusSynth* m_pAeolusSynth;
 	CJX10Synth* m_pJX10Synth;
 	CObxdSynth* m_pObxdSynth;
+	CPianoSynth* m_pPianoSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

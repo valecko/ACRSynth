@@ -24,6 +24,7 @@ se přepíná tlačítkem nebo SysExem.
 | 13 | **Aeolus** (`aeolus`) | syntetizované píšťalové varhany (Aeolus): manuál + pedál, 18 rejstříků, 11 registrací | bez omezení | nic |
 | 14 | **JX10** (`jx10`) | virtuální analogový polysyntezátor (podle mda JX10): 2 oscilátory, filtr, 52 programů | 8 (max 16) | nic |
 | 15 | **OB-Xd** (`obxd`) | analogový polysyntezátor Oberheim OB-X / OB-Xa (OB-Xd 2.10): 2 oscilátory, filtr 12/24 dB na hlas, 64 programů | 6 (max 8) | nic |
+| 16 | **Piano** (`piano`) | akustické piano ze vzorků (podle mda Piano): 15 skupin kláves, damper / sostenuto / soft pedál, 10 programů | 32 (max 64) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -88,9 +89,26 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd (→ JV-880) (nedostupné enginy přeskočí) |
-| 2 | akce enginu (viz u každého enginu) |
-| 3 / 4 | hlasitost − / + (také otočný enkodér) |
+| 1 | co se vybírá: **engine → varianta → preset** → engine (varianta / preset se přeskočí, když je engine nemá) |
+| 2 | stránka OLED: **engine + preset** / **MIDI kanály** |
+| 3 / 4 | **nahoru / dolů** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
+
+Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano (→ JV-880),
+nedostupné se přeskočí. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
+OPL3) nebo režim (JV-880 patch / performance); **preset** = program, patch,
+model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
+jinak CC 7 / táhlo F1).
+
+**OLED** (hlavní displej) ukazuje vždy název presetu. Stránka *engine + preset*:
+nahoře engine a varianta, uprostřed číslo a název presetu, dole co mění tlačítka
+3/4 a pozice („3/4: Preset 12/32“); vybírané pole je inverzní. Stránka *MIDI
+kanály*: preset a pod ním aktivita 16 kanálů. Ve Windows verzi jsou tlačítka
+také na klávesách 1–4 a na numerické klávesnici 1–4.
+
+> Popisy „Displej:“ u jednotlivých enginů níže platí pro jejich vlastní stránku,
+> kterou na OLED od 2026-12-08 nahradila společná stránka engine + preset (vlastní
+> stránky enginů, např. táhla Hammondu, zatím nejsou vidět).
 
 ### Vlastní SysEx (`F0 7D …`)
 
@@ -99,7 +117,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0F podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -108,6 +126,48 @@ Windows.
 - Výstup prochází měkkým limiterem: husté akordy se nezkreslí tvrdým ořezem.
 - **CC 120 / 123** (all sound off / all notes off) zastaví všechny noty.
 - Zpráva System Reset (`FF`) zastaví zvuk.
+
+### Knoby a táhla MIDI klávesnice (`[midi] controller_map`)
+
+Klávesnice posílá **8 knobů na CC 20–27** (hex 14–1B) a **9 táhel na CC 70–78**
+(hex 46–4E). Jiná čísla nastaví `controller_knobs` a `controller_faders` (první CC).
+Každý engine je převede na své parametry (CC, kterým rozumí, viz jeho sekce).
+Knob nebo táhlo, které engine nepoužívá, se ignoruje. Ostatní CC projdou beze změny,
+`controller_map = off` převod vypne. Na informačním displeji se změna ukáže
+na 2,5 s (např. „K1 Cutoff 96“).
+
+| Engine | Knoby K1–K8 | Táhla F1–F9 |
+|---|---|---|
+| MT-32 | modulace, panorama, expression, hlasitost | hlasitost částí 1–8 (kanály 2–9), F9 rytmus (kanál 10) |
+| SoundFont | modulace, panorama, dozvuk, chorus, expression | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Hammond | rychlost Leslie, perkuse, vibrato/chorus, overdrive, dozvuk, swell | **rejstříky 16' … 1' horního manuálu** (nahoře = naplno) |
+| DX7 | cutoff, rezonance, portamento, modulace, breath, foot | hlasitost, expression |
+| OPL3 | panorama, expression | hlasitost kanálů 1–8, F9 bicí |
+| MiniSynth | cutoff, rezonance, rozladění, dozvuk | hlasitost |
+| Open303 | cutoff, rezonance, env mod, decay, accent, tvar vlny, slide | hlasitost, expression |
+| Plaits | harmonics, timbre, morph, decay, barva LPG | hlasitost, expression |
+| AMY | cutoff, rezonance (Juno, kanál 1) | hlasitost |
+| JV-880 | modulace, panorama, dozvuk, chorus, expression | hlasitost kanálů 1–8, F9 bicí |
+| Physical | geometrie, jas, tlumení, poloha, barva budiče, prostor, vibrato, tlak | hlasitost, expression |
+| ePiano | výšky, tvrdost, doznívání, uvolnění, režim tremolo/autopan, rychlost LFO, overdrive, hloubka modulace | hlasitost, expression |
+| STK | parametr A–D (CC 70–73 podle nástroje), vibrato, dech | hlasitost, expression |
+| Aeolus | swell, dozvuk, tremulant, spojka pedálu, Principal 4', Quint 2 2/3', Krumhorn 8', pedál Octave 8' | rejstříky Principal 8', Rohrflöte 8', Gemshorn 8', Flute 4', Octave 2', Mixtur, Trumpet 8', Oboe 8', pedál Subbass 16' (nad polovinou zapnuto) |
+| JX10 | cutoff, rezonance, obálka filtru, glide, náběh, pokles, uvolnění, rychlost LFO | hlasitost, expression, vibrato/PWM, modulace |
+| OB-Xd | cutoff, rezonance, obálka filtru, glide, náběh, pokles, uvolnění, rychlost LFO | hlasitost, expression, hloubka LFO, rozladění osc. 2, vibrato |
+| Piano | jas, tvrdost, doznívání, uvolnění, stereo šířka, jemné ladění, natažené ladění, náhodné ladění | hlasitost, expression |
+
+### Informační displej (`[lcd] info_screen`)
+
+Větší displej 320 × 240 vedle OLED (OLED zůstává beze změny). Na Raspberry Pi
+jde na **video výstup** (HDMI; kompozit s `enable_tvout=1` v `config.txt`) –
+GPU obraz zvětší na rozlišení připojeného displeje, hodí se malé HDMI LCD
+(3,5"–7") připojené přímo k Pi. Ve Windows verzi je vpravo vedle hatu.
+
+Ukazuje: číslo a název enginu, zátěž CPU, kopii OLED, výstupní úroveň L/R
+(dB, špička, CLIP), aktivitu 16 MIDI kanálů, klávesnici se znějícími notami
+(barva = kanál), posledních 5 MIDI zpráv, poslední knob / táhlo, vzorkovací
+kmitočet, hlasitost, MIDI zprávy za sekundu, teplotu a dobu běhu.
+Zapíná se `info_screen = on` (výchozí vypnuto).
 
 ---
 
@@ -124,7 +184,7 @@ CC 1 modulace, 7 hlasitost, 10 panorama, 11 expression, 64 sustain, RPN 0
 (rozsah pitch bendu), 121 reset ovladačů, 123 all notes off. Zvuky, dozvuk a
 další nastavení se řídí SysExem Roland – ten posílá hra nebo MIDI soubor.
 
-**Tlačítko 2:** další sada ROM (MT-32 old → MT-32 new → CM-32L).
+**Tlačítka 3/4** (dříve tlačítko 2): další sada ROM (MT-32 old → MT-32 new → CM-32L).
 
 **Nastavení:** sekce `[mt32emu]` v `mt32-pi.cfg` (sada ROM, zesílení, převzorkování…).
 
@@ -140,7 +200,7 @@ bend, CC 1 modulace, 7 hlasitost, 10 panorama, 11 expression, 64 sustain,
 91 dozvuk, 93 chorus, RPN (rozsah pitch bendu, ladění), GM/GS reset. Další CC podle
 modulátorů v SoundFontu.
 
-**Tlačítko 2:** další SoundFont.
+**Tlačítka 3/4** (dříve tlačítko 2): další SoundFont.
 
 **Nastavení:** sekce `[fluidsynth]` (zesílení, polyfonie, dozvuk, chorus).
 
@@ -174,7 +234,7 @@ pod `split_lower` dolní manuál, výš horní.
 | 7 / 11 | hlasitost / swell pedál |
 | program change | registrace z `default.pgm` (PC 0 = registrace 1) |
 
-**Tlačítko 2:** zobrazí číslo programu. **Displej:** 9 sloupců táhel horního
+**Tlačítka 3/4** (dříve tlačítko 2): zobrazí číslo programu. **Displej:** 9 sloupců táhel horního
 manuálu, rychlost Leslie, perkuse a vibrato.
 
 **Nastavení:** `[hammond] gain` (0,5), kanály, split, `config_file`, `program_file`.
@@ -207,7 +267,7 @@ Yamaha DX7 ROM1A–ROM4B (`DX7_ROM…`) a banky přibalené k Dexedu (`Dexed_01`
 | CC 7 / 11 | hlasitost / expression |
 | SysEx Yamaha | změna parametru, hlas (163 B), banka 32 hlasů (4104 B) – banka se stane bankou „SysEx“ |
 
-**Tlačítko 2:** další banka. **Displej:** číslo a název hlasu, název banky, úroveň.
+**Tlačítka 3/4** (dříve tlačítko 2): další banka. **Displej:** číslo a název hlasu, název banky, úroveň.
 
 **Nastavení:** `[dexed] gain` (0,5), `channel`, `polyphony` (16), `engine`
 (0 moderní MSFA, 1 Mark I, 2 OPL), `pitch_bend_range` (2).
@@ -218,7 +278,7 @@ Yamaha DX7 ROM1A–ROM4B (`DX7_ROM…`) a banky přibalené k Dexedu (`Dexed_01`
 AdLib a Sound Blaster z DOSových her a Doomu. 18 dvouoperátorových hlasů.
 
 **Potřebuje:** nic – banka nástrojů DMXOPL3 (licence MIT) je vestavěná. Další
-banky DMX GENMIDI (`.op2`, 11 908 B) ve složce `opl3/` se přepínají tlačítkem 2.
+banky DMX GENMIDI (`.op2`, 11 908 B) ve složce `opl3/` se přepínají tlačítky 3/4 (varianta).
 `tools/install_banks.py` nainstaluje 13 bank: Doom, Doom1, Heretic, Raptor, Strife
 (originální `.op2`) a převedené z formátu WOPL (libADLMIDI) – Apogee, FatMan,
 FatManMod, NguyenWohlstand, MSAdLib, DMXOPL3-GS, MasterOfMagic, Monopoly. Vlastní
@@ -238,7 +298,7 @@ banky WOPL (OPL3 Bank Editor) převede `tools/wopl2op2.py vstup.wopl výstup.op2
 | CC 121 | reset ovladačů |
 | SysEx GM / GS reset | vynuluje všechny kanály |
 
-**Tlačítko 2:** další banka (vestavěná DMXOPL3, pak soubory `opl3/*.op2` podle
+**Tlačítka 3/4** (dříve tlačítko 2): další banka (vestavěná DMXOPL3, pak soubory `opl3/*.op2` podle
 názvu; na displeji „OPL <název>“). **Displej:** 16 sloupců úrovně kanálů.
 
 **Nastavení:** `[opl3] gain` (1,0), `bank_file` (banka po zapnutí),
@@ -266,7 +326,7 @@ PIPE-ORGAN, STRNG-MACH, SPACE-PAD), chybějící čísla mají výchozí paramet
 Změny přes CC platí pro aktivní patch do jeho dalšího výběru (neukládají se).
 Pitch bend a mod wheel MiniSynth nemá.
 
-**Tlačítko 2:** další patch. **Displej:** číslo a název patche, počet hlasů, úroveň.
+**Tlačítka 3/4** (dříve tlačítko 2): další patch. **Displej:** číslo a název patche, počet hlasů, úroveň.
 
 **Nastavení:** `[minisynth] gain` (0,5), `channel` (0 = všechny), `polyphony` (8 –
 každý hlas je na CPU znatelný).
@@ -293,7 +353,7 @@ Soft Saw, Resonant Pluck, Band Pass.
 | CC 64 | sustain (drží noty, i slide mezi nimi) |
 | pitch bend | ± `pitch_bend_range` |
 
-**Tlačítko 2:** další preset. **Displej:** preset, cutoff, rezonance, úroveň.
+**Tlačítka 3/4** (dříve tlačítko 2): další preset. **Displej:** preset, cutoff, rezonance, úroveň.
 
 **Nastavení:** `[open303] gain` (1,0), `channel` (0), `pitch_bend_range` (2).
 
@@ -329,7 +389,7 @@ Modely (program change 0–23, v `mt32-pi.cfg` a na displeji 1–24):
 Modely 19–23 (částice, struna, modální, kick, snare) jsou výpočetně náročné a
 mají nejvýš 2 hlasy.
 
-**Tlačítko 2:** další model. **Displej:** číslo a název modelu, počet hlasů, úroveň.
+**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, počet hlasů, úroveň.
 
 **Nastavení:** `[plaits] gain` (1,0), `channel` (0), `polyphony` (4), `model` (9 =
 virtuální analog), `pitch_bend_range` (2).
@@ -353,7 +413,7 @@ virtuální analog), `pitch_bend_range` (2).
 Nota poslaná přesně se změnou programu se může ztratit (AMY ještě načítá patch) –
 viz `TODO_AMY.md`.
 
-**Tlačítko 2:** zobrazí patche kanálů 1 a 2. **Displej:** 16 sloupců úrovně kanálů.
+**Tlačítka 3/4** (dříve tlačítko 2): zobrazí patche kanálů 1 a 2. **Displej:** 16 sloupců úrovně kanálů.
 
 **Nastavení:** `[amy] gain` (1,0), `juno_voices` (6), `dx7_voices` (6).
 
@@ -381,7 +441,7 @@ Performance; na kterých kanálech části hrají, určuje nastavení Performanc
 (MIDI kanál jednotlivých částí). V testu hraje kanál 1. Změny patchů se ukládají
 jen do emulované paměti (do restartu).
 
-**Tlačítko 2:** tlačítko PATCH/PERFORM předního panelu. **Displej:** zrcadlí
+**Tlačítka 3/4** (dříve tlačítko 2): tlačítko PATCH/PERFORM předního panelu. **Displej:** zrcadlí
 displej JV-880 (zkrácený na šířku OLED).
 
 **Nastavení:** `[jv880] gain` (1,0).
@@ -399,7 +459,7 @@ Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–1
 
 **Potřebuje:** nic. `sample_rate = 48000` (výchozí).
 
-**Modely** (program change 0–11 nebo tlačítko 2):
+**Modely** (program change 0–11 nebo tlačítka 3/4):
 
 | # | Model | Modul | Jak hraje |
 |---|---|---|---|
@@ -434,7 +494,7 @@ Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–1
 | CC 64 | sustain (Elements) |
 | pitch bend | ± `pitch_bend_range` půltónů |
 
-**Tlačítko 2:** další model. **Displej:** číslo a název modelu, modul (Elements /
+**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, modul (Elements /
 Rings), počet znějících hlasů a úroveň.
 
 **Nastavení:** `[physical] gain` (1,0), `channel`, `polyphony` (hlasy Elements,
@@ -453,7 +513,7 @@ kláves × 3 vrstvy síly úhozu, zesílení výšek, tremolo / autopan, overdri
 
 **Potřebuje:** nic – vzorky (845 KB) jsou v kernelu.
 
-**Programy** (program change 0–7 nebo tlačítko 2): 1 Default, 2 Bright,
+**Programy** (program change 0–7 nebo tlačítka 3/4): 1 Default, 2 Bright,
 3 Mellow, 4 Autopan, 5 Tremolo (původní z mda ePiano), 6 Overdrive, 7 Suitcase
 (stereo autopan, měkčí), 8 Dyno (tvrdý, jasný, citlivější na úhoz).
 
@@ -474,7 +534,7 @@ kláves × 3 vrstvy síly úhozu, zesílení výšek, tremolo / autopan, overdri
 | CC 64 / 66 | sustain (sostenuto se chová jako sustain) |
 | pitch bend | ± `pitch_bend_range` půltónů |
 
-**Tlačítko 2:** další program. **Displej:** číslo a název programu, počet
+**Tlačítka 3/4** (dříve tlačítko 2): další program. **Displej:** číslo a název programu, počet
 znějících hlasů a úroveň.
 
 **Nastavení:** `[epiano] gain` (1,0), `channel`, `polyphony` (16, max 32),
@@ -493,7 +553,7 @@ instancí téhož nástroje.
 
 **Potřebuje:** nic – vlnové tabulky STK (`rawwaves`, 37 KB) jsou v kernelu.
 
-**Nástroje** (program change 0–19 nebo tlačítko 2):
+**Nástroje** (program change 0–19 nebo tlačítka 3/4):
 
 | # | Nástroj | Třída STK | Jak hraje |
 |---|---|---|---|
@@ -538,7 +598,7 @@ ACRSynth je převádí takto:
 | CC 120 / 121 / 123 | – | all sound off / reset ovladačů / all notes off |
 | pitch bend | – | ± `pitch_bend_range` půltónů (ne Shakers) |
 
-**Tlačítko 2:** další nástroj. **Displej:** číslo a název nástroje, počet
+**Tlačítka 3/4** (dříve tlačítko 2): další nástroj. **Displej:** číslo a název nástroje, počet
 znějících hlasů a úroveň.
 
 **Nastavení:** `[stk] gain` (1,0), `channel`, `polyphony` (8, max 16),
@@ -581,7 +641,7 @@ ladění A4 = 440 Hz, temperatura z `mt32-pi.cfg` (výchozí rovnoměrná).
 
 Hodnota 64–127 rejstřík zapne, 0–63 vypne.
 
-**Registrace** (program change 0–10 nebo tlačítko 2; každá zapne rejstříky
+**Registrace** (program change 0–10 nebo tlačítka 3/4; každá zapne rejstříky
 manuálu i pedálu a má vyrovnanou hlasitost):
 
 | # | Registrace | Manuál | Pedál |
@@ -616,7 +676,7 @@ manuálu i pedálu a má vyrovnanou hlasitost):
 
 Velocity ani pitch bend varhany nemají.
 
-**Tlačítko 2:** další registrace. **Displej:** číslo a název registrace, počet
+**Tlačítka 3/4** (dříve tlačítko 2): další registrace. **Displej:** číslo a název registrace, počet
 zapnutých rejstříků a znějících píšťal (`T` = tremulant) a úroveň.
 
 **Nastavení:** `[aeolus] gain` (1,0), `channel` (0), `pedal_channel` (0 = žádný),
@@ -640,7 +700,7 @@ obálka hlasitosti, LFO (vibrato / PWM / filtr), glide a režimy mono / legato.
 
 **Potřebuje:** nic.
 
-**Programy** (program change 0–51 nebo tlačítko 2) – všech 52 originálních:
+**Programy** (program change 0–51 nebo tlačítka 3/4) – všech 52 originálních:
 
 | # | Program | # | Program | # | Program | # | Program |
 |---|---|---|---|---|---|---|---|
@@ -683,7 +743,7 @@ značku autora (`[SA]`, `[ZF]`), displej ji vynechává.
 
 CC 5, 72–77 a 79 mění parametr aktuálního programu; změna programu je vrátí.
 
-**Tlačítko 2:** další program. **Displej:** číslo a název programu, počet
+**Tlačítka 3/4** (dříve tlačítko 2): další program. **Displej:** číslo a název programu, počet
 znějících hlasů a úroveň.
 
 **Nastavení:** `[jx10] gain` (1,0), `channel` (0), `polyphony` (8, max 16),
@@ -706,7 +766,7 @@ odtud „analogový“ zvuk.
 
 **Potřebuje:** nic.
 
-**Programy** (program change 0–63 nebo tlačítko 2) – tovární patche **OB-Xf**
+**Programy** (program change 0–63 nebo tlačítka 3/4) – tovární patche **OB-Xf**
 (nástupce OB-Xd od Surge Synth Team, patche CC0) převedené na parametry OB-Xd:
 
 | # | Program | # | Program | # | Program | # | Program |
@@ -763,7 +823,7 @@ CC 5, 71–79 a 94 mění parametr aktuálního programu; změna programu je vr�
 Když dojdou hlasy, programy „as played“ (většina) kradou nejstarší notu, ostatní
 dávají přednost nejnižší (jako OB-X) a vyšší noty čekají, až se hlas uvolní.
 
-**Tlačítko 2:** další program. **Displej:** číslo a název programu, „OB-Xd
+**Tlačítka 3/4** (dříve tlačítko 2): další program. **Displej:** číslo a název programu, „OB-Xd
 držené / dostupné hlasy“ a úroveň.
 
 **Nastavení:** `[obxd] gain` (1,0), `channel` (0), `polyphony` (6, max 8),
@@ -775,6 +835,53 @@ držené / dostupné hlasy“ a úroveň.
 > výchozí polyfonie 6. Neověřeno; engine při hře každých 10 s zapíše zátěž do
 > logu („Render load …“). Rychlé aproximace tan / exp / atan v enginu ušetří
 > ~15 % instrukcí (na PC), výstup se liší o −66 dB.
+
+## 16 · Piano (podle mda Piano)
+
+**Co to je:** akustické piano ze vzorků – plugin mda Piano (Paul Kellett),
+sourozenec mda ePiano, z LV2 portu mda-lv2 (David Robillard, GPLv3+). 15 skupin
+kláves (jedna vrstva vzorků; síla úhozu mění hlasitost, tvrdost – posun skupin
+vzorků – a filtr „muffle“), obálky doznívání a uvolnění, natažené (stretch) a
+náhodné ladění, stereo simulátor (hřebenový filtr). Zvuk „ROM piano z 90. let“:
+tenčí, ale lehký.
+
+**Potřebuje:** nic – vzorky (1,17 MB) jsou v kernelu.
+
+**Programy** (program change 0–9 nebo tlačítka 3/4): 1 MDA Piano, 2 Plain Piano,
+3 Compressed Piano, 4 Dance Piano, 5 Concert Piano, 6 Dark Piano, 7 School Piano,
+8 Broken Piano (původních 8 z mda Piano), 9 Bright Piano, 10 Wide Grand (navíc).
+
+**MIDI:** kanál `[piano] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–9 | program (přepnutí vrátí parametry na hodnoty programu) |
+| velocity | hlasitost, tvrdost (skupina vzorků) a jas |
+| CC 64 | damper (sustain) pedál – opakovaný úhoz stejné klávesy pod pedálem ztlumí předchozí úhoz (hlasy se nehromadí) |
+| CC 66 | sostenuto – drží jen klávesy stisknuté v okamžiku sešlápnutí |
+| CC 67 | soft pedál (ztlumí nové noty) |
+| CC 74 | jas (filtr muffle; 127 = otevřený) |
+| CC 71 | tvrdost (posun skupin vzorků) |
+| CC 73 / 72 | délka doznívání / uvolnění |
+| CC 76 | stereo šířka |
+| CC 77 | ladění ±50 centů (64 = 0), i pro znějící noty |
+| CC 78 / 94 | natažené / náhodné ladění |
+| CC 7 / 11 | hlasitost / expression |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off (pedály dál drží) |
+| pitch bend | ± `pitch_bend_range` půltónů |
+
+Klávesy od D6 (MIDI 94) výš nemají dusítka jako u skutečného piana – doznívají
+i po uvolnění klávesy. Vzorky originálu hrají o 2,6–8,7 centu výš; engine je
+po skupinách kláves dolaďuje (A4 = 440 Hz, odchylka do 4 centů).
+
+**Tlačítka 3/4** (dříve tlačítko 2): další program. **Displej:** číslo a název programu, počet
+znějících hlasů a úroveň.
+
+**Nastavení:** `[piano] gain` (1,0), `channel` (0), `polyphony` (32, max 64),
+`program` (1–10), `pitch_bend_range` (2).
+
+> **Výkon:** lehký engine – na PC ~0,45 ms CPU na hlas a 1 s zvuku (64 hlasů
+> 21–29 ms, běžná hra 2–4 ms).
 
 ---
 

@@ -13,6 +13,7 @@
 #include "hat.h"
 
 #include <atomic>
+#include <chrono>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -26,6 +27,9 @@
 
 #include "config.h"
 #include "control/button.h"
+#include "controllermap.h"
+#include "infoscreen.h"
+#include "panel.h"
 #include "lcd/drivers/ssd1306.h"
 #include "lcd/ui.h"
 #include "midiparser.h"
@@ -36,6 +40,7 @@
 #include "synth/aeolussynth.h"
 #include "synth/jx10synth.h"
 #include "synth/obxdsynth.h"
+#include "synth/pianosynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -94,13 +99,24 @@ namespace
 	// ---------------------------------------------------------------------
 	// The device
 	// ---------------------------------------------------------------------
-	class CHat : public CMIDIParser
+	class CHat : public CMIDIParser, public CPanel::IHost
 	{
 	public:
 		bool Initialize();
 		void Button(TButton Button, bool bRepeat);
 		void Render(float* pOutBuffer, size_t nFrames);
 		void UpdateLCD();
+		void UpdateInfoScreen(u16* pPixels);
+		void SetSelectMode(unsigned nMode)
+		{
+			m_Panel.SetSelectMode(nMode == 0 ? CPanel::TSelectMode::Engine : nMode == 1 ? CPanel::TSelectMode::Variant : CPanel::TSelectMode::Preset);
+		}
+		void GetCounts(unsigned& nVariants, unsigned& nPresets) const
+		{
+			CSynthBase* const p = m_pCurrentSynth;
+			nVariants = static_cast<unsigned>(p->GetVariantCount());
+			nPresets = static_cast<unsigned>(p->GetPresetCount());
+		}
 		const char* EngineName() const;
 
 		std::mutex m_MIDIMutex;
@@ -136,12 +152,18 @@ namespace
 		CAeolusSynth* m_pAeolusSynth = nullptr;
 		CJX10Synth* m_pJX10Synth = nullptr;
 		CObxdSynth* m_pObxdSynth = nullptr;
+		CPianoSynth* m_pPianoSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
 
 		std::atomic<CSynthBase*> m_pCurrentSynth{nullptr};
 		int m_nMasterVolume = 100;
+		CInfoScreen m_InfoScreen;
+		CControllerMap m_ControllerMap;
+		CPanel m_Panel;
+		virtual void PanelSwitchSynth(TSynth Synth) override;
+		TSynth CurrentSynthID() const;
 		unsigned m_nLCDUpdateTime = 0;
 	};
 
@@ -180,6 +202,7 @@ namespace
 			m_pLCD->DrawImage(TImage::MT32PiLogo, true);
 
 		const unsigned nRate = m_Config.AudioSampleRate;
+		m_ControllerMap.Configure(m_Config.MIDIControllerMap, m_Config.MIDIControllerKnobs, m_Config.MIDIControllerFaders);
 
 		m_pMT32Synth = InitEngine(new CMT32Synth(nRate, m_Config.MT32EmuGain, m_Config.MT32EmuReverbGain, m_Config.MT32EmuResamplerQuality), "mt32emu");
 		if (m_pMT32Synth)
@@ -201,6 +224,7 @@ namespace
 		m_pAeolusSynth = InitEngine(new CAeolusSynth(nRate), "Aeolus");
 		m_pJX10Synth = InitEngine(new CJX10Synth(nRate), "JX10");
 		m_pObxdSynth = InitEngine(new CObxdSynth(nRate), "OB-Xd");
+		m_pPianoSynth = InitEngine(new CPianoSynth(nRate), "Piano");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(new CJV880Synth(nRate), "JV-880");
 #endif
@@ -208,7 +232,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -219,6 +243,28 @@ namespace
 
 		m_pCurrentSynth = pSynth;
 		SetMasterVolume(100); // as CMT32Pi (m_nMasterVolume(100))
+
+		// Pořadí výběru enginu tlačítky 3/4 (jako na Pi; SoundFont ve Windows není)
+		m_Panel.SetHost(this);
+		m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
+		m_Panel.AddEngine(TSynth::Hammond, m_pHammondSynth, "Hammond");
+		m_Panel.AddEngine(TSynth::Dexed, m_pDexedSynth, "DX7");
+		m_Panel.AddEngine(TSynth::OPL3, m_pOPL3Synth, "OPL3");
+		m_Panel.AddEngine(TSynth::MiniSynth, m_pMiniSynthSynth, "MiniSynth");
+		m_Panel.AddEngine(TSynth::Open303, m_pOpen303Synth, "Open303");
+		m_Panel.AddEngine(TSynth::Plaits, m_pPlaitsSynth, "Plaits");
+		m_Panel.AddEngine(TSynth::Amy, m_pAmySynth, "AMY");
+		m_Panel.AddEngine(TSynth::Physical, m_pPhysicalSynth, "Physical");
+		m_Panel.AddEngine(TSynth::EPiano, m_pEPianoSynth, "ePiano");
+		m_Panel.AddEngine(TSynth::Stk, m_pStkSynth, "STK");
+		m_Panel.AddEngine(TSynth::Aeolus, m_pAeolusSynth, "Aeolus");
+		m_Panel.AddEngine(TSynth::JX10, m_pJX10Synth, "JX10");
+		m_Panel.AddEngine(TSynth::Obxd, m_pObxdSynth, "OB-Xd");
+		m_Panel.AddEngine(TSynth::Piano, m_pPianoSynth, "Piano");
+#ifdef ACRSYNTH_JV880
+		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
+#endif
+		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
 		LOGNOTE("%s ready, engine: %s, %u Hz", AppName, EngineName(), nRate);
 		return true;
@@ -242,6 +288,7 @@ namespace
 			case TSynth::Aeolus: return m_pAeolusSynth;
 			case TSynth::JX10: return m_pJX10Synth;
 			case TSynth::Obxd: return m_pObxdSynth;
+			case TSynth::Piano: return m_pPianoSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -266,6 +313,7 @@ namespace
 		if (p == m_pAeolusSynth) return "Aeolus";
 		if (p == m_pJX10Synth) return "JX10";
 		if (p == m_pObxdSynth) return "OB-Xd";
+		if (p == m_pPianoSynth) return "Piano";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -307,7 +355,7 @@ namespace
 		m_nMasterVolume = Utility::Clamp(nVolume, 0, 100);
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
-		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth
+		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -320,91 +368,34 @@ namespace
 			LCDMessage("Volume: %d", m_nMasterVolume);
 	}
 
-	// Same behaviour as CMT32Pi::ProcessButtonEvent
+	// Tlačítka jako CMT32Pi::ProcessButtonEvent: výběr přes CPanel
 	void CHat::Button(TButton Button, bool bRepeat)
 	{
-		if (Button == TButton::Button1 && !bRepeat)
-		{
-			CSynthBase* const Order[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
-			                             m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
-			                             m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth
-#ifdef ACRSYNTH_JV880
-			                             , m_pJV880Synth
-#endif
-			};
-			const TSynth OrderIDs[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-			                           TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk,
-			                           TSynth::Aeolus, TSynth::JX10, TSynth::Obxd
-#ifdef ACRSYNTH_JV880
-			                           , TSynth::JV880
-#endif
-			};
-			size_t nCurrent = 0;
-			for (size_t i = 0; i < Utility::ArraySize(Order); ++i)
-				if (Order[i] == m_pCurrentSynth)
-					nCurrent = i;
-			for (size_t i = 1; i < Utility::ArraySize(Order); ++i)
-			{
-				const size_t nNext = (nCurrent + i) % Utility::ArraySize(Order);
-				if (Order[nNext])
-				{
-					SwitchSynth(OrderIDs[nNext]);
-					break;
-				}
-			}
-		}
-		else if (Button == TButton::Button2 && !bRepeat)
-		{
-			CSynthBase* const p = m_pCurrentSynth;
-			if (p == m_pMT32Synth)
-			{
-				if (m_pMT32Synth->NextROMSet())
-					m_pMT32Synth->ReportStatus();
-			}
-			else if (p == m_pDexedSynth)
-				m_pDexedSynth->NextBank();
-			else if (p == m_pOPL3Synth)
-				m_pOPL3Synth->NextBank();
-			else if (p == m_pMiniSynthSynth)
-				m_pMiniSynthSynth->NextPatch();
-			else if (p == m_pOpen303Synth)
-				m_pOpen303Synth->NextPreset();
-			else if (p == m_pPlaitsSynth)
-				m_pPlaitsSynth->NextModel();
-			else if (p == m_pPhysicalSynth)
-				m_pPhysicalSynth->NextModel();
-			else if (p == m_pEPianoSynth)
-				m_pEPianoSynth->NextProgram();
-			else if (p == m_pStkSynth)
-				m_pStkSynth->NextProgram();
-			else if (p == m_pAeolusSynth)
-				m_pAeolusSynth->NextRegistration();
-			else if (p == m_pJX10Synth)
-				m_pJX10Synth->NextProgram();
-			else if (p == m_pObxdSynth)
-				m_pObxdSynth->NextProgram();
-#ifdef ACRSYNTH_JV880
-			else if (p == m_pJV880Synth)
-				m_pJV880Synth->TogglePatchPerform();
-#endif
-			else if (p)
-				p->ReportStatus(); // Hammond, AMY
-		}
-		else if (Button == TButton::Button3)
-			SetMasterVolume(m_nMasterVolume - 1);
-		else if (Button == TButton::Button4)
-			SetMasterVolume(m_nMasterVolume + 1);
+		const unsigned nIndex = Button == TButton::Button1 ? 0 : Button == TButton::Button2 ? 1 : Button == TButton::Button3 ? 2 : 3;
+		m_Panel.Button(nIndex, bRepeat, m_pCurrentSynth);
+	}
+
+	void CHat::PanelSwitchSynth(TSynth Synth)
+	{
+		SwitchSynth(Synth);
 	}
 
 	void CHat::OnShortMessage(u32 nMessage)
 	{
 		if (nMessage == 0xFE) // active sensing
 			return;
+		m_InfoScreen.OnShortMessage(nMessage);
+		m_Panel.OnShortMessage(nMessage);
+
+		// Knoby a táhla klávesnice -> parametry aktuálního enginu
+		if (!m_ControllerMap.Translate(CurrentSynthID(), nMessage))
+			return;
 		m_pCurrentSynth.load()->HandleMIDIShortMessage(nMessage);
 	}
 
 	void CHat::OnSysExMessage(const u8* pData, size_t nSize)
 	{
+		m_InfoScreen.OnSysExMessage(pData, nSize);
 		if (!ParseCustomSysEx(pData, nSize))
 			m_pCurrentSynth.load()->HandleMIDISysExMessage(pData, nSize);
 	}
@@ -447,7 +438,63 @@ namespace
 
 	void CHat::Render(float* pOutBuffer, size_t nFrames)
 	{
+		const auto Start = std::chrono::steady_clock::now();
 		m_pCurrentSynth.load()->Render(pOutBuffer, nFrames);
+		const double nSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - Start).count();
+
+		// Informační displej: výstupní úroveň a zátěž (doba renderu / doba bufferu)
+		m_InfoScreen.OnAudio(pOutBuffer, nFrames);
+		m_InfoScreen.SetRenderLoad(static_cast<float>(nSeconds * m_Config.AudioSampleRate / nFrames));
+	}
+
+	TSynth CHat::CurrentSynthID() const
+	{
+		for (int i = 0; i <= static_cast<int>(TSynth::Piano); ++i)
+			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
+				return static_cast<TSynth>(i);
+		return TSynth::MT32;
+	}
+
+	void CHat::UpdateInfoScreen(u16* pPixels)
+	{
+		// Číslo enginu = hodnota TSynth (jako v SysEx F0 7D 03 xx F7)
+		const unsigned nEngine = static_cast<unsigned>(CurrentSynthID());
+
+		u8 OLEDCopy[sizeof(OLED.RAM)];
+		CInfoScreen::TStatus Status;
+		{
+			std::lock_guard<std::mutex> Lock(OLED.Mutex);
+			memcpy(OLEDCopy, OLED.RAM, sizeof(OLEDCopy));
+			Status.nOLEDWidth = OLED.nWidth;
+			Status.nOLEDHeight = OLED.nHeight;
+			Status.bOLEDOn = OLED.bDisplayOn;
+		}
+		Status.pEngineName = EngineName();
+		Status.nEngineNumber = nEngine;
+		Status.nSampleRate = m_Config.AudioSampleRate;
+		Status.nMasterVolume = m_nMasterVolume;
+		Status.pOLED = OLEDCopy;
+		Status.pVersion = "Windows";
+		Status.pControlName = m_ControllerMap.LastDescription();
+		Status.nControl = m_ControllerMap.LastControl();
+		Status.nControlValue = m_ControllerMap.LastValue();
+
+		// Varianta a preset (indexy vynulují maximum úrovně při změně)
+		char Variant[40] = "", Preset[48] = "";
+		CSynthBase* const pCurrent = m_pCurrentSynth;
+		if (pCurrent->GetVariantCount() > 0)
+		{
+			pCurrent->GetVariantName(Variant, sizeof(Variant));
+			Status.nVariantIndex = static_cast<int>(pCurrent->GetVariantIndex());
+		}
+		if (pCurrent->GetPresetCount() > 0)
+		{
+			m_Panel.FormatPreset(Preset, sizeof(Preset), pCurrent);
+			Status.nPresetIndex = static_cast<int>(pCurrent->GetPresetIndex());
+		}
+		Status.pVariant = Variant;
+		Status.pPreset = Preset;
+		m_InfoScreen.Render(pPixels, CInfoScreen::Width, Status, CTimer::GetClockTicks());
 	}
 
 	void CHat::UpdateLCD()
@@ -513,6 +560,24 @@ void Hat::UpdateDisplay(uint8_t* pPixels, unsigned& nWidth, unsigned& nHeight)
 	for (unsigned y = 0; y < nHeight; ++y)
 		for (unsigned x = 0; x < nWidth; ++x)
 			pPixels[y * nWidth + x] = OLED.bDisplayOn && (OLED.RAM[(y / 8) * nWidth + x] >> (y % 8)) & 1;
+}
+
+void Hat::SetSelectMode(unsigned nMode)
+{
+	std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
+	pHat->SetSelectMode(nMode);
+}
+
+void Hat::GetCounts(unsigned& nVariants, unsigned& nPresets)
+{
+	std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
+	pHat->GetCounts(nVariants, nPresets);
+}
+
+void Hat::UpdateInfoScreen(uint16_t* pPixels)
+{
+	std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
+	pHat->UpdateInfoScreen(pPixels);
 }
 
 const char* Hat::GetEngineName()

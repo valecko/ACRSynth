@@ -110,6 +110,34 @@ void CObxdSynth::NextProgram()
 	ReportStatus();
 }
 
+// Preset = program; jen čtení stavu jádra (bez zámku), aktuální i po program change
+size_t CObxdSynth::GetPresetCount() const
+{
+	return CObxdCore::Programs;
+}
+
+size_t CObxdSynth::GetPresetIndex() const
+{
+	return m_pCore ? m_pCore->GetProgram() : 0;
+}
+
+void CObxdSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	snprintf(pBuffer, nSize, "%s", CObxdCore::GetProgramName(GetPresetIndex()));
+}
+
+// Stejný zámek jako NextProgram(), ale bez zprávy na LCD
+bool CObxdSynth::SetPreset(size_t nIndex)
+{
+	if (!m_pCore || nIndex >= GetPresetCount())
+		return false;
+
+	m_Lock.Acquire();
+	m_pCore->SetProgram(static_cast<unsigned>(nIndex));
+	m_Lock.Release();
+	return true;
+}
+
 void CObxdSynth::HandleMIDIShortMessage(u32 nMessage)
 {
 	const u8 nStatus = nMessage & 0xFF;

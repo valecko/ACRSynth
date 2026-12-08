@@ -251,6 +251,44 @@
     s `channel = 0` ji držely – OB-Xd s prioritou nejnižší noty pak byl tichý.
     Selftest teď posílá i note-off.
 
+- **Piano** (2026-12-08): `CPianoSynth` (`src/synth/pianosynth.cpp`) obaluje
+  `CPianoCore` (`src/synth/piano/pianocore.cpp`) – port DSP z `mdaPiano.cpp`
+  (mda-lv2 `fb85abe`, GPLv3+) bez vrstvy LV2/VST: 15 skupin kláves, velocity →
+  tvrdost (posun skupiny) a filtr „muffle“, obálky doznívání / uvolnění, stretch a
+  náhodné ladění, stereo simulátor (hřebenový filtr 128 vzorků), 8 programů
+  originálu + 2 vlastní. Vzorky `mdaPianoData.h` (`static const short
+  pianoData[]`, 586 348 × int16) beze změny přes `-iquote` jen pro `pianocore.o`
+  (`Kernel.mk`, `win/Makefile`, `tests/piano`). Vzorky se v datech nemění (mda
+  Piano na rozdíl od ePiana smyčky neprolíná).
+  - **Převzorkování:** jako v originálu – inkrement hlasu
+    `22050 / Fs · 2^(půltóny/12)` (16.16), lineární interpolace; vzorky jsou
+    v kořenové klávese efektivně 22 050 Hz (ne 32 kHz jako ePiano). Součin
+    interpolace `(Frac >> 1) · rozdíl >> 15` (originál `Frac · rozdíl >> 16` může
+    přetéct int32).
+  - **Korekce ladění:** vzorky hrají po skupinách kláves +2,6 až +8,7 centu
+    (host test) → `KeyGroupTuning[15]` (půltóny) se přičte k výšce noty.
+  - **Pedály a klávesy:** hlas má `bKeyDown`, `bSostenuto`, `bReleased` místo
+    triku originálu (nota = 128 pod pedálem – uvolnění pedálu pak počítalo
+    rychlost uvolnění pro notu 128 a klávesy ≥ 94 bez dusítek uvolňovalo).
+    Opakovaný úhoz stejné klávesy (i pod pedálem) ztlumí předchozí hlas
+    (τ = 12 ms), hlasy se nehromadí. Sostenuto drží jen klávesy stisknuté při
+    sešlápnutí. CC 123 = uvolnění všech kláves (pedály dál drží), CC 120 = ticho.
+  - Doplněno: polyfonie z cfg (32, max 64; parametr programu Polyphony se
+    ignoruje), pitch bend a ladění CC 77 jako násobek inkrementu na začátku
+    `Render` (i znějící noty), CC 7 / 11 jako výstupní hlasitost (originál CC 7
+    jen pro nové noty), CC 67 soft pedál (CC 1 ne – v originálu také soft pedál),
+    CC 71–74 / 76 / 78 / 94 na parametry programu, flush-to-zero v `Render`,
+    výstup ×0,18 × úroveň programu (`TProgram::Level`, akord 8 not v120 ≤ 0,8;
+    originál až 4,4). `printf` z audio smyčky originálu vynechán.
+  - Velikost: kernel +1,13 MB gzip (vzorky se skoro nekomprimují).
+  - Poučení: Python heredoc v nástroji Bash za `python - <<EOF || python.exe -
+    <<EOF` se tiše nespustil (žádný výstup, žádná změna) – Python volat jen
+    plnou cestou (`/c/ProgramData/anaconda3/python.exe -I - <<'PYEOF'`) a ověřit
+    výsledek (`grep`, `git diff --stat`).
+  - Poučení: ladění vzorků měřit Goertzelem s Hannovým oknem po skupinách kláves;
+    odchylka je v rámci skupiny konstantní, takže korekce po skupinách stačí.
+    Konzistenci měření potvrdí pitch bend / ladicí CC (stejný offset).
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -266,6 +304,29 @@
   - MCU a PCM běží v jednom vlákně; `CSpinLock` emulátoru nahrazuje prázdná třída
     (`include/jv880compat/jv880_prefix.h`, přes strážné makro hlavičky Circle).
   - Výstup 32 kHz → lineární převzorkování na 48 kHz.
+
+## Informační displej a knoby / táhla (2026-12-08)
+
+- `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na
+  platformě (font `Font6x8`, vlastní `CMIDIMonitor` pro aktivitu kanálů, kruhový
+  výpis 16 zpráv, špička výstupu a zátěž z audio vlákna přes `volatile`).
+  Vstupy: `OnShortMessage` / `OnSysExMessage` (všechny příchozí zprávy před
+  převodem), `OnAudio`, `SetRenderLoad`; `Render` v UI vlákně.
+  - Pi: `CMT32Pi` při `[lcd] info_screen = on` vytvoří `CBcmFrameBuffer` 320×240×16
+    (ne s `HDMI_CONSOLE`), kreslí na UI jádře (core 1) po 40 ms do vlastního bufferu
+    a kopíruje po řádcích (pitch). Zátěž = doba `Render()` / doba bufferu v
+    `AudioTask`. Teplota z `CCPUThrottle` jednou za 5 s.
+  - Zrcadlo OLED: `CSSD1306::GetShownFrame()` – kopie posledního snímku odeslaného
+    po I2C (`m_ShownFrame`, plní `WriteFrameBuffer` v SSD1306 i SH1106).
+  - Windows: `Hat::UpdateInfoScreen` (pod MIDI mutexem), okno vpravo 2×
+    (`StretchDIBits`, `BI_BITFIELDS` 565), selftest ukládá `<n>_<engine>_info.bmp`.
+- `CControllerMap` (`src/controllermap.cpp`): tabulka profilů podle `TSynth`
+  (knob K1–K8, táhlo F1–F9 → nativní CC enginu, volitelně pevný kanál a obrácená
+  hodnota). Nepřiřazené se zahodí, ostatní CC projdou. Volá se v
+  `CMT32Pi::OnShortMessage` a `CHat::OnShortMessage` před předáním enginu;
+  `static_assert` hlídá, že má profil každý engine.
+- Host test `tests/infoscreen` (snímek do `out/infoscreen_test.bmp`, kontrola
+  zápisu mimo buffer, převody knobů a táhel).
 
 ## Verze pro Windows (2026-12-07)
 
@@ -290,6 +351,8 @@
   výchozí `KERNEL_MAX_SIZE` Circle (2 MB), nad kterým začínají zásobníky. `Makefile`
   teď do konfigurace Circle přidává `-DKERNEL_MAX_SIZE=0x800000` (8 MB); existující
   Docker svazek se přeloží skriptem `docker/rebuild_circle.sh`.
+- 2026-12-08: s Piano (vzorky 1,17 MB) `kernel8.img` 5,64 MB nekomprimovaně
+  (3,78 MB gzip) – pod limitem 8 MB, rezerva ~2,3 MB.
 
 ## Úpravy upstream kódu
 
@@ -302,6 +365,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

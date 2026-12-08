@@ -188,7 +188,11 @@ bool COPL3Synth::SelectBank(size_t nBank)
 		LOGWARN("OPL bank %d is not a valid DMX GENMIDI (.op2) bank", nBank);
 
 	if (bResult)
+	{
 		m_nCurrentBank = nBank;
+		// ACRSynth: banka z konfigurace (bank_file) už není nahraná
+		m_bCustomBank = false;
+	}
 	return bResult;
 }
 
@@ -363,4 +367,117 @@ void COPL3Synth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 	float ChannelLevels[16], PeakLevels[16];
 	m_MIDIMonitor.GetChannelLevels(nTicks, ChannelLevels, PeakLevels, 1 << 9);
 	CUserInterface::DrawChannelLevels(LCD, nBarHeight, ChannelLevels, PeakLevels, 16, true);
+}
+
+namespace
+{
+	// ACRSynth: krátký název pro OLED – jen tisknutelné ASCII, bez mezer na začátku a konci,
+	// nejvýše nMaxLength znaků (a vždy ukončený nulou)
+	void CopyDisplayName(char* pBuffer, size_t nSize, const char* pName, size_t nMaxLength = 20)
+	{
+		if (nSize == 0)
+			return;
+
+		size_t nLength = 0;
+		if (pName)
+		{
+			while (*pName == ' ')
+				++pName;
+			for (size_t i = 0; pName[i] && i < nMaxLength && nLength + 1 < nSize; ++i)
+			{
+				const char c = pName[i];
+				pBuffer[nLength++] = (c >= 0x20 && c < 0x7F) ? c : ' ';
+			}
+		}
+		while (nLength > 0 && pBuffer[nLength - 1] == ' ')
+			--nLength;
+		pBuffer[nLength] = '\0';
+	}
+}
+
+// ACRSynth: varianta = banka (0 = vestavěná DMXOPL3 nebo banka z konfigurace,
+// 1.. = soubory *.op2 v SD:opl3), preset = GM program na MIDI kanálu 1
+size_t COPL3Synth::GetVariantCount() const
+{
+	return m_pOPL ? m_nBanks + 1 : 0;
+}
+
+size_t COPL3Synth::GetVariantIndex() const
+{
+	return m_nCurrentBank;
+}
+
+void COPL3Synth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	if (m_nCurrentBank > 0 && m_pBankNames)
+	{
+		CopyDisplayName(pBuffer, nSize, m_pBankNames[m_nCurrentBank - 1]);
+		return;
+	}
+
+	if (!m_bCustomBank)
+	{
+		CopyDisplayName(pBuffer, nSize, "DMXOPL3");
+		return;
+	}
+
+	// Banka z konfigurace (bank_file): název souboru bez cesty a přípony
+	const char* pPath = CConfig::Get()->OPL3BankFile;
+	const char* pName = pPath;
+	for (const char* p = pPath; *p; ++p)
+		if (*p == '/' || *p == '\\' || *p == ':')
+			pName = p + 1;
+
+	char Name[BankNameSize];
+	snprintf(Name, sizeof(Name), "%s", pName);
+	char* pDot = strrchr(Name, '.');
+	if (pDot)
+		*pDot = '\0';
+	CopyDisplayName(pBuffer, nSize, Name);
+}
+
+bool COPL3Synth::SetVariant(size_t nIndex)
+{
+	if (nIndex >= GetVariantCount())
+		return false;
+
+	// Při chybě zůstává nahraná původní banka (LoadBank ověřuje hlavičku před přepsáním)
+	return SelectBank(nIndex);
+}
+
+size_t COPL3Synth::GetPresetCount() const
+{
+	return m_pOPL ? 128 : 0;
+}
+
+size_t COPL3Synth::GetPresetIndex() const
+{
+	return m_pOPL ? m_pOPL->GetProgram(0) & 0x7F : 0;
+}
+
+void COPL3Synth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	if (!m_pOPL)
+	{
+		CopyDisplayName(pBuffer, nSize, "");
+		return;
+	}
+
+	// Název nástroje z banky (32 znaků, zkrácený); bez názvu "Program N" (číslováno od 1)
+	CopyDisplayName(pBuffer, nSize, m_pOPL->GetProgramName(0));
+	if (nSize > 0 && pBuffer[0] == '\0')
+		snprintf(pBuffer, nSize, "Program %d", (m_pOPL->GetProgram(0) & 0x7F) + 1);
+}
+
+bool COPL3Synth::SetPreset(size_t nIndex)
+{
+	if (!m_pOPL || nIndex >= GetPresetCount())
+		return false;
+
+	// Program change na kanálu 1, stejně jako z MIDI
+	const u32 nMessage = 0xC0 | (static_cast<u32>(nIndex) << 8);
+	m_Lock.Acquire();
+	m_pOPL->ShortMessage(nMessage);
+	m_Lock.Release();
+	return true;
 }

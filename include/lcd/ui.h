@@ -29,6 +29,7 @@
 #include "lcd/lcd.h"
 
 class CSynthBase;
+class CPanel;
 
 class CUserInterface
 {
@@ -52,6 +53,9 @@ public:
 	void ExitPowerSavingMode();
 
 	bool IsScrolling() const { return m_bIsScrolling; }
+
+	// ACRSynth: hlavní stránka OLED kreslí CPanel místo UpdateLCD enginu
+	void SetPanel(CPanel* pPanel) { m_pPanel = pPanel; }
 
 	static u8 CenterMessageOffset(CLCD& LCD, const char* pMessage);
 	static void DrawChannelLevels(CLCD& LCD, u8 nBarHeight, float* pChannelLevels, float* pPeakLevels, u8 nChannels, bool bDrawBarBases);
@@ -96,6 +100,7 @@ private:
 	TSysExDisplayMessage m_SysExDisplayMessageType;
 	char m_SysExTextBuffer[SyxExTextBufferSize];
 	u8 m_SysExPixelBuffer[SysExPixelBufferSize];
+	CPanel* m_pPanel;
 };
 
 #endif

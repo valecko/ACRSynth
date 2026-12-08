@@ -51,12 +51,31 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// ACRSynth: výběr varianty / presetu tlačítky hatu (viz CSynthBase)
+	virtual size_t GetVariantCount() const override;
+	virtual size_t GetVariantIndex() const override;
+	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetVariant(size_t nIndex) override;
+	virtual size_t GetPresetCount() const override;
+	virtual size_t GetPresetIndex() const override;
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetPreset(size_t nIndex) override;
+
 private:
+	// Sleduje banku (CC 0) a program change na kanálu 1 tak, jak je vyhodnotí AMY
+	void TrackChannel1Message(u32 nMessage);
+
 	CAmyCore* m_pCore;
 
 	float m_nGain;
 	float m_nVolume;
 	unsigned int m_nSilentFrames;
+
+	// Banka patche na kanálu 1 (0 = Juno-6, patche 0-127; 1 = DX7, 128-255) a
+	// poslední CC 0 na kanálu 1 (-1 = zatím nepřišel, AMY pak zůstává v bance
+	// aktuálního patche)
+	volatile u8 m_nChannel1Bank;
+	int m_nChannel1BankSelect;
 };
 
 #endif

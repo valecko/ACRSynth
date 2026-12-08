@@ -35,18 +35,21 @@ namespace
 	constexpr int ButtonHeight = 54;
 	constexpr int ButtonGap = 12;
 	constexpr int StatusHeight = 22;
+	constexpr int HatWidth = 132 * Scale + 2 * Margin + 40;  // levá část okna: OLED a tlačítka
+	constexpr int InfoScale = 2;                              // informační displej 320 x 240 -> 640 x 480
 	const COLORREF BackgroundColour = RGB(32, 36, 40);
 	const COLORREF BezelColour = RGB(8, 8, 10);
 	const COLORREF PixelOnColour = RGB(170, 220, 255); // SSD1306 white/blue
 	const COLORREF PixelOffColour = RGB(14, 18, 24);
 	const COLORREF TextColour = RGB(200, 200, 200);
 
-	const char* const ButtonLabels[4] = {"1  Engine", "2  Akce", "3  Hlasitost -", "4  Hlasitost +"};
+	const char* const ButtonLabels[4] = {"1  Vyber", "2  Displej", "3  Nahoru", "4  Dolu"};
 
 	HWND hMainWindow = nullptr;
 	unsigned nDisplayWidth = 128, nDisplayHeight = 32;
 	uint8_t DisplayPixels[132 * 64];
-	RECT DisplayRect, ButtonRects[4];
+	RECT DisplayRect, ButtonRects[4], InfoRect;
+	uint16_t InfoPixels[Hat::InfoScreenWidth * Hat::InfoScreenHeight];
 	int nPressedButton = -1;
 	int nRepeatButton = -1;
 	int nOctave = 4;
@@ -237,6 +240,11 @@ namespace
 	// ---------------------------------------------------------------------
 	void Layout(int nClientWidth)
 	{
+		// Informační displej vpravo, hat (OLED + tlačítka) vlevo jako dosud
+		InfoRect = {HatWidth, Margin, HatWidth + static_cast<int>(Hat::InfoScreenWidth) * InfoScale,
+		            Margin + static_cast<int>(Hat::InfoScreenHeight) * InfoScale};
+		nClientWidth = HatWidth;
+
 		const int nDisplayW = static_cast<int>(nDisplayWidth) * Scale, nDisplayH = static_cast<int>(nDisplayHeight) * Scale;
 		const int nLeft = (nClientWidth - nDisplayW) / 2;
 		DisplayRect = {nLeft, Margin, nLeft + nDisplayW, Margin + nDisplayH};
@@ -273,6 +281,30 @@ namespace
 			}
 		DeleteObject(hOn);
 		DeleteObject(hOff);
+
+		// Informační displej (RGB565, shora dolů, zvětšený)
+		RECT InfoBezel = InfoRect;
+		InflateRect(&InfoBezel, 6, 6);
+		hBezel = CreateSolidBrush(BezelColour);
+		FillRect(hDC, &InfoBezel, hBezel);
+		DeleteObject(hBezel);
+		struct
+		{
+			BITMAPINFOHEADER Header;
+			DWORD Masks[3];
+		} Info = {};
+		Info.Header.biSize = sizeof(BITMAPINFOHEADER);
+		Info.Header.biWidth = Hat::InfoScreenWidth;
+		Info.Header.biHeight = -static_cast<LONG>(Hat::InfoScreenHeight);
+		Info.Header.biPlanes = 1;
+		Info.Header.biBitCount = 16;
+		Info.Header.biCompression = BI_BITFIELDS;
+		Info.Masks[0] = 0xF800;
+		Info.Masks[1] = 0x07E0;
+		Info.Masks[2] = 0x001F;
+		SetStretchBltMode(hDC, COLORONCOLOR);
+		StretchDIBits(hDC, InfoRect.left, InfoRect.top, InfoRect.right - InfoRect.left, InfoRect.bottom - InfoRect.top, 0, 0,
+		              Hat::InfoScreenWidth, Hat::InfoScreenHeight, InfoPixels, reinterpret_cast<BITMAPINFO*>(&Info), DIB_RGB_COLORS, SRCCOPY);
 
 		// Buttons
 		SetBkMode(hDC, TRANSPARENT);
@@ -342,7 +374,7 @@ namespace
 		std::string Inputs;
 		for (const TMIDIInput* p : MIDIInputs)
 			Inputs += (Inputs.empty() ? "" : ", ") + p->Name;
-		snprintf(Text, sizeof(Text), "%s  |  MIDI IN: %s  |  %u Hz  |  klavesy 1-4 tlacitka, A-K noty (oktava %d, Z/X)",
+		snprintf(Text, sizeof(Text), "%s  |  MIDI IN: %s  |  %u Hz  |  klavesy 1-4 / num 1-4 tlacitka, A-K noty (oktava %d, Z/X)",
 		         Hat::GetEngineName(), Inputs.empty() ? "zadny" : Inputs.c_str(), Hat::GetSampleRate(), nOctave);
 		StatusText = Text;
 
@@ -374,6 +406,14 @@ namespace
 						InvalidateRect(hWnd, &DisplayRect, FALSE);
 					}
 					static unsigned nCount = 0;
+
+					// Informační displej ~30 Hz
+					if (nCount % 2 == 0)
+					{
+						Hat::UpdateInfoScreen(InfoPixels);
+						InvalidateRect(hWnd, &InfoRect, FALSE);
+					}
+
 					if (++nCount % 30 == 0)
 					{
 						UpdateStatus();
@@ -412,10 +452,10 @@ namespace
 			case WM_KEYDOWN:
 			{
 				const bool bRepeat = (lParam & (1 << 30)) != 0;
-				if (wParam >= '1' && wParam <= '4')
+				if ((wParam >= '1' && wParam <= '4') || (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD4))
 				{
 					if (!bRepeat)
-						PressButton(static_cast<int>(wParam - '1'));
+						PressButton(static_cast<int>(wParam >= VK_NUMPAD1 ? wParam - VK_NUMPAD1 : wParam - '1'));
 				}
 				else if (wParam == 'Z' && !bRepeat)
 					nOctave = nOctave > 0 ? nOctave - 1 : 0;
@@ -442,7 +482,7 @@ namespace
 			}
 
 			case WM_KEYUP:
-				if (wParam >= '1' && wParam <= '4')
+				if ((wParam >= '1' && wParam <= '4') || (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD4))
 					ReleaseButton();
 				else if (wParam < 256 && KeyDown[wParam])
 				{
@@ -534,6 +574,35 @@ namespace
 		fclose(f);
 	}
 
+	// Informační displej jako 24bitový BMP (320 x 240)
+	void WriteInfoScreen(const std::string& Path)
+	{
+		Hat::UpdateInfoScreen(InfoPixels);
+		const unsigned nW = Hat::InfoScreenWidth, nH = Hat::InfoScreenHeight, nRow = nW * 3, nSize = 54 + nRow * nH;
+		std::vector<uint8_t> File(nSize, 0);
+		auto Put32 = [&](unsigned nOffset, unsigned nValue) { for (int i = 0; i < 4; ++i) File[nOffset + i] = (nValue >> (8 * i)) & 0xFF; };
+		File[0] = 'B';
+		File[1] = 'M';
+		Put32(2, nSize); Put32(10, 54); Put32(14, 40); Put32(18, nW); Put32(22, nH);
+		File[26] = 1;
+		File[28] = 24;
+		Put32(34, nRow * nH);
+		for (unsigned y = 0; y < nH; ++y)
+			for (unsigned x = 0; x < nW; ++x)
+			{
+				const uint16_t c = InfoPixels[y * nW + x];
+				uint8_t* q = &File[54 + (nH - 1 - y) * nRow + x * 3];
+				q[0] = (c & 0x1F) << 3;
+				q[1] = ((c >> 5) & 0x3F) << 2;
+				q[2] = (c >> 11) << 3;
+			}
+		FILE* f = fopen(Path.c_str(), "wb");
+		if (!f)
+			return;
+		fwrite(File.data(), 1, File.size(), f);
+		fclose(f);
+	}
+
 	// Render time statistics for the self test (CPU load of an engine)
 	double nRenderSeconds = 0;
 	uint64_t nRenderedFrames = 0;
@@ -607,6 +676,7 @@ namespace
 			}
 			RunFor(1.5f, nRate, &Samples, &nPeak);
 			WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_play.pbm");
+			WriteInfoScreen(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_info.bmp");
 			for (uint8_t n : Chord)
 			{
 				const uint8_t Off[3] = {0x80, n, 0};
@@ -619,22 +689,13 @@ namespace
 				fprintf(pReport, "%d %-10s peak %.3f %s, render %.1f ms per 1 s of audio\n", nEngine, Name.c_str(), nPeak,
 				        nPeak > 0.01f ? "OK" : "TICHO", 1000.0 * nRenderSeconds * nRate / std::max<uint64_t>(nRenderedFrames, 1));
 
-			// Banks (button 2): play a short chord on each one, including the wrap back to the first
-			const unsigned nBanks = Name == "DX7" ? CountFiles(Root + "\\dexed\\*.syx", 4104)
-			                      : Name == "OPL3" ? CountFiles(Root + "\\opl3\\*.op2", 11908) + 1
-			                      : Name == "Physical" ? 12 // models
-			                      : Name == "ePiano" ? 8 // programs
-			                      : Name == "STK" ? 20 // instruments
-			                      : Name == "Aeolus" ? 11 // registrations
-			                      : Name == "JX10" ? 52 // programs
-			                      : Name == "OB-Xd" ? 64 // programs
-			                                           : 0;
-			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
-			{
-				Hat::Button(1, false);
-				float nBankPeak = 0;
+			// Varianty a presety (tlačítka 3/4 jako na hatu): na každé / každém krátký akord,
+			// včetně návratu na první; u enginů se 128 programy (GM) prvních 64
+			auto PlayStep = [&](const std::string& Kind, unsigned nStep, unsigned nCount) {
+				Hat::Button(3, false);
+				float nStepPeak = 0;
 				RunFor(0.1f, nRate, nullptr, nullptr);
-				WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_bank" + std::to_string(nBank) + ".pbm");
+				WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_" + Kind + std::to_string(nStep) + ".pbm");
 				for (uint8_t n : Chord)
 				{
 					const uint8_t On[3] = {0x90, n, 100};
@@ -642,7 +703,7 @@ namespace
 				}
 				const uint8_t Drum[3] = {0x99, 38, 100}; // snare on channel 10 (GM engines)
 				Hat::ParseMIDIBytes(Drum, 3);
-				RunFor(0.4f, nRate, nullptr, &nBankPeak);
+				RunFor(0.4f, nRate, nullptr, &nStepPeak);
 				for (uint8_t n : Chord)
 				{
 					const uint8_t Off[3] = {0x80, n, 0};
@@ -653,16 +714,31 @@ namespace
 				Hat::ParseMIDIBytes(DrumOff, 3);
 				RunFor(0.2f, nRate, nullptr, nullptr);
 				if (pReport)
-					fprintf(pReport, "    bank %2u peak %.3f %s\n", nBank % nBanks, nBankPeak, nBankPeak > 0.01f ? "OK" : "TICHO");
+					fprintf(pReport, "    %-7s %2u peak %.3f %s\n", Kind.c_str(), nStep % nCount, nStepPeak, nStepPeak > 0.01f ? "OK" : "TICHO");
+			};
+
+			unsigned nVariants = 0, nPresets = 0;
+			Hat::GetCounts(nVariants, nPresets);
+			if (pReport)
+				fprintf(pReport, "    variants %u, presets %u\n", nVariants, nPresets);
+			if (nVariants > 1)
+			{
+				Hat::SetSelectMode(1);
+				for (unsigned nStep = 1; nStep <= nVariants; ++nStep)
+					PlayStep("variant", nStep, nVariants);
+				Hat::GetCounts(nVariants, nPresets);
+			}
+			if (nPresets > 0)
+			{
+				Hat::SetSelectMode(2);
+				const unsigned nSteps = nPresets > 64 ? 64 : nPresets;
+				for (unsigned nStep = 1; nStep <= nSteps; ++nStep)
+					PlayStep("preset", nStep, nPresets);
 			}
 
-			Hat::Button(0, false); // next engine
+			Hat::SetSelectMode(0);
+			Hat::Button(3, false); // next engine
 		}
-
-		// Volume buttons
-		Hat::Button(2, false);
-		RunFor(0.3f, nRate, nullptr, nullptr);
-		WriteDisplay(Dir + "\\volume.pbm");
 
 		if (pReport)
 			fclose(pReport);
@@ -695,8 +771,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR pCommandLine, int nShow
 	WindowClass.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
 	RegisterClassA(&WindowClass);
 
-	const int nClientW = 132 * Scale + 2 * Margin + 40;
-	const int nClientH = Margin + 32 * Scale + Margin + ButtonHeight + Margin + StatusHeight;
+	const int nClientW = HatWidth + static_cast<int>(Hat::InfoScreenWidth) * InfoScale + Margin;
+	const int nClientH = Margin + static_cast<int>(Hat::InfoScreenHeight) * InfoScale + Margin + StatusHeight;
 	RECT Window = {0, 0, nClientW, nClientH};
 	const DWORD nStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
 	AdjustWindowRect(&Window, nStyle, FALSE);
@@ -708,12 +784,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR pCommandLine, int nShow
 	Hat::UpdateDisplay(DisplayPixels, nW, nH);
 	nDisplayWidth = nW;
 	nDisplayHeight = nH;
-	if (nH > 32)
-	{
-		Window = {0, 0, nClientW, nClientH + static_cast<int>(nH - 32) * Scale};
-		AdjustWindowRect(&Window, nStyle, FALSE);
-		SetWindowPos(hMainWindow, nullptr, 0, 0, Window.right - Window.left, Window.bottom - Window.top, SWP_NOMOVE | SWP_NOZORDER);
-	}
+	// (okno je kvůli informačnímu displeji vysoké 480 px, OLED 128x64 se vejde)
+	Hat::UpdateInfoScreen(InfoPixels);
 
 	OpenMIDIInputs();
 	bAudioRunning = true;

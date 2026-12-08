@@ -26,6 +26,7 @@
 #include <cstdio>
 
 #include "lcd/ui.h"
+#include "panel.h"
 #include "synth/synthbase.h"
 #include "utility.h"
 
@@ -44,7 +45,8 @@ CUserInterface::CUserInterface()
 	  m_SystemMessageTextBuffer{'\0'},
 	  m_SysExDisplayMessageType(TSysExDisplayMessage::Roland),
 	  m_SysExTextBuffer{'\0'},
-	  m_SysExPixelBuffer{0}
+	  m_SysExPixelBuffer{0},
+	  m_pPanel(nullptr)
 {
 }
 
@@ -137,7 +139,12 @@ void CUserInterface::Update(CLCD& LCD, CSynthBase& Synth, unsigned int nTicks)
 
 	// Draw synth UI if no drawable system state
 	if (!DrawSystemState(LCD))
-		Synth.UpdateLCD(LCD, nTicks);
+	{
+		if (m_pPanel)
+			m_pPanel->Draw(LCD, &Synth, nTicks);
+		else
+			Synth.UpdateLCD(LCD, nTicks);
+	}
 
 	LCD.Flip();
 }

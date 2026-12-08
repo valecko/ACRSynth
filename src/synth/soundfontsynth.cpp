@@ -24,6 +24,8 @@
 #include <circle/logger.h>
 #include <circle/timer.h>
 
+#include <cstring>
+
 #include "config.h"
 #include "lcd/ui.h"
 #include "synth/gmsysex.h"
@@ -139,7 +141,10 @@ CSoundFontSynth::CSoundFontSynth(unsigned nSampleRate)
 	  m_nInitialGain(0.2f),
 
 	  m_nPercussionMask(1 << 9),
-	  m_nCurrentSoundFontIndex(0)
+	  m_nCurrentSoundFontIndex(0),
+
+	  m_nChannel1Program(0),
+	  m_Channel1PresetName{'\0'}
 {
 }
 
@@ -215,6 +220,7 @@ void CSoundFontSynth::HandleMIDIShortMessage(u32 nMessage)
 	{
 		m_Lock.Acquire();
 		fluid_synth_system_reset(m_pSynth);
+		UpdateChannel1Preset();
 		m_Lock.Release();
 		return;
 	}
@@ -247,6 +253,8 @@ void CSoundFontSynth::HandleMIDIShortMessage(u32 nMessage)
 		// Program change
 		case 0xC0:
 			fluid_synth_program_change(m_pSynth, nChannel, nData1);
+			if (nChannel == 0)
+				UpdateChannel1Preset();
 			break;
 
 		// Channel pressure/aftertouch
@@ -275,6 +283,8 @@ void CSoundFontSynth::HandleMIDISysExMessage(const u8* pData, size_t nSize)
 	// No special handling; forward to FluidSynth SysEx parser, excluding leading 0xF0 and trailing 0xF7
 	m_Lock.Acquire();
 	fluid_synth_sysex(m_pSynth, reinterpret_cast<const char*>(pData + 1), nSize - 2, nullptr, nullptr, nullptr, false);
+	// ACRSynth: GM/GS/XG resets and part parameters may change the program on channel 1
+	UpdateChannel1Preset();
 	m_Lock.Release();
 }
 
@@ -337,11 +347,18 @@ void CSoundFontSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 
 bool CSoundFontSynth::SwitchSoundFont(size_t nIndex)
 {
+	return DoSwitchSoundFont(nIndex, true);
+}
+
+bool CSoundFontSynth::DoSwitchSoundFont(size_t nIndex, bool bShowMessages)
+{
+	CUserInterface* const pUI = bShowMessages ? m_pUI : nullptr;
+
 	// Is this SoundFont already active?
 	if (m_nCurrentSoundFontIndex == nIndex)
 	{
-		if (m_pUI)
-			m_pUI->ShowSystemMessage("Already selected!");
+		if (pUI)
+			pUI->ShowSystemMessage("Already selected!");
 		return false;
 	}
 
@@ -349,21 +366,21 @@ bool CSoundFontSynth::SwitchSoundFont(size_t nIndex)
 	const char* pSoundFontPath = m_SoundFontManager.GetSoundFontPath(nIndex);
 	if (!pSoundFontPath)
 	{
-		if (m_pUI)
-			m_pUI->ShowSystemMessage("SoundFont not avail!");
+		if (pUI)
+			pUI->ShowSystemMessage("SoundFont not avail!");
 		return false;
 	}
 
-	if (m_pUI)
-		m_pUI->ShowSystemMessage("Loading SoundFont", true);
+	if (pUI)
+		pUI->ShowSystemMessage("Loading SoundFont", true);
 
 	TFXProfile FXProfile = m_SoundFontManager.GetSoundFontFXProfile(nIndex);
 
 	// We can't use fluid_synth_sfunload() as we don't support the lazy SoundFont unload timer, so trash the entire synth and create a new one
 	if (!Reinitialize(pSoundFontPath, &FXProfile))
 	{
-		if (m_pUI)
-			m_pUI->ShowSystemMessage("SF switch failed!");
+		if (pUI)
+			pUI->ShowSystemMessage("SF switch failed!");
 
 		return false;
 	}
@@ -371,8 +388,113 @@ bool CSoundFontSynth::SwitchSoundFont(size_t nIndex)
 	m_nCurrentSoundFontIndex = nIndex;
 
 	LOGNOTE("Loaded \"%s\"", m_SoundFontManager.GetSoundFontName(nIndex));
-	if (m_pUI)
-		m_pUI->ClearSpinnerMessage();
+	if (pUI)
+		pUI->ClearSpinnerMessage();
+
+	return true;
+}
+
+namespace
+{
+	// ACRSynth: copies a name for the display (printable ASCII only, no trailing spaces)
+	void CopyDisplayName(char* pBuffer, size_t nSize, const char* pName)
+	{
+		if (!nSize)
+			return;
+
+		size_t nLength = 0;
+		if (pName)
+		{
+			for (; pName[nLength] && nLength < nSize - 1; ++nLength)
+			{
+				const char ch = pName[nLength];
+				pBuffer[nLength] = (ch >= 0x20 && ch < 0x7F) ? ch : ' ';
+			}
+		}
+
+		while (nLength && pBuffer[nLength - 1] == ' ')
+			--nLength;
+		pBuffer[nLength] = '\0';
+	}
+}
+
+void CSoundFontSynth::UpdateChannel1Preset()
+{
+	// Called with m_Lock held; the UI core only reads these copies
+	if (!m_pSynth)
+		return;
+
+	int nSoundFontID = 0, nBank = 0, nProgram = 0;
+	if (fluid_synth_get_program(m_pSynth, 0, &nSoundFontID, &nBank, &nProgram) == FLUID_OK)
+		m_nChannel1Program = static_cast<u8>(nProgram & 0x7F);
+
+	fluid_preset_t* const pPreset = fluid_synth_get_channel_preset(m_pSynth, 0);
+	const char* const pName = pPreset ? fluid_preset_get_name(pPreset) : nullptr;
+
+	// Build the name aside and copy it in one go, so the UI core does not see a half-written name
+	char Name[PresetNameSize];
+	CopyDisplayName(Name, sizeof(Name), pName ? pName : "(none)");
+	memcpy(m_Channel1PresetName, Name, sizeof(Name));
+}
+
+size_t CSoundFontSynth::GetVariantCount() const
+{
+	return m_SoundFontManager.GetSoundFontCount();
+}
+
+size_t CSoundFontSynth::GetVariantIndex() const
+{
+	// The current SoundFont may have been on a USB stick that has since been removed
+	const size_t nIndex = m_nCurrentSoundFontIndex;
+	return nIndex < m_SoundFontManager.GetSoundFontCount() ? nIndex : 0;
+}
+
+void CSoundFontSynth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	CopyDisplayName(pBuffer, nSize, m_SoundFontManager.GetSoundFontName(m_nCurrentSoundFontIndex));
+}
+
+bool CSoundFontSynth::SetVariant(size_t nIndex)
+{
+	if (nIndex >= m_SoundFontManager.GetSoundFontCount())
+		return false;
+
+	// Already active: do not reload
+	if (nIndex == m_nCurrentSoundFontIndex)
+		return true;
+
+	// Loading may take several seconds; no LCD messages (the caller shows the state)
+	return DoSwitchSoundFont(nIndex, false);
+}
+
+size_t CSoundFontSynth::GetPresetCount() const
+{
+	// Program change 0-127 on channel 1
+	return m_pSynth ? 128 : 0;
+}
+
+size_t CSoundFontSynth::GetPresetIndex() const
+{
+	return m_nChannel1Program;
+}
+
+void CSoundFontSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	char Name[PresetNameSize];
+	memcpy(Name, m_Channel1PresetName, sizeof(Name));
+	Name[sizeof(Name) - 1] = '\0';
+	CopyDisplayName(pBuffer, nSize, Name);
+}
+
+bool CSoundFontSynth::SetPreset(size_t nIndex)
+{
+	if (nIndex >= 128 || !m_pSynth)
+		return false;
+
+	m_Lock.Acquire();
+	fluid_synth_program_change(m_pSynth, 0, static_cast<int>(nIndex));
+	UpdateChannel1Preset();
+	m_Lock.Release();
 
 	return true;
 }
@@ -423,7 +545,14 @@ bool CSoundFontSynth::Reinitialize(const char* pSoundFontPath, const TFXProfile*
 
 	const unsigned int nLoadStart = CTimer::GetClockTicks();
 
-	if (fluid_synth_sfload(m_pSynth, pSoundFontPath, true) == FLUID_FAILED)
+	const int nLoadResult = fluid_synth_sfload(m_pSynth, pSoundFontPath, true);
+
+	// ACRSynth: loading the SoundFont has reassigned the program on channel 1
+	m_Lock.Acquire();
+	UpdateChannel1Preset();
+	m_Lock.Release();
+
+	if (nLoadResult == FLUID_FAILED)
 	{
 		LOGERR("Failed to load SoundFont");
 		return false;

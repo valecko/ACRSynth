@@ -24,7 +24,7 @@ endif
 
 # --- mt32-pi code and the Windows front end ---------------------------------
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
-		   src/config.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
+		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
 		   src/synth/mt32synth.cpp src/synth/hammondsynth.cpp src/synth/dexedsynth.cpp \
 		   src/synth/opl3synth.cpp src/synth/opl3/oplmidi.cpp \
@@ -39,7 +39,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/aeolussynth.cpp src/synth/aeolus/aeoluscore.cpp src/synth/aeolus/aeolusrankwave.cpp \
 		   src/synth/aeolus/aeolusstops.cpp \
 		   src/synth/jx10synth.cpp src/synth/jx10/jx10core.cpp \
-		   src/synth/obxdsynth.cpp src/synth/obxd/obxdcore.cpp src/synth/obxd/obxdprograms.cpp
+		   src/synth/obxdsynth.cpp src/synth/obxd/obxdcore.cpp src/synth/obxd/obxdprograms.cpp \
+		   src/synth/pianosynth.cpp src/synth/piano/pianocore.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -118,6 +119,7 @@ $(OBJ)/core/src/synth/aeolus/aeoluscore.o: XFLAGS := $(AEOLUS_FLAGS)
 $(OBJ)/core/src/synth/aeolus/aeolusrankwave.o: XFLAGS := $(AEOLUS_FLAGS) $(AEOLUS_PREFIX)
 $(OBJ)/core/src/synth/aeolus/aeolusstops.o: XFLAGS := -DAEOLUS_STOPS_DIR=\"$(EXT)/aeolus/stops/\"
 $(OBJ)/core/src/synth/obxd/obxdcore.o: XFLAGS := -isystem $(EXT)/obxd/Source/Engine
+$(OBJ)/core/src/synth/piano/pianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

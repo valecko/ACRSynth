@@ -107,6 +107,34 @@ void CAeolusSynth::NextRegistration()
 	ReportStatus();
 }
 
+// Preset = registrace; jen čtení stavu jádra (bez zámku), aktuální i po program change
+size_t CAeolusSynth::GetPresetCount() const
+{
+	return CAeolusCore::Registrations;
+}
+
+size_t CAeolusSynth::GetPresetIndex() const
+{
+	return m_pCore ? m_pCore->GetRegistration() : 0;
+}
+
+void CAeolusSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	snprintf(pBuffer, nSize, "%s", CAeolusCore::GetRegistrationName(GetPresetIndex()));
+}
+
+// Stejný zámek jako NextRegistration(), ale bez zprávy na LCD
+bool CAeolusSynth::SetPreset(size_t nIndex)
+{
+	if (!m_pCore || nIndex >= GetPresetCount())
+		return false;
+
+	m_Lock.Acquire();
+	m_pCore->SetRegistration(static_cast<unsigned>(nIndex));
+	m_Lock.Release();
+	return true;
+}
+
 void CAeolusSynth::HandleMIDIShortMessage(u32 nMessage)
 {
 	const u8 nStatus = nMessage & 0xFF;

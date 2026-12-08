@@ -157,7 +157,8 @@ CSSD1306::CSSD1306(CI2CMaster* pI2CMaster, u8 nAddress, u8 nWidth, u8 nHeight, T
 	  m_Mirror(Mirror),
 
 	  m_FrameBuffers{{0x40, {0}}, {0x40, {0}}},
-	  m_nCurrentFrameBuffer(0)
+	  m_nCurrentFrameBuffer(0),
+	  m_ShownFrame{0}
 {
 }
 
@@ -231,7 +232,10 @@ void CSSD1306::WriteFrameBuffer(bool bForceFullUpdate) const
 
 	// Copy entire framebuffer
 	if (bNeedsUpdate)
+	{
 		m_pI2CMaster->Write(m_nAddress, &m_FrameBuffers[m_nCurrentFrameBuffer], sizeof(TFrameBufferUpdatePacket::DataControlByte) + nFrameBufferSize);
+		memcpy(m_ShownFrame, m_FrameBuffers[m_nCurrentFrameBuffer].FrameBuffer, nFrameBufferSize);
+	}
 }
 
 void CSSD1306::SwapFrameBuffers()

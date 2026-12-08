@@ -59,6 +59,14 @@ namespace
 
 	const char* const RomDirectory = "SD:jv880";
 
+	// Výběr presetu tlačítky hatu: režim Patch = 64 vnitřních patchů (program change
+	// na kanálu 1), režim Performance = 16 vnitřních performancí (program change na
+	// kontrolním kanálu JV-880, výchozí 16)
+	constexpr size_t PatchCount = 64;
+	constexpr size_t PerformCount = 16;
+	constexpr u8 PatchChannel = 0;
+	constexpr u8 PerformControlChannel = 15;
+
 	// Reads exactly nSize bytes of SD:jv880/<pName> into a new buffer
 	u8* LoadFile(const char* pName, size_t nSize, bool bRequired)
 	{
@@ -93,7 +101,10 @@ CJV880Synth::CJV880Synth(unsigned nSampleRate)
 	  m_pCore(nullptr),
 	  m_nGain(1.0f),
 	  m_nVolume(1.0f),
-	  m_nSilentFrames(0)
+	  m_nSilentFrames(0),
+	  m_bPerformMode(true),
+	  m_nPatchProgram(0),
+	  m_nPerformProgram(0)
 {
 }
 
@@ -151,6 +162,9 @@ bool CJV880Synth::Initialize()
 	}
 	delete[] pNVRam;
 
+	// Firmware startuje v režimu Performance (displej "Perf ..."), jinak je v režimu Patch
+	m_bPerformMode = strstr(m_pCore->GetLCDLine(0), "Perf") != nullptr;
+
 	LOGNOTE("JV-880 running: '%s'", m_pCore->GetLCDLine(0));
 	return true;
 }
@@ -159,6 +173,7 @@ void CJV880Synth::TogglePatchPerform()
 {
 	m_Lock.Acquire();
 	m_pCore->TogglePatchPerform();
+	m_bPerformMode = !m_bPerformMode;
 	m_Lock.Release();
 }
 
@@ -179,6 +194,9 @@ void CJV880Synth::HandleMIDIShortMessage(u32 nMessage)
 	m_Lock.Acquire();
 	m_pCore->ShortMessage(nMessage);
 	m_Lock.Release();
+
+	if ((nStatus & 0xF0) == 0xC0)
+		TrackProgramChange(nStatus & 0x0F, (nMessage >> 8) & 0x7F);
 
 	CSynthBase::HandleMIDIShortMessage(nMessage);
 }
@@ -274,4 +292,116 @@ void CJV880Synth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 		snprintf(Text, sizeof(Text), "%.*s", static_cast<int>(Utility::Min(nColumns, 24u)), m_pCore->GetLCDLine(nLine));
 		LCD.Print(Text, 0, nLine, true, false);
 	}
+}
+
+void CJV880Synth::TrackProgramChange(u8 nChannel, u8 nProgram)
+{
+	// Číslo patche / performance, které firmware vybere (vyšší čísla míří na kartu)
+	if (!m_bPerformMode && nChannel == PatchChannel && nProgram < PatchCount)
+		m_nPatchProgram = nProgram;
+	else if (m_bPerformMode && nChannel == PerformControlChannel && nProgram < PerformCount)
+		m_nPerformProgram = nProgram;
+}
+
+size_t CJV880Synth::GetVariantCount() const
+{
+	return m_pCore ? 2 : 0;
+}
+
+size_t CJV880Synth::GetVariantIndex() const
+{
+	return m_bPerformMode ? 1 : 0;
+}
+
+void CJV880Synth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	if (nSize)
+		snprintf(pBuffer, nSize, "%s", m_bPerformMode ? "Performance" : "Patch");
+}
+
+bool CJV880Synth::SetVariant(size_t nIndex)
+{
+	if (!m_pCore || nIndex >= 2)
+		return false;
+
+	// Režim se přepíná tlačítkem PATCH/PERFORM emulovaného panelu (jako tlačítko 2)
+	if ((nIndex == 1) != m_bPerformMode)
+		TogglePatchPerform();
+
+	return true;
+}
+
+size_t CJV880Synth::GetPresetCount() const
+{
+	if (!m_pCore)
+		return 0;
+	return m_bPerformMode ? PerformCount : PatchCount;
+}
+
+size_t CJV880Synth::GetPresetIndex() const
+{
+	return m_bPerformMode ? m_nPerformProgram : m_nPatchProgram;
+}
+
+void CJV880Synth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	if (!nSize)
+		return;
+
+	if (m_bPerformMode || !m_pCore)
+	{
+		snprintf(pBuffer, nSize, "Perform %u", static_cast<unsigned>(m_nPerformProgram) + 1);
+		return;
+	}
+
+	// V režimu Patch ukazuje displej JV-880 číslo a název patche ("I01 JV Strings");
+	// název se převezme, jen když displej ukazuje právě sledované číslo
+	const unsigned nPatch = static_cast<unsigned>(m_nPatchProgram) + 1;
+	char Token[12];
+	snprintf(Token, sizeof(Token), "I%02u", nPatch);
+
+	for (unsigned nLine = 0; nLine < 2; ++nLine)
+	{
+		char Line[25];
+		snprintf(Line, sizeof(Line), "%s", m_pCore->GetLCDLine(nLine));
+
+		const char* pToken = strstr(Line, Token);
+		if (!pToken || (pToken != Line && pToken[-1] != ' '))
+			continue;
+
+		const char* pName = pToken + strlen(Token);
+		if (*pName != ' ' && *pName != ':' && *pName != '-')
+			continue;
+		while (*pName == ' ' || *pName == ':' || *pName == '-')
+			++pName;
+
+		size_t nLength = strlen(pName);
+		while (nLength && pName[nLength - 1] == ' ')
+			--nLength;
+		if (!nLength)
+			continue;
+
+		snprintf(pBuffer, nSize, "%.*s", static_cast<int>(nLength), pName);
+		return;
+	}
+
+	snprintf(pBuffer, nSize, "Patch I%02u", nPatch);
+}
+
+bool CJV880Synth::SetPreset(size_t nIndex)
+{
+	if (!m_pCore || nIndex >= GetPresetCount())
+		return false;
+
+	// Program change jako z MIDI: v režimu Patch na kanálu 1, v režimu Performance
+	// na kontrolním kanálu
+	const u8 nChannel = m_bPerformMode ? PerformControlChannel : PatchChannel;
+	const u32 nMessage = (0xC0 | nChannel) | (static_cast<u32>(nIndex) << 8);
+
+	m_Lock.Acquire();
+	m_pCore->ShortMessage(nMessage);
+	m_Lock.Release();
+
+	TrackProgramChange(nChannel, static_cast<u8>(nIndex));
+	return true;
 }

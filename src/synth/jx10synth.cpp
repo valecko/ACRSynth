@@ -106,6 +106,35 @@ void CJX10Synth::NextProgram()
 	ReportStatus();
 }
 
+// Preset = program; jen čtení stavu jádra (bez zámku), aktuální i po program change
+size_t CJX10Synth::GetPresetCount() const
+{
+	return CJX10Core::Programs;
+}
+
+size_t CJX10Synth::GetPresetIndex() const
+{
+	return m_pCore ? m_pCore->GetProgram() : 0;
+}
+
+void CJX10Synth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	const char* pName = CJX10Core::GetProgramName(GetPresetIndex());
+	snprintf(pBuffer, nSize, "%.*s", DisplayNameLength(pName), pName);
+}
+
+// Stejný zámek jako NextProgram(), ale bez zprávy na LCD
+bool CJX10Synth::SetPreset(size_t nIndex)
+{
+	if (!m_pCore || nIndex >= GetPresetCount())
+		return false;
+
+	m_Lock.Acquire();
+	m_pCore->SetProgram(static_cast<unsigned>(nIndex));
+	m_Lock.Release();
+	return true;
+}
+
 void CJX10Synth::HandleMIDIShortMessage(u32 nMessage)
 {
 	const u8 nStatus = nMessage & 0xFF;

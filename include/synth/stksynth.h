@@ -51,6 +51,12 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// CSynthBase: výběr presetu tlačítky hatu (varianty engine nemá)
+	virtual size_t GetPresetCount() const override;
+	virtual size_t GetPresetIndex() const override;
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetPreset(size_t nIndex) override;
+
 	// Select next instrument (front panel button)
 	void NextProgram();
 

@@ -46,7 +46,9 @@ https://musescore.org/en/handbook/soundfonts, https://sfzinstruments.github.io/p
 
 ### A3 · Doporučení
 
-1. **Engine „Piano“ podle mda Piano.** Kopie postupu ePiano, vzorky v kernelu
+1. ✅ **Hotovo 2026-12-08** – engine 16 · Piano (SysEx `F0 7D 03 10 F7`,
+   `[piano]`), viz `README_ACRSynth.md` a `TESTS_PIANO.md`.
+   **Engine „Piano“ podle mda Piano.** Kopie postupu ePiano, vzorky v kernelu
    (+1,2 MB), žádné soubory na kartě, minimální zátěž. Polyfonie 32.
 2. **Piano SoundFont do `tools/install_banks.py`:**
    - jako výchozí **Upright Piano KW** (CC0, 56 MiB, smí být i na SD obrazu);

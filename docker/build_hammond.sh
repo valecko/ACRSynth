@@ -77,7 +77,8 @@ if [ ! -d external/mini-jv880/src ]; then
     git -C external/mini-jv880 checkout -q $MINIJV880_SHA
 fi
 
-# mda ePiano (GPLv3+ LV2 port of the mda plug-ins): only src/mdaEPianoData.h is used
+# mda ePiano / mda Piano (GPLv3+ LV2 port of the mda plug-ins): only the sample data
+# src/mdaEPianoData.h and src/mdaPianoData.h are used
 if [ ! -f external/mda-lv2/src/mdaEPianoData.h ]; then
     git clone -q https://gitlab.com/drobilla/mda-lv2.git external/mda-lv2
     git -C external/mda-lv2 checkout -q $MDALV2_SHA

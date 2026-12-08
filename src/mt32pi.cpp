@@ -87,6 +87,12 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 
 	  m_pLCD(nullptr),
 	  m_nLCDUpdateTime(0),
+	  m_pInfoScreen(nullptr),
+	  m_pInfoFrameBuffer(nullptr),
+	  m_pInfoPixels(nullptr),
+	  m_nInfoUpdateTime(0),
+	  m_nInfoTempTime(0),
+	  m_nInfoTemperature(-1),
 #ifdef MONITOR_TEMPERATURE
 	  m_nTempUpdateTime(0),
 #endif
@@ -132,7 +138,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pStkSynth(nullptr),
 	  m_pAeolusSynth(nullptr),
 	  m_pJX10Synth(nullptr),
-	  m_pObxdSynth(nullptr)
+	  m_pObxdSynth(nullptr),
+	  m_pPianoSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -194,6 +201,29 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pLCD = nullptr;
 		}
 	}
+
+	m_ControllerMap.Configure(m_pConfig->MIDIControllerMap, m_pConfig->MIDIControllerKnobs, m_pConfig->MIDIControllerFaders);
+
+#ifndef HDMI_CONSOLE
+	// ACRSynth: informační displej 320 x 240 v RGB565 na video výstupu; GPU obraz
+	// zvětší na rozlišení připojeného displeje (HDMI, s enable_tvout=1 kompozit)
+	if (m_pConfig->LCDInfoScreen)
+	{
+		m_pInfoFrameBuffer = new CBcmFrameBuffer(CInfoScreen::Width, CInfoScreen::Height, 16);
+		if (m_pInfoFrameBuffer->Initialize() && m_pInfoFrameBuffer->GetDepth() == 16)
+		{
+			m_pInfoScreen = new CInfoScreen;
+			m_pInfoPixels = new u16[CInfoScreen::Width * CInfoScreen::Height];
+			LOGNOTE("Info screen %ux%u on video output", m_pInfoFrameBuffer->GetWidth(), m_pInfoFrameBuffer->GetHeight());
+		}
+		else
+		{
+			LOGWARN("Info screen: framebuffer init failed");
+			delete m_pInfoFrameBuffer;
+			m_pInfoFrameBuffer = nullptr;
+		}
+	}
+#endif
 
 #if !defined(__aarch64__) || !defined(LEAVE_QEMU_ON_HALT)
 	// The USB driver is not supported under 64-bit QEMU, so
@@ -331,10 +361,36 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init OB-Xd");
 	InitObxdSynth();
 
+	LCDLog(TLCDLogType::Startup, "Init Piano");
+	InitPianoSynth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
 #endif
+
+	// ACRSynth: pořadí výběru enginu tlačítky 3/4 a hlavní stránka OLED (CPanel)
+	m_Panel.SetHost(this);
+	m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
+	m_Panel.AddEngine(TSynth::SoundFont, m_pSoundFontSynth, "SoundFont");
+	m_Panel.AddEngine(TSynth::Hammond, m_pHammondSynth, "Hammond");
+	m_Panel.AddEngine(TSynth::Dexed, m_pDexedSynth, "DX7");
+	m_Panel.AddEngine(TSynth::OPL3, m_pOPL3Synth, "OPL3");
+	m_Panel.AddEngine(TSynth::MiniSynth, m_pMiniSynthSynth, "MiniSynth");
+	m_Panel.AddEngine(TSynth::Open303, m_pOpen303Synth, "Open303");
+	m_Panel.AddEngine(TSynth::Plaits, m_pPlaitsSynth, "Plaits");
+	m_Panel.AddEngine(TSynth::Amy, m_pAmySynth, "AMY");
+	m_Panel.AddEngine(TSynth::Physical, m_pPhysicalSynth, "Physical");
+	m_Panel.AddEngine(TSynth::EPiano, m_pEPianoSynth, "ePiano");
+	m_Panel.AddEngine(TSynth::Stk, m_pStkSynth, "STK");
+	m_Panel.AddEngine(TSynth::Aeolus, m_pAeolusSynth, "Aeolus");
+	m_Panel.AddEngine(TSynth::JX10, m_pJX10Synth, "JX10");
+	m_Panel.AddEngine(TSynth::Obxd, m_pObxdSynth, "OB-Xd");
+	m_Panel.AddEngine(TSynth::Piano, m_pPianoSynth, "Piano");
+#ifdef ACRSYNTH_JV880
+	m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
+#endif
+	m_UserInterface.SetPanel(&m_Panel);
 
 	// Set initial synthesizer
 	if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::MT32)
@@ -367,6 +423,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pJX10Synth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Obxd)
 		m_pCurrentSynth = m_pObxdSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Piano)
+		m_pCurrentSynth = m_pPianoSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -407,6 +465,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pJX10Synth;
 		else if (m_pObxdSynth)
 			m_pCurrentSynth = m_pObxdSynth;
+		else if (m_pPianoSynth)
+			m_pCurrentSynth = m_pPianoSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -765,6 +825,24 @@ bool CMT32Pi::InitObxdSynth()
 	return true;
 }
 
+bool CMT32Pi::InitPianoSynth()
+{
+	assert(m_pPianoSynth == nullptr);
+
+	m_pPianoSynth = new CPianoSynth(m_pConfig->AudioSampleRate);
+	if (!m_pPianoSynth->Initialize())
+	{
+		LOGWARN("Piano init failed");
+		delete m_pPianoSynth;
+		m_pPianoSynth = nullptr;
+		return false;
+	}
+
+	m_pPianoSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 #ifdef ACRSYNTH_JV880
 bool CMT32Pi::InitJV880Synth()
 {
@@ -880,7 +958,7 @@ void CMT32Pi::UITask()
 	const bool bMisterEnabled = m_pConfig->ControlMister;
 
 	// Nothing for this core to do; bail out
-	if (!(m_pLCD || bMisterEnabled))
+	if (!(m_pLCD || bMisterEnabled || m_pInfoScreen))
 	{
 		m_bUITaskDone = true;
 		return;
@@ -898,6 +976,13 @@ void CMT32Pi::UITask()
 		{
 			m_UserInterface.Update(*m_pLCD, *m_pCurrentSynth, nTicks);
 			m_nLCDUpdateTime = nTicks;
+		}
+
+		// Informační displej ~25 Hz
+		if (m_pInfoScreen && (nTicks - m_nInfoUpdateTime) >= Utility::MillisToTicks(40u))
+		{
+			UpdateInfoScreen(nTicks);
+			m_nInfoUpdateTime = nTicks;
 		}
 
 		// Poll MiSTer interface
@@ -928,6 +1013,106 @@ void CMT32Pi::UITask()
 	m_bUITaskDone = true;
 }
 
+// ACRSynth: číslo (TSynth, jako v SysEx F0 7D 03 xx F7) a název aktuálního enginu
+const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
+{
+	const struct
+	{
+		const CSynthBase* pSynth;
+		TSynth Synth;
+		const char* pName;
+	} Engines[] = {
+		{m_pMT32Synth, TSynth::MT32, "MT-32"}, {m_pSoundFontSynth, TSynth::SoundFont, "SoundFont"},
+		{m_pHammondSynth, TSynth::Hammond, "Hammond"}, {m_pDexedSynth, TSynth::Dexed, "DX7"},
+		{m_pOPL3Synth, TSynth::OPL3, "OPL3"}, {m_pMiniSynthSynth, TSynth::MiniSynth, "MiniSynth"},
+		{m_pOpen303Synth, TSynth::Open303, "Open303"}, {m_pPlaitsSynth, TSynth::Plaits, "Plaits"},
+		{m_pAmySynth, TSynth::Amy, "AMY"}, {m_pPhysicalSynth, TSynth::Physical, "Physical"},
+		{m_pEPianoSynth, TSynth::EPiano, "ePiano"}, {m_pStkSynth, TSynth::Stk, "STK"},
+		{m_pAeolusSynth, TSynth::Aeolus, "Aeolus"}, {m_pJX10Synth, TSynth::JX10, "JX10"},
+		{m_pObxdSynth, TSynth::Obxd, "OB-Xd"}, {m_pPianoSynth, TSynth::Piano, "Piano"},
+#ifdef ACRSYNTH_JV880
+		{m_pJV880Synth, TSynth::JV880, "JV-880"},
+#endif
+	};
+
+	for (const auto& Engine : Engines)
+		if (Engine.pSynth && Engine.pSynth == m_pCurrentSynth)
+		{
+			nNumber = static_cast<unsigned>(Engine.Synth);
+			return Engine.pName;
+		}
+
+	nNumber = 0;
+	return "?";
+}
+
+void CMT32Pi::PanelSwitchSynth(TSynth Synth)
+{
+	SwitchSynth(Synth);
+}
+
+TSynth CMT32Pi::CurrentSynthID() const
+{
+	unsigned nNumber;
+	CurrentEngineName(nNumber);
+	return static_cast<TSynth>(nNumber);
+}
+
+// ACRSynth: nakreslí informační displej a zkopíruje ho do framebufferu (UI jádro)
+void CMT32Pi::UpdateInfoScreen(unsigned nTicks)
+{
+	// Teplota jednou za 5 s (dotaz na firmware přes mailbox)
+	if (m_nInfoTemperature < 0 || (nTicks - m_nInfoTempTime) >= Utility::MillisToTicks(5000u))
+	{
+		m_nInfoTemperature = static_cast<int>(CCPUThrottle::Get()->GetTemperature());
+		m_nInfoTempTime = nTicks;
+	}
+
+	CInfoScreen::TStatus Status;
+	Status.pEngineName = CurrentEngineName(Status.nEngineNumber);
+	Status.nSampleRate = m_pConfig->AudioSampleRate;
+	Status.nMasterVolume = m_nMasterVolume;
+	Status.pVersion = MT32_PI_VERSION;
+	Status.nTemperature = m_nInfoTemperature;
+	Status.pControlName = m_ControllerMap.LastDescription();
+	Status.nControl = m_ControllerMap.LastControl();
+	Status.nControlValue = m_ControllerMap.LastValue();
+
+	// Varianta a preset (indexy vynulují maximum úrovně při změně)
+	char Variant[40] = "", Preset[48] = "";
+	CSynthBase* const pCurrent = m_pCurrentSynth;
+	if (pCurrent->GetVariantCount() > 0)
+	{
+		pCurrent->GetVariantName(Variant, sizeof(Variant));
+		Status.nVariantIndex = static_cast<int>(pCurrent->GetVariantIndex());
+	}
+	if (pCurrent->GetPresetCount() > 0)
+	{
+		m_Panel.FormatPreset(Preset, sizeof(Preset), pCurrent);
+		Status.nPresetIndex = static_cast<int>(pCurrent->GetPresetIndex());
+	}
+	Status.pVariant = Variant;
+	Status.pPreset = Preset;
+
+	// Obsah OLED (jen grafické SSD1306 / SH1106; znakové LCD se nezrcadlí)
+	if (m_pLCD && m_pLCD->GetType() == CLCD::TType::Graphical)
+	{
+		const CSSD1306* pOLED = static_cast<const CSSD1306*>(m_pLCD);
+		Status.pOLED = pOLED->GetShownFrame();
+		Status.nOLEDWidth = m_pLCD->Width();
+		Status.nOLEDHeight = m_pLCD->Height();
+		Status.bOLEDOn = m_pLCD->GetBacklightState();
+	}
+
+	m_pInfoScreen->Render(m_pInfoPixels, CInfoScreen::Width, Status, nTicks);
+
+	// Kopie do framebufferu po řádcích (pitch v bajtech)
+	u8* pFrameBuffer = reinterpret_cast<u8*>(static_cast<uintptr>(m_pInfoFrameBuffer->GetBuffer()));
+	const unsigned nPitch = m_pInfoFrameBuffer->GetPitch();
+	for (unsigned y = 0; y < CInfoScreen::Height; ++y)
+		memcpy(pFrameBuffer + y * nPitch, m_pInfoPixels + y * CInfoScreen::Width, CInfoScreen::Width * sizeof(u16));
+}
+
 void CMT32Pi::AudioTask()
 {
 	LOGNOTE("Audio task on Core 2 starting up");
@@ -951,7 +1136,17 @@ void CMT32Pi::AudioTask()
 		const size_t nFrames = nQueueSizeFrames - m_pSound->GetQueueFramesAvail();
 		const size_t nWriteBytes = nFrames * nBytesPerFrame;
 
-		m_pCurrentSynth->Render(FloatBuffer, nFrames);
+		if (m_pInfoScreen && nFrames)
+		{
+			// Zátěž = doba renderu / doba zvuku v bufferu; úroveň pro měřáky
+			const unsigned nStart = CTimer::GetClockTicks();
+			m_pCurrentSynth->Render(FloatBuffer, nFrames);
+			const unsigned nElapsed = CTimer::GetClockTicks() - nStart;
+			m_pInfoScreen->SetRenderLoad(static_cast<float>(nElapsed) * m_pConfig->AudioSampleRate / (static_cast<float>(nFrames) * CLOCKHZ));
+			m_pInfoScreen->OnAudio(FloatBuffer, nFrames);
+		}
+		else
+			m_pCurrentSynth->Render(FloatBuffer, nFrames);
 
 		if (bReversedStereo)
 		{
@@ -1038,6 +1233,14 @@ void CMT32Pi::OnShortMessage(u32 nMessage)
 	if ((nMessage & 0xFF) < 0xF0)
 		LEDOn();
 
+	if (m_pInfoScreen)
+		m_pInfoScreen->OnShortMessage(nMessage);
+	m_Panel.OnShortMessage(nMessage);
+
+	// ACRSynth: knoby a táhla klávesnice -> parametry aktuálního enginu
+	if (!m_ControllerMap.Translate(CurrentSynthID(), nMessage))
+		return;
+
 	m_pCurrentSynth->HandleMIDIShortMessage(nMessage);
 
 	// Wake from power saving mode if necessary
@@ -1048,6 +1251,9 @@ void CMT32Pi::OnSysExMessage(const u8* pData, size_t nSize)
 {
 	// Flash LED
 	LEDOn();
+
+	if (m_pInfoScreen)
+		m_pInfoScreen->OnSysExMessage(pData, nSize);
 
 	// If we don't consume the SysEx message, forward it to the synthesizer
 	if (!ParseCustomSysEx(pData, nSize))
@@ -1444,6 +1650,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pJX10Synth->AllSoundOff();
 				if (m_pObxdSynth)
 					m_pObxdSynth->AllSoundOff();
+				if (m_pPianoSynth)
+					m_pPianoSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -1472,148 +1680,15 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 	if (!Event.bPressed)
 		return;
 
-	if (Event.Button == TButton::Button1 && !Event.bRepeat)
-	{
-		// Cycle synths: MT-32 -> SoundFont -> Hammond -> DX7 -> OPL3 -> MiniSynth -> Open303 -> Plaits -> AMY
-		// -> Physical -> ePiano -> STK -> Aeolus -> JX10 -> OB-Xd -> MT-32 (skipping unavailable ones)
-		// (with JV880=1 the JV-880 follows OB-Xd)
-		CSynthBase* const Order[] = {m_pMT32Synth,  m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth,
-		                             m_pMiniSynthSynth, m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth, m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth
-#ifdef ACRSYNTH_JV880
-		                             , m_pJV880Synth
-#endif
-		};
-		const TSynth OrderIDs[] = {TSynth::MT32,      TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3,
-		                           TSynth::MiniSynth, TSynth::Open303,   TSynth::Plaits,  TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd
-#ifdef ACRSYNTH_JV880
-		                           , TSynth::JV880
-#endif
-		};
-		size_t nCurrent = 0;
-		for (size_t i = 0; i < Utility::ArraySize(Order); ++i)
-			if (Order[i] == m_pCurrentSynth)
-				nCurrent = i;
-
-		for (size_t i = 1; i < Utility::ArraySize(Order); ++i)
-		{
-			const size_t nNext = (nCurrent + i) % Utility::ArraySize(Order);
-			if (Order[nNext])
-			{
-				SwitchSynth(OrderIDs[nNext]);
-				break;
-			}
-		}
-	}
-	else if (Event.Button == TButton::Button2 && !Event.bRepeat)
-	{
-		if (m_pCurrentSynth == m_pMT32Synth)
-			NextMT32ROMSet();
-		else if (m_pCurrentSynth == m_pHammondSynth)
-		{
-			// Hammond is controlled from MIDI (drawbars, Leslie, programs)
-			m_pHammondSynth->ReportStatus();
-		}
-		else if (m_pCurrentSynth == m_pDexedSynth)
-		{
-			// Next DX7 voice bank (voices are selected with program change)
-			m_pDexedSynth->NextBank();
-		}
-		else if (m_pCurrentSynth == m_pOPL3Synth)
-		{
-			// Next OPL instrument bank (built-in, then *.op2 in SD:opl3)
-			m_pOPL3Synth->NextBank();
-		}
-		else if (m_pCurrentSynth == m_pMiniSynthSynth)
-		{
-			// Next MiniSynth patch (patches are also selected with program change)
-			m_pMiniSynthSynth->NextPatch();
-		}
-		else if (m_pCurrentSynth == m_pOpen303Synth)
-		{
-			// Next built-in Open303 preset
-			m_pOpen303Synth->NextPreset();
-		}
-		else if (m_pCurrentSynth == m_pPlaitsSynth)
-		{
-			// Next Plaits synthesis model
-			m_pPlaitsSynth->NextModel();
-		}
-		else if (m_pCurrentSynth == m_pAmySynth)
-		{
-			// AMY is controlled from MIDI (program change per channel)
-			m_pAmySynth->ReportStatus();
-		}
-		else if (m_pCurrentSynth == m_pPhysicalSynth)
-		{
-			// Next physical model (Elements presets, Rings resonators)
-			m_pPhysicalSynth->NextModel();
-		}
-		else if (m_pCurrentSynth == m_pEPianoSynth)
-		{
-			// Next electric piano program
-			m_pEPianoSynth->NextProgram();
-		}
-		else if (m_pCurrentSynth == m_pStkSynth)
-		{
-			// Next STK instrument
-			m_pStkSynth->NextProgram();
-		}
-		else if (m_pCurrentSynth == m_pAeolusSynth)
-		{
-			// Next organ registration
-			m_pAeolusSynth->NextRegistration();
-		}
-		else if (m_pCurrentSynth == m_pJX10Synth)
-		{
-			// Next JX10 program
-			m_pJX10Synth->NextProgram();
-		}
-		else if (m_pCurrentSynth == m_pObxdSynth)
-		{
-			// Next OB-Xd program
-			m_pObxdSynth->NextProgram();
-		}
-#ifdef ACRSYNTH_JV880
-		else if (m_pCurrentSynth == m_pJV880Synth)
-		{
-			// JV-880 front panel PATCH/PERFORM
-			m_pJV880Synth->TogglePatchPerform();
-		}
-#endif
-		else if (m_pSoundFontSynth)
-		{
-			// Next SoundFont
-			const size_t nSoundFonts = m_pSoundFontSynth->GetSoundFontManager().GetSoundFontCount();
-
-			if (!nSoundFonts)
-				LCDLog(TLCDLogType::Error, "No SoundFonts!");
-			else
-			{
-				size_t nNextSoundFont;
-				if (m_bDeferredSoundFontSwitchFlag)
-					nNextSoundFont = (m_nDeferredSoundFontSwitchIndex + 1) % nSoundFonts;
-				else
-				{
-					// Current SoundFont was probably on a USB stick that has since been removed
-					const size_t nCurrentSoundFont = m_pSoundFontSynth->GetSoundFontIndex();
-					if (nCurrentSoundFont > nSoundFonts)
-						nNextSoundFont = 0;
-					else
-						nNextSoundFont = (nCurrentSoundFont + 1) % nSoundFonts;
-				}
-
-				DeferSwitchSoundFont(nNextSoundFont);
-			}
-		}
-	}
-	else if (Event.Button == TButton::Button3)
-	{
-		SetMasterVolume(m_nMasterVolume - 1);
-	}
-	else if (Event.Button == TButton::Button4)
-	{
-		SetMasterVolume(m_nMasterVolume + 1);
-	}
+	// ACRSynth: 1 = co se vybírá (engine / varianta / preset), 2 = stránka OLED,
+	// 3 / 4 = nahoru / dolů (CPanel); hlasitost už tlačítka nemění (enkodér ano)
+	const unsigned nIndex = Event.Button == TButton::Button1   ? 0
+	                        : Event.Button == TButton::Button2 ? 1
+	                        : Event.Button == TButton::Button3 ? 2
+	                        : Event.Button == TButton::Button4 ? 3
+	                                                           : 4;
+	if (nIndex < 4)
+		m_Panel.Button(nIndex, Event.bRepeat, m_pCurrentSynth);
 }
 
 void CMT32Pi::SwitchSynth(TSynth NewSynth)
@@ -1650,6 +1725,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 		pNewSynth = m_pJX10Synth;
 	else if (NewSynth == TSynth::Obxd)
 		pNewSynth = m_pObxdSynth;
+	else if (NewSynth == TSynth::Piano)
+		pNewSynth = m_pPianoSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -1684,6 +1761,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 	                    : NewSynth == TSynth::Aeolus    ? "Aeolus mode"
 	                    : NewSynth == TSynth::JX10      ? "JX10 mode"
 	                    : NewSynth == TSynth::Obxd      ? "OB-Xd mode"
+	                    : NewSynth == TSynth::Piano     ? "Piano mode"
 	                                                    : "JV-880 mode";
 	LOGNOTE("Switching to %s", pMode);
 	LCDLog(TLCDLogType::Notice, pMode);
@@ -1772,6 +1850,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pJX10Synth->SetMasterVolume(m_nMasterVolume);
 	if (m_pObxdSynth)
 		m_pObxdSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pPianoSynth)
+		m_pPianoSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

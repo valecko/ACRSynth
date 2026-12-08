@@ -64,6 +64,12 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// ACRSynth: variant selection with the hat buttons (see CSynthBase)
+	virtual size_t GetVariantCount() const override;
+	virtual size_t GetVariantIndex() const override;
+	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetVariant(size_t nIndex) override;
+
 	void SetMIDIChannels(TMIDIChannels Channels);
 	void SetReversedStereo(bool bEnabled) { m_pSynth->setReversedStereoEnabled(bEnabled); }
 	bool SwitchROMSet(TMT32ROMSet ROMSet);

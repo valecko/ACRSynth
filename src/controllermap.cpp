@@ -1,0 +1,176 @@
+//
+// controllermap.cpp
+//
+// ACRSynth: knoby a táhla MIDI klávesnice -> parametry enginů (viz controllermap.h).
+//
+// Tabulky používají jen CC, kterým engine už rozumí (README_ACRSynth.md, sekce
+// enginů). Multitimbrální enginy (MT-32, SoundFont, OPL3, JV-880) mají na táhlech
+// hlasitost MIDI kanálů, Hammond táhla rejstříků (setBfree CC 70-78).
+//
+// This file is part of ACRSynth (mt32-pi fork), GPLv3+.
+//
+
+#include "controllermap.h"
+
+namespace
+{
+	constexpr u8 None = 0xFF;
+	constexpr u8 Same = 0xFF;
+
+	// Zkratky pro tabulky
+	constexpr CControllerMap::TTarget N = {None, Same, false, nullptr};
+	constexpr CControllerMap::TTarget CC(u8 nCC, const char* pName) { return {nCC, Same, false, pName}; }
+	constexpr CControllerMap::TTarget CCInv(u8 nCC, const char* pName) { return {nCC, Same, true, pName}; }
+	constexpr CControllerMap::TTarget Ch(u8 nCC, u8 nChannel, const char* pName) { return {nCC, nChannel, false, pName}; }
+
+	// Táhla = hlasitost kanálů 1-8 a bicí (kanál 10), jako mixpult GM
+	#define GM_MIXER_FADERS \
+		{Ch(7, 0, "Ch1 volume"), Ch(7, 1, "Ch2 volume"), Ch(7, 2, "Ch3 volume"), Ch(7, 3, "Ch4 volume"), Ch(7, 4, "Ch5 volume"), \
+		 Ch(7, 5, "Ch6 volume"), Ch(7, 6, "Ch7 volume"), Ch(7, 7, "Ch8 volume"), Ch(7, 9, "Drums volume")}
+
+	// Pořadí podle TSynth (include/synth/synth.h)
+	const CControllerMap::TProfile Profiles[] = {
+		// 0 MT-32: části 1-8 na kanálech 2-9, rytmus na kanálu 10
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(7, "Volume"), N, N, N, N},
+		 {Ch(7, 1, "Part1 volume"), Ch(7, 2, "Part2 volume"), Ch(7, 3, "Part3 volume"), Ch(7, 4, "Part4 volume"),
+		  Ch(7, 5, "Part5 volume"), Ch(7, 6, "Part6 volume"), Ch(7, 7, "Part7 volume"), Ch(7, 8, "Part8 volume"),
+		  Ch(7, 9, "Rhythm volume")}},
+
+		// 1 SoundFont (FluidSynth)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb send"), CC(93, "Chorus send"), CC(11, "Expression"), N, N, N},
+		 GM_MIXER_FADERS},
+
+		// 2 Hammond (setBfree): táhla = rejstříky horního manuálu 16' ... 1' (nahoře = naplno)
+		{{CC(1, "Leslie speed"), CC(80, "Percussion"), CC(92, "Vibrato/chorus"), CC(93, "Overdrive"), CC(91, "Reverb"),
+		  CC(11, "Swell"), N, N},
+		 {CCInv(70, "Drawbar 16'"), CCInv(71, "Drawbar 5 1/3'"), CCInv(72, "Drawbar 8'"), CCInv(73, "Drawbar 4'"),
+		  CCInv(74, "Drawbar 2 2/3'"), CCInv(75, "Drawbar 2'"), CCInv(76, "Drawbar 1 3/5'"), CCInv(77, "Drawbar 1 1/3'"),
+		  CCInv(78, "Drawbar 1'")}},
+
+		// 3 DX7 (Dexed)
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(5, "Portamento time"), CC(1, "Modulation"), CC(2, "Breath"),
+		  CC(4, "Foot"), N, N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 4 OPL3
+		{{CC(10, "Pan"), CC(11, "Expression"), N, N, N, N, N, N}, GM_MIXER_FADERS},
+
+		// 5 MiniSynth
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(94, "Detune"), CC(91, "Reverb"), N, N, N, N},
+		 {CC(7, "Volume"), N, N, N, N, N, N, N, N}},
+
+		// 6 Open303
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(12, "Env mod"), CC(75, "Decay"), CC(16, "Accent"), CC(70, "Waveform"),
+		  CC(5, "Slide time"), N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 7 Plaits
+		{{CC(70, "Harmonics"), CC(74, "Timbre"), CC(71, "Morph"), CC(72, "Decay"), CC(73, "LPG colour"), N, N, N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 8 AMY: filtr Juno-6 jen na kanálu 1
+		{{Ch(70, 0, "Juno cutoff"), Ch(71, 0, "Juno resonance"), N, N, N, N, N, N},
+		 {CC(7, "Volume"), N, N, N, N, N, N, N, N}},
+
+		// 9 JV-880 (performance: části na kanálech 1-8, bicí 10)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb send"), CC(93, "Chorus send"), CC(11, "Expression"), N, N, N},
+		 GM_MIXER_FADERS},
+
+		// 10 Physical (Elements + Rings)
+		{{CC(71, "Geometry"), CC(74, "Brightness"), CC(72, "Damping"), CC(70, "Position"), CC(73, "Exciter colour"),
+		  CC(91, "Space"), CC(1, "Vibrato"), CC(2, "Pressure")},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 11 ePiano
+		{{CC(74, "Treble"), CC(71, "Hardness"), CC(73, "Decay"), CC(72, "Release"), CC(77, "Trem/pan mode"), CC(76, "LFO rate"),
+		  CC(70, "Overdrive"), CC(1, "Mod depth")},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 12 STK
+		{{CC(70, "Param A"), CC(71, "Param B"), CC(72, "Param C"), CC(73, "Param D"), CC(1, "Vibrato"), CC(2, "Breath"), N, N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 13 Aeolus: táhla = rejstříky (nad polovinou zapnuto)
+		{{CC(11, "Swell"), CC(91, "Reverb"), CC(1, "Tremulant"), CC(90, "Pedal coupler"), CC(106, "Principal 4'"),
+		  CC(108, "Quint 2 2/3'"), CC(115, "Krumhorn 8'"), CC(118, "Ped Octave 8'")},
+		 {CC(102, "Principal 8'"), CC(103, "Rohrflote 8'"), CC(104, "Gemshorn 8'"), CC(107, "Flute 4'"), CC(109, "Octave 2'"),
+		  CC(111, "Mixtur V"), CC(113, "Trumpet 8'"), CC(114, "Oboe 8'"), CC(116, "Ped Subbass 16'")}},
+
+		// 14 JX10
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(5, "Glide"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(76, "LFO rate")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(77, "Vibrato/PWM"), CC(1, "Mod depth"), N, N, N, N, N}},
+
+		// 15 OB-Xd
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(5, "Glide"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(76, "LFO rate")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(78, "LFO depth"), CC(94, "Osc2 detune"), CC(1, "Vibrato"), N, N, N, N}},
+
+		// 16 Piano
+		{{CC(74, "Brightness"), CC(71, "Hardness"), CC(73, "Decay"), CC(72, "Release"), CC(76, "Stereo width"), CC(77, "Fine tune"),
+		  CC(78, "Stretch tuning"), CC(94, "Random tuning")},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+	};
+
+	#undef GM_MIXER_FADERS
+
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Piano) + 1,
+	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
+}
+
+CControllerMap::CControllerMap()
+	: m_bEnabled(true),
+	  m_nFirstKnobCC(20),
+	  m_nFirstFaderCC(70),
+	  m_pLastName(nullptr),
+	  m_nLastControl(-1),
+	  m_nLastValue(0)
+{
+}
+
+void CControllerMap::Configure(bool bEnabled, u8 nFirstKnobCC, u8 nFirstFaderCC)
+{
+	m_bEnabled = bEnabled;
+	m_nFirstKnobCC = nFirstKnobCC;
+	m_nFirstFaderCC = nFirstFaderCC;
+}
+
+const CControllerMap::TProfile* CControllerMap::GetProfile(TSynth Engine)
+{
+	const unsigned nIndex = static_cast<unsigned>(Engine);
+	return nIndex < sizeof(Profiles) / sizeof(Profiles[0]) ? &Profiles[nIndex] : nullptr;
+}
+
+bool CControllerMap::Translate(TSynth Engine, u32& nMessage) const
+{
+	if (!m_bEnabled || (nMessage & 0xF0) != 0xB0)
+		return true;
+
+	const u8 nCC = (nMessage >> 8) & 0x7F;
+	const u8 nValue = (nMessage >> 16) & 0x7F;
+
+	int nControl = -1;
+	if (nCC >= m_nFirstKnobCC && nCC < m_nFirstKnobCC + KnobCount)
+		nControl = nCC - m_nFirstKnobCC;
+	else if (nCC >= m_nFirstFaderCC && nCC < m_nFirstFaderCC + FaderCount)
+		nControl = KnobCount + nCC - m_nFirstFaderCC;
+	else
+		return true;
+
+	const TProfile* pProfile = GetProfile(Engine);
+	if (!pProfile)
+		return true;
+
+	const TTarget& Target = nControl < static_cast<int>(KnobCount) ? pProfile->Knobs[nControl] : pProfile->Faders[nControl - KnobCount];
+	if (Target.nCC == None)
+		return false;
+
+	const u8 nChannel = Target.nChannel == Same ? (nMessage & 0x0F) : Target.nChannel;
+	const u8 nNewValue = Target.bInvert ? 127 - nValue : nValue;
+	nMessage = 0xB0 | nChannel | (Target.nCC << 8) | (nNewValue << 16);
+
+	m_pLastName = Target.pName;
+	m_nLastControl = nControl;
+	m_nLastValue = nValue;
+	return true;
+}

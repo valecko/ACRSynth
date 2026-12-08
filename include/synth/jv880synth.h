@@ -50,15 +50,33 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
+	// ACRSynth: výběr varianty / presetu tlačítky hatu (viz CSynthBase)
+	virtual size_t GetVariantCount() const override;
+	virtual size_t GetVariantIndex() const override;
+	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetVariant(size_t nIndex) override;
+	virtual size_t GetPresetCount() const override;
+	virtual size_t GetPresetIndex() const override;
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetPreset(size_t nIndex) override;
+
 	// Front panel PATCH/PERFORM (button 2)
 	void TogglePatchPerform();
 
 private:
+	// Sleduje program change, kterým firmware vybírá patch / performanci
+	void TrackProgramChange(u8 nChannel, u8 nProgram);
+
 	CJV880Core* m_pCore;
 
 	float m_nGain;
 	float m_nVolume;
 	unsigned int m_nSilentFrames;
+
+	// Sledovaný stav panelu (jádro nemá rozhraní pro čtení režimu ani čísla patche)
+	volatile bool m_bPerformMode;
+	volatile u8 m_nPatchProgram;
+	volatile u8 m_nPerformProgram;
 };
 
 #endif

@@ -54,6 +54,24 @@ public:
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) = 0;
 	void SetUserInterface(CUserInterface* pUI) { m_pUI = pUI; }
 
+	// ACRSynth: výběr tlačítky hatu a zobrazení na OLED (CPanel).
+	// Varianta = banka, SoundFont, sada ROM nebo režim enginu; preset = program /
+	// patch / registrace. Engine bez variant nebo presetů vrací počet 0.
+	// Názvy jsou krátké (do ~20 znaků) a odpovídají aktuálnímu stavu, i když se
+	// změnil MIDI zprávou (program change). Set...() nesmí ukazovat systémové
+	// zprávy na LCD a vrací false, když index nelze použít. Volá se z hlavního
+	// jádra (tlačítka), Get...() i z UI jádra: jen čtení stavu, bez zámků
+	// blokujících audio.
+	virtual size_t GetVariantCount() const { return 0; }
+	virtual size_t GetVariantIndex() const { return 0; }
+	virtual void GetVariantName(char* pBuffer, size_t nSize) const { if (nSize) pBuffer[0] = '\0'; }
+	virtual bool SetVariant(size_t nIndex) { (void)nIndex; return false; }
+
+	virtual size_t GetPresetCount() const { return 0; }
+	virtual size_t GetPresetIndex() const { return 0; }
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const { if (nSize) pBuffer[0] = '\0'; }
+	virtual bool SetPreset(size_t nIndex) { (void)nIndex; return false; }
+
 	CSpinLock m_Lock;
 	unsigned int m_nSampleRate;
 	CMIDIMonitor m_MIDIMonitor;

@@ -647,3 +647,88 @@ void CDexedSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 		LCD.Print(Text, 0, LCD.Height() - 1, true, false);
 	}
 }
+
+namespace
+{
+	// ACRSynth: krátký název pro OLED – jen tisknutelné ASCII, bez mezer na začátku a konci,
+	// nejvýše nMaxLength znaků (a vždy ukončený nulou)
+	void CopyDisplayName(char* pBuffer, size_t nSize, const char* pName, size_t nMaxLength = 20)
+	{
+		if (nSize == 0)
+			return;
+
+		size_t nLength = 0;
+		if (pName)
+		{
+			while (*pName == ' ')
+				++pName;
+			for (size_t i = 0; pName[i] && i < nMaxLength && nLength + 1 < nSize; ++i)
+			{
+				const char c = pName[i];
+				pBuffer[nLength++] = (c >= 0x20 && c < 0x7F) ? c : ' ';
+			}
+		}
+		while (nLength > 0 && pBuffer[nLength - 1] == ' ')
+			--nLength;
+		pBuffer[nLength] = '\0';
+	}
+}
+
+// ACRSynth: varianta = banka (soubory .syx v SD:dexed, případně banka ze SysEx),
+// preset = hlas 1-32 aktuální banky
+size_t CDexedSynth::GetVariantCount() const
+{
+	return m_nBanks + (m_bSysExBank ? 1 : 0);
+}
+
+size_t CDexedSynth::GetVariantIndex() const
+{
+	return m_nCurrentBank;
+}
+
+void CDexedSynth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	const char* pName = (m_bSysExBank && m_nCurrentBank == m_nBanks) ? "SysEx" : (m_nBanks ? m_pBanks[m_nCurrentBank].Name : "built-in");
+	CopyDisplayName(pBuffer, nSize, pName);
+}
+
+bool CDexedSynth::SetVariant(size_t nIndex)
+{
+	if (nIndex >= GetVariantCount())
+		return false;
+
+	// Hlas zůstává stejný, mění se jen banka (jako NextBank)
+	SelectVoice(nIndex, m_nCurrentVoice);
+	return true;
+}
+
+size_t CDexedSynth::GetPresetCount() const
+{
+	// Bez bank hraje jen vestavěný hlas, není z čeho vybírat
+	if (GetVariantCount() == 0)
+		return 0;
+	return VoicesPerBank;
+}
+
+size_t CDexedSynth::GetPresetIndex() const
+{
+	return m_nCurrentVoice;
+}
+
+void CDexedSynth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	// Kopie názvu hlasu (10 znaků z dat hlasu); m_VoiceName se mění jen při výběru hlasu
+	char Name[sizeof(m_VoiceName)];
+	memcpy(Name, m_VoiceName, sizeof(Name));
+	Name[sizeof(Name) - 1] = '\0';
+	CopyDisplayName(pBuffer, nSize, Name);
+}
+
+bool CDexedSynth::SetPreset(size_t nIndex)
+{
+	if (nIndex >= GetPresetCount())
+		return false;
+
+	SelectVoice(m_nCurrentBank, static_cast<u8>(nIndex));
+	return true;
+}

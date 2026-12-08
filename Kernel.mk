@@ -17,6 +17,9 @@ OBJS		:=	src/config.o \
 			src/lcd/drivers/sh1106.o \
 			src/lcd/drivers/ssd1306.o \
 			src/lcd/ui.o \
+			src/controllermap.o \
+			src/infoscreen.o \
+			src/panel.o \
 			src/main.o \
 			src/midimonitor.o \
 			src/midiparser.o \
@@ -62,6 +65,8 @@ OBJS		:=	src/config.o \
 			src/synth/obxd/obxdcore.o \
 			src/synth/obxd/obxdprograms.o \
 			src/synth/obxdsynth.o \
+			src/synth/piano/pianocore.o \
+			src/synth/pianosynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -81,6 +86,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/aeolus/*.d src/synth/aeolus/*.o \
 			src/synth/jx10/*.d src/synth/jx10/*.o \
 			src/synth/obxd/*.d src/synth/obxd/*.o \
+			src/synth/piano/*.d src/synth/piano/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -312,6 +318,8 @@ src/synth/aeolus/aeolusstops.o src/synth/aeolus/aeolusstops.d: CFLAGS += -DAEOLU
 # goes in as a system directory for that file alone: generic header names (Filter.h,
 # Lfo.h ...), global enum / macro names, and no -Wextra warnings for third-party code.
 src/synth/obxd/obxdcore.o src/synth/obxd/obxdcore.d: CFLAGS += -isystem $(OBXDHOME)/Source/Engine
+# Piano: unchanged sample data mdaPianoData.h from mda-lv2, only for pianocore.o
+src/synth/piano/pianocore.o src/synth/piano/pianocore.d: CFLAGS += -iquote $(MDALV2HOME)/src
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

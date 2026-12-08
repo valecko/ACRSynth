@@ -23,6 +23,8 @@
 #include <circle/logger.h>
 #include <circle/timer.h>
 
+#include <cstdio>
+
 #include "config.h"
 #include "lcd/ui.h"
 #include "synth/mt32synth.h"
@@ -281,6 +283,75 @@ bool CMT32Synth::NextROMSet()
 	}
 
 	return SwitchROMSet(static_cast<TMT32ROMSet>(nNextROMSetIndex));
+}
+
+// ACRSynth: variant = ROM set, only those available in the ROM manager
+// (in the order MT-32 old, MT-32 new, CM-32L); no presets
+namespace
+{
+	const TMT32ROMSet SelectableROMSets[] = { TMT32ROMSet::MT32Old, TMT32ROMSet::MT32New, TMT32ROMSet::CM32L };
+	const char* const SelectableROMSetNames[] = { "MT-32 (old)", "MT-32 (new)", "CM-32L" };
+}
+
+size_t CMT32Synth::GetVariantCount() const
+{
+	size_t nCount = 0;
+	for (size_t i = 0; i < Utility::ArraySize(SelectableROMSets); ++i)
+		if (m_ROMManager.HaveROMSet(SelectableROMSets[i]))
+			++nCount;
+	return nCount;
+}
+
+size_t CMT32Synth::GetVariantIndex() const
+{
+	// Position of the current ROM set among the available ones
+	const TMT32ROMSet CurrentROMSet = m_CurrentROMSet;
+	size_t nIndex = 0;
+	for (size_t i = 0; i < Utility::ArraySize(SelectableROMSets); ++i)
+	{
+		if (!m_ROMManager.HaveROMSet(SelectableROMSets[i]))
+			continue;
+		if (SelectableROMSets[i] == CurrentROMSet)
+			return nIndex;
+		++nIndex;
+	}
+	return 0;
+}
+
+void CMT32Synth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	if (!nSize)
+		return;
+
+	const TMT32ROMSet CurrentROMSet = m_CurrentROMSet;
+	const char* pName = "";
+	for (size_t i = 0; i < Utility::ArraySize(SelectableROMSets); ++i)
+		if (SelectableROMSets[i] == CurrentROMSet)
+			pName = SelectableROMSetNames[i];
+
+	snprintf(pBuffer, nSize, "%s", pName);
+}
+
+bool CMT32Synth::SetVariant(size_t nIndex)
+{
+	size_t nAvailable = 0;
+	for (size_t i = 0; i < Utility::ArraySize(SelectableROMSets); ++i)
+	{
+		if (!m_ROMManager.HaveROMSet(SelectableROMSets[i]))
+			continue;
+
+		if (nAvailable++ != nIndex)
+			continue;
+
+		// Already active: nothing to do (and no "Already selected!" message)
+		if (SelectableROMSets[i] == m_CurrentROMSet)
+			return true;
+
+		// The ROM set is available, so SwitchROMSet() shows no error message
+		return SwitchROMSet(SelectableROMSets[i]);
+	}
+
+	return false;
 }
 
 const char* CMT32Synth::GetControlROMName() const

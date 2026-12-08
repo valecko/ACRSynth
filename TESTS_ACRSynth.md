@@ -1,7 +1,22 @@
 # TESTS – ACRSynth (společné)
 
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
-`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`.
+`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`.
+
+## 2026-12-08 17-20-00 infoscreen + controllermap – informační displej a knoby / táhla
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: INFOSCREEN, DISPLEJ, CC, KNOBY, TÁHLA, SELFTEST
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-build sh /src/tests/infoscreen/build_infoscreen_test.sh
+```
+
+- `infoscreen_test`: snímek 320×240 (`out/infoscreen_test.bmp`, 2×), žádný zápis
+  mimo buffer s větším pitch, bez OLED / s vypnutým OLED, 0,12 ms na snímek (PC).
+- `controllermap_test`: profil pro všech 17 enginů, DX7 K1 → CC 74, Hammond F1
+  obráceně, SoundFont F9 → CC 7 kanál 10, nepřiřazené zahozeny, ostatní CC beze
+  změny, vypnutí a jiná čísla CC. Vypíše tabulku pro README.
+- Windows `--selftest`: všech 14 enginů OK, `selftest\<n>_<engine>_info.bmp`.
+- Neověřeno: video výstup na Pi (HDMI LCD, kompozit), skutečná klávesnice.
 
 <!-- INDEX:START -->
 <!-- INDEX:END -->

@@ -41,6 +41,7 @@ enum class TSynth
 	Aeolus,
 	JX10,
 	Obxd,
+	Piano,
 };
 
 #endif
