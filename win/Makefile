@@ -37,7 +37,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/stksynth.cpp src/synth/stk/stkcore.cpp src/synth/stk/stkbase.cpp \
 		   src/synth/stk/stkfileread.cpp src/synth/stk/stkrawwaves.cpp \
 		   src/synth/aeolussynth.cpp src/synth/aeolus/aeoluscore.cpp src/synth/aeolus/aeolusrankwave.cpp \
-		   src/synth/aeolus/aeolusstops.cpp
+		   src/synth/aeolus/aeolusstops.cpp \
+		   src/synth/jx10synth.cpp src/synth/jx10/jx10core.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif

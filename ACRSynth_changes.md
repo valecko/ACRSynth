@@ -7,12 +7,13 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
 | `[minisynth]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (8); vyžaduje `sample_rate = 48000` | 2026-12-06 |
 | `[open303]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `pitch_bend_range` (2) | 2026-12-06 |
+| `[jx10]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–52), `pitch_bend_range` (2) | 2026-12-08 |
 | `[aeolus]` | nová sekce: `gain` (1,0), `channel` (manuál, 0 = omni), `pedal_channel` (0 = žádný), `split_pedals` (0 = vypnuto), `program` (1–11), `temperament` (0–10, výchozí 5 = rovnoměrná) | 2026-12-08 |
 | `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
 | `[epiano]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (16, max 32), `program` (1–8), `pitch_bend_range` (2) | 2026-12-08 |
@@ -25,7 +26,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10 | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
@@ -36,8 +37,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Tlačítko | Změna | Od |
 |---|---|---|
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus (→ JV-880) | 2026-12-05 / 2026-12-06 |
-| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program | 2026-12-05 / 2026-12-06 |
 
 ## MIDI CC v enginu DX7
 
@@ -93,3 +94,13 @@ CC 1 tremulant (≥ 64), CC 7 hlasitost, CC 11 žaluzie (swell), CC 64 sustain,
 CC 90 spojka manuál → pedál (≥ 64), CC 91 dozvuk, CC 120/121/123. Pedál na
 `pedal_channel` nebo pod `split_pedals`. Bez velocity a pitch bendu.
 `README_ACRSynth.md`, kapitola 13.
+
+## MIDI v enginu JX10
+
+Program change 0–51 = program. CC 1 vibrato / PWM, CC 74 (a 2) otevření filtru,
+CC 3 zavření, CC 71 (a 16) rezonance (0 = podle programu, jako mda JX10),
+CC 79 obálka filtru, CC 5 glide, CC 73 / 75 / 72 náběh / pokles / uvolnění,
+CC 76 rychlost LFO, CC 77 vibrato (< 64 PWM), CC 7 volume (i znějící noty),
+11 expression, 64 sustain, 120/121/123 (a další > 122 = all notes off),
+channel aftertouch → filtr LFO, pitch bend (i filtr). `README_ACRSynth.md`,
+kapitola 14.

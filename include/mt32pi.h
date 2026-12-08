@@ -64,6 +64,7 @@
 #include "synth/epianosynth.h"
 #include "synth/stksynth.h"
 #include "synth/aeolussynth.h"
+#include "synth/jx10synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -137,6 +138,7 @@ private:
 	bool InitEPianoSynth();
 	bool InitStkSynth();
 	bool InitAeolusSynth();
+	bool InitJX10Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -251,6 +253,7 @@ private:
 	CEPianoSynth* m_pEPianoSynth;
 	CStkSynth* m_pStkSynth;
 	CAeolusSynth* m_pAeolusSynth;
+	CJX10Synth* m_pJX10Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

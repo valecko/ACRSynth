@@ -49,7 +49,8 @@ public:
 		ENUM(Physical, physical)          \
 		ENUM(EPiano, epiano)              \
 		ENUM(Stk, stk)                    \
-		ENUM(Aeolus, aeolus)
+		ENUM(Aeolus, aeolus)              \
+		ENUM(JX10, jx10)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

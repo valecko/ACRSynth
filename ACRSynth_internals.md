@@ -175,6 +175,31 @@
     občas slijí do jednoho řádku (tak vznikl rozbitý řádek STK v `Kernel.mk` a
     `config.h`) – úpravy makefilů a maker dělat nástrojem Edit.
 
+- **JX10** (2026-12-08): `CJX10Synth` (`src/synth/jx10synth.cpp`) obaluje
+  `CJX10Core` (`src/synth/jx10/jx10core.cpp`) – port DSP z `mdaJX10.cpp` (mda-lv2
+  `fb85abe`, GPLv3+) bez vrstvy LV2/VST: sinc-loop oscilátory, šum, SVF filtr,
+  obálky, LFO, glide, mono / legato režimy, 52 programů originálu (sloty 0–45 a
+  58–63, prázdné „Empty Patch“ vynechány). Z mda-lv2 se nic nepřekládá ani
+  nevkládá, `-iquote` ani oddělené překladové jednotky nejsou potřeba (makra
+  `mdaJX10.h` – `PI`, `NVOICES`, `SUSTAIN`… – nahrazují konstanty v anonymním
+  jmenném prostoru). Tabulku programů generuje `tests/jx10/gen_programs.py`
+  přímo z originálu (bez ručního přepisu čísel).
+  - Doplněno: polyfonie z `mt32-pi.cfg` (pole 16 hlasů, smyčky přes `m_nVoices`;
+    mono režimy používají hlasy 1…N−1 jako frontu not), nastavitelný rozsah pitch
+    bendu (originál pevně 2 půltóny), CC 7 jako výstupní hlasitost (originál jen
+    pro nové noty), CC 11, CC 5 / 72–77 / 79 na parametry programu, flush-to-zero
+    v `Render`, výstup ×0,3 (akord Bubble měl špičku až 2,6).
+  - Události MIDI se zpracují před blokem `Render` (originál uvnitř bloku po
+    vzorcích); `sin`/`cos`/`exp` ve float (`sinf` …) místo double.
+  - Displej: název programu bez značky autora (` [SA]`, ` [ZF]`).
+  - Poučení: ani krátká náhrada `\` + nový řádek přes Python heredoc v nástroji
+    Bash nepřežije (`"\\\n"` skončilo v `win/Makefile` jako doslovné `\n`) – víceřádkové
+    úpravy makefilů jen nástrojem Edit, po skriptových úpravách
+    `git diff | grep -F '\n'`.
+  - Poučení: `ACRSynth.exe --selftest` je GUI aplikace – PowerShell na ni
+    nečeká; spouštět `Start-Process -PassThru` + `WaitForExit()`, jinak se čte
+    prázdný `report.txt`.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -226,6 +251,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

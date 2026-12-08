@@ -57,6 +57,8 @@ OBJS		:=	src/config.o \
 			src/synth/aeolus/aeolusrankwave.o \
 			src/synth/aeolus/aeolusstops.o \
 			src/synth/aeolussynth.o \
+			src/synth/jx10/jx10core.o \
+			src/synth/jx10synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -74,6 +76,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/epiano/*.d src/synth/epiano/*.o \
 			src/synth/stk/*.d src/synth/stk/*.o \
 			src/synth/aeolus/*.d src/synth/aeolus/*.o \
+			src/synth/jx10/*.d src/synth/jx10/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

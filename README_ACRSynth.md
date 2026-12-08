@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších dvanáct. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších třináct. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -22,6 +22,7 @@ se přepíná tlačítkem nebo SysExem.
 | 11 | **ePiano** (`epiano`) | elektrické piano Fender Rhodes (vzorky, podle mda ePiano) | 16 | nic |
 | 12 | **STK** (`stk`) | 20 nástrojů Synthesis ToolKitu: dechy, smyčec, struny, marimba, FM piana a varhany, chrastítka | 8 | nic |
 | 13 | **Aeolus** (`aeolus`) | syntetizované píšťalové varhany (Aeolus): manuál + pedál, 18 rejstříků, 11 registrací | bez omezení | nic |
+| 14 | **JX10** (`jx10`) | virtuální analogový polysyntezátor (podle mda JX10): 2 oscilátory, filtr, 52 programů | 8 (max 16) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -86,7 +87,7 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus (→ JV-880) (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -97,7 +98,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0D podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0E podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -627,6 +628,68 @@ Tempered**, 6 Vogel/Ahrend, 7 Vallotti, 8 Kellner, 9 Lehman, 10 Pure C/F/G).
 > s 10 klávesami, 2 pedály a spojkou (104 píšťal) 28 ms. Polyfonie není omezená:
 > každá držená klávesa × zapnutý rejstřík = jedna píšťala. Na Pi 3 zatím neověřeno
 > (log ukáže čas výpočtu tabulek „pipe waves in … ms“).
+
+## 14 · JX10 (virtuální analog podle mda JX10)
+
+**Co to je:** polyfonní virtuální analogový syntezátor – plugin **mda JX10**
+(Paul Kellett), převzatý z LV2 portu mda-lv2 (David Robillard, GPLv3+). Náhrada
+enginů AL-1 / PolysixEX Korg Kronos v malém: na hlas 2 oscilátory (pila, puls s
+PWM, rozladění, druhý v intervalu), šum, rezonanční filtr se svou obálkou,
+obálka hlasitosti, LFO (vibrato / PWM / filtr), glide a režimy mono / legato.
+
+**Potřebuje:** nic.
+
+**Programy** (program change 0–51 nebo tlačítko 2) – všech 52 originálních:
+
+| # | Program | # | Program | # | Program | # | Program |
+|---|---|---|---|---|---|---|---|
+| 1 | 5th Sweep Pad | 14 | Gangsta Whine | 27 | Whistler | 40 | Detuned Syn Brass |
+| 2 | Echo Pad | 15 | Higher Synth | 28 | Very Soft Pad | 41 | Power PWM |
+| 3 | Space Chimes | 16 | 303 Saw Bass | 29 | Pizzicato | 42 | Water Velocity |
+| 4 | Solid Backing | 17 | 303 Square Bass | 30 | Synth Strings | 43 | Ghost |
+| 5 | Velocity Backing | 18 | Analog Bass | 31 | Synth Strings 2 | 44 | Soft E.Piano |
+| 6 | Rubber Backing | 19 | Analog Bass 2 | 32 | Leslie Organ | 45 | Thumb Piano |
+| 7 | 808 State Lead | 20 | Low Pulses | 33 | Click Organ | 46 | Steel Drums |
+| 8 | Mono Glide | 21 | Sine Infra-Bass | 34 | Hard Organ | 47 | Car Horn |
+| 9 | Detuned Techno Lead | 22 | Wobble Bass | 35 | Bass Clarinet | 48 | Helicopter |
+| 10 | Hard Lead | 23 | Squelch Bass | 36 | Trumpet | 49 | Arctic Wind |
+| 11 | Bubble | 24 | Rubber Bass | 37 | Soft Horn | 50 | Thip |
+| 12 | Monosynth | 25 | Soft Pick Bass | 38 | Brass Section | 51 | Synth Tom |
+| 13 | Moogcury Lite | 26 | Fretless Bass | 39 | Synth Brass | 52 | Squelchy Frog |
+
+Programy 47–52 jsou zvukové efekty. Mono programy (8, 12–14, 16–19, 21–26 a 36)
+hrají jedním hlasem (legato / glide), ostatní polyfonně. Názvy mají v originále
+značku autora (`[SA]`, `[ZF]`), displej ji vynechává.
+
+**MIDI:** kanál `[jx10] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–51 | program (znějící noty doznějí s původním nastavením, jako v originále) |
+| velocity | hlasitost a podle programu i otevření filtru |
+| CC 1 | hloubka vibrata / PWM (mod wheel) |
+| CC 74 (nebo 2) / CC 3 | filtr otevřít / zavřít (0 = podle programu, jako mda JX10) |
+| CC 71 (nebo 16) | přidat rezonanci (0 = podle programu) |
+| CC 79 | hloubka obálky filtru |
+| CC 5 | rychlost glide |
+| CC 73 / 75 / 72 | náběh / pokles / uvolnění obálky hlasitosti |
+| CC 76 / 77 | rychlost LFO / vibrato (pod 64 PWM, nad 64 vibrato) |
+| CC 7 / 11 | hlasitost (působí i na znějící noty) / expression |
+| CC 64 | sustain |
+| aftertouch kanálu | modulace filtru LFO |
+| pitch bend | ± `pitch_bend_range` půltónů, filtr se posouvá s ním |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off |
+
+CC 5, 72–77 a 79 mění parametr aktuálního programu; změna programu je vrátí.
+
+**Tlačítko 2:** další program. **Displej:** číslo a název programu, počet
+znějících hlasů a úroveň.
+
+**Nastavení:** `[jx10] gain` (1,0), `channel` (0), `polyphony` (8, max 16),
+`program` (1–52), `pitch_bend_range` (2).
+
+> **Výkon:** na PC 1–11 ms CPU na 1 s zvuku (akord 6 not), 8 hlasů ~5 ms. Na Pi 3
+> zatím neověřeno.
 
 ---
 

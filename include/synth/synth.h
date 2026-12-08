@@ -39,6 +39,7 @@ enum class TSynth
 	EPiano,
 	Stk,
 	Aeolus,
+	JX10,
 };
 
 #endif
