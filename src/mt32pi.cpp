@@ -139,7 +139,9 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pAeolusSynth(nullptr),
 	  m_pJX10Synth(nullptr),
 	  m_pObxdSynth(nullptr),
-	  m_pPianoSynth(nullptr)
+	  m_pPianoSynth(nullptr),
+	  m_pImfcSynth(nullptr),
+	  m_pSC55Synth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -364,6 +366,12 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init Piano");
 	InitPianoSynth();
 
+	LCDLog(TLCDLogType::Startup, "Init IMFC");
+	InitImfcSynth();
+
+	LCDLog(TLCDLogType::Startup, "Init SC-55");
+	InitSC55Synth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
@@ -387,6 +395,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::JX10, m_pJX10Synth, "JX10");
 	m_Panel.AddEngine(TSynth::Obxd, m_pObxdSynth, "OB-Xd");
 	m_Panel.AddEngine(TSynth::Piano, m_pPianoSynth, "Piano");
+	m_Panel.AddEngine(TSynth::Imfc, m_pImfcSynth, "IMFC");
+	m_Panel.AddEngine(TSynth::SC55, m_pSC55Synth, "SC-55");
 #ifdef ACRSYNTH_JV880
 	m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #endif
@@ -425,6 +435,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pObxdSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Piano)
 		m_pCurrentSynth = m_pPianoSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Imfc)
+		m_pCurrentSynth = m_pImfcSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SC55)
+		m_pCurrentSynth = m_pSC55Synth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -467,6 +481,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pObxdSynth;
 		else if (m_pPianoSynth)
 			m_pCurrentSynth = m_pPianoSynth;
+		else if (m_pImfcSynth)
+			m_pCurrentSynth = m_pImfcSynth;
+		else if (m_pSC55Synth)
+			m_pCurrentSynth = m_pSC55Synth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -843,6 +861,42 @@ bool CMT32Pi::InitPianoSynth()
 	return true;
 }
 
+bool CMT32Pi::InitImfcSynth()
+{
+	assert(m_pImfcSynth == nullptr);
+
+	m_pImfcSynth = new CImfcSynth(m_pConfig->AudioSampleRate);
+	if (!m_pImfcSynth->Initialize())
+	{
+		LOGWARN("IMFC init failed");
+		delete m_pImfcSynth;
+		m_pImfcSynth = nullptr;
+		return false;
+	}
+
+	m_pImfcSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitSC55Synth()
+{
+	assert(m_pSC55Synth == nullptr);
+
+	m_pSC55Synth = new CSC55Synth(m_pConfig->AudioSampleRate);
+	if (!m_pSC55Synth->Initialize())
+	{
+		LOGWARN("SC-55 init failed (ROMs missing?)");
+		delete m_pSC55Synth;
+		m_pSC55Synth = nullptr;
+		return false;
+	}
+
+	m_pSC55Synth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 #ifdef ACRSYNTH_JV880
 bool CMT32Pi::InitJV880Synth()
 {
@@ -1030,6 +1084,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pEPianoSynth, TSynth::EPiano, "ePiano"}, {m_pStkSynth, TSynth::Stk, "STK"},
 		{m_pAeolusSynth, TSynth::Aeolus, "Aeolus"}, {m_pJX10Synth, TSynth::JX10, "JX10"},
 		{m_pObxdSynth, TSynth::Obxd, "OB-Xd"}, {m_pPianoSynth, TSynth::Piano, "Piano"},
+		{m_pImfcSynth, TSynth::Imfc, "IMFC"}, {m_pSC55Synth, TSynth::SC55, "SC-55"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -1652,6 +1707,10 @@ void CMT32Pi::ProcessEventQueue()
 					m_pObxdSynth->AllSoundOff();
 				if (m_pPianoSynth)
 					m_pPianoSynth->AllSoundOff();
+				if (m_pImfcSynth)
+					m_pImfcSynth->AllSoundOff();
+				if (m_pSC55Synth)
+					m_pSC55Synth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -1681,7 +1740,7 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 		return;
 
 	// ACRSynth: 1 = co se vybírá (engine / varianta / preset), 2 = stránka OLED,
-	// 3 / 4 = nahoru / dolů (CPanel); hlasitost už tlačítka nemění (enkodér ano)
+	// 3 / 4 = dolů / nahoru (CPanel); hlasitost už tlačítka nemění (enkodér ano)
 	const unsigned nIndex = Event.Button == TButton::Button1   ? 0
 	                        : Event.Button == TButton::Button2 ? 1
 	                        : Event.Button == TButton::Button3 ? 2
@@ -1727,6 +1786,10 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 		pNewSynth = m_pObxdSynth;
 	else if (NewSynth == TSynth::Piano)
 		pNewSynth = m_pPianoSynth;
+	else if (NewSynth == TSynth::Imfc)
+		pNewSynth = m_pImfcSynth;
+	else if (NewSynth == TSynth::SC55)
+		pNewSynth = m_pSC55Synth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -1762,6 +1825,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 	                    : NewSynth == TSynth::JX10      ? "JX10 mode"
 	                    : NewSynth == TSynth::Obxd      ? "OB-Xd mode"
 	                    : NewSynth == TSynth::Piano     ? "Piano mode"
+	                    : NewSynth == TSynth::Imfc      ? "IMFC mode"
+	                    : NewSynth == TSynth::SC55      ? "SC-55 mode"
 	                                                    : "JV-880 mode";
 	LOGNOTE("Switching to %s", pMode);
 	LCDLog(TLCDLogType::Notice, pMode);
@@ -1852,6 +1917,10 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pObxdSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pPianoSynth)
 		m_pPianoSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pImfcSynth)
+		m_pImfcSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pSC55Synth)
+		m_pSC55Synth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

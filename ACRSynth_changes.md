@@ -7,7 +7,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
@@ -18,6 +18,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[jx10]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–52), `pitch_bend_range` (2) | 2026-12-08 |
 | `[obxd]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (6, max 8), `program` (1–64), `pitch_bend_range` (2) | 2026-12-08 |
 | `[piano]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (32, max 64), `program` (1–10), `pitch_bend_range` (2) | 2026-12-08 |
+| `[sc55]` | nová sekce: `gain` (1,0), `model` (`auto`, `mk2`, `st`, `mk1`, `cm300`, `jv880`, `scb55`, `rlp3237`, `sc155`, `sc155mk2`), `rom_path` (`sc55`) | 2026-12-08 |
+| `[imfc]` | nová sekce: `gain` (1,0), `configuration` (1–20, výchozí 17 = single), `bank` (0 = podle konfigurace, 1–7), `program` (0 = podle konfigurace, 1–48) | 2026-12-08 |
 | `[aeolus]` | nová sekce: `gain` (1,0), `channel` (manuál, 0 = omni), `pedal_channel` (0 = žádný), `split_pedals` (0 = vypnuto), `program` (1–11), `temperament` (0–10, výchozí 5 = rovnoměrná) | 2026-12-08 |
 | `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
 | `[epiano]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (16, max 32), `program` (1–8), `pitch_bend_range` (2) | 2026-12-08 |
@@ -30,18 +32,20 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55 | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
 | Roland SysEx | v enginu JV-880 jde nezměněně do emulovaného firmwaru | 2026-12-07 |
+| Roland GS / JV-880, GM reset | v enginu SC-55 jde nezměněně do emulovaného firmwaru (Nuked-SC55) | 2026-12-08 |
+| Yamaha IMFC / FB-01 (`F0 43 75 …`) | v enginu IMFC jde do firmwaru karty (parametry uzlu a nástrojů, hlasy, konfigurace; např. `F0 43 75 00 10 22 nn F7` = konfigurace `nn`) | 2026-12-08 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 
 ## Tlačítka
 
 | Tlačítko | Změna | Od |
 |---|---|---|
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |
 
 ## MIDI CC v enginu DX7
@@ -126,3 +130,22 @@ tvrdost, CC 73 / 72 doznívání / uvolnění, CC 76 stereo šířka, CC 77 lad�
 ±50 centů (i znějící noty), CC 78 / 94 natažené / náhodné ladění, CC 7 volume a
 11 expression (i znějící noty), 120/121/123, pitch bend (± `pitch_bend_range`).
 CC 1 (u mda Piano soft pedál) se nepoužívá. `README_ACRSynth.md`, kapitola 16.
+
+## MIDI v enginu IMFC
+
+Kanály a počet not nástrojů určuje konfigurace karty (17 single = 8 not na
+kanálu 1, 18 mono 8 = kanály 1–8 po 1 notě, 19 dual, 20 split). Program change
+0–47 = hlas z banky nástroje. CC 1 / 2 / 4 modulační kolo / breath / foot,
+5 čas portamenta, 7 volume, 10 pan, 64 sustain, 65 portamento (jen 0 / 127),
+66 sostenuto, 123 all notes off, 126 / 127 mono / poly. Pitch bend (rozsah podle
+hlasu nebo konfigurace), aftertouch. Tlačítka: varianta = banka (rom1–rom5,
+user 1–2), preset = hlas nástroje 1. `README_ACRSynth.md`, kapitola 17.
+
+## MIDI v enginu SC-55
+
+Vše jde nezměněně do emulované jednotky (Nuked-SC55): 16 kanálů GS, bicí na
+kanálu 10, program change, bank select, CC, NRPN / RPN, GM / GS reset a Roland
+SysEx; u JV-880 jeho MIDI implementace. Tlačítka: varianta = model s kompletními
+ROM (restart emulátoru), preset = program na kanálu 1 (128 GS), u JV-880 vnitřní
+patch (64, režim Patch). Knoby: CC 1, 10, 91, 93, 11, 5, 65; táhla hlasitost
+kanálů 1–8 a 10. `README_ACRSynth.md`, kapitola 18.

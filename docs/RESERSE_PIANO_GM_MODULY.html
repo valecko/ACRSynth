@@ -262,6 +262,13 @@ přeložení.</p>
 <li><strong>Hned:</strong> engine <strong>SC-55</strong> (mk2 / mk1) na upstream <strong>Nuked-SC55 (GPL-2+)</strong>.</li>
 <li>Sdílí H8/PCM jádro s JV-880.</li>
 <li>Zároveň zkusit převést JV-880 na stejné upstream jádro. Pak by šlo šířit i JV-880 (ověřit hlavičky).</li>
+<li>✅ <strong>Hotovo 2026-12-08:</strong> engine <strong>18 · SC-55</strong> (SysEx <code>F0 7D 03 12 F7</code>) nad
+     Nuked-SC55 <code>0410d61</code>, hlavičky všech použitých souborů ověřeny (GPL-2.0-or-later).
+     Varianty = modely s kompletními ROM: SC-55mk2, SC-55st, SC-55, CM-300/SCC-1,
+     SC-155(mk2), SCB-55, RLP-3237 a <strong>JV-880</strong> (tady šiřitelný; engine JV-880 nad
+     mini-jv880 zůstává beze změny). Zátěž na PC: mk2 ~550 ms CPU na 1 s zvuku,
+     SC-55 / CM-300 ~330–360 ms – SC-55 tedy <strong>není</strong> lehčí než JV-880, na Pi 3
+     zatím neověřeno (<code>README_ACRSynth.md</code>, kapitola 18, <code>TESTS_SC55.md</code>).</li>
 <li><strong>Hned:</strong> <strong>profily SoundFontů</strong> v enginu SoundFont pro SC-55, Proteus 1, DB50XG/XG a AWE.</li>
 <li>SF2 dodá uživatel. Volné SF2 přidat do <code>install_banks.py</code>.</li>
 <li><strong>Další:</strong> <strong>Ensoniq SoundScape</strong> z 86Box (GPL-2+).</li>
@@ -414,7 +421,10 @@ všechny <strong>BSD-3</strong> (slučitelné s GPL-3). Výjimky s GPL-2+ jsou <
 <p>Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidSynth.</p>
 <h3>C2 · Pořadí (C)</h3>
 <ol>
-<li><strong>IBM MFC / FB-01:</strong> FM, žádná nebo malá ROM, skoro nulová zátěž.</li>
+<li><strong>IBM MFC / FB-01:</strong> FM, žádná nebo malá ROM, skoro nulová zátěž.
+   <strong>Hotovo 2026-12-08:</strong> engine <strong>IMFC</strong> (#17, SysEx <code>11</code>) – port firmwaru
+   z DOSBox Staging + YM2164 z ymfm, 240 hlasů bez ROM (<code>README_ACRSynth.md</code>,
+   kapitola 17, <code>TESTS_IMFC.md</code>). FB-01 z MAME zatím ne.</li>
 <li><strong>OPL4 GM</strong> (86Box + ymfm): levné GM, ROM 2 MB.</li>
 <li><strong>DB50XG / MU10</strong> (MAME): XG.</li>
 <li><strong>Casio CZ-101</strong> (MAME).</li>

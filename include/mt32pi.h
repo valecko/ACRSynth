@@ -71,6 +71,8 @@
 #include "synth/jx10synth.h"
 #include "synth/obxdsynth.h"
 #include "synth/pianosynth.h"
+#include "synth/imfcsynth.h"
+#include "synth/sc55synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -147,6 +149,8 @@ private:
 	bool InitJX10Synth();
 	bool InitObxdSynth();
 	bool InitPianoSynth();
+	bool InitImfcSynth();
+	bool InitSC55Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -278,6 +282,8 @@ private:
 	CJX10Synth* m_pJX10Synth;
 	CObxdSynth* m_pObxdSynth;
 	CPianoSynth* m_pPianoSynth;
+	CImfcSynth* m_pImfcSynth;
+	CSC55Synth* m_pSC55Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

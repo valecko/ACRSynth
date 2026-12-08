@@ -23,6 +23,8 @@ CXXFLAGS	+= -D ACRSYNTH_JV880
 endif
 
 # --- mt32-pi code and the Windows front end ---------------------------------
+# SC-55: wrappers that include the unchanged Nuked-SC55 sources in namespace NukedSC55
+SC55EMU		:= $(addprefix src/synth/sc55/sc55emu_,mcu.cpp interrupt.cpp opcodes.cpp timer.cpp submcu.cpp pcm.cpp)
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
@@ -40,7 +42,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/aeolus/aeolusstops.cpp \
 		   src/synth/jx10synth.cpp src/synth/jx10/jx10core.cpp \
 		   src/synth/obxdsynth.cpp src/synth/obxd/obxdcore.cpp src/synth/obxd/obxdprograms.cpp \
-		   src/synth/pianosynth.cpp src/synth/piano/pianocore.cpp
+		   src/synth/pianosynth.cpp src/synth/piano/pianocore.cpp \
+		   src/synth/imfcsynth.cpp src/synth/imfc/imfccore.cpp src/synth/imfc/imfcfirmware.cpp \
+		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU)
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -50,7 +54,7 @@ CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy
 SB_SRCS		:= src/tonegen.c src/vibrato.c src/midi.c src/program.c src/pgmParser.c src/cfgParser.c src/state.c \
 		   b_overdrive/overdrive.c b_reverb/reverb.c b_whirl/whirl.c b_whirl/eqcomp.c
 DX_SRCS		:= PluginFx dexed dx7note env exp2 fm_core fm_op_kernel freqlut lfo pitchenv porta sin EngineMkI EngineMsfa EngineOpl
-YM_SRCS		:= ymfm_opl ymfm_adpcm ymfm_pcm
+YM_SRCS		:= ymfm_opl ymfm_adpcm ymfm_pcm ymfm_opm
 MS_SRCS		:= amplifier envelopegenerator filter mixer oscillator parameter patch reverbmodule voice
 O3_SRCS		:= $(notdir $(wildcard $(EXT)/open303/Source/DSPCode/rosic_*.cpp)) GlobalFunctions.cpp
 PL_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/plaits/dsp/*.cc $(EXT)/eurorack/plaits/dsp/*/*.cc)) \
@@ -120,6 +124,9 @@ $(OBJ)/core/src/synth/aeolus/aeolusrankwave.o: XFLAGS := $(AEOLUS_FLAGS) $(AEOLU
 $(OBJ)/core/src/synth/aeolus/aeolusstops.o: XFLAGS := -DAEOLUS_STOPS_DIR=\"$(EXT)/aeolus/stops/\"
 $(OBJ)/core/src/synth/obxd/obxdcore.o: XFLAGS := -isystem $(EXT)/obxd/Source/Engine
 $(OBJ)/core/src/synth/piano/pianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
+$(OBJ)/core/src/synth/imfcsynth.o $(OBJ)/core/src/synth/imfc/imfccore.o: XFLAGS := $(YM_FLAGS)
+$(OBJ)/core/src/synth/imfc/imfcfirmware.o: XFLAGS := -iquote $(EXT)/dosbox-staging/src/hardware/audio
+$(addprefix $(OBJ)/core/,$(SC55EMU:.cpp=.o)): XFLAGS := -iquote $(EXT)/Nuked-SC55/src -iquote $(SRC)/include/sc55compat
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

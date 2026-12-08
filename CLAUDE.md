@@ -16,7 +16,7 @@
   expression na táhla, u multitimbrálních enginů hlasitost kanálů), doplnit ho do
   tabulky „Knoby a táhla MIDI klávesnice“ v `README_ACRSynth.md` a ověřit host
   testem `tests\infoscreen` (static_assert hlídá počet profilů podle `TSynth`).
-- **Tlačítka a OLED:** tlačítko 1 volí engine / variantu / preset, 3/4 nahoru / dolů,
+- **Tlačítka a OLED:** tlačítko 1 volí engine / variantu / preset, 3/4 dolů / nahoru,
   2 stránku OLED (`CPanel`, `src\panel.cpp`). **Každý nový engine** musí
   implementovat v `CSynthBase` metody `GetVariant…/SetVariant` (banka, SoundFont,
   režim; jinak počet 0) a `GetPreset…/SetPreset` (program s názvem), přidat se do

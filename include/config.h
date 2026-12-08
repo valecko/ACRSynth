@@ -52,7 +52,9 @@ public:
 		ENUM(Aeolus, aeolus)              \
 		ENUM(JX10, jx10)                  \
 		ENUM(Obxd, obxd)                  \
-		ENUM(Piano, piano)
+		ENUM(Piano, piano)                \
+		ENUM(Imfc, imfc)                  \
+		ENUM(SC55, sc55)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

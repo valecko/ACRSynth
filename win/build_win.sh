@@ -34,4 +34,10 @@ for d in hammond dexed opl3 minisynth jv880 roms soundfonts; do
     mkdir -p $OUT/$d
     cp -r /src/sdcard/$d/. $OUT/$d/ 2>/dev/null || true
 done
+# SC-55: only if the folder exists in sdcard/ (README.txt); $OUT/sc55 holds the user's
+# ROMs – never removed, existing files never overwritten (cp -n)
+if [ -d /src/sdcard/sc55 ]; then
+    mkdir -p $OUT/sc55
+    cp -rn /src/sdcard/sc55/. $OUT/sc55/
+fi
 ls -la $OUT/ACRSynth.exe

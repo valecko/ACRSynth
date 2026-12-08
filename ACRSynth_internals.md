@@ -289,6 +289,132 @@
     odchylka je v rámci skupiny konstantní, takže korekce po skupinách stačí.
     Konzistenci měření potvrdí pitch bend / ladicí CC (stejný offset).
 
+- **IMFC** (2026-12-08): `CImfcSynth` (`src/synth/imfcsynth.cpp`) obaluje
+  `CImfcCore` (`src/synth/imfc/imfccore.cpp`): firmware IBM Music Feature Card
+  (`CImfcFirmware`, `src/synth/imfc/imfcfirmware.cpp`) + čip YM2164 z ymfm
+  (`ymfm::ym2164`, `ymfm_opm.cpp` přidán do `YMFM_SRCS`).
+  - **Firmware:** port z DOSBox Staging `src/hardware/audio/imfc.cpp` (`ff10a11`,
+    GPL-2.0-or-later; C++ přepis ROM Z80 od Lorise Chiocca). První řez udělal
+    `tests/imfc/port_firmware.py` (typy + třída `MusicFeatureCard`), zbytek ručně
+    s anglickými komentáři `ACRSynth`. Vynechána emulace hardwaru karty (hradla,
+    PIU PD71055, časovač 8253, UART PD71051) a jádro YM2151 z MAME, vlákna a
+    zámky SDL. `imfc_rom.c` (4 konfigurace, 5 bank po 48 hlasech) se vkládá
+    beze změny z klonu (`external/dosbox-staging`, řídký mělký klon v
+    `docker/build_hammond.sh`, `DOSBOXHOME` v `Config.mk`) přes `-iquote` jen
+    pro `imfcfirmware.o`, který se překládá s `-w` (vlastní makra `u8`,
+    `offs_t`, `YM_KEYCODE` zůstanou v jedné překladové jednotce).
+  - **Jedno vlákno místo dvou:** DOSBox pouštěl hlavní smyčku a obsluhu
+    přerušení firmwaru jako vlákna SDL se `sleep`. Teď `MidiIn()` vloží bajty
+    do MIDI IN bufferu firmwaru (jako přerušení UART) a hned pustí smyčku
+    hudebního režimu (`MUSIC_MODE_LOOP_read_MidiIn_And_Dispatch` – v DOSBoxu
+    vypnutá, karta tam brala MIDI jen z PC). Čtení, které by čekalo na další
+    bajt, vrátí „no data“, uvnitř datových paketů SysEx chybu (celá zpráva je
+    v bufferu předem; buffer MIDI IN 0x2000 místo 2048 B). Zpětné odesílání
+    (MIDI OUT, rozhraní PC) jsou prázdné funkce.
+  - **Časovače YM:** `ymfm_set_timer` → odpočet ve vzorcích čipu v
+    `CImfcCore::ClockTimers`, po vypršení `engine_timer_expired` a přerušení
+    firmwaru (`process_ya2151_interrupts_callInInterruptHandler`) – časovač A
+    (10 ms) posouvá portamento a obnovuje výšku (pitch bend). V DOSBoxu
+    chybělo, portamento nešlo.
+  - **Opravy firmwaru (ne v originálu):** pitch bend – převod v portu dával
+    −8192 … −16384 a rozsah přičítal v jednotkách 1/256 půltónu (ohyb o pár
+    centů); teď 14 bitů kolem 0x2000 × rozsah v půltónech, střed MSB 0x40
+    (DOSBox měl LSB 0x40). Aktivní snímání se nesleduje (`FE` se zahodí;
+    s běžícím časovačem by odpočet originálu po 32 ticích od posledního
+    bajtu umlčel všechny noty). C++14 místo C++20 (`std::clamp`,
+    strukturované vazby, `operator!=`, definice `constexpr` členů).
+  - Logovací funkce firmwaru jsou prázdná makra (šablony vyhodnocovaly
+    argumenty, `Note::toString()` alokoval `std::string` při každé notě).
+  - **Výstup čipu bez ořezu:** `ym2151::generate()` ořezává součet 8 kanálů na
+    16 bitů (a simuluje DAC YM3012) – akordy FB-01 v127 ho přesáhnou až 2,2×.
+    `CImfcCore::CChip::GenerateUnclipped` sčítá kanály bez ořezu, měřítko
+    0,37/32768 (nejhlasitější akord 8 not ze 240 hlasů ~0,8, průměr 0,37).
+    `ymfm_opm.cpp` instancuje `fm_engine_base<opm_registers>` jen implicitně
+    (inline), proto `imfccore.cpp` vkládá `ymfm_fm.ipp`.
+  - Čip na 4 MHz (62 500 Hz) → lineární interpolace na 48 kHz; tabulka key
+    code firmwaru s 4 MHz dává A4 = 440 Hz (−0,5 centu). Flush-to-zero v `Render`.
+  - Varianta = banka (rom1–rom5, user 1–2), preset = hlas nástroje 1;
+    konfigurace z `[imfc] configuration` (`SetConfiguration` = SysEx parametr
+    uzlu 0x22 + přepočet tabulek kanálů).
+  - Poučení: v nástroji Bash se v heredocu mění i `\\n` uvnitř Python řetězců
+    (vznikl skutečný nový řádek v `printf`) – skripty s `\\` nebo `\\n` psát
+    nástrojem Write do souboru a spouštět ze souboru.
+  - Poučení: kontrolu `-Werror` kernelu jde udělat bez buildu kernelu – překlad
+    jednotlivých souborů hostitelským g++ s `-I win/shim` (Circle stand-in)
+    a `-Wall -Wextra -Werror`; našla `-Wformat-truncation` v `snprintf`.
+  - Poučení: emulace s vlákny (DOSBox, 86Box) jde převést na jedno vlákno,
+    když se vstup vkládá celými zprávami a čekací smyčky vrací „no data“;
+    hledat `while (keepRunning)` a smyčky nad buffery bez časového limitu.
+
+- **SC-55** (2026-12-08): `CSC55Synth` (`src/synth/sc55synth.cpp`) obaluje
+  `CNukedSC55Core` (`src/synth/sc55/sc55core.cpp`) nad emulátorem **Nuked-SC55**
+  (nukeykt, `0410d61`, **GPL-2.0-or-later** od `f6e5022` – ověřeno v `LICENSE` a
+  hlavičkách; klon `external/Nuked-SC55` v `docker/build_hammond.sh`,
+  `NUKEDSC55HOME` v `Config.mk`). Jedno jádro pro 9 sad ROM upstreamu (SC-55mk2,
+  SC-55st, SC-55, CM-300/SCC-1, JV-880, SCB-55, RLP-3237, SC-155, SC-155mk2).
+  - **Globální stav a kolize s mini-jv880:** upstream drží celý emulátor v
+    globálních proměnných s obecnými jmény (`mcu`, `pcm`, `sm`, `timer`, `rom1`,
+    `ram`, `unscramble`…), mini-jv880 (engine JV-880) má podobné soubory. Řešení:
+    **obalové překladové jednotky** `src/synth/sc55/sc55emu_{interrupt,opcodes,timer,submcu,pcm}.cpp`
+    vloží nezměněný upstream `.cpp` dovnitř `namespace NukedSC55 { #include "x.cpp" }`
+    (systémové hlavičky jsou vložené předem v `sc55emu_prefix.h`, mimo jmenný
+    prostor). Žádný symbol emulátoru není globální (`nm` – nic mimo
+    `NukedSC55::`), oba enginy se slinkují do jednoho EXE / kernelu. Upstream
+    `printf` (neznámé přístupy na sběrnici, i z audio smyčky) stíní prázdná
+    `NukedSC55::printf` v prefixu. Hlavičky SDL nahrazuje `include/sc55compat`
+    (`SDL_atomic.h` = obyčejný `int`, emulátor běží v jednom vlákně pod zámkem
+    enginu; `SDL_audio.h` prázdná), jen přes `-iquote`, s `-w`.
+  - `mcu.cpp` a `lcd.cpp` míchají emulaci se SDL (audio, vlákno, okno, `main()`):
+    `sc55emu_mcu.cpp` je jejich emulační část beze změn (paměťová mapa, zařízení,
+    UART, A/D, hradlové pole, `unscramble`, stav HD44780) + rozhraní hostitele
+    (`synth/sc55/sc55emu.h`: `Host_Start/Stop/Render/PostMIDI/SetButtons/...`).
+    Smyčka `work_thread` → `Host_Step` (bez synchronizace bufferu SDL),
+    `MCU_PostSample` píše do bufferu `Host_Render` (přebytek ze 2× převzorkovaného
+    kroku PCM do `host_carry`).
+  - **Paměť:** upstream má v BSS 15 MB vlnových ROM (`pcm.cpp`), 8 MB `tempbuf` a
+    512 KB `rom2` – přes limit kernelu. `rom2` a ROM jsou na haldě; `pcm.cpp` zůstal
+    beze změny: obal přejmenuje deklarace z `pcm.h` (neznámá velikost) a pak makrem
+    `#define waverom1 (*sc55_waverom1)` udělá z definice `uint8_t waverom1[0x200000]`
+    ukazatel na pole stejné velikosti, `waverom1[i]` funguje beze změny. BSS
+    emulátoru ~180 KB, halda 5 MB (SC-55) až 15 MB (JV-880 s rozšiřující deskou /
+    kartou, prázdné = nuly jako upstream).
+  - **Restart s jiným modelem:** upstream startuje jednou za běh procesu. `Host_Start`
+    nastaví zpět veškerý stav všech jednotek: vlastní soubor přímo, nezměněné
+    soubory přes reset funkce v jejich obalu (vidí i `static` proměnné souboru –
+    např. `uart_rx_delay` sub-MCU, jinak by po restartu blokoval MIDI),
+    `TIMER_Reset` (upstream ho nevolá). Host test ověřuje stejné ladění prvního
+    modelu po ostatních modelech. Najednou smí běžet jen jedna instance
+    `CNukedSC55Core` (druhý `Start` selže).
+  - **Rychlejší časovač a přerušení** (výstup bitově shodný, `tests/sc55` s
+    `SC55_REFERENCE=1` porovná WAV s buildem `-DNUKEDSC55_REFERENCE`): `TIMER_Clock`
+    v obalu `sc55emu_timer.cpp` skočí na nejbližší cyklus, kdy některý časovač
+    počítá, a pro něj zavolá nezměněnou upstream smyčku (`TIMER_Clock_Reference`);
+    `Host_Step` volá `MCU_Interrupt_Handle` jen při čekající žádosti. Zisk jen
+    10–20 % (mk2 má časovač na o/2 = tik každé 2 cykly).
+  - **Jádro** `CNukedSC55Core`: ROM z paměti (soubory čte obal přes FatFs, jádro je
+    přenositelné), boot podle **emulovaného času** (ne vzorků: před nastavením PCM
+    čipu běží výstup mnohem rychleji), mk2 4 s (MIDI přijímá od ~3,5 s), SC-55 /
+    CM-300 1,5 s, JV-880 čeká na zmizení úvodní obrazovky a „Internal RAM read
+    error“ (jinak tlačítka nefungují) a bez NVRAM udělá Factory preset jako
+    `jv880core.cpp`, pak režim Patch. Výstup 64 000 Hz (mk1, CM-300, JV-880) nebo
+    66 207 Hz (mk2) → lineární interpolace na 48 kHz, **DC filtr** 5 Hz (mk1 /
+    CM-300 mají offset 1/64 plného rozsahu, skutečné jednotky výstupní kondenzátor).
+    LCD: SC-55 z paměti HD44780 (part 0–2, nástroj 3–18, level / pan / … 40–57),
+    JV-880 2 × 24 znaků.
+  - Obal: varianta = model s kompletní sadou ROM (`sc55/`, JV-880 i `jv880/`),
+    přepnutí = načtení ROM mimo zámek + `Start` pod zámkem. Preset = program na
+    kanálu 1 (název z LCD, jinak tabulka capital tones GS v jádře), JV-880 patch.
+    Zátěž do logu každých 10 s (emulace běží i v tichu).
+  - Zátěž na PC (Docker): mk2 ~550 ms CPU na 1 s, SC-55 / CM-300 ~330–360 ms,
+    JV-880 ~370 ms (Mini-JV880 230 ms – zjednodušené časovače JV-880). Profil mk2:
+    PCM 22 %, časovače 33 %, sub-MCU ~10 %.
+  - Poučení: emulátor s globálním stavem jde izolovat bez úprav zdrojů – vložit
+    `.cpp` do jmenného prostoru v obalovém souboru; tamtéž jde doplnit reset i
+    `static` proměnných a nahradit funkci makrem kolem `#include`.
+  - Poučení: heredoc v nástroji Bash zase rozbil `\` + nový řádek v `config.h` a
+    `win/Makefile` (Python `replace` ve skriptu z heredocu) a `\n` v `printf` testu –
+    kontrola `git diff | grep -F '\n'` to chytila. Řetězce s `\` jen nástrojem Edit.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -365,6 +491,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, `[imfc]`, `[sc55]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

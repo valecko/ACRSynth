@@ -18,6 +18,8 @@ STK_SHA=6aacd357d76250bb7da2b1ddf675651828784bbc
 AEOLUS_SHA256=27dc6b77f3782ebbc6822f3d623e286f864f50011c86b5c9250f98549dbd4219
 STOPS_SHA256=0e79a0b8e006cb0f67bfcf1e9097db0b4e10c1bb30e6d5c401a29e882411fcb0
 OBXD_SHA=f1fcdd51eabcb7855cdd90818611cd7e357c359c
+DOSBOX_SHA=ff10a11461bbfb9ddbf7f8eb989804694d31768e
+NUKEDSC55_SHA=0410d61474da6c013761625e2e27e4cf7643d2e0
 
 cd /work
 if [ ! -d hammond ]; then
@@ -110,6 +112,24 @@ if [ ! -f external/obxd/Source/Engine/SynthEngine.h ]; then
     git clone -q https://github.com/Wasted-Audio/OB-Xd.git external/obxd
     git -C external/obxd checkout -q $OBXD_SHA
 fi
+
+# DOSBox Staging (GPL-2.0-or-later): only the IBM Music Feature Card firmware port
+# src/hardware/audio/imfc.cpp (ported into src/synth/imfc) and its preset tables
+# imfc_rom.c (included unchanged). Shallow sparse checkout of the pinned commit.
+if [ ! -f external/dosbox-staging/src/hardware/audio/imfc_rom.c ]; then
+    git init -q external/dosbox-staging
+    git -C external/dosbox-staging remote add origin https://github.com/dosbox-staging/dosbox-staging.git
+    git -C external/dosbox-staging sparse-checkout set --no-cone '/src/hardware/audio/imfc*' '/LICENSE' '/licenses/GPL-2.0*'
+    git -C external/dosbox-staging fetch -q --depth 1 --filter=blob:none origin $DOSBOX_SHA
+    git -C external/dosbox-staging checkout -q FETCH_HEAD
+fi
+
+# Nuked-SC55 (GPL-2.0-or-later since f6e5022): SC-55 engine, unchanged sources of
+# src/ compiled inside namespace NukedSC55 (src/synth/sc55/sc55emu_*.cpp)
+if [ ! -f external/Nuked-SC55/src/mcu.cpp ]; then
+    git clone -q https://github.com/nukeykt/Nuked-SC55.git external/Nuked-SC55
+fi
+git -C external/Nuked-SC55 checkout -q $NUKEDSC55_SHA
 
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,
 # see synth/jv880/jv880core.h). Override with JV880=0 in the environment.

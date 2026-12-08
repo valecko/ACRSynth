@@ -67,6 +67,17 @@ OBJS		:=	src/config.o \
 			src/synth/obxdsynth.o \
 			src/synth/piano/pianocore.o \
 			src/synth/pianosynth.o \
+			src/synth/imfc/imfccore.o \
+			src/synth/imfc/imfcfirmware.o \
+			src/synth/imfcsynth.o \
+			src/synth/sc55/sc55emu_mcu.o \
+			src/synth/sc55/sc55emu_interrupt.o \
+			src/synth/sc55/sc55emu_opcodes.o \
+			src/synth/sc55/sc55emu_timer.o \
+			src/synth/sc55/sc55emu_submcu.o \
+			src/synth/sc55/sc55emu_pcm.o \
+			src/synth/sc55/sc55core.o \
+			src/synth/sc55synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -87,6 +98,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/jx10/*.d src/synth/jx10/*.o \
 			src/synth/obxd/*.d src/synth/obxd/*.o \
 			src/synth/piano/*.d src/synth/piano/*.o \
+			src/synth/imfc/*.d src/synth/imfc/*.o \
+			src/synth/sc55/*.d src/synth/sc55/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -112,10 +125,11 @@ INCLUDE		+=	-isystem $(DEXEDHOME)/src \
 EXTRACLEAN	+=	$(DEXEDHOME)/src/*.d $(DEXEDHOME)/src/*.o
 
 #
-# ymfm (Yamaha FM chip emulation, OPL3 engine). Only the OPL family is needed;
-# ymfm_opl.cpp also contains the Y8950/YMF278B, which pull in the ADPCM/PCM units.
+# ymfm (Yamaha FM chip emulation): the OPL family for the OPL3 engine (ymfm_opl.cpp
+# also contains the Y8950/YMF278B, which pull in the ADPCM/PCM units) and the OPM
+# family (YM2164) for the IMFC engine.
 #
-YMFM_SRCS	:=	ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp
+YMFM_SRCS	:=	ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp ymfm_opm.cpp
 YMFM_OBJS	:=	$(addprefix $(YMFMHOME)/src/,$(YMFM_SRCS:.cpp=.o))
 OBJS		+=	$(YMFM_OBJS)
 INCLUDE		+=	-isystem $(YMFMHOME)/src
@@ -320,6 +334,15 @@ src/synth/aeolus/aeolusstops.o src/synth/aeolus/aeolusstops.d: CFLAGS += -DAEOLU
 src/synth/obxd/obxdcore.o src/synth/obxd/obxdcore.d: CFLAGS += -isystem $(OBXDHOME)/Source/Engine
 # Piano: unchanged sample data mdaPianoData.h from mda-lv2, only for pianocore.o
 src/synth/piano/pianocore.o src/synth/piano/pianocore.d: CFLAGS += -iquote $(MDALV2HOME)/src
+# IMFC: the firmware port from DOSBox Staging is third-party code with its own macros
+# and type names (own translation unit, -w); imfc_rom.c (preset configurations and
+# voice banks) is included unchanged from the clone, only by imfcfirmware.o
+src/synth/imfc/imfcfirmware.o src/synth/imfc/imfcfirmware.d: CFLAGS += -w -iquote $(DOSBOXHOME)/src/hardware/audio
+# SC-55: unchanged Nuked-SC55 sources (GPL-2.0-or-later) included inside namespace
+# NukedSC55 by the sc55emu_*.cpp wrappers (global emulator state, generic names such as
+# mcu, pcm, rom1 – no clash with Mini-JV880); SDL stand-ins in include/sc55compat
+SC55EMU_OBJS	:=	$(addprefix src/synth/sc55/sc55emu_,mcu.o interrupt.o opcodes.o timer.o submcu.o pcm.o)
+$(SC55EMU_OBJS) $(SC55EMU_OBJS:.o=.d): CFLAGS += -w -iquote $(NUKEDSC55HOME)/src -iquote include/sc55compat
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

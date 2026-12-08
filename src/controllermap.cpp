@@ -110,11 +110,24 @@ namespace
 		{{CC(74, "Brightness"), CC(71, "Hardness"), CC(73, "Decay"), CC(72, "Release"), CC(76, "Stereo width"), CC(77, "Fine tune"),
 		  CC(78, "Stretch tuning"), CC(94, "Random tuning")},
 		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 17 IMFC: CC firmwaru karty (FB-01); táhla = hlasitost kanálů 1-8 (konfigurace
+		// "mono 8" a hry Sierra hrají každý nástroj na vlastním kanálu). Portamento
+		// firmware zapne jen hodnotou 127 a vypne 0.
+		{{CC(1, "Modulation"), CC(2, "Breath"), CC(4, "Foot"), CC(5, "Portamento time"), CC(10, "Pan"), CC(65, "Portamento"),
+		  N, N},
+		 GM_MIXER_FADERS},
+
+		// 18 SC-55 (Nuked-SC55): GS modul, táhla = mixpult GM (kanály 1-8, bicí 10);
+		// knoby = CC, které firmware SC-55 přijímá (CC 71-74 až od SC-88)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb send"), CC(93, "Chorus send"), CC(11, "Expression"),
+		  CC(5, "Portamento time"), CC(65, "Portamento"), N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Piano) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::SC55) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

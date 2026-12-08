@@ -41,6 +41,8 @@
 #include "synth/jx10synth.h"
 #include "synth/obxdsynth.h"
 #include "synth/pianosynth.h"
+#include "synth/imfcsynth.h"
+#include "synth/sc55synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -153,6 +155,8 @@ namespace
 		CJX10Synth* m_pJX10Synth = nullptr;
 		CObxdSynth* m_pObxdSynth = nullptr;
 		CPianoSynth* m_pPianoSynth = nullptr;
+		CImfcSynth* m_pImfcSynth = nullptr;
+		CSC55Synth* m_pSC55Synth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -225,6 +229,8 @@ namespace
 		m_pJX10Synth = InitEngine(new CJX10Synth(nRate), "JX10");
 		m_pObxdSynth = InitEngine(new CObxdSynth(nRate), "OB-Xd");
 		m_pPianoSynth = InitEngine(new CPianoSynth(nRate), "Piano");
+		m_pImfcSynth = InitEngine(new CImfcSynth(nRate), "IMFC");
+		m_pSC55Synth = InitEngine(new CSC55Synth(nRate), "SC-55");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(new CJV880Synth(nRate), "JV-880");
 #endif
@@ -232,7 +238,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -261,6 +267,8 @@ namespace
 		m_Panel.AddEngine(TSynth::JX10, m_pJX10Synth, "JX10");
 		m_Panel.AddEngine(TSynth::Obxd, m_pObxdSynth, "OB-Xd");
 		m_Panel.AddEngine(TSynth::Piano, m_pPianoSynth, "Piano");
+		m_Panel.AddEngine(TSynth::Imfc, m_pImfcSynth, "IMFC");
+		m_Panel.AddEngine(TSynth::SC55, m_pSC55Synth, "SC-55");
 #ifdef ACRSYNTH_JV880
 		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #endif
@@ -289,6 +297,8 @@ namespace
 			case TSynth::JX10: return m_pJX10Synth;
 			case TSynth::Obxd: return m_pObxdSynth;
 			case TSynth::Piano: return m_pPianoSynth;
+			case TSynth::Imfc: return m_pImfcSynth;
+			case TSynth::SC55: return m_pSC55Synth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -314,6 +324,8 @@ namespace
 		if (p == m_pJX10Synth) return "JX10";
 		if (p == m_pObxdSynth) return "OB-Xd";
 		if (p == m_pPianoSynth) return "Piano";
+		if (p == m_pImfcSynth) return "IMFC";
+		if (p == m_pSC55Synth) return "SC-55";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -355,7 +367,8 @@ namespace
 		m_nMasterVolume = Utility::Clamp(nVolume, 0, 100);
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
-		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth
+		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
+		                           m_pSC55Synth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -449,7 +462,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::Piano); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::SC55); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return TSynth::MT32;

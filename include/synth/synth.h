@@ -42,6 +42,8 @@ enum class TSynth
 	JX10,
 	Obxd,
 	Piano,
+	Imfc,
+	SC55,
 };
 
 #endif

@@ -123,6 +123,12 @@ STKHOME=$(realpath external/stk)
 # Aeolus pipe organ (Fons Adriaensen): source/ and the stop data in stops/
 AEOLUSHOME=$(realpath external/aeolus)
 
+# DOSBox Staging (IBM Music Feature Card firmware port, imfc_rom.c)
+DOSBOXHOME=$(realpath external/dosbox-staging)
+
+# Nuked-SC55 (Roland SC-55 family / JV-880 emulator, GPL-2.0-or-later), SC-55 engine
+NUKEDSC55HOME=$(realpath external/Nuked-SC55)
+
 # OB-Xd 2.10 (Oberheim OB-X polysynth): header-only engine in Source/Engine
 OBXDHOME=$(realpath external/obxd)
 

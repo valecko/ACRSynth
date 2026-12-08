@@ -1,7 +1,26 @@
 # TESTS – ACRSynth (společné)
 
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
-`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`.
+`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`.
+
+## 2026-12-08 21-30-00 infoscreen + controllermap a selftest se SC-55 (19 profilů)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: INFOSCREEN, CC, KNOBY, TÁHLA, SELFTEST, SC55
+
+Stejné příkazy jako záznam „17-20-00“. `controllermap_test`: profil pro všech 19
+enginů (`static_assert` do `TSynth::SC55`), nově SC-55 K3 → CC 91 a F9 → CC 7
+kanál 10; OK. Windows `--selftest`: 18 enginů, SC-55 (č. 16 ve Windows pořadí)
+5 variant a 64 ze 128 presetů OK, render 588 ms na 1 s; JV-880 (mini-jv880) dál OK
+(`TESTS_SC55.md`). TICHO jen u starých položek (MT-32 bez ROM, DX7 / OB-Xd
+jednotlivé tiché hlasy).
+
+## 2026-12-08 20-30-00 infoscreen + controllermap a selftest s IMFC (18 profilů)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: INFOSCREEN, CC, KNOBY, TÁHLA, SELFTEST, IMFC
+
+Stejné příkazy jako záznam níže. `controllermap_test`: profil pro všech 18
+enginů (`static_assert` do `TSynth::Imfc`), nově IMFC F2 → CC 7 kanál 2 a K4 →
+CC 5; OK. Windows `--selftest` (`nEngine < 32`, dřív 16 – se 17 enginy ve
+Windows by poslední vypadl): 17 enginů, IMFC 7 variant a 48 presetů OK
+(`TESTS_IMFC.md`).
 
 ## 2026-12-08 17-20-00 infoscreen + controllermap – informační displej a knoby / táhla
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: INFOSCREEN, DISPLEJ, CC, KNOBY, TÁHLA, SELFTEST

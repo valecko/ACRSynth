@@ -6,7 +6,7 @@
 //   Tlačítko 1  co se vybírá: engine -> varianta -> preset -> engine
 //               (varianta / preset se přeskočí, když je engine nemá)
 //   Tlačítko 2  stránka OLED: engine + preset / MIDI kanály
-//   Tlačítko 3  o položku nahoru (předchozí), tlačítko 4 dolů (další)
+//   Tlačítko 3  o položku dolů (předchozí), tlačítko 4 nahoru (další)
 //
 // Varianta = banka, SoundFont, sada ROM nebo režim enginu, preset = program
 // (CSynthBase::GetVariant... / GetPreset...). Název presetu je vidět vždy.

@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších čtrnáct. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších sedmnáct. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -25,6 +25,8 @@ se přepíná tlačítkem nebo SysExem.
 | 14 | **JX10** (`jx10`) | virtuální analogový polysyntezátor (podle mda JX10): 2 oscilátory, filtr, 52 programů | 8 (max 16) | nic |
 | 15 | **OB-Xd** (`obxd`) | analogový polysyntezátor Oberheim OB-X / OB-Xa (OB-Xd 2.10): 2 oscilátory, filtr 12/24 dB na hlas, 64 programů | 6 (max 8) | nic |
 | 16 | **Piano** (`piano`) | akustické piano ze vzorků (podle mda Piano): 15 skupin kláves, damper / sostenuto / soft pedál, 10 programů | 32 (max 64) | nic |
+| 17 | **IMFC** (`imfc`) | IBM Music Feature Card – FM modul her Sierra s jádrem Yamaha FB-01 (firmware z DOSBox Staging, čip YM2164 přes ymfm): 240 hlasů v ROM, konfigurace single / mono 8 / dual / split | 8 | nic |
+| 18 | **SC-55** (`sc55`) | emulace Roland Sound Canvas SC-55 / SC-55mk2 / CM-300 (SCC-1) / SC-155 a JV-880 (Nuked-SC55, GPL-2+): GS modul s vlastním firmwarem, model = varianta | 24–28 | ROM Roland na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -91,12 +93,12 @@ Windows.
 |---|---|
 | 1 | co se vybírá: **engine → varianta → preset** → engine (varianta / preset se přeskočí, když je engine nemá) |
 | 2 | stránka OLED: **engine + preset** / **MIDI kanály** |
-| 3 / 4 | **nahoru / dolů** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
+| 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
 Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano (→ JV-880),
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 (→ JV-880),
 nedostupné se přeskočí. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
-OPL3) nebo režim (JV-880 patch / performance); **preset** = program, patch,
+OPL3, IMFC), model (SC-55) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
 jinak CC 7 / táhlo F1).
 
@@ -117,7 +119,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -155,6 +157,8 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | JX10 | cutoff, rezonance, obálka filtru, glide, náběh, pokles, uvolnění, rychlost LFO | hlasitost, expression, vibrato/PWM, modulace |
 | OB-Xd | cutoff, rezonance, obálka filtru, glide, náběh, pokles, uvolnění, rychlost LFO | hlasitost, expression, hloubka LFO, rozladění osc. 2, vibrato |
 | Piano | jas, tvrdost, doznívání, uvolnění, stereo šířka, jemné ladění, natažené ladění, náhodné ladění | hlasitost, expression |
+| IMFC | modulace, breath, foot, čas portamenta, panorama, portamento (0 / 127) | hlasitost kanálů 1–8 (konfigurace mono 8 a hry Sierra), F9 kanál 10 |
+| SC-55 | modulace, panorama, dozvuk, chorus, expression, čas portamenta, portamento | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -882,6 +886,118 @@ znějících hlasů a úroveň.
 
 > **Výkon:** lehký engine – na PC ~0,45 ms CPU na hlas a 1 s zvuku (64 hlasů
 > 21–29 ms, běžná hra 2–4 ms).
+
+## 17 · IMFC (IBM Music Feature Card)
+
+**Co to je:** FM karta IBM Music Feature Card (1987) – zvukový modul her Sierra
+(King's Quest IV, Space Quest III …). Jádrem je Yamaha FB-01: čip YM2164 (OPP,
+8 hlasů po 4 operátorech) a firmware Z80, který spravuje 8 nástrojů, konfigurace
+a banky hlasů. Engine používá C++ port firmwaru od Lorise Chiocca z DOSBox
+Staging (GPL-2+, tabulky presetů včetně 240 hlasů jsou v kódu – **žádná ROM**)
+a čip YM2164 z ymfm. MIDI jde přímo do interpretu firmwaru jako z MIDI IN karty.
+
+**Potřebuje:** nic.
+
+**Konfigurace** (`[imfc] configuration`): 8 nástrojů karty sdílí 8 hlasů čipu;
+konfigurace určuje, kolik not, jaký MIDI kanál, rozsah kláves a hlas má každý
+nástroj. V ROM jsou 4: **17 single** (nástroj 1: 8 not na kanálu 1 – výchozí),
+**18 mono 8** (nástroje 1–8: po 1 notě na kanálech 1–8, jako hry Sierra),
+**19 dual** (dvě vrstvy po 4 notách na kanálu 1, druhá rozladěná),
+**20 split** (dvě poloviny po 4 notách, dělení u C4). 1–16 jsou uživatelské
+(po zapnutí kopie single; mění je SysEx). Konfiguraci lze přepnout i SysExem
+`F0 43 75 00 10 22 nn F7` (`nn` = 0–19).
+
+**Banky a hlasy:** rom1–rom5 po 48 hlasech (rom1: Brass,
+Strings, Piano, EOrgan, Flute, Vibes …; rom2 piana a klávesy, rom3 dechy a
+smyčce, rom4 syntezátory, basy a perkuse, rom5 varhany, kytary a efekty) a
+user 1–2 (RAM, po zapnutí kopie rom1, plní je SysEx).
+
+**Tlačítka:** varianta = banka (rom1 … rom5, user 1, user 2), preset = hlas banky
+(48) – obojí pro **nástroj 1** aktivní konfigurace (v dual / split druhý nástroj
+hlas nemění; program change na kanálu 1 změní oba). **Displej:** banka:hlas
+a název, konfigurace a počet znějících hlasů.
+
+**MIDI** (podle firmwaru karty; kanály určuje konfigurace):
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–47 | hlas z banky nástroje |
+| velocity | hlasitost (citlivost podle hlasu) |
+| pitch bend | rozsah podle hlasu (v single se bere z dat hlasu – např. SineWav 0, Flute 2 půltóny) |
+| CC 1 / 2 / 4 | modulační kolo / breath / foot (hloubka LFO podle hlasu) |
+| CC 5 / 65 | čas portamenta / portamento zap (127) a vyp (0) |
+| CC 7 / 10 | hlasitost / panorama |
+| CC 64 / 66 | sustain / sostenuto |
+| CC 123 | all notes off |
+| CC 126 / 127 | mono / poly |
+| aftertouch | podle hlasu |
+| SysEx Yamaha `F0 43 75 …` | parametry uzlu a nástrojů, hlasy, konfigurace (formát IMFC / FB-01) |
+
+Odchylky od karty: nic se neposílá zpět (MIDI OUT ani rozhraní PC nejsou),
+aktivní snímání (`FE`) se ignoruje, celá banka hlasů SysExem (~6,3 kB) se na
+Pi nevejde do bufferu SysEx (4 104 B, jednotlivé hlasy a parametry ano).
+Opraven pitch bend (v portu DOSBoxu ohýbal jen o pár centů) a zapnuté časovače
+YM, takže funguje portamento (v DOSBoxu chybělo).
+
+**Nastavení:** `[imfc] gain` (1,0), `configuration` (17 = single, 1–20),
+`bank` (0 = podle konfigurace, 1–5 rom1–rom5, 6–7 user), `program` (0 = podle
+konfigurace, 1–48).
+
+> **Výkon:** lehký engine – čip YM2164 běží na 62,5 kHz (4 MHz / 64), na PC
+> ~35–60 ms CPU na 1 s zvuku při 8 hlasech (Docker, kolísá). Úroveň: nejhlasitější
+> akord 8 not (v127) ze všech 240 hlasů ~0,8, průměr ~0,37. A4 = 440 Hz (−0,5 centu).
+
+## 18 · SC-55 (Nuked-SC55)
+
+**Co to je:** emulace zvukových modulů Roland Sound Canvas (SC-55 1991, SC-55mk2
+1993, CM-300 / SCC-1, SC-155) a ROMpleru JV-880 – emulátor Nuked-SC55 (nukeykt,
+**GPL-2.0-or-later** od 2026-09) spouští originální procesor H8/532, pomocný
+procesor MIDI (mk2) a zvukový čip PCM z ROM. Hraje tedy jako hardware: GS mapa
+(capital tones, variace, bicí sady), dozvuk a chorus jednotky, LCD. Kernel s tímto
+enginem se smí šířit (na rozdíl od enginu JV-880 nad starším mini-jv880); ROM
+dodává uživatel.
+
+**Potřebuje:** vlastní ROM ve složce `sc55/` na SD kartě (`[sc55] rom_path`), názvy
+podle README Nuked-SC55 (sekce Install). Každý model s kompletní sadou je
+**varianta**:
+
+| Model (`[sc55] model`) | Soubory |
+|---|---|
+| SC-55mk2 v1.01 (`mk2`), SC-155mk2 (`sc155mk2`, stejné ROM) | `rom1.bin` (R15199858), `rom2.bin` (R00233567), `rom_sm.bin` (R15199880), `waverom1.bin` (R15209359), `waverom2.bin` (R15279813) |
+| SC-55st v1.01 (`st`) | `rom1.bin`, `rom2_st.bin` (R00561413), `rom_sm.bin`, `waverom1.bin`, `waverom2.bin` |
+| SC-55 v1.00 / v1.21 / v2.0 (`mk1`) | `sc55_rom1.bin` (R15199748 / R15199778 / R15199799), `sc55_rom2.bin` (R1544925800 / R15209363 / R15209387), `sc55_waverom1.bin` (R15209276), `sc55_waverom2.bin` (R15209277), `sc55_waverom3.bin` (R15209281) |
+| CM-300 / SCC-1 v1.10 / v1.20, SCC-1A (`cm300`) | `cm300_rom1.bin` (R15199774; SCC-1A R00128523), `cm300_rom2.bin` (R15279809 / R15279812; SCC-1A R00128567), `cm300_waverom1.bin` (R15279806), `cm300_waverom2.bin` (R15279807), `cm300_waverom3.bin` (R15279808) |
+| SC-155 rev 1 / rev 2 (`sc155`) | `sc155_rom1.bin` (R15199799), `sc155_rom2.bin` (R15209361 / R15209400), `sc155_waverom1-3.bin` (jako SC-55) |
+| SCB-55 / RLP-3194 (`scb55`) | `scb55_rom1.bin` (R15199827), `scb55_rom2.bin` (R15279828), `scb55_waverom1.bin` (R15209359), `scb55_waverom2.bin` (R15279813) |
+| RLP-3237 (`rlp3237`) | `rlp3237_rom1.bin` (R15199827), `rlp3237_rom2.bin` (R15209486), `rlp3237_waverom1.bin` (R15279824) |
+| JV-880 v1.0.0 (`jv880`) | `jv880_rom1.bin` (R15199810), `jv880_rom2.bin` (R15209386), `jv880_waverom1.bin` (R15209312), `jv880_waverom2.bin` (R15209313); volitelně `jv880_waverom_expansion.bin`, `jv880_waverom_pcmcard.bin`. Hledá se v `sc55/` i v `jv880/` |
+
+JV-880: `jv880_nvram.bin` (32 KB) vedle ROM je volitelný – bez něj engine při
+prvním startu modelu provede Utility → Factory preset a soubor uloží (stejný
+formát jako engine JV-880).
+
+**Tlačítka:** varianta = model (přepnutí = nové načtení ROM a restart emulované
+jednotky, několik sekund), preset = program na **kanálu 1** (128 programů GS,
+názvy z LCD jednotky nebo z tabulky capital tones), u JV-880 vnitřní patch
+(64, režim Patch, název z LCD). **Displej:** SC-55 – řádek LCD jednotky (part,
+číslo a název nástroje), pod ním model a úroveň výstupu; modely bez displeje
+(CM-300, SC-55st, SCB-55) číslo a název programu; JV-880 – oba řádky jeho displeje.
+
+**MIDI:** vše jde nezměněně do emulované jednotky: 16 kanálů GS (bicí na kanálu
+10), program change, bank select (variace), kontrolery (modulace, hlasitost,
+panorama, expression, sustain, portamento, dozvuk CC 91, chorus CC 93, NRPN,
+RPN), GM / GS reset a Roland SysEx (GS, JV-880). Mk2 po zapnutí ukazuje úvodní
+animaci a MIDI přijímá zhruba po 3,5 s emulovaného času (engine na start čeká 4 s).
+
+**Nastavení:** `[sc55] gain` (1,0), `model` (`auto` = první kompletní sada v pořadí
+tabulky), `rom_path` (`sc55`).
+
+> **Výkon:** emulace běží pořád, i v tichu (procesor, časovače a PCM čip po
+> instrukcích). Na PC (Docker) ~550 ms CPU na 1 s zvuku u SC-55mk2 (s pomocným
+> procesorem MIDI), ~330–360 ms u SC-55 / CM-300 a JV-880 (Mini-JV880 ~230 ms).
+> **Na Pi 3 zatím neověřeno – pravděpodobně nestíhá v reálném čase**; engine
+> každých 10 s zapíše zátěž do logu. Ladění A4: mk2 +2, SC-55 +7 (Square Wave),
+> CM-300 0, JV-880 +4 centy.
 
 ---
 

@@ -43,7 +43,7 @@ namespace
 	const COLORREF PixelOffColour = RGB(14, 18, 24);
 	const COLORREF TextColour = RGB(200, 200, 200);
 
-	const char* const ButtonLabels[4] = {"1  Vyber", "2  Displej", "3  Nahoru", "4  Dolu"};
+	const char* const ButtonLabels[4] = {"1  Vyber", "2  Displej", "3  Dolu", "4  Nahoru"};
 
 	HWND hMainWindow = nullptr;
 	unsigned nDisplayWidth = 128, nDisplayHeight = 32;
@@ -655,7 +655,8 @@ namespace
 		const unsigned nRate = Hat::GetSampleRate();
 
 		std::string First = Hat::GetEngineName();
-		for (int nEngine = 0; nEngine < 16; ++nEngine)
+		// až po návrat na první engine (18 enginů s JV-880, IMFC a SC-55, rezerva)
+		for (int nEngine = 0; nEngine < 32; ++nEngine)
 		{
 			const std::string Name = Hat::GetEngineName();
 			if (nEngine > 0 && Name == First)

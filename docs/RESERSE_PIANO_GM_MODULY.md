@@ -100,6 +100,13 @@ přeložení.
 1. **Hned:** engine **SC-55** (mk2 / mk1) na upstream **Nuked-SC55 (GPL-2+)**.
    - Sdílí H8/PCM jádro s JV-880.
    - Zároveň zkusit převést JV-880 na stejné upstream jádro. Pak by šlo šířit i JV-880 (ověřit hlavičky).
+   - ✅ **Hotovo 2026-12-08:** engine **18 · SC-55** (SysEx `F0 7D 03 12 F7`) nad
+     Nuked-SC55 `0410d61`, hlavičky všech použitých souborů ověřeny (GPL-2.0-or-later).
+     Varianty = modely s kompletními ROM: SC-55mk2, SC-55st, SC-55, CM-300/SCC-1,
+     SC-155(mk2), SCB-55, RLP-3237 a **JV-880** (tady šiřitelný; engine JV-880 nad
+     mini-jv880 zůstává beze změny). Zátěž na PC: mk2 ~550 ms CPU na 1 s zvuku,
+     SC-55 / CM-300 ~330–360 ms – SC-55 tedy **není** lehčí než JV-880, na Pi 3
+     zatím neověřeno (`README_ACRSynth.md`, kapitola 18, `TESTS_SC55.md`).
 2. **Hned:** **profily SoundFontů** v enginu SoundFont pro SC-55, Proteus 1, DB50XG/XG a AWE.
    - SF2 dodá uživatel. Volné SF2 přidat do `install_banks.py`.
 3. **Další:** **Ensoniq SoundScape** z 86Box (GPL-2+).
@@ -159,6 +166,9 @@ Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidS
 ### C2 · Pořadí (C)
 
 1. **IBM MFC / FB-01:** FM, žádná nebo malá ROM, skoro nulová zátěž.
+   **Hotovo 2026-12-08:** engine **IMFC** (#17, SysEx `11`) – port firmwaru
+   z DOSBox Staging + YM2164 z ymfm, 240 hlasů bez ROM (`README_ACRSynth.md`,
+   kapitola 17, `TESTS_IMFC.md`). FB-01 z MAME zatím ne.
 2. **OPL4 GM** (86Box + ymfm): levné GM, ROM 2 MB.
 3. **DB50XG / MU10** (MAME): XG.
 4. **Casio CZ-101** (MAME).

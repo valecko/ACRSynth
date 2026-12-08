@@ -129,4 +129,6 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-08: engine JX10 (virtuální analog podle mda JX10, 52 programů), viz `TODO_JX10.md`.
 - 2026-12-08: engine OB-Xd (Oberheim OB-X / OB-Xa, OB-Xd 2.10, 64 programů z OB-Xf), viz `TODO_OBXD.md`.
 - 2026-12-08: engine Piano (akustické piano podle mda Piano, 10 programů, damper / sostenuto / soft pedál), viz `TODO_PIANO.md`.
+- 2026-12-08: engine IMFC (IBM Music Feature Card = Yamaha FB-01, port firmwaru z DOSBox Staging + YM2164 z ymfm, 240 hlasů bez ROM, #17, SysEx `11`), viz `TODO_IMFC.md`. Kernel s IMFC nepřeložen (zákaz buildů pro Pi), ověřeno host testem a Windows selftestem.
+- 2026-12-08: engine SC-55 (Nuked-SC55 `0410d61`, GPL-2.0-or-later: SC-55mk2, SC-55st, SC-55, CM-300/SCC-1, SC-155(mk2), SCB-55, RLP-3237, JV-880 jako varianty, #18, SysEx `12`), viz `TODO_SC55.md`. Kernel nepřeložen (zákaz buildů pro Pi); na PC náročný (mk2 ~550 ms CPU / 1 s) – na Pi 3 nejdřív změřit.
 - 2026-12-08: informační displej 320×240 (video výstup Pi, okno Windows) a knoby / táhla klávesnice (CC 20–27 / 70–78) pro všechny enginy. Neověřeno na desce ani se skutečnou klávesnicí.

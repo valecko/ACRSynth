@@ -22,9 +22,9 @@ int main()
 {
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
-	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano"};
+	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Piano); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::SC55); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -63,6 +63,18 @@ int main()
 	// Táhlo 9 na SoundFontu -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 78, 50);
 	CHECK(Map.Translate(TSynth::SoundFont, nMessage) && nMessage == CCMessage(9, 7, 50), "SoundFont fader 9 -> drums volume (got %08X)", nMessage);
+
+	// IMFC: táhlo 2 -> hlasitost kanálu 2 (konfigurace mono 8), knob 4 -> čas portamenta
+	nMessage = CCMessage(0, 71, 90);
+	CHECK(Map.Translate(TSynth::Imfc, nMessage) && nMessage == CCMessage(1, 7, 90), "IMFC fader 2 -> ch2 volume (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 40);
+	CHECK(Map.Translate(TSynth::Imfc, nMessage) && nMessage == CCMessage(0, 5, 40), "IMFC knob 4 -> CC 5 (got %08X)", nMessage);
+
+	// SC-55: knob 3 -> reverb send, táhlo 9 -> hlasitost bicích (kanál 10)
+	nMessage = CCMessage(0, 22, 64);
+	CHECK(Map.Translate(TSynth::SC55, nMessage) && nMessage == CCMessage(0, 91, 64), "SC-55 knob 3 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::SC55, nMessage) && nMessage == CCMessage(9, 7, 100), "SC-55 fader 9 -> drums volume (got %08X)", nMessage);
 
 	// Nepřiřazené táhlo 9 na DX7 se zahodí
 	nMessage = CCMessage(0, 78, 50);

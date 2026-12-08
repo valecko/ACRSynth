@@ -9,8 +9,10 @@ sdcard/*
 !sdcard/opl3/
 !sdcard/minisynth/
 !sdcard/jv880/
+!sdcard/sc55/
 # Roland ROMs / NVRAM are never committed
 sdcard/jv880/*.bin
+sdcard/sc55/*.bin
 
 # Kernel files
 *.elf
