@@ -127,3 +127,4 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-08: engine STK (20 nástrojů Synthesis ToolKitu), viz `TODO_STK.md`.
 - 2026-12-08: engine Aeolus (píšťalové varhany, manuál + pedál, 18 rejstříků), viz `TODO_AEOLUS.md`.
 - 2026-12-08: engine JX10 (virtuální analog podle mda JX10, 52 programů), viz `TODO_JX10.md`.
+- 2026-12-08: engine OB-Xd (Oberheim OB-X / OB-Xa, OB-Xd 2.10, 64 programů z OB-Xf), viz `TODO_OBXD.md`.

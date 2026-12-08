@@ -38,7 +38,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/stk/stkfileread.cpp src/synth/stk/stkrawwaves.cpp \
 		   src/synth/aeolussynth.cpp src/synth/aeolus/aeoluscore.cpp src/synth/aeolus/aeolusrankwave.cpp \
 		   src/synth/aeolus/aeolusstops.cpp \
-		   src/synth/jx10synth.cpp src/synth/jx10/jx10core.cpp
+		   src/synth/jx10synth.cpp src/synth/jx10/jx10core.cpp \
+		   src/synth/obxdsynth.cpp src/synth/obxd/obxdcore.cpp src/synth/obxd/obxdprograms.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -116,6 +117,7 @@ $(OBJ)/core/src/synth/stk/stkrawwaves.o: XFLAGS := -DSTK_RAWWAVES_DIR=\"$(EXT)/s
 $(OBJ)/core/src/synth/aeolus/aeoluscore.o: XFLAGS := $(AEOLUS_FLAGS)
 $(OBJ)/core/src/synth/aeolus/aeolusrankwave.o: XFLAGS := $(AEOLUS_FLAGS) $(AEOLUS_PREFIX)
 $(OBJ)/core/src/synth/aeolus/aeolusstops.o: XFLAGS := -DAEOLUS_STOPS_DIR=\"$(EXT)/aeolus/stops/\"
+$(OBJ)/core/src/synth/obxd/obxdcore.o: XFLAGS := -isystem $(EXT)/obxd/Source/Engine
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

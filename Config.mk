@@ -123,4 +123,7 @@ STKHOME=$(realpath external/stk)
 # Aeolus pipe organ (Fons Adriaensen): source/ and the stop data in stops/
 AEOLUSHOME=$(realpath external/aeolus)
 
+# OB-Xd 2.10 (Oberheim OB-X polysynth): header-only engine in Source/Engine
+OBXDHOME=$(realpath external/obxd)
+
 INIHHOME=$(realpath external/inih)

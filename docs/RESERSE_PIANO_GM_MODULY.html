@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>Rešerše: samplované piano, retro GM a MIDI moduly, Proteus pro ACRSynth</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;line-height:1.5;color:#222}
+table{border-collapse:collapse;margin:1em 0;font-size:.92em}th,td{border:1px solid #bbb;padding:.35em .6em;vertical-align:top}
+th{background:#eef2f7}tr:nth-child(even) td{background:#fafafa}code{background:#f2f2f2;padding:0 .25em;border-radius:3px}
+h1{border-bottom:2px solid #446}h2{border-bottom:1px solid #ccd;margin-top:1.8em}a{color:#2556a8;word-break:break-all}</style></head><body>
+<h1>Rešerše: samplované piano, retro GM a MIDI moduly, Proteus pro ACRSynth</h1>
+<p>Stav k 2026-12-08. ACRSynth běží na Raspberry Pi 3 <strong>bez operačního systému</strong>
+(Circle): 4× Cortex-A53 1,2 GHz, 1 GB RAM, soubory na kartě FAT. Kód musí být
+čisté C/C++ a licence slučitelná s GPL-3. Data (SoundFonty, ROM) si uživatel může
+nahrát sám, pak licence dat neomezuje šíření kernelu.</p>
+<p>Už máme: SoundFont (FluidSynth), MT-32 (Munt, ROM uživatele), JV-880
+(mini-jv880 na bázi Nuked-SC55, ROM uživatele, jen lokální build), OPL3,
+ePiano (Rhodes podle mda ePiano).</p>
+<hr />
+<h2>Část A · Samplované akustické piano</h2>
+<h3>A1 · Enginy (kód)</h3>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Licence</th>
+<th>Kód / data</th>
+<th>Závislosti</th>
+<th>Vhodnost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>mda Piano</strong> (Paul Kellett, sourozenec mda ePiano)</td>
+<td>MIT nebo GPL-2+ (port mda-lv2: GPL-3+)</td>
+<td><code>mdaPiano.cpp</code> ~16 kB, vzorky <code>mdaPianoData.h</code> ≈ <strong>1,17 MB</strong> (586 349 × int16), 15 skupin kláves, mono, smyčky</td>
+<td>žádné</td>
+<td><strong>výborná</strong> – skoro stejná struktura jako náš ePiano, ~1 den práce. Jen 1 vrstva síly úhozu (dynamika přes obálku a filtr), zvuk „ROM piano z 90. let“: tenčí, ale lehký. Zdroj už máme (mda-lv2 <code>fb85abe</code>).</td>
+</tr>
+<tr>
+<td>FigBug/Piano (fork qiano), fyzikální model vlnovodu</td>
+<td>GPL-3 (qiano GPL-2)</td>
+<td>malý kód, bez vzorků</td>
+<td>obal JUCE (DSP oddělitelné)</td>
+<td>experimentální, riziko CPU na A53 a ladění</td>
+</tr>
+<tr>
+<td>STK Piano / Faust <code>piano.dsp</code> (commuted waveguide)</td>
+<td>STK (MIT-like)</td>
+<td>malé tabulky</td>
+<td>žádné</td>
+<td>levné, ale zní synteticky</td>
+</tr>
+<tr>
+<td>OpenPiano (JUCE)</td>
+<td>otevřený</td>
+<td>malý</td>
+<td>JUCE</td>
+<td>nepoužitelné (autor: rozladěné, 1 struna, bez desky)</td>
+</tr>
+<tr>
+<td>sfizz + Salamander SFZ</td>
+<td>BSD-2 / CC-BY-3.0</td>
+<td>394 MB – 1,18 GB, streamování z disku</td>
+<td>C++17, vlákna, abseil</td>
+<td><strong>příliš těžké</strong> pro Circle a FAT</td>
+</tr>
+</tbody>
+</table>
+<p>Otevřená obdoba Pianoteq (kvalitní model a zároveň lehký pro Pi 3) neexistuje.</p>
+<h3>A2 · SoundFonty pro náš engine SoundFont (FluidSynth)</h3>
+<table>
+<thead>
+<tr>
+<th>SF2</th>
+<th>Licence</th>
+<th>Velikost</th>
+<th>Vrstvy</th>
+<th>Šířit?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Upright Piano KW</strong> (Kawai upright, FreePats 2022-02-21)</td>
+<td><strong>CC0</strong></td>
+<td>27 MiB 7z → <strong>56 MiB</strong></td>
+<td>2, stereo</td>
+<td><strong>ano, bez podmínek</strong></td>
+</tr>
+<tr>
+<td>Upright Piano KW small / small bright</td>
+<td>CC0</td>
+<td>10 MiB</td>
+<td>malá verze</td>
+<td>ano</td>
+</tr>
+<tr>
+<td><strong>YDP Grand Piano</strong> (Yamaha Disklavier, FreePats)</td>
+<td>CC-BY-3.0</td>
+<td>36 MiB</td>
+<td>několik</td>
+<td>ano, s uvedením autora</td>
+</tr>
+<tr>
+<td><strong>SalC5Light</strong> (odvozený ze Salamander)</td>
+<td>CC-BY-3.0</td>
+<td>~25 MB</td>
+<td>zredukované</td>
+<td>ano, s uvedením autora (přímý odkaz neověřen)</td>
+</tr>
+<tr>
+<td>Salamander Grand Piano SF2 V3+ (Yamaha C5)</td>
+<td>CC-BY-3.0</td>
+<td>296 MiB archiv, rozbaleno odhadem 400 MB+</td>
+<td>16</td>
+<td>ano, ale <strong>na 1 GB RAM příliš velký</strong></td>
+</tr>
+<tr>
+<td>Splendid Grand Piano (Akai Steinway)</td>
+<td>„public domain“ bez licenčního textu</td>
+<td>77–256 MB, jen SFZ</td>
+<td>4</td>
+<td><strong>nejasné</strong></td>
+</tr>
+<tr>
+<td>Headroom Piano (Yamaha C3)</td>
+<td>CC-BY-4.0</td>
+<td>156 MB, jen SFZ</td>
+<td>–</td>
+<td>ano, nutný převod do SF2</td>
+</tr>
+<tr>
+<td>FluidR3_GM (piano v GM sadě)</td>
+<td>MIT</td>
+<td>141 MB</td>
+<td>–</td>
+<td>ano</td>
+</tr>
+<tr>
+<td>Keppy's Steinway, Arachno, SGM-V2.01, jRhodes (NC)</td>
+<td>nejasná / nekomerční</td>
+<td>–</td>
+<td>–</td>
+<td><strong>nepoužívat</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Odkazy: <a href="https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html">https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html</a>,
+<a href="https://freepats.zenvoid.org/Piano/UprightPianoKW/UprightPianoKW-SF2-20220221.7z">https://freepats.zenvoid.org/Piano/UprightPianoKW/UprightPianoKW-SF2-20220221.7z</a>,
+<a href="https://freepats.zenvoid.org/Piano/YDP-GrandPiano/YDP-GrandPiano-SF2-20160804.tar.bz2">https://freepats.zenvoid.org/Piano/YDP-GrandPiano/YDP-GrandPiano-SF2-20160804.tar.bz2</a>,
+<a href="https://musescore.org/en/handbook/soundfonts">https://musescore.org/en/handbook/soundfonts</a>, <a href="https://sfzinstruments.github.io/pianos">https://sfzinstruments.github.io/pianos</a></p>
+<h3>A3 · Doporučení</h3>
+<ol>
+<li><strong>Engine „Piano“ podle mda Piano.</strong> Kopie postupu ePiano, vzorky v kernelu
+   (+1,2 MB), žádné soubory na kartě, minimální zátěž. Polyfonie 32.</li>
+<li><strong>Piano SoundFont do <code>tools/install_banks.py</code>:</strong></li>
+<li>jako výchozí <strong>Upright Piano KW</strong> (CC0, 56 MiB, smí být i na SD obrazu);</li>
+<li>volitelně YDP Grand a SalC5Light (CC-BY, do <code>CREDITS</code>);</li>
+<li>stažené originály uložit do <code>archive/banks/</code> s README.</li>
+<li><strong>Nastavení FluidSynth pro piano:</strong></li>
+<li>polyfonie 64–96 (pedál a stereo vzorky rychle spotřebují hlasy);</li>
+<li>interpolace 4. řádu;</li>
+<li>reverb ano, chorus ne;</li>
+<li>vzorky načíst celé do RAM (žádné dynamic sample loading);</li>
+<li>nastavitelná křivka velocity.</li>
+<li>Rezonance strun při sešlápnutém pedálu FluidSynth nemá. Jednoduchá náhrada je víc reverbu při pedálu.</li>
+</ol>
+<hr />
+<h2>Část B · Retro GM moduly</h2>
+<h3>B0 · Důležité: Nuked-SC55 je od 2026-09-03 pod GPL-2.0-or-later</h3>
+<p>Ověřeno přímo na GitHubu:
+- commit <code>f6e5022</code> „the time has come“ (2026-09-03) změnil <code>LICENSE</code> na GNU GPL v2;
+- README: „Nuked SC-55 can be distributed and used under the GPL v2.0 or later license“.</p>
+<p>GPL-2+ je slučitelná s GPL-3, takže <strong>kernel s jádrem Nuked-SC55 z nové verze se smí šířit</strong>. ROM dodává dál uživatel.</p>
+<p><strong>Pozor:</strong> náš JV-880 používá <strong>mini-jv880</strong> (<code>126bf6e</code>, 2024-09-13), tedy odnož staršího kódu se starou nekomerční licencí. Pro ni dosavadní pravidlo „kernel s JV-880 nešířit“ platí dál. Změní se jen tehdy, když jádro přeneseme na nový upstream Nuked-SC55 a ověříme hlavičky souborů.</p>
+<h3>B1 · Přehled modulů</h3>
+<table>
+<thead>
+<tr>
+<th>Modul</th>
+<th>Emulace (projekt, licence, stav)</th>
+<th>SoundFont</th>
+<th>Pi 3 bare-metal</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Roland SC-55 / SC-55mk2</strong></td>
+<td><strong>Nuked-SC55</strong> (LLE H8/532 + PCM, GPL-2+, zralý; mk1, mk2, SC-155, CM-300/SCC-1)</td>
+<td>Trevor0402 SC-55 (licence nejasná), NitroShoe (uvést autora)</td>
+<td>stejné jádro jako náš JV-880. Ten běží s vyšší vzorkovací frekvencí než mk2 (33,1 kHz), takže by SC-55 měl stačit (odhad, změřit)</td>
+<td><strong>proveditelné hned</strong></td>
+</tr>
+<tr>
+<td>Roland SC-88 / 88Pro</td>
+<td>MAME <code>roland_sc88.cpp</code> (BSD-3; 88/88Pro bez příznaku „not working“, wave ROM 88Pro je BAD_DUMP); Nuked plánuje SC-88</td>
+<td>–</td>
+<td>vytažení z MAME (H8/510, XP, LSP), zátěž nejistá</td>
+<td>s úsilím / později</td>
+</tr>
+<tr>
+<td><strong>Ensoniq SoundScape</strong> (S-2000, OTTO ES5506)</td>
+<td><strong>86Box</strong> <code>snd_sscape.c</code> + <code>snd_es5506.c</code> + Musashi 68000 (GPL-2+)</td>
+<td>žádný</td>
+<td>čisté C; 68000 ~15 MHz + 32 hlasů OTTO, odhad 1 jádro A53. Potřeba ROM 2 MB (<code>ensoniq.2m</code>) + firmware <code>.COD</code> z ovladače (dodá uživatel)</td>
+<td><strong>s úsilím</strong> – nejlepší kandidát mimo Roland</td>
+</tr>
+<tr>
+<td>Korg 01R/W</td>
+<td>žádná (MAME má jen kostru M1 bez zvuku)</td>
+<td>žádný věrohodný</td>
+<td>–</td>
+<td><strong>neproveditelné</strong></td>
+</tr>
+<tr>
+<td>Kawai G-Mega</td>
+<td>žádná</td>
+<td>žádný</td>
+<td>–</td>
+<td><strong>neproveditelné</strong></td>
+</tr>
+<tr>
+<td><strong>Yamaha TG100</strong></td>
+<td>MAME <code>tg100.cpp</code> (BSD-3, IMPERFECT_SOUND; H8 + YMW258-F/MultiPCM + YM3413)</td>
+<td>žádný</td>
+<td>nízká zátěž, ale nutné vytáhnout z MAME</td>
+<td>s úsilím, po MU50 (sdílí H8)</td>
+</tr>
+<tr>
+<td><strong>Yamaha XG – MU50 / DB50XG</strong></td>
+<td>MAME <code>ymmu50.cpp</code> (BSD-3, funguje; SWP00; ROM stejné jako DB50XG)</td>
+<td>DB50XG SF2 (jen GM), OmegaGMGS2</td>
+<td>vytáhnout H8/300H + SWP00; zátěž odhadem 1 jádro</td>
+<td><strong>s úsilím</strong></td>
+</tr>
+<tr>
+<td>Yamaha MU80 / MU100 / SW1000XG / S-YXG50</td>
+<td>MAME not working / nic / proprietární</td>
+<td>–</td>
+<td>–</td>
+<td>neproveditelné nyní</td>
+</tr>
+<tr>
+<td><strong>E-mu Proteus 1/2/3</strong></td>
+<td>MAME <code>emu68k.cpp</code> + <code>proteus_snd.cpp</code> (BSD-3, velmi nové, NOT_WORKING, zvuk jen XR)</td>
+<td><strong>Proteus 1 Presets/Instruments SF2</strong> (~4,3 MB, E-mu Sound Central, uvést autora), Proteus 2/3</td>
+<td>emulace nezralá</td>
+<td><strong>SF2 hned</strong>, emulace ne</td>
+</tr>
+<tr>
+<td>Creative AWE32 (EMU8000)</td>
+<td>86Box <code>snd_emu8k.c</code> (GPL-2+)</td>
+<td>1/2/8MBGM.sf2 (proprietární, nešířit)</td>
+<td>jako modul bez ovladače nemá smysl</td>
+<td>přes SoundFont hned</td>
+</tr>
+</tbody>
+</table>
+<p>Všechny cesty přes MAME znamenají vyjmout jádro CPU, zvukový čip a lepidlo z
+frameworku MAME (zařízení, plánovač, adresové mapy). Je to větší práce, ne jen
+přeložení.</p>
+<h3>B2 · Doporučené pořadí</h3>
+<ol>
+<li><strong>Hned:</strong> engine <strong>SC-55</strong> (mk2 / mk1) na upstream <strong>Nuked-SC55 (GPL-2+)</strong>.</li>
+<li>Sdílí H8/PCM jádro s JV-880.</li>
+<li>Zároveň zkusit převést JV-880 na stejné upstream jádro. Pak by šlo šířit i JV-880 (ověřit hlavičky).</li>
+<li><strong>Hned:</strong> <strong>profily SoundFontů</strong> v enginu SoundFont pro SC-55, Proteus 1, DB50XG/XG a AWE.</li>
+<li>SF2 dodá uživatel. Volné SF2 přidat do <code>install_banks.py</code>.</li>
+<li><strong>Další:</strong> <strong>Ensoniq SoundScape</strong> z 86Box (GPL-2+).</li>
+<li><strong>Další:</strong> <strong>Yamaha MU50 / DB50XG</strong> z MAME (BSD-3).</li>
+<li><strong>Později:</strong></li>
+<li>TG100 z MAME;</li>
+<li>SC-88Pro (MAME nebo Nuked, až přidá SC-88).</li>
+<li><strong>Vynechat:</strong></li>
+<li>Korg 01R/W, Kawai G-Mega;</li>
+<li>MU80 a vyšší;</li>
+<li>emulaci Proteus.</li>
+</ol>
+<p>Odhady zátěže na Pi 3 jsou odhady, kromě citovaných zkušeností z fór. Každé jádro je
+nutné změřit na jednom A53 (host test jako u ostatních enginů).</p>
+<hr />
+<h2>Část C · Další MIDI moduly v MAME, 86Box, DOSBox a jinde</h2>
+<p>Stav MAME (master, kontrola 2026-12-08). Zkratky: OK = bez varovných příznaků,
+IS = nedokonalý zvuk, NW = nefunguje, NS = bez zvuku. Ovladače MAME jsou téměř
+všechny <strong>BSD-3</strong> (slučitelné s GPL-3). Výjimky s GPL-2+ jsou <code>alesis/qs.cpp</code>,
+<code>yamaha/ymqy70.cpp</code> a <code>matsushita/kn*</code>. Zvuková jádra čipů v <code>src/devices/sound</code>
+(swp00/20/30, gt913, upd933, es5506, multipcm, roland_lp, ics2115) jsou BSD-3.</p>
+<p>Upřesnění k části B: MAME má nově <strong>SC-88 a SC-88Pro</strong> bez příznaku „not working“,
+<strong>MU10 a MU50</strong> fungují. MU80, MU100 a SC-8850 nefungují.</p>
+<h3>C1 · Kandidáti</h3>
+<table>
+<thead>
+<tr>
+<th>Modul / zařízení</th>
+<th>Kde</th>
+<th>Licence / stav</th>
+<th>ROM</th>
+<th>Zátěž Pi 3 (odhad)</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IBM Music Feature Card</strong> (FM modul pro hry Sierra; jádro = Yamaha FB-01)</td>
+<td>DOSBox Staging <code>imfc.cpp</code> (firmware Z80 přepsaný do C++), i 86Box</td>
+<td>GPL-2+</td>
+<td><strong>žádná</strong> (tabulky v kódu)</td>
+<td>velmi nízká</td>
+<td><strong>dobrý</strong> – snadné, bez ROM</td>
+</tr>
+<tr>
+<td><strong>Yamaha FB-01</strong></td>
+<td>MAME <code>yamaha/fb01.cpp</code> (Z80 + YM2164 přes ymfm)</td>
+<td>BSD-3, OK</td>
+<td>32 kB firmware</td>
+<td>&lt; 10 % jádra</td>
+<td><strong>dobrý</strong></td>
+</tr>
+<tr>
+<td><strong>Yamaha OPL4 GM</strong> (YMF278B + GM ROM YRW801, např. karty SW20, SoundMan Wave)</td>
+<td>86Box <code>midi_opl4.c</code> (GM přehrávač podle ROBOPLAY), čip ymfm</td>
+<td>GPL-2+ / BSD-3 (licence ROBOPLAY neověřena)</td>
+<td>YRW801 2 MB</td>
+<td>nízká</td>
+<td><strong>dobrý</strong> – další GM modul</td>
+</tr>
+<tr>
+<td><strong>Yamaha DB50XG / DB60XG / MU10</strong> (XG bez displeje)</td>
+<td>MAME <code>bus/waveblaster/db50xg.cpp</code>, <code>ymmu10.cpp</code> (H8 + SWP00)</td>
+<td>BSD-3, OK</td>
+<td>512 kB + 4 MB</td>
+<td>~1 jádro</td>
+<td><strong>dobrý</strong> – nejčistší XG, stejná práce jako MU50</td>
+</tr>
+<tr>
+<td><strong>Casio CZ-101 / CZ-230S</strong> (phase distortion)</td>
+<td>MAME <code>casio/cz101.cpp</code> (uPD7810 + uPD933)</td>
+<td>BSD-3, OK</td>
+<td>4 kB + obsah RAM</td>
+<td>&lt; 15 %</td>
+<td><strong>dobrý</strong> – zajímavý engine</td>
+</tr>
+<tr>
+<td><strong>Yamaha TX81Z</strong> (8 částí, FM OPZ)</td>
+<td>MAME <code>ymtx81z.cpp</code> (HD6303 + YM2414 přes ymfm); DX100 podobně</td>
+<td>BSD-3, IS</td>
+<td>64 kB</td>
+<td>nízká</td>
+<td>dobrý / možná</td>
+</tr>
+<tr>
+<td><strong>Casio GZ-70SP</strong> (levný GM modul), CTK-530/551</td>
+<td>MAME <code>casio/ctk551.cpp</code> (GT913 = H8 + 24 hlasů)</td>
+<td>BSD-3, OK</td>
+<td>2 MB</td>
+<td>30–60 %</td>
+<td>možná</td>
+</tr>
+<tr>
+<td><strong>SID</strong> (Commodore 64)</td>
+<td>reSIDfp (libsidplayfp)</td>
+<td>GPL-2+</td>
+<td>žádná</td>
+<td>nízká</td>
+<td><strong>dobrý (zábava)</strong> – dopsat MIDI vrstvu</td>
+</tr>
+<tr>
+<td>ESS ESFM (rozšířené OPL3)</td>
+<td>ESFMu</td>
+<td>LGPL-2.1</td>
+<td>žádná</td>
+<td>nízká</td>
+<td>možná (v podstatě OPL3+)</td>
+</tr>
+<tr>
+<td>Roland D-110</td>
+<td>Munt LA32 + originální firmware (projekt d110-vst-emulator)</td>
+<td>licence neznámá</td>
+<td>firmware D-110</td>
+<td>jako Munt</td>
+<td>možná – ukazuje cestu „D-110 = Munt + firmware“</td>
+</tr>
+<tr>
+<td>Ensoniq VFX / SD-1</td>
+<td>MAME <code>esq5505.cpp</code> (68000 + ES5506 + ES5510 DSP)</td>
+<td>BSD-3, IS</td>
+<td>~1,6 MB</td>
+<td>2–3 jádra</td>
+<td>možná, později</td>
+</tr>
+<tr>
+<td>Roland CM-32P (s Munt CM-32L = CM-64)</td>
+<td>MAME <code>roland_cm32p.cpp</code></td>
+<td>BSD-3, NW (zamrzne na 32. notě)</td>
+<td>64 kB + 1,5 MB</td>
+<td>–</td>
+<td>sledovat</td>
+</tr>
+<tr>
+<td>Bicí: Casio RZ-1 (OK), LinnDrum (IS)</td>
+<td>MAME</td>
+<td>BSD-3</td>
+<td>malé</td>
+<td>nízká</td>
+<td>možná (okrajové)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nepoužitelné (NW/NS):</strong>
+- <strong>Roland:</strong> D-10/110, D-50, U-110/220/20, JD-800, R-8, SC-8850.
+- <strong>Yamaha:</strong> DX7 (máme Dexed), VL70-m, MU80 a vyšší.
+- <strong>Korg:</strong> M1, Wavestation, DW-8000.
+- <strong>Kawai:</strong> K1, K4, K5.
+- <strong>Ostatní:</strong> Kurzweil K2000, Alesis QS, Akai.
+- <strong>Turtle Beach WaveFront:</strong> nikde emulace karty, jen čip.</p>
+<p>Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidSynth.</p>
+<h3>C2 · Pořadí (C)</h3>
+<ol>
+<li><strong>IBM MFC / FB-01:</strong> FM, žádná nebo malá ROM, skoro nulová zátěž.</li>
+<li><strong>OPL4 GM</strong> (86Box + ymfm): levné GM, ROM 2 MB.</li>
+<li><strong>DB50XG / MU10</strong> (MAME): XG.</li>
+<li><strong>Casio CZ-101</strong> (MAME).</li>
+<li><strong>TX81Z</strong> (MAME / ymfm).</li>
+<li><strong>Casio GZ-70SP</strong> (MAME).</li>
+<li><strong>SID</strong> (reSIDfp).</li>
+</ol>
+<p>Synth_Dexed z MiniDexed už máme (engine DX7). mini-jv880 je předloha našeho JV-880.</p>
+<hr />
+<h2>Část D · E-mu Proteus VX / Proteus X / X2</h2>
+<h3>D1 · Co to je</h3>
+<p><strong>Proteus X, X2 a VX</strong> jsou softwarové moduly E-mu pro Windows na jádru Emulator X:
+- <strong>Filtry:</strong> Z-plane.
+- <strong>Formáty:</strong> banky <code>.exb</code> a vzorky <code>.ebl</code> ve složce SamplePool (IFF, 16 bit PCM).
+- <strong>Kopírovací ochrana:</strong> X a X2 jako hardwarový klíč vyžadují zvukovou kartu E-mu.
+- <strong>Proteus VX</strong> byl od 08/2008 <strong>zdarma</strong> (bez ochrany). Obsahuje banku <strong>Proteus X Composer v2.01</strong>: přes 1000 presetů z Proteus 2000.
+- <strong>Stav:</strong> E-mu (Creative) stránky ke stažení i podpora zanikly.</p>
+<h3>D2 · Převod softwaru</h3>
+<p><strong>Nelze.</strong> Zdrojový kód nebyl nikdy zveřejněn. Je to uzavřený x86 kód pro Windows (VST2), na bare-metal ARM nepoužitelný.</p>
+<h3>D3 · Samply jako SoundFont</h3>
+<table>
+<thead>
+<tr>
+<th>Nástroj</th>
+<th>Licence</th>
+<th>EXB →</th>
+<th>Poznámka</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ConvertWithMoss</strong> (git-moss)</td>
+<td>LGPL-3, Java, zdarma</td>
+<td><strong>SF2, SFZ</strong></td>
+<td>od verze 20.0.0 (2026) čte Emulator X (EXB + EBL); nejlepší kandidát, neotestováno</td>
+</tr>
+<tr>
+<td>Extreme Sample Converter</td>
+<td>komerční</td>
+<td>SF2, SFZ</td>
+<td>EXB od v3.0; SFZ věrnější než SF2, hlášené chyby</td>
+</tr>
+<tr>
+<td>misaim/ebl-reading</td>
+<td>MIT, Python</td>
+<td>WAV</td>
+<td>jen vzorky, bez presetů</td>
+</tr>
+<tr>
+<td>Polyphone</td>
+<td>GPL</td>
+<td>–</td>
+<td>EXB nečte; dobrý na úpravu SF2 a kompresi SF3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Co převod zachová:</strong>
+- <strong>Zachová:</strong> vzorky, zóny, smyčky a obálky hlasitosti.
+- <strong>Ztratí se:</strong>
+  - Z-plane filtry (kaskáda 7 bikvadů s morfováním mezi 8 odezvami); v SF2 je jen jedna dolní propust;
+  - většina modulačních „cords“;
+  - efekty.
+- <strong>Výsledek:</strong> zvuky jsou poznatelné, ale plošší, hlavně morfující pady a leady.</p>
+<h3>D4 · Licence a co smíme</h3>
+<ul>
+<li><strong>EULA:</strong> text Proteus VX se nepodařilo dohledat. Platí předpoklad proprietární licence pro vlastní tvorbu.</li>
+<li><strong>Šířit</strong> originál ani převedený SF2 <strong>nesmíme</strong>.</li>
+<li><strong>Převod pro vlastní potřebu</strong> na vlastním zařízení je šedá zóna, běžně tolerovaná.</li>
+<li><strong>Práva:</strong> vlastní je Creative (E-mu). <strong>Digital Sound Factory (DSF)</strong> je výhradní licenciát a prodává přepracované knihovny Proteus.</li>
+<li>Proteus Orbit Phatt (P1, P2, P3, Orbit, Planet Phatt) je <strong>i v SF2</strong> za 49,95 USD.</li>
+<li>Proteus Rack Library (Proteus 2000, Mo' Phatt, Virtuoso…) stojí 99,95 USD a má být i v SoundFontu.</li>
+<li>Ceny a dostupnost SF2 ověřit v obchodě.</li>
+</ul>
+<h3>D5 · Doporučení</h3>
+<ol>
+<li><strong>Žádný engine Proteus.</strong> Proteus = obsah pro náš engine SoundFont.</li>
+<li><strong>Popsat postup „vlastní obsah“:</strong></li>
+<li>uživatel převede svou banku Proteus VX nástrojem ConvertWithMoss na SF2;</li>
+<li>případně ji v Polyphone upraví a zkomprimuje na SF3;</li>
+<li>nahraje ji na kartu. Pozor na RAM: banky do ~300–500 MB.</li>
+<li>My nic nešíříme ani neodkazujeme na instalátor VX.</li>
+<li><strong>Alternativa:</strong> koupit SF2 od DSF a načíst ho přímo.</li>
+<li><strong>Volitelně vlastní „morph“ filtr ve stylu Z-plane</strong> pro engine SoundFont:</li>
+<li>kaskáda 6–7 bikvadů s interpolací mezi rámci;</li>
+<li>vlastní implementace, nebo podle Airwindows ZLowpass/ZBandpass (MIT);</li>
+<li>nebude bit-exact, ale vrátí část charakteru Proteus.</li>
+</ol>
+<hr />
+<h3>Zdroje</h3>
+<ul>
+<li>Proteus VX: <a href="https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758">https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758</a>,
+  <a href="https://en.wikipedia.org/wiki/E-mu_Proteus_X;">https://en.wikipedia.org/wiki/E-mu_Proteus_X;</a> EBL: <a href="https://github.com/misaim/ebl-reading">https://github.com/misaim/ebl-reading</a></li>
+<li>ConvertWithMoss: <a href="https://github.com/git-moss/ConvertWithMoss;">https://github.com/git-moss/ConvertWithMoss;</a> DSF: <a href="https://digitalsoundfactory.com/product/e-mu-proteus-rack">https://digitalsoundfactory.com/product/e-mu-proteus-rack</a>,
+  <a href="https://digitalsoundfactory.com/?p=1074;">https://digitalsoundfactory.com/?p=1074;</a> Z-plane: <a href="https://archive.symbolicsound.com/cgi-bin/bin/view/How/CreateEMUZ.html">https://archive.symbolicsound.com/cgi-bin/bin/view/How/CreateEMUZ.html</a>, <a href="https://airwindows.com/zlowpass2">https://airwindows.com/zlowpass2</a></li>
+<li>DOSBox Staging IMFC: <a href="https://github.com/dosbox-staging/dosbox-staging/blob/main/src/hardware/audio/imfc.cpp;">https://github.com/dosbox-staging/dosbox-staging/blob/main/src/hardware/audio/imfc.cpp;</a>
+  86Box: <a href="https://github.com/86Box/86Box/tree/master/src/sound;">https://github.com/86Box/86Box/tree/master/src/sound;</a> ymfm: <a href="https://github.com/aaronsgiles/ymfm;">https://github.com/aaronsgiles/ymfm;</a>
+  reSIDfp: <a href="https://github.com/libsidplayfp/libsidplayfp;">https://github.com/libsidplayfp/libsidplayfp;</a> ESFMu: <a href="https://github.com/Kagamiin/ESFMu">https://github.com/Kagamiin/ESFMu</a></li>
+<li>Nuked-SC55: <a href="https://github.com/nukeykt/Nuked-SC55">https://github.com/nukeykt/Nuked-SC55</a> (LICENSE, commit <code>f6e5022</code>)</li>
+<li>MAME: <a href="https://github.com/mamedev/mame/tree/master/src/mame/roland">https://github.com/mamedev/mame/tree/master/src/mame/roland</a>, <code>.../yamaha</code>,
+  <code>.../emusys</code> (licence v hlavičce každého souboru)</li>
+<li>86Box SoundScape: <a href="https://github.com/86Box/86Box/blob/master/src/sound/snd_sscape.c">https://github.com/86Box/86Box/blob/master/src/sound/snd_sscape.c</a>,
+  dumper ROM: <a href="https://www.os2museum.com/wp/?p=3975">https://www.os2museum.com/wp/?p=3975</a></li>
+<li>XG v MAME: <a href="https://www.vogons.org/viewtopic.php?p=1205363">https://www.vogons.org/viewtopic.php?p=1205363</a></li>
+<li>SC-55 SF2: <a href="https://doomworld.com/forum/topic/118828-trevor0402s-sc-55-soundfont">https://doomworld.com/forum/topic/118828-trevor0402s-sc-55-soundfont</a>,
+  <a href="https://www.polyphone.io/en/soundfonts/instrument-sets/919-nitroshoe-s-lightweight-roland-sc-55-soundfont">https://www.polyphone.io/en/soundfonts/instrument-sets/919-nitroshoe-s-lightweight-roland-sc-55-soundfont</a></li>
+<li>Proteus SF2: <a href="https://www.polyphone.io/en/soundfonts/instrument-sets/369-proteus-1-pop-rock">https://www.polyphone.io/en/soundfonts/instrument-sets/369-proteus-1-pop-rock</a></li>
+<li>Kawai GMega: <a href="https://dtm.noyu.me/wiki/Kawai_GMega;">https://dtm.noyu.me/wiki/Kawai_GMega;</a> Korg 01/W GM: <a href="https://indra.com/~cliffcan/01gmms.htm">https://indra.com/~cliffcan/01gmms.htm</a></li>
+</ul>
+</body></html>

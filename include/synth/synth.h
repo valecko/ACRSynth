@@ -40,6 +40,7 @@ enum class TSynth
 	Stk,
 	Aeolus,
 	JX10,
+	Obxd,
 };
 
 #endif

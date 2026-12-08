@@ -1,0 +1,64 @@
+1 0.684  # Obright Original
+2 0.700  # Obright Stereo
+3 0.693  # ProphOBe
+4 1.674  # Prophet
+5 1.259  # J60 Brass
+6 1.075  # J106 Brass
+7 0.904  # Triumpher
+8 0.560  # French Horn
+9 1.353  # Warmth
+10 1.159  # Rich
+11 1.203  # Sun Ray
+12 1.680  # Pad 1 (New Age)
+13 1.377  # Dark Future
+14 0.537  # Sadness Radio
+15 1.261  # Tremolo
+16 1.808  # Pad 2 (Warm)
+17 2.672  # Pad 3 (Polysynth)
+18 1.836  # Pad 7 (Halo)
+19 1.970  # Pad 8 (Sweep)
+20 2.381  # String Machine
+21 1.117  # Soft Strings
+22 0.945  # Fast Strings
+23 0.883  # Low Strings
+24 1.140  # Swept Tremolo Strings
+25 1.424  # It's an OB-X!
+26 1.208  # OB Piano
+27 1.271  # CP Seventy
+28 0.369  # E. Piano 2
+29 1.689  # JX E. Piano 2
+30 0.759  # OBX Clavinet
+31 1.030  # Harpsichord
+32 1.386  # J60 Neon Main
+33 0.799  # MelloWow
+34 2.449  # Celesta
+35 1.136  # Mean Lead
+36 1.183  # Heverly Bills
+37 1.302  # Shadow Sync
+38 1.722  # Super-Saw
+39 1.714  # Street Hawk
+40 1.492  # Skreecher
+41 1.260  # Recorders
+42 0.798  # Halogenic
+43 1.371  # OBX Bass 1
+44 0.960  # OBX Bass 2
+45 2.506  # '32 Rez Bass
+46 1.757  # Back To The Future
+47 0.897  # Rolling Bass
+48 1.236  # Diver
+49 0.629  # Xmod Stack
+50 0.725  # Slim Jim
+51 0.745  # Pizzi
+52 0.924  # Simple Saw Pluck
+53 1.233  # J60 PWM Pluck
+54 1.134  # Bright Side
+55 1.436  # Pacer
+56 0.663  # Rotary Organ
+57 1.749  # Continental
+58 1.249  # Church Organ
+59 2.475  # Tubular Bells
+60 3.111  # Glockenspiel
+61 2.982  # OBX Jet
+62 1.996  # Psy Pow 1
+63 2.404  # Electrons
+64 1.534  # Bubbler

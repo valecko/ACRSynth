@@ -50,7 +50,8 @@ public:
 		ENUM(EPiano, epiano)              \
 		ENUM(Stk, stk)                    \
 		ENUM(Aeolus, aeolus)              \
-		ENUM(JX10, jx10)
+		ENUM(JX10, jx10)                  \
+		ENUM(Obxd, obxd)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

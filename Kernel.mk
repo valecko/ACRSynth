@@ -59,6 +59,9 @@ OBJS		:=	src/config.o \
 			src/synth/aeolussynth.o \
 			src/synth/jx10/jx10core.o \
 			src/synth/jx10synth.o \
+			src/synth/obxd/obxdcore.o \
+			src/synth/obxd/obxdprograms.o \
+			src/synth/obxdsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -77,6 +80,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/stk/*.d src/synth/stk/*.o \
 			src/synth/aeolus/*.d src/synth/aeolus/*.o \
 			src/synth/jx10/*.d src/synth/jx10/*.o \
+			src/synth/obxd/*.d src/synth/obxd/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -304,6 +308,10 @@ $(AEOLUS_THIRDPARTY) $(AEOLUS_THIRDPARTY:.o=.d): CFLAGS += -w -I include/aeolusc
 $(AEOLUS_THIRDPARTY) $(AEOLUS_THIRDPARTY:.o=.d): CPPFLAGS += -include include/aeoluscompat/aeolus_prefix.h
 src/synth/aeolus/aeoluscore.o src/synth/aeolus/aeoluscore.d: CFLAGS += -I include/aeoluscompat -iquote $(AEOLUSHOME)/source
 src/synth/aeolus/aeolusstops.o src/synth/aeolus/aeolusstops.d: CFLAGS += -DAEOLUS_STOPS_DIR=\"$(AEOLUSHOME)/stops/\"
+# OB-Xd: the engine is header-only and only obxdcore.cpp includes it. Its directory
+# goes in as a system directory for that file alone: generic header names (Filter.h,
+# Lfo.h ...), global enum / macro names, and no -Wextra warnings for third-party code.
+src/synth/obxd/obxdcore.o src/synth/obxd/obxdcore.d: CFLAGS += -isystem $(OBXDHOME)/Source/Engine
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

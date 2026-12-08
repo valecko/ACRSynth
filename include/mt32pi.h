@@ -65,6 +65,7 @@
 #include "synth/stksynth.h"
 #include "synth/aeolussynth.h"
 #include "synth/jx10synth.h"
+#include "synth/obxdsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -139,6 +140,7 @@ private:
 	bool InitStkSynth();
 	bool InitAeolusSynth();
 	bool InitJX10Synth();
+	bool InitObxdSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -254,6 +256,7 @@ private:
 	CStkSynth* m_pStkSynth;
 	CAeolusSynth* m_pAeolusSynth;
 	CJX10Synth* m_pJX10Synth;
+	CObxdSynth* m_pObxdSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

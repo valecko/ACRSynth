@@ -200,6 +200,57 @@
     nečeká; spouštět `Start-Process -PassThru` + `WaitForExit()`, jinak se čte
     prázdný `report.txt`.
 
+- **OB-Xd** (2026-12-08): `CObxdSynth` (`src/synth/obxdsynth.cpp`) obaluje
+  `CObxdCore` (`src/synth/obxd/obxdcore.cpp`) nad DSP **OB-Xd 2.10** (discoDSP,
+  GPLv3). `reales/OB-Xd` už je jen freeware README (historie smazaná), commit
+  vydání 2.10 `f1fcdd5` se klonuje ze zrcadla `Wasted-Audio/OB-Xd`
+  (`docker/build_hammond.sh`, `OBXDHOME` v `Config.mk`).
+  - **Engine beze změny a bez kopie:** `Source/Engine` jsou jen hlavičky; vkládá je
+    jen `obxdcore.cpp` přes `-isystem <OB-Xd>/Source/Engine` (jen pro tento objekt
+    v `Kernel.mk`, `win/Makefile`, `tests/obxd`): obecná jména hlaviček (`Filter.h`,
+    `Lfo.h`…), globální enum `ObxdParameters` (`VOLUME`, `PW`…) a makra
+    (`ForEachVoice`) nevidí nic jiného, varování třetí strany potlačí `-isystem`.
+  - **Náhrada JUCE** `include/obxdcompat/obxd_juce.h`: `float_Pi`, `jmin`, `jlimit`,
+    `roundToInt` (jako JUCE: +1,5·2^52, zaokrouhlení na sudé – newlib v
+    `-std=c++14` nemá `std::lround`), `zeromem`, `Random` (stejný 48bit LCG, systémový
+    generátor s pevným semínkem → reprodukovatelný výstup), a `#define
+    PLUGINPROCESSOR_H_INCLUDED` – `SynthEngine.h` vkládá `../PluginProcessor.h`
+    (třída pluginu JUCE), jeho strážné makro ho vyprázdní. MTS-ESP (`Tuning.h`)
+    jsou prázdné funkce v `obxdcore.cpp` (bez masteru, 12-TET).
+  - `CObxdCore` nahrazuje `ObxdAudioProcessor`: dispatch parametrů (kopie
+    `setEngineParameterValue`), MIDI, smyčka po vzorcích, polyfonie z cfg
+    (`min(polyphony, hlasy programu)`; OB-Xd má pole 32 hlasů, počítá jen `totalvc`),
+    pitch bend s libovolným rozsahem (OB-Xd zná jen 2/12 půltónů → hodnota kola se
+    přeškáluje), CC 7/11 s vyhlazením, úroveň programu, flush-to-zero.
+  - **Rychlá matematika** `include/obxdcompat/obxd_fastmath.h`: makra `tan`,
+    `tanf`, `atan`, `expf` přesměrují volání v hlavičkách enginu (filtr, výška) na
+    Padé / polynomy; `obxd_fastmath_end.h` je po vložení enginu zruší.
+    `-DOBXD_EXACT_MATH` je vypne (`tests/obxd/obxd_compare.cpp`: rozdíl −66 dB).
+    Na PC −14 % instrukcí; na A53 s newlib (pomalejší libm) čekám víc.
+  - **Programy:** OB-Xd v repozitáři banku nemá → 64 továrních patchů OB-Xf (CC0)
+    převedených inverzí OB-Xf `ObxdImporter.cpp` (`tests/obxd/gen_programs.py` →
+    `obxdprograms.cpp`). OB-Xd hraje při stejném nastavení o oktávu výš: Transpose
+    o krok níž (referenční A4 = 440 Hz ±2 centy). Patche s LFO2, ring modulací,
+    filtrem Xpander, LFO na hlasitost, synchronizací s tempem a invertovanou
+    obálkou výšky / PW generátor odmítne. Unison OB-Xf (N hlasů na klávesu) → v
+    OB-Xd jen když stack zabere všechny hlasy (pak mono unison), jinak polyfonně.
+    Úroveň programu (`nLevel`, akord ~0,65) měří host test a generátor ji vloží
+    (`tests/obxd/program_levels.txt`).
+  - Zátěž: na PC ~170 ns / hlas / vzorek (~880 instrukcí), 6 hlasů 40–55 ms CPU na
+    1 s; engine loguje zátěž každých 10 s hry (jako Physical, z `UpdateLCD`).
+  - Poučení: zdroj ze zadání se může změnit licenci i historii (discoDSP smazal GPL
+    historii OB-Xd) – ověřit licenci v klonu, GPL commit hledat ve forcích (GitHub API
+    `repos/<owner>/<repo>/forks`).
+  - Poučení: hlavičky enginu s `#include "X.h"` hledají nejdřív ve své složce, takže
+    jednotlivou hlavičku nejde podstrčit přes include cestu; drobné úpravy výpočtu
+    jdou udělat makry kolem `#include` (jen v jedné překladové jednotce).
+  - Poučení: měření času v Dockeru na Windows kolísá až 2× (jiné procesy); pro
+    srovnání variant brát minimum z opakování, nebo počet instrukcí (callgrind:
+    `apt-get install valgrind` v kontejneru `mt32pi-build`).
+  - Poučení: selftest Windows posílá snare (kanál 10, nota 38) bez note-off; enginy
+    s `channel = 0` ji držely – OB-Xd s prioritou nejnižší noty pak byl tichý.
+    Selftest teď posílá i note-off.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -251,6 +302,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

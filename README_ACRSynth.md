@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších třináct. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších čtrnáct. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -23,6 +23,7 @@ se přepíná tlačítkem nebo SysExem.
 | 12 | **STK** (`stk`) | 20 nástrojů Synthesis ToolKitu: dechy, smyčec, struny, marimba, FM piana a varhany, chrastítka | 8 | nic |
 | 13 | **Aeolus** (`aeolus`) | syntetizované píšťalové varhany (Aeolus): manuál + pedál, 18 rejstříků, 11 registrací | bez omezení | nic |
 | 14 | **JX10** (`jx10`) | virtuální analogový polysyntezátor (podle mda JX10): 2 oscilátory, filtr, 52 programů | 8 (max 16) | nic |
+| 15 | **OB-Xd** (`obxd`) | analogový polysyntezátor Oberheim OB-X / OB-Xa (OB-Xd 2.10): 2 oscilátory, filtr 12/24 dB na hlas, 64 programů | 6 (max 8) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -87,7 +88,7 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 (→ JV-880) (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -98,7 +99,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0E podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0F podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -690,6 +691,90 @@ znějících hlasů a úroveň.
 
 > **Výkon:** na PC 1–11 ms CPU na 1 s zvuku (akord 6 not), 8 hlasů ~5 ms. Na Pi 3
 > zatím neověřeno.
+
+## 15 · OB-Xd (Oberheim OB-X / OB-Xa)
+
+**Co to je:** emulace analogového polysyntezátoru **Oberheim OB-X / OB-Xa** –
+DSP pluginu **OB-Xd 2.10** (Filatov Vadim „2DaT“, discoDSP, GPLv3), náhrada
+enginu AL-1 Korg Kronos „po oberheimovsku“. Na hlas 2 oscilátory (pila, puls s
+PWM, trojúhelník, hard sync, křížová modulace, obálka na výšku), šum, filtr na
+hlas – 12 dB multimode (dolní → pásmová → horní propust) nebo 24 dB (4 až 1
+pól) – se svou obálkou, obálka hlasitosti, LFO (sinus / čtverec / S&H na výšku,
+filtr, PWM), vibrato z mod wheelu, glide, mono a unison. Každý hlas se trochu
+liší („slop“: rozladění, filtr, obálky, hlasitost) a má svou polohu ve stereu –
+odtud „analogový“ zvuk.
+
+**Potřebuje:** nic.
+
+**Programy** (program change 0–63 nebo tlačítko 2) – tovární patche **OB-Xf**
+(nástupce OB-Xd od Surge Synth Team, patche CC0) převedené na parametry OB-Xd:
+
+| # | Program | # | Program | # | Program | # | Program |
+|---|---|---|---|---|---|---|---|
+| 1 | Obright Original | 17 | Pad 3 (Polysynth) | 33 | MelloWow | 49 | Xmod Stack |
+| 2 | Obright Stereo | 18 | Pad 7 (Halo) | 34 | Celesta | 50 | Slim Jim |
+| 3 | ProphOBe | 19 | Pad 8 (Sweep) | 35 | Mean Lead | 51 | Pizzi |
+| 4 | Prophet | 20 | String Machine | 36 | Heverly Bills | 52 | Simple Saw Pluck |
+| 5 | J60 Brass | 21 | Soft Strings | 37 | Shadow Sync | 53 | J60 PWM Pluck |
+| 6 | J106 Brass | 22 | Fast Strings | 38 | Super-Saw | 54 | Bright Side |
+| 7 | Triumpher | 23 | Low Strings | 39 | Street Hawk | 55 | Pacer |
+| 8 | French Horn | 24 | Swept Tremolo Strings | 40 | Skreecher | 56 | Rotary Organ |
+| 9 | Warmth | 25 | It's an OB-X! | 41 | Recorders | 57 | Continental |
+| 10 | Rich | 26 | OB Piano | 42 | Halogenic | 58 | Church Organ |
+| 11 | Sun Ray | 27 | CP Seventy | 43 | OBX Bass 1 | 59 | Tubular Bells |
+| 12 | Pad 1 (New Age) | 28 | E. Piano 2 | 44 | OBX Bass 2 | 60 | Glockenspiel |
+| 13 | Dark Future | 29 | JX E. Piano 2 | 45 | '32 Rez Bass | 61 | OBX Jet |
+| 14 | Sadness Radio | 30 | OBX Clavinet | 46 | Back To The Future | 62 | Psy Pow 1 |
+| 15 | Tremolo | 31 | Harpsichord | 47 | Rolling Bass | 63 | Electrons |
+| 16 | Pad 2 (Warm) | 32 | J60 Neon Main | 48 | Diver | 64 | Bubbler |
+
+Skupiny: 1–8 dechy (brass), 9–19 plochy (pady), 20–24 smyčce, 25–34 klávesy,
+35–42 sóla (leady), 43–50 basy, 51–55 pizzicato / plucky, 56–58 varhany, 59–60
+zvonky, 61–64 efekty. Sóla, některé basy a efekty jsou **unison**: všechny hlasy
+hrají jednu klávesu (mono, plný zvuk), Back To The Future je mono s jedním
+hlasem. Hlasitost programů je vyrovnaná (akord ~0,65).
+
+Převod z OB-Xf: OB-Xf umí víc než OB-Xd (druhé LFO, ring modulace, filtr
+Xpander, unison po skupinách hlasů, tvar náběhu obálek, barva šumu…). Vybrané
+patche na těchto funkcích nestojí; co OB-Xd nemá (tvar náběhu, barva šumu,
+unison po skupinách → polyfonně), se vynechá. Seznam a převod jsou v
+`tests/obxd/gen_programs.py`.
+
+**MIDI:** kanál `[obxd] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–63 | program |
+| velocity | podle programu hlasitost a / nebo otevření filtru |
+| CC 1 | hloubka vibrata (mod wheel; rychlost je v programu) |
+| CC 74 | cutoff filtru |
+| CC 71 | rezonance |
+| CC 79 | hloubka obálky filtru |
+| CC 5 | glide (portamento) |
+| CC 73 / 75 / 72 | náběh / pokles / uvolnění obálky hlasitosti |
+| CC 76 / 78 | rychlost / hloubka LFO (na výšku a filtr podle programu) |
+| CC 94 | rozladění oscilátoru 2 |
+| CC 7 / 11 | hlasitost / expression (působí i na znějící noty) |
+| CC 64 | sustain |
+| pitch bend | ± `pitch_bend_range` půltónů (u některých programů jen oscilátor 2) |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off |
+
+CC 5, 71–79 a 94 mění parametr aktuálního programu; změna programu je vrátí.
+Když dojdou hlasy, programy „as played“ (většina) kradou nejstarší notu, ostatní
+dávají přednost nejnižší (jako OB-X) a vyšší noty čekají, až se hlas uvolní.
+
+**Tlačítko 2:** další program. **Displej:** číslo a název programu, „OB-Xd
+držené / dostupné hlasy“ a úroveň.
+
+**Nastavení:** `[obxd] gain` (1,0), `channel` (0), `polyphony` (6, max 8),
+`program` (1–64), `pitch_bend_range` (2).
+
+> **Výkon:** OB-Xd je nejnáročnější engine. Na PC (i5-3570) ~8 ms CPU na hlas a
+> 1 s zvuku: 6 hlasů 40–55 ms, 8 hlasů 55–80 ms (podle programu, měření v Dockeru
+> kolísá). Na Pi 3 odhad 7–10× víc, tj. 6 hlasů ~30–50 % jednoho jádra – proto
+> výchozí polyfonie 6. Neověřeno; engine při hře každých 10 s zapíše zátěž do
+> logu („Render load …“). Rychlé aproximace tan / exp / atan v enginu ušetří
+> ~15 % instrukcí (na PC), výstup se liší o −66 dB.
 
 ---
 

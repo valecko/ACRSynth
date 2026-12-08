@@ -17,6 +17,7 @@ MDALV2_SHA=fb85abef3e5400cc8b93fe79b727e8baef9f685c
 STK_SHA=6aacd357d76250bb7da2b1ddf675651828784bbc
 AEOLUS_SHA256=27dc6b77f3782ebbc6822f3d623e286f864f50011c86b5c9250f98549dbd4219
 STOPS_SHA256=0e79a0b8e006cb0f67bfcf1e9097db0b4e10c1bb30e6d5c401a29e882411fcb0
+OBXD_SHA=f1fcdd51eabcb7855cdd90818611cd7e357c359c
 
 cd /work
 if [ ! -d hammond ]; then
@@ -99,6 +100,14 @@ if [ ! -f external/aeolus/stops/flute8.ae0 ]; then
     echo "$STOPS_SHA256  /tmp/stops.tar.bz2" | sha256sum -c -
     tar xjf /tmp/aeolus.tar.bz2 -C external/aeolus --strip-components=1
     tar xjf /tmp/stops.tar.bz2 -C external/aeolus/stops --strip-components=1
+fi
+
+# OB-Xd 2.10 (discoDSP, GPLv3), the last GPL release: reales/OB-Xd itself now only
+# holds a freeware README, the 2.10 release commit is kept in the Wasted-Audio mirror.
+# Only the header-only engine (Source/Engine) and the MTS-ESP client header are used.
+if [ ! -f external/obxd/Source/Engine/SynthEngine.h ]; then
+    git clone -q https://github.com/Wasted-Audio/OB-Xd.git external/obxd
+    git -C external/obxd checkout -q $OBXD_SHA
 fi
 
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,

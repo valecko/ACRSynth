@@ -627,6 +627,7 @@ namespace
 			                      : Name == "STK" ? 20 // instruments
 			                      : Name == "Aeolus" ? 11 // registrations
 			                      : Name == "JX10" ? 52 // programs
+			                      : Name == "OB-Xd" ? 64 // programs
 			                                           : 0;
 			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
 			{
@@ -647,6 +648,9 @@ namespace
 					const uint8_t Off[3] = {0x80, n, 0};
 					Hat::ParseMIDIBytes(Off, 3);
 				}
+				// the omni engines play the snare as a held note: release it as well
+				const uint8_t DrumOff[3] = {0x89, 38, 0};
+				Hat::ParseMIDIBytes(DrumOff, 3);
 				RunFor(0.2f, nRate, nullptr, nullptr);
 				if (pReport)
 					fprintf(pReport, "    bank %2u peak %.3f %s\n", nBank % nBanks, nBankPeak, nBankPeak > 0.01f ? "OK" : "TICHO");

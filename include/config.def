@@ -182,6 +182,14 @@ CFG(program,			int,				JX10Program,				1						)
 CFG(pitch_bend_range,		int,				JX10PitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(obxd)
+CFG(gain,			float,				ObxdGain,				1.0f						)
+CFG(channel,			int,				ObxdChannel,				0						)
+CFG(polyphony,		int,				ObxdPolyphony,				6						)
+CFG(program,			int,				ObxdProgram,				1						)
+CFG(pitch_bend_range,		int,				ObxdPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION
