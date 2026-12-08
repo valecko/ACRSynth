@@ -120,4 +120,7 @@ MDALV2HOME=$(realpath external/mda-lv2)
 # Synthesis ToolKit in C++ (STK engine)
 STKHOME=$(realpath external/stk)
 
+# Aeolus pipe organ (Fons Adriaensen): source/ and the stop data in stops/
+AEOLUSHOME=$(realpath external/aeolus)
+
 INIHHOME=$(realpath external/inih)

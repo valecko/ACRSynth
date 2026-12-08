@@ -47,7 +47,16 @@ OBJS		:=	src/config.o \
 			src/synth/physical/ringspart.o \
 			src/synth/physicalsynth.o \
 			src/synth/epiano/epianocore.o \
-			src/synth/epianosynth.o 			src/synth/stk/stkbase.o 			src/synth/stk/stkcore.o 			src/synth/stk/stkfileread.o 			src/synth/stk/stkrawwaves.o 			src/synth/stksynth.o \
+			src/synth/epianosynth.o \
+			src/synth/stk/stkbase.o \
+			src/synth/stk/stkcore.o \
+			src/synth/stk/stkfileread.o \
+			src/synth/stk/stkrawwaves.o \
+			src/synth/stksynth.o \
+			src/synth/aeolus/aeoluscore.o \
+			src/synth/aeolus/aeolusrankwave.o \
+			src/synth/aeolus/aeolusstops.o \
+			src/synth/aeolussynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -62,7 +71,9 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/open303/*.d src/synth/open303/*.o \
 			src/synth/plaits/*.d src/synth/plaits/*.o \
 			src/synth/physical/*.d src/synth/physical/*.o \
-			src/synth/epiano/*.d src/synth/epiano/*.o 			src/synth/stk/*.d src/synth/stk/*.o \
+			src/synth/epiano/*.d src/synth/epiano/*.o \
+			src/synth/stk/*.d src/synth/stk/*.o \
+			src/synth/aeolus/*.d src/synth/aeolus/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -173,6 +184,17 @@ STK_OBJS	:=	$(addprefix $(STKHOME)/src/,$(addsuffix .o,$(STK_SRCS)))
 OBJS		+=	$(STK_OBJS)
 EXTRACLEAN	+=	$(STK_OBJS) $(STK_OBJS:.o=.d)
 
+#
+# Aeolus (pipe organ synthesis), unchanged sources: stop model, divisions, spatial
+# section and reverb. rankwave.cc is replaced by src/synth/aeolus/aeolusrankwave.cpp
+# (faster generation of the pipe waves); model, audio and the user interfaces
+# (threads, JACK / ALSA, X11) are replaced by src/synth/aeolus/aeoluscore.cpp.
+#
+AEOLUS_SRCS	:=	addsynth asection division exp2ap reverb rngen scales
+AEOLUS_OBJS	:=	$(addprefix $(AEOLUSHOME)/source/,$(addsuffix .o,$(AEOLUS_SRCS)))
+OBJS		+=	$(AEOLUS_OBJS)
+EXTRACLEAN	+=	$(AEOLUS_OBJS) $(AEOLUS_OBJS:.o=.d)
+
 # Roland JV-880 objects (optional, see the JV880 block below Rules.mk for the licence note)
 ifeq ($(strip $(JV880)),1)
 JV880_EMU_OBJS	:=	$(addprefix $(MINIJV880HOME)/src/emulator/,mcu.o mcu_opcodes.o pcm.o lcd.o)
@@ -271,6 +293,14 @@ $(STK_OBJS) $(STK_OBJS:.o=.d) $(STK_CORE) $(STK_CORE:.o=.d): CPPFLAGS += -includ
 src/synth/stk/stkbase.o src/synth/stk/stkbase.d: CFLAGS += -w
 # Rawwaves embedded with .incbin (path given to the assembler)
 src/synth/stk/stkrawwaves.o src/synth/stk/stkrawwaves.d: CFLAGS += -DSTK_RAWWAVES_DIR=\"$(STKHOME)/rawwaves/\"
+# Aeolus: third-party sources (and the rankwave.cc copy) without warnings, with
+# <endian.h> and the prefix (M_PI, fixed random seed); aeoluscore.cpp sees the
+# Aeolus headers; stop files embedded with .incbin (path given to the assembler)
+AEOLUS_THIRDPARTY	:=	$(AEOLUS_OBJS) src/synth/aeolus/aeolusrankwave.o
+$(AEOLUS_THIRDPARTY) $(AEOLUS_THIRDPARTY:.o=.d): CFLAGS += -w -I include/aeoluscompat -iquote $(AEOLUSHOME)/source
+$(AEOLUS_THIRDPARTY) $(AEOLUS_THIRDPARTY:.o=.d): CPPFLAGS += -include include/aeoluscompat/aeolus_prefix.h
+src/synth/aeolus/aeoluscore.o src/synth/aeolus/aeoluscore.d: CFLAGS += -I include/aeoluscompat -iquote $(AEOLUSHOME)/source
+src/synth/aeolus/aeolusstops.o src/synth/aeolus/aeolusstops.d: CFLAGS += -DAEOLUS_STOPS_DIR=\"$(AEOLUSHOME)/stops/\"
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

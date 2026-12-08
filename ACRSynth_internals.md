@@ -138,6 +138,43 @@
     vytvořením prvního objektu STK. Statický `std::ostringstream` STK a `<iostream>`
     zvětšily kernel o ~540 KB.
 
+- **Aeolus** (2026-12-08): `CAeolusSynth` (`src/synth/aeolussynth.cpp`) obaluje
+  `CAeolusCore` (`src/synth/aeolus/aeoluscore.cpp`): píšťalové varhany podle Aeolus
+  0.10.4 (Fons Adriaensen, GPLv3+) s daty rejstříků stops 0.4.0 (GPLv2+). Autor nemá
+  git, `docker/build_hammond.sh` stáhne oba tarbally z kokkinizita.linuxaudio.org
+  (kontrola SHA-256) do `external/aeolus` (`source/`, `stops/`), `AEOLUSHOME` v
+  `Config.mk`.
+  - **Beze změny** se překládá `addsynth`, `asection`, `division`, `exp2ap`,
+    `reverb`, `rngen`, `scales` (`AEOLUS_SRCS`, `-w`). Model, audio, vlákna,
+    JACK/ALSA, X11 a soubory nahrazuje `CAeolusCore` (tabulka 18 rejstříků, 11
+    registrací, mapa kláves pro `Division::update`, CC, mix podle
+    `Audio::proc_synth`: dvě divize (manuál, pedál), každá s vlastní `Asection`,
+    společný `Reverb`, výstup `W + 0,5 X ± Y`). Hlavičky Aeolus (makra `PERIOD`,
+    `NKEYBD`…) vidí jen `aeoluscore.cpp`.
+  - **Rejstříky v kernelu:** `aeolusstops.cpp` vkládá 18 souborů `*.ae0`
+    (12,8 KB/rejstřík) přes `.incbin` (`-DAEOLUS_STOPS_DIR=...`), `LoadStop()`
+    čte formát jako `Addsynth::load()` z paměti (každá `N_func` přes `setv` všech
+    11 bodů). Vlnové tabulky (`*.ae1`) se necachují, počítají se v `Initialize`.
+  - **Rychlé generování:** `src/synth/aeolus/aeolusrankwave.cpp` je kopie
+    `rankwave.cc`, jen v `Pipewave::genwave` je fáze vzorku 32bitové číslo s pevnou
+    řádovou čárkou – fáze harmonické = celočíselný součin (přetečení = modulo
+    perioda) a sinus z tabulky 4096 bodů s interpolací místo `floorf` + `sinf` na
+    každý vzorek každé harmonické. Rozdíl výstupu −127 dB, na PC 5,5× rychlejší
+    (18 rejstříků 3,4 s → 0,6 s; `tests/aeolus` `compare`), paměť tabulek 17,9 MB.
+  - `include/aeoluscompat/endian.h` (glibc `<endian.h>` v `global.h`, newlib ani
+    MinGW ho nemají) a `aeolus_prefix.h` (`-include`): `M_PI` a pevné semínko
+    `time()` pro `Rngen` – statická instance `Pipewave::_rgen` volá `time(0)` při
+    statické inicializaci, kdy v Circle ještě neběží časovač; navíc jsou tabulky
+    reprodukovatelné.
+  - Doplněno proti Aeolus: sustain (Aeolus 0.10 ho zrušil), spojka manuál → pedál
+    přes `set_div_mask`, žaluzie na obě divize, tremulant jen manuál, vyrovnání
+    hlasitosti registrací (`TRegistration::nGain`), CC 7 s rampou po periodě 64
+    vzorků, flush-to-zero v `Render`. Zda píšťaly ještě zní (`IsSounding`), se
+    měří na suchém signálu v bufferu `Asection` před dozvukem.
+  - Poučení: dlouhé heredocy a řádky končící `\` se v nástroji Bash na Windows
+    občas slijí do jednoho řádku (tak vznikl rozbitý řádek STK v `Kernel.mk` a
+    `config.h`) – úpravy makefilů a maker dělat nástrojem Edit.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -189,6 +226,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

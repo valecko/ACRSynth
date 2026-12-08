@@ -625,6 +625,7 @@ namespace
 			                      : Name == "Physical" ? 12 // models
 			                      : Name == "ePiano" ? 8 // programs
 			                      : Name == "STK" ? 20 // instruments
+			                      : Name == "Aeolus" ? 11 // registrations
 			                                           : 0;
 			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
 			{

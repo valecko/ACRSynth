@@ -84,7 +84,7 @@ dosavadní řešení (Circle, hat, UI). Nedoporučuji – to už existuje (Zynth
 | **2** | **Rings** | STR-1, MOSS Resonance/Plucked | MIT | už naklonované | malá: 48 kHz nativně, vlastní polyfonie 1–4 „strun“, `resources.cc` 110 kB | nízká |
 | **3** | **mda ePiano** (+ mda Piano) | EP-1 (Rhodes), částečně SGX-2 | MIT / GPL-2+ | SourceForge `mda-vst` | malá: jedna třída, vzorky v poli | velmi nízká |
 | 4 | **STK** (Synthesis ToolKit) | MOSS Brass/Reed/Bowed/Plucked, EP-1 (Rhodey/Wurley) | volná licence (Cook & Scavone, permisivní) | GitHub `thestk/stk` | střední: vybrat třídy nástrojů, vložit soubory `rawwaves` do kódu, mapovat na program change | nízká (**hotovo 2026-12-08** jako engine STK: 20 nástrojů, bez Brass – při 48 kHz pod A4 nezní) |
-| 5 | **Aeolus** | (Kronos nemá) – píšťalové varhany | GPL-3 | `kokkinizita` / fork Archie3d | střední: jen generátor tabulek + přehrávač, rejstříky z tlačítka/CC | střední (tabulky v RAM) |
+| 5 | **Aeolus** | (Kronos nemá) – píšťalové varhany | GPL-3 | `kokkinizita` / fork Archie3d | střední: jen generátor tabulek + přehrávač, rejstříky z tlačítka/CC | střední (tabulky v RAM) (**hotovo 2026-12-08** jako engine Aeolus: originál 0.10.4 + stops 0.4.0, manuál + pedál, 18 rejstříků, 11 registrací, tabulky 18 MB, zrychlené generování) |
 | 6 | **mda JX10** | AL-1 / PolysixEX (VA) | MIT / GPL-2+ | `mda-vst` | malá | nízká |
 | 7 | **OB-Xd** | AL-1 / Oberheim | GPL-3 | GitHub `reales/OB-Xd` | střední (vyjmout DSP z JUCE) | střední |
 

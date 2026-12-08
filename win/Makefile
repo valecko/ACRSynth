@@ -35,7 +35,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/physicalsynth.cpp src/synth/physical/physicalcore.cpp src/synth/physical/ringspart.cpp \
 		   src/synth/epianosynth.cpp src/synth/epiano/epianocore.cpp \
 		   src/synth/stksynth.cpp src/synth/stk/stkcore.cpp src/synth/stk/stkbase.cpp \
-		   src/synth/stk/stkfileread.cpp src/synth/stk/stkrawwaves.cpp
+		   src/synth/stk/stkfileread.cpp src/synth/stk/stkrawwaves.cpp \
+		   src/synth/aeolussynth.cpp src/synth/aeolus/aeoluscore.cpp src/synth/aeolus/aeolusrankwave.cpp \
+		   src/synth/aeolus/aeolusstops.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -59,6 +61,7 @@ STK_SRCS	:= ADSR BandedWG BeeThree BiQuad BlowBotl Bowed Clarinet DelayA DelayL 
 		   FileLoop FileWvIn Fir Flute FormSwep HevyMetl Mandolin Modal ModalBar Moog Noise OnePole OneZero \
 		   PercFlut Phonemes PoleZero Rhodey Sampler Saxofony Shakers SineWave Sitar StifKarp TubeBell Twang \
 		   TwoZero Wurley
+AEOLUS_SRCS	:= addsynth asection division exp2ap reverb rngen scales
 
 LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 		   $(addprefix $(OBJ)/dexed/,$(addsuffix .o,$(DX_SRCS))) \
@@ -68,7 +71,8 @@ LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 		   $(addprefix $(OBJ)/plaits/,$(PL_SRCS:.cc=.o)) \
 		   $(addprefix $(OBJ)/plaits/,$(PH_SRCS:.cc=.o)) \
 		   $(addprefix $(OBJ)/amy/,$(addsuffix .o,$(AMY_SRCS))) \
-		   $(addprefix $(OBJ)/stk/,$(addsuffix .o,$(STK_SRCS)))
+		   $(addprefix $(OBJ)/stk/,$(addsuffix .o,$(STK_SRCS))) \
+		   $(addprefix $(OBJ)/aeolus/,$(addsuffix .o,$(AEOLUS_SRCS)))
 ifeq ($(JV880),1)
 LIB_OBJS	+= $(addprefix $(OBJ)/jv880/,$(addsuffix .o,$(JV_SRCS)))
 endif
@@ -85,6 +89,8 @@ PL_FLAGS	:= -DTEST -include $(SRC)/include/plaitscompat/plaits_prefix.h -iquote 
 AMY_FLAGS	:= -DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(EXT)/amy/src
 STK_FLAGS	:= -include $(SRC)/include/stkcompat/stk_prefix.h -iquote $(EXT)/stk/include
 JV_FLAGS	:= -include $(SRC)/include/jv880compat/jv880_prefix.h -iquote $(EXT)/mini-jv880/src
+AEOLUS_FLAGS	:= -I $(SRC)/include/aeoluscompat -iquote $(EXT)/aeolus/source
+AEOLUS_PREFIX	:= -w -include $(SRC)/include/aeoluscompat/aeolus_prefix.h
 
 .PHONY: all
 all: $(OUT)/ACRSynth.exe
@@ -106,6 +112,9 @@ $(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
 $(OBJ)/core/src/synth/epiano/epianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
 $(OBJ)/core/src/synth/stk/stkcore.o $(OBJ)/core/src/synth/stk/stkbase.o $(OBJ)/core/src/synth/stk/stkfileread.o: XFLAGS := $(STK_FLAGS)
 $(OBJ)/core/src/synth/stk/stkrawwaves.o: XFLAGS := -DSTK_RAWWAVES_DIR=\"$(EXT)/stk/rawwaves/\"
+$(OBJ)/core/src/synth/aeolus/aeoluscore.o: XFLAGS := $(AEOLUS_FLAGS)
+$(OBJ)/core/src/synth/aeolus/aeolusrankwave.o: XFLAGS := $(AEOLUS_FLAGS) $(AEOLUS_PREFIX)
+$(OBJ)/core/src/synth/aeolus/aeolusstops.o: XFLAGS := -DAEOLUS_STOPS_DIR=\"$(EXT)/aeolus/stops/\"
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
@@ -166,6 +175,11 @@ $(OBJ)/stk/%.o: $(EXT)/stk/src/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "  CPP   stk/$*"
 	@$(CXX) $(CXXFLAGS) $(STK_FLAGS) -c -o $@ $<
+
+$(OBJ)/aeolus/%.o: $(EXT)/aeolus/source/%.cc
+	@mkdir -p $(dir $@)
+	@echo "  CPP   aeolus/$*"
+	@$(CXX) $(CXXFLAGS) $(AEOLUS_FLAGS) $(AEOLUS_PREFIX) -c -o $@ $<
 
 $(OBJ)/jv880/%.o: $(EXT)/mini-jv880/src/emulator/%.cpp
 	@mkdir -p $(dir $@)

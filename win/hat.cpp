@@ -33,6 +33,7 @@
 #include "synth/physicalsynth.h"
 #include "synth/epianosynth.h"
 #include "synth/stksynth.h"
+#include "synth/aeolussynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -130,6 +131,7 @@ namespace
 		CPhysicalSynth* m_pPhysicalSynth = nullptr;
 		CEPianoSynth* m_pEPianoSynth = nullptr;
 		CStkSynth* m_pStkSynth = nullptr;
+		CAeolusSynth* m_pAeolusSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -192,6 +194,7 @@ namespace
 		m_pPhysicalSynth = InitEngine(new CPhysicalSynth(nRate), "Physical");
 		m_pEPianoSynth = InitEngine(new CEPianoSynth(nRate), "ePiano");
 		m_pStkSynth = InitEngine(new CStkSynth(nRate), "STK");
+		m_pAeolusSynth = InitEngine(new CAeolusSynth(nRate), "Aeolus");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(new CJV880Synth(nRate), "JV-880");
 #endif
@@ -199,7 +202,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -230,6 +233,7 @@ namespace
 			case TSynth::Physical: return m_pPhysicalSynth;
 			case TSynth::EPiano: return m_pEPianoSynth;
 			case TSynth::Stk: return m_pStkSynth;
+			case TSynth::Aeolus: return m_pAeolusSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -251,6 +255,7 @@ namespace
 		if (p == m_pPhysicalSynth) return "Physical";
 		if (p == m_pEPianoSynth) return "ePiano";
 		if (p == m_pStkSynth) return "STK";
+		if (p == m_pAeolusSynth) return "Aeolus";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -291,7 +296,8 @@ namespace
 	{
 		m_nMasterVolume = Utility::Clamp(nVolume, 0, 100);
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
-		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth
+		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
+		                           m_pAeolusSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -310,13 +316,15 @@ namespace
 		if (Button == TButton::Button1 && !bRepeat)
 		{
 			CSynthBase* const Order[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
-			                             m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth
+			                             m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
+			                             m_pAeolusSynth
 #ifdef ACRSYNTH_JV880
 			                             , m_pJV880Synth
 #endif
 			};
 			const TSynth OrderIDs[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-			                           TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk
+			                           TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk,
+			                           TSynth::Aeolus
 #ifdef ACRSYNTH_JV880
 			                           , TSynth::JV880
 #endif
@@ -359,6 +367,8 @@ namespace
 				m_pEPianoSynth->NextProgram();
 			else if (p == m_pStkSynth)
 				m_pStkSynth->NextProgram();
+			else if (p == m_pAeolusSynth)
+				m_pAeolusSynth->NextRegistration();
 #ifdef ACRSYNTH_JV880
 			else if (p == m_pJV880Synth)
 				m_pJV880Synth->TogglePatchPerform();

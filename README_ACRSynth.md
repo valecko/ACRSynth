@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších jedenáct. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších dvanáct. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -21,6 +21,7 @@ se přepíná tlačítkem nebo SysExem.
 | 10 | **Physical** (`physical`) | fyzikální modely: smyčec, dech, úder, struny (Mutable Instruments Elements + Rings) | 4 | nic |
 | 11 | **ePiano** (`epiano`) | elektrické piano Fender Rhodes (vzorky, podle mda ePiano) | 16 | nic |
 | 12 | **STK** (`stk`) | 20 nástrojů Synthesis ToolKitu: dechy, smyčec, struny, marimba, FM piana a varhany, chrastítka | 8 | nic |
+| 13 | **Aeolus** (`aeolus`) | syntetizované píšťalové varhany (Aeolus): manuál + pedál, 18 rejstříků, 11 registrací | bez omezení | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -85,7 +86,7 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK (→ JV-880) (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -96,7 +97,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0C podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0D podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -549,6 +550,83 @@ znějících hlasů a úroveň.
 > Tibetan Bowl, Bowed), STK počítá v `double`. Na Pi 3 zatím neověřeno – engine
 > každých 10 s hry zapisuje do logu zátěž („Render load …“); kdyby nestíhal,
 > sniž `polyphony`.
+
+## 13 · Aeolus (píšťalové varhany)
+
+**Co to je:** syntetizované píšťalové varhany podle **Aeolus** od Fonse
+Adriaensena (GPLv3+). Každý rejstřík je aditivní model píšťaly (až 64
+harmonických s náběhem, náhodným rozladěním a nestabilitou), z něhož se při
+startu spočítá vlnová tabulka každé píšťaly; k tomu prostorová sekce a dozvuk
+Aeolus. Doplňuje Hammond (tónové kolo) o klasické chrámové varhany.
+
+**Potřebuje:** nic – definice rejstříků (`*.ae0` z dat „stops“, GPLv2+) jsou v
+kernelu. Tabulky píšťal se počítají při startu ACRSynth (na PC 0,6 s, ~18 MB RAM).
+
+**Varhany:** jeden manuál (C2–C7, MIDI 36–96) a pedál (C2–G4, MIDI 36–67),
+ladění A4 = 440 Hz, temperatura z `mt32-pi.cfg` (výchozí rovnoměrná).
+
+| CC | Rejstřík manuálu | CC | Rejstřík manuálu / pedálu |
+|---|---|---|---|
+| 102 | Principal 8' | 111 | Mixtur V (mixtura) |
+| 103 | Rohrflöte 8' | 112 | Cymbel VI (cimbál) |
+| 104 | Gemshorn 8' | 113 | Trumpet 8' (trompeta) |
+| 105 | Harmonic Flute 8' | 114 | Oboe 8' (hoboj) |
+| 106 | Principal 4' | 115 | Krumhorn 8' (krumhorna) |
+| 107 | Flute 4' | 116 | pedál: Subbass 16' |
+| 108 | Quint 2 2/3' | 117 | pedál: Principal 16' |
+| 109 | Octave 2' | 118 | pedál: Octave 8' |
+| 110 | Tertia 1 3/5' | 119 | pedál: Trombone 16' (pozoun) |
+
+Hodnota 64–127 rejstřík zapne, 0–63 vypne.
+
+**Registrace** (program change 0–10 nebo tlačítko 2; každá zapne rejstříky
+manuálu i pedálu a má vyrovnanou hlasitost):
+
+| # | Registrace | Manuál | Pedál |
+|---|---|---|---|
+| 1 | Principal 8 | Principal 8' | Subbass 16' |
+| 2 | Gemshorn 8 | Gemshorn 8' | Subbass 16' |
+| 3 | Flutes 8 4 | Rohrflöte 8', Flute 4' | Subbass 16' |
+| 4 | Harmonic Flute | Harmonic Flute 8' | Subbass 16' |
+| 5 | Principals 8 4 2 | Principal 8', 4', Octave 2' | Subbass 16', Octave 8' |
+| 6 | Cornet | Rohrflöte 8', Flute 4', Quint 2 2/3', Octave 2', Tertia 1 3/5' | Subbass 16' |
+| 7 | Oboe | Oboe 8', Rohrflöte 8' | Subbass 16' |
+| 8 | Krumhorn | Krumhorn 8', Flute 4' | Subbass 16' |
+| 9 | Trumpet | Trumpet 8', Rohrflöte 8' | Subbass 16', Octave 8' |
+| 10 | Plenum | Principal 8', 4', Quint 2 2/3', Octave 2', Mixtur | Subbass 16', Principal 16', Octave 8' |
+| 11 | Full Organ | Plenum + Rohrflöte 8', Cymbel, Trumpet 8' | Plenum + Trombone 16' |
+
+**MIDI:** manuál na kanálu `[aeolus] channel` (0 = všechny), pedál na kanálu
+`pedal_channel` (např. MIDI pedálnice), nebo nejnižší klávesy manuálu pod
+`split_pedals`. Bez pedálového kanálu a dělení hraje jen manuál.
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–10 | registrace |
+| CC 102–119 | rejstříky (tabulka nahoře) |
+| CC 1 (mod wheel) | tremolo (tremulant) manuálu: 64–127 zapnuto |
+| CC 7 | hlasitost |
+| CC 11 | žaluzie (swell) – manuál i pedál, zavřená ≈ −15 dB |
+| CC 64 | sustain (Aeolus ho nemá, doplněno) |
+| CC 90 | spojka manuál → pedál (pedál hraje i rejstříky manuálu): 64–127 zapnuto |
+| CC 91 | množství dozvuku (výchozí ≈ 41) |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off |
+
+Velocity ani pitch bend varhany nemají.
+
+**Tlačítko 2:** další registrace. **Displej:** číslo a název registrace, počet
+zapnutých rejstříků a znějících píšťal (`T` = tremulant) a úroveň.
+
+**Nastavení:** `[aeolus] gain` (1,0), `channel` (0), `pedal_channel` (0 = žádný),
+`split_pedals` (0 = vypnuto, např. 48 = nejnižší oktáva 61klávesové klaviatury
+hraje pedál), `program` (1–11), `temperament` (0–10: 0 Pythagorean, 1 Meantone
+1/4, 2 Werckmeister III, 3 Kirnberger III, 4 Well Tempered, **5 Equally
+Tempered**, 6 Vogel/Ahrend, 7 Vallotti, 8 Kellner, 9 Lehman, 10 Pure C/F/G).
+
+> **Výkon:** na PC 13–17 ms CPU na 1 s zvuku (akord 4 not + pedál), plné varhany
+> s 10 klávesami, 2 pedály a spojkou (104 píšťal) 28 ms. Polyfonie není omezená:
+> každá držená klávesa × zapnutý rejstřík = jedna píšťala. Na Pi 3 zatím neověřeno
+> (log ukáže čas výpočtu tabulek „pipe waves in … ms“).
 
 ---
 

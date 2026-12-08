@@ -125,3 +125,4 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   a engine Physical (Elements + Rings), viz `TODO_PHYSICAL.md`.
 - 2026-12-08: engine ePiano (Rhodes podle mda ePiano), viz `TODO_EPIANO.md`.
 - 2026-12-08: engine STK (20 nástrojů Synthesis ToolKitu), viz `TODO_STK.md`.
+- 2026-12-08: engine Aeolus (píšťalové varhany, manuál + pedál, 18 rejstříků), viz `TODO_AEOLUS.md`.

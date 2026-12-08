@@ -165,6 +165,15 @@ CFG(program,			int,				StkProgram,				1						)
 CFG(pitch_bend_range,		int,				StkPitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(aeolus)
+CFG(gain,			float,				AeolusGain,				1.0f						)
+CFG(channel,			int,				AeolusChannel,				0						)
+CFG(pedal_channel,		int,				AeolusPedalChannel,			0						)
+CFG(split_pedals,		int,				AeolusSplitPedals,			0						)
+CFG(program,			int,				AeolusProgram,				1						)
+CFG(temperament,		int,				AeolusTemperament,			5						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

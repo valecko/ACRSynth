@@ -63,6 +63,7 @@
 #include "synth/physicalsynth.h"
 #include "synth/epianosynth.h"
 #include "synth/stksynth.h"
+#include "synth/aeolussynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -135,6 +136,7 @@ private:
 	bool InitPhysicalSynth();
 	bool InitEPianoSynth();
 	bool InitStkSynth();
+	bool InitAeolusSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -248,6 +250,7 @@ private:
 	CPhysicalSynth* m_pPhysicalSynth;
 	CEPianoSynth* m_pEPianoSynth;
 	CStkSynth* m_pStkSynth;
+	CAeolusSynth* m_pAeolusSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

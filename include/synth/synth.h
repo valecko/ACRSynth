@@ -38,6 +38,7 @@ enum class TSynth
 	Physical,
 	EPiano,
 	Stk,
+	Aeolus,
 };
 
 #endif
