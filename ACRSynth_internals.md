@@ -91,6 +91,18 @@
     zapne FZ (AArch64 `FPCR` bit 24, x86 `MXCSR` FTZ|DAZ) na vlákně / jádru renderu.
   - Zátěž: `CPhysicalSynth::Render` měří čas `CTimer::GetClockTicks()` a každých
     10 s hry ji zapíše do logu (z `UpdateLCD`, ne z audio jádra).
+- **ePiano** (2026-12-08): `CEPianoSynth` (`src/synth/epianosynth.cpp`) obaluje
+  `CEPianoCore` (`src/synth/epiano/epianocore.cpp`) – port DSP z `mdaEPiano.cpp`
+  (mda-lv2 `fb85abe`, GPLv3+) bez vrstvy LV2/VST: skupiny kláves, 3 vrstvy
+  velocity, obálky, zesílení výšek, LFO tremolo/autopan, overdrive. Vzorky
+  `mdaEPianoData.h` (`static short epianoData[]`, 32 kHz) beze změny z
+  `external/mda-lv2` (klon v `docker/build_hammond.sh`, `MDALV2HOME` v `Config.mk`,
+  `-iquote` jen pro `epianocore.o`); prolnutí smyček se do dat zapíše jednou.
+  - Doplněno: pitch bend (inkrement hlasů násoben poměrem na začátku `Render`),
+    CC 11 / 70–77, programy 6–8, polyfonie z `mt32-pi.cfg`, výstup ×0,5
+    (akord 6 not měl špičku až 1,5). Hlasitost CC 7 působí i na znějící noty.
+  - Nepoužitý kód originálu vynechán (filtr `muff` – v `processReplacing` se
+    nepoužívá, `muffvel` byl neinicializovaný).
   - AMY má globální stav: smí existovat jen jedna instance.
 
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
@@ -144,6 +156,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

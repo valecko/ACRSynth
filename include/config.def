@@ -149,6 +149,14 @@ CFG(model,			int,				PhysicalModel,				1						)
 CFG(pitch_bend_range,		int,				PhysicalPitchBendRange,			2						)
 END_SECTION
 
+BEGIN_SECTION(epiano)
+CFG(gain,			float,				EPianoGain,				1.0f						)
+CFG(channel,			int,				EPianoChannel,				0						)
+CFG(polyphony,		int,				EPianoPolyphony,			16						)
+CFG(program,			int,				EPianoProgram,				1						)
+CFG(pitch_bend_range,		int,				EPianoPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

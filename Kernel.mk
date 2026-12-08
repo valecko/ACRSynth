@@ -46,6 +46,8 @@ OBJS		:=	src/config.o \
 			src/synth/physical/physicalcore.o \
 			src/synth/physical/ringspart.o \
 			src/synth/physicalsynth.o \
+			src/synth/epiano/epianocore.o \
+			src/synth/epianosynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -60,6 +62,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/open303/*.d src/synth/open303/*.o \
 			src/synth/plaits/*.d src/synth/plaits/*.o \
 			src/synth/physical/*.d src/synth/physical/*.o \
+			src/synth/epiano/*.d src/synth/epiano/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -245,6 +248,8 @@ PHYSICAL_CORE	:=	src/synth/physical/physicalcore.o src/synth/physical/physicalco
 			src/synth/physical/ringspart.o src/synth/physical/ringspart.d
 $(PHYSICAL_CORE): CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
 $(PHYSICAL_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+# mda ePiano sample data (mda-lv2/src/mdaEPianoData.h, only included by epianocore.cpp)
+src/synth/epiano/epianocore.o src/synth/epiano/epianocore.d: CFLAGS += -iquote $(MDALV2HOME)/src
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

@@ -46,7 +46,8 @@ public:
 		ENUM(Plaits, plaits)              \
 		ENUM(Amy, amy)                    \
 		ENUM(JV880, jv880)                \
-		ENUM(Physical, physical)
+		ENUM(Physical, physical)          \
+		ENUM(EPiano, epiano)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

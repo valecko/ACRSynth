@@ -61,6 +61,7 @@
 #include "ringbuffer.h"
 #include "synth/amysynth.h"
 #include "synth/physicalsynth.h"
+#include "synth/epianosynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -131,6 +132,7 @@ private:
 	bool InitPlaitsSynth();
 	bool InitAmySynth();
 	bool InitPhysicalSynth();
+	bool InitEPianoSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -242,6 +244,7 @@ private:
 	CPlaitsSynth* m_pPlaitsSynth;
 	CAmySynth* m_pAmySynth;
 	CPhysicalSynth* m_pPhysicalSynth;
+	CEPianoSynth* m_pEPianoSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

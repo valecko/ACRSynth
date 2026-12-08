@@ -32,7 +32,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/open303synth.cpp src/synth/open303/open303core.cpp \
 		   src/synth/plaitssynth.cpp src/synth/plaits/plaitscore.cpp \
 		   src/synth/amysynth.cpp src/synth/amy/amycore.cpp \
-		   src/synth/physicalsynth.cpp src/synth/physical/physicalcore.cpp src/synth/physical/ringspart.cpp
+		   src/synth/physicalsynth.cpp src/synth/physical/physicalcore.cpp src/synth/physical/ringspart.cpp \
+		   src/synth/epianosynth.cpp src/synth/epiano/epianocore.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -94,6 +95,7 @@ $(OBJ)/core/src/synth/minisynth/minisynthcore.o: XFLAGS := $(MS_FLAGS)
 $(OBJ)/core/src/synth/open303/open303core.o: XFLAGS := $(O3_FLAGS)
 $(OBJ)/core/src/synth/plaits/plaitscore.o $(OBJ)/core/src/synth/physical/physicalcore.o $(OBJ)/core/src/synth/physical/ringspart.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
+$(OBJ)/core/src/synth/epiano/epianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

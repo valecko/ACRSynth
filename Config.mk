@@ -114,4 +114,7 @@ AMYHOME=$(realpath external/amy)
 
 MINIJV880HOME=$(realpath external/mini-jv880)
 
+# mda ePiano sample data (mda-lv2)
+MDALV2HOME=$(realpath external/mda-lv2)
+
 INIHHOME=$(realpath external/inih)

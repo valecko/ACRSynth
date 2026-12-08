@@ -623,6 +623,7 @@ namespace
 			const unsigned nBanks = Name == "DX7" ? CountFiles(Root + "\\dexed\\*.syx", 4104)
 			                      : Name == "OPL3" ? CountFiles(Root + "\\opl3\\*.op2", 11908) + 1
 			                      : Name == "Physical" ? 12 // models
+			                      : Name == "ePiano" ? 8 // programs
 			                                           : 0;
 			for (unsigned nBank = 1; nBank <= nBanks; ++nBank)
 			{

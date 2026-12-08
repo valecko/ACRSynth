@@ -13,6 +13,7 @@ EURORACK_SHA=f4cfa7697095a28d292bff758beb51deb49b5a86
 STMLIB_SHA=e3bd7c9cc00e4364166f9905c0509b6ffd0535ec
 AMY_SHA=1f6526510a141ace3846eaf8b8773dbb404535c2
 MINIJV880_SHA=126bf6ef9410e8336c441eec7c0b016bf2e87a32
+MDALV2_SHA=fb85abef3e5400cc8b93fe79b727e8baef9f685c
 
 cd /work
 if [ ! -d hammond ]; then
@@ -70,6 +71,12 @@ fi
 if [ ! -d external/mini-jv880/src ]; then
     git clone -q https://github.com/giulioz/mini-jv880.git external/mini-jv880
     git -C external/mini-jv880 checkout -q $MINIJV880_SHA
+fi
+
+# mda ePiano (GPLv3+ LV2 port of the mda plug-ins): only src/mdaEPianoData.h is used
+if [ ! -f external/mda-lv2/src/mdaEPianoData.h ]; then
+    git clone -q https://gitlab.com/drobilla/mda-lv2.git external/mda-lv2
+    git -C external/mda-lv2 checkout -q $MDALV2_SHA
 fi
 
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,

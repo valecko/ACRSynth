@@ -117,3 +117,4 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   staženo 41 bank DX7 a 13 bank OPL (`tools/install_banks.py`, `tools/wopl2op2.py`).
 - 2026-12-07: rešerše Kronos / MOSS / Zynthian (`docs/RESERSE_KRONOS_MOSS_ZYNTHIAN.md`)
   a engine Physical (Elements + Rings), viz `TODO_PHYSICAL.md`.
+- 2026-12-08: engine ePiano (Rhodes podle mda ePiano), viz `TODO_EPIANO.md`.

@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších devět. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších deset. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -19,6 +19,7 @@ se přepíná tlačítkem nebo SysExem.
 | 8 | **AMY** (`amy`) | Juno-6 + DX7 + GM bicí v jedné knihovně | 6 + 6 | nic |
 | 9 | **JV-880** (`jv880`) | emulace Roland JV-880 (Mini-JV880) – **jen lokální build** | 28 | ROM Roland na SD |
 | 10 | **Physical** (`physical`) | fyzikální modely: smyčec, dech, úder, struny (Mutable Instruments Elements + Rings) | 4 | nic |
+| 11 | **ePiano** (`epiano`) | elektrické piano Fender Rhodes (vzorky, podle mda ePiano) | 16 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -83,7 +84,7 @@ Windows.
 
 | Tlačítko | Funkce |
 |---|---|
-| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical (→ JV-880) (nedostupné enginy přeskočí) |
+| 1 | další engine: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano (→ JV-880) (nedostupné enginy přeskočí) |
 | 2 | akce enginu (viz u každého enginu) |
 | 3 / 4 | hlasitost − / + (také otočný enkodér) |
 
@@ -94,7 +95,7 @@ Windows.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0A podle tabulky nahoře, Physical = `0A`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–0B podle tabulky nahoře, Physical = `0A`, ePiano = `0B`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -438,6 +439,44 @@ Rings), počet znějících hlasů a úroveň.
 > **Výkon:** na PC se 4 hlasy nejvýš 0,05 s CPU na 1 s zvuku (Reed Brass),
 > ostatní modely 0,01–0,04 s. Na Pi 3 zatím neověřeno – engine každých 10 s hry
 > zapisuje do logu zátěž („Render load …“); kdyby nestíhal, sniž `polyphony`.
+
+## 11 · ePiano (podle mda ePiano)
+
+**Co to je:** elektrické piano **Fender Rhodes** ze vzorků – klasický plugin
+mda ePiano (Paul Kellett), převzatý z LV2 portu mda-lv2 (David Robillard,
+GPLv3+). Odpovídá enginu EP-1 Korg Kronos (jen Rhodes, ne Wurlitzer). 11 skupin
+kláves × 3 vrstvy síly úhozu, zesílení výšek, tremolo / autopan, overdrive.
+
+**Potřebuje:** nic – vzorky (845 KB) jsou v kernelu.
+
+**Programy** (program change 0–7 nebo tlačítko 2): 1 Default, 2 Bright,
+3 Mellow, 4 Autopan, 5 Tremolo (původní z mda ePiano), 6 Overdrive, 7 Suitcase
+(stereo autopan, měkčí), 8 Dyno (tvrdý, jasný, citlivější na úhoz).
+
+**MIDI:** kanál `[epiano] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–7 | program (přepnutí vrátí parametry na hodnoty programu) |
+| velocity | hlasitost a jedna ze 3 vrstev vzorků (do 48 / do 80 / nad 80) |
+| CC 1 | hloubka tremola / autopanu (mod wheel, přepíše program) |
+| CC 71 | tvrdost (posun skupin vzorků) |
+| CC 74 | zesílení výšek |
+| CC 73 / 72 | délka doznívání / uvolnění |
+| CC 77 | modulace: pod 64 autopan, nad 64 tremolo |
+| CC 76 | rychlost LFO |
+| CC 70 | overdrive |
+| CC 7 / 11 | hlasitost / expression |
+| CC 64 / 66 | sustain (sostenuto se chová jako sustain) |
+| pitch bend | ± `pitch_bend_range` půltónů |
+
+**Tlačítko 2:** další program. **Displej:** číslo a název programu, počet
+znějících hlasů a úroveň.
+
+**Nastavení:** `[epiano] gain` (1,0), `channel`, `polyphony` (16, max 32),
+`program` (1–8), `pitch_bend_range` (2).
+
+> **Výkon:** nejlehčí engine – na PC 1–5 ms CPU na 1 s zvuku (16 hlasů).
 
 ---
 

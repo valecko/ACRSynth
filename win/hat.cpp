@@ -31,6 +31,7 @@
 #include "midiparser.h"
 #include "synth/amysynth.h"
 #include "synth/physicalsynth.h"
+#include "synth/epianosynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -126,6 +127,7 @@ namespace
 		CPlaitsSynth* m_pPlaitsSynth = nullptr;
 		CAmySynth* m_pAmySynth = nullptr;
 		CPhysicalSynth* m_pPhysicalSynth = nullptr;
+		CEPianoSynth* m_pEPianoSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -186,6 +188,7 @@ namespace
 		m_pPlaitsSynth = InitEngine(new CPlaitsSynth(nRate), "Plaits");
 		m_pAmySynth = InitEngine(new CAmySynth(nRate), "AMY");
 		m_pPhysicalSynth = InitEngine(new CPhysicalSynth(nRate), "Physical");
+		m_pEPianoSynth = InitEngine(new CEPianoSynth(nRate), "ePiano");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(new CJV880Synth(nRate), "JV-880");
 #endif
@@ -193,7 +196,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -222,6 +225,7 @@ namespace
 			case TSynth::Plaits: return m_pPlaitsSynth;
 			case TSynth::Amy: return m_pAmySynth;
 			case TSynth::Physical: return m_pPhysicalSynth;
+			case TSynth::EPiano: return m_pEPianoSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -241,6 +245,7 @@ namespace
 		if (p == m_pPlaitsSynth) return "Plaits";
 		if (p == m_pAmySynth) return "AMY";
 		if (p == m_pPhysicalSynth) return "Physical";
+		if (p == m_pEPianoSynth) return "ePiano";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -281,7 +286,7 @@ namespace
 	{
 		m_nMasterVolume = Utility::Clamp(nVolume, 0, 100);
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
-		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth
+		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -300,13 +305,13 @@ namespace
 		if (Button == TButton::Button1 && !bRepeat)
 		{
 			CSynthBase* const Order[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
-			                             m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth
+			                             m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth
 #ifdef ACRSYNTH_JV880
 			                             , m_pJV880Synth
 #endif
 			};
 			const TSynth OrderIDs[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-			                           TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical
+			                           TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano
 #ifdef ACRSYNTH_JV880
 			                           , TSynth::JV880
 #endif
@@ -345,6 +350,8 @@ namespace
 				m_pPlaitsSynth->NextModel();
 			else if (p == m_pPhysicalSynth)
 				m_pPhysicalSynth->NextModel();
+			else if (p == m_pEPianoSynth)
+				m_pEPianoSynth->NextProgram();
 #ifdef ACRSYNTH_JV880
 			else if (p == m_pJV880Synth)
 				m_pJV880Synth->TogglePatchPerform();
