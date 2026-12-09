@@ -163,11 +163,21 @@ namespace
 		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
 		  CC(72, "Release"), CC(76, "LFO rate"), CC(77, "LFO depth")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(10, "Pan"), N, N, N, N, N}},
+
+		// 25 AudioPCI: profil doplní větev enginu AudioPCI (při slučování nahradit)
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 26 FM Chips (FM čipy Yamaha, nástroj na každém MIDI kanálu): knoby relativně
+		// k patchi (64 = hodnota patche) – modulační index (TL modulátorů), feedback,
+		// algoritmus, obálka nosičů, vibrato; táhla = mixpult GM (kanály 1-8, bicí 10)
+		{{CC(74, "Mod index"), CC(71, "Feedback"), CC(70, "Algorithm"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(1, "Vibrato"), CC(76, "Vibrato rate")},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Sampler) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::FMChips) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

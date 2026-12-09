@@ -60,7 +60,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/chipssynth.cpp src/synth/chips/chipscore.cpp $(CHIPS)	\
 		   src/synth/thereminsynth.cpp src/synth/theremin/theremincore.cpp	\
 		   src/synth/samplersynth.cpp src/synth/sampler/samplercore.cpp src/synth/sampler/samplerlibrary.cpp \
-		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp
+		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp \
+		   src/synth/fmchipssynth.cpp src/synth/fmchips/fmchipscore.cpp src/synth/fmchips/fmchipspatches.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -71,7 +72,7 @@ CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy
 SB_SRCS		:= src/tonegen.c src/vibrato.c src/midi.c src/program.c src/pgmParser.c src/cfgParser.c src/state.c \
 		   b_overdrive/overdrive.c b_reverb/reverb.c b_whirl/whirl.c b_whirl/eqcomp.c
 DX_SRCS		:= PluginFx dexed dx7note env exp2 fm_core fm_op_kernel freqlut lfo pitchenv porta sin EngineMkI EngineMsfa EngineOpl
-YM_SRCS		:= ymfm_opl ymfm_adpcm ymfm_pcm ymfm_opm
+YM_SRCS		:= ymfm_opl ymfm_adpcm ymfm_pcm ymfm_opm ymfm_opn ymfm_ssg
 MS_SRCS		:= amplifier envelopegenerator filter mixer oscillator parameter patch reverbmodule voice
 O3_SRCS		:= $(notdir $(wildcard $(EXT)/open303/Source/DSPCode/rosic_*.cpp)) GlobalFunctions.cpp
 PL_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/plaits/dsp/*.cc $(EXT)/eurorack/plaits/dsp/*/*.cc)) \
@@ -150,6 +151,7 @@ $(addprefix $(OBJ)/core/,$(SC55EMU:.cpp=.o)): XFLAGS := -iquote $(EXT)/Nuked-SC5
 $(OBJ)/core/src/synth/soundscape/sscapecore.o: XFLAGS := $(SSCAPE_FLAGS)
 $(OBJ)/core/src/synth/opl4/opl4core.o $(OBJ)/core/src/synth/opl4synth.o: XFLAGS := $(YM_FLAGS) $(OPL4_FLAGS)
 $(OBJ)/core/src/synth/sid/sidcore.o $(addprefix $(OBJ)/core/,$(RESIDFP:.cpp=.o)): XFLAGS := $(SID_FLAGS)
+$(OBJ)/core/src/synth/fmchips/fmchipscore.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

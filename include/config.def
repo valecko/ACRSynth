@@ -251,6 +251,11 @@ CFG(max_memory,			int,				SamplerMaxMemory,			192						)
 CFG(midi_channel,		int,				SamplerMIDIChannel,			0						)
 END_SECTION
 
+BEGIN_SECTION(fmchips)
+CFG(gain,			float,				FMChipsGain,				1.0f						)
+CFG(chip,			CString,			FMChipsChip,				"ym2612"					)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

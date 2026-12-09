@@ -124,6 +124,9 @@ OBJS		:=	src/config.o \
 			src/synth/sampler/samplerakai.o \
 			src/synth/sampler/sampleremu.o \
 			src/synth/samplersynth.o \
+			src/synth/fmchips/fmchipscore.o \
+			src/synth/fmchips/fmchipspatches.o \
+			src/synth/fmchipssynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -154,6 +157,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/chips/*.d src/synth/chips/*.o \
 			src/synth/theremin/*.d src/synth/theremin/*.o \
 			src/synth/sampler/*.d src/synth/sampler/*.o \
+			src/synth/fmchips/*.d src/synth/fmchips/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -180,10 +184,11 @@ EXTRACLEAN	+=	$(DEXEDHOME)/src/*.d $(DEXEDHOME)/src/*.o
 
 #
 # ymfm (Yamaha FM chip emulation): the OPL family for the OPL3 engine (ymfm_opl.cpp
-# also contains the Y8950/YMF278B, which pull in the ADPCM/PCM units) and the OPM
-# family (YM2164) for the IMFC engine.
+# also contains the Y8950/YMF278B, which pull in the ADPCM/PCM units), the OPM
+# family (YM2164) for the IMFC engine and the OPN family with its SSG (YM2612,
+# YM2203, YM2608) for the FM Chips engine.
 #
-YMFM_SRCS	:=	ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp ymfm_opm.cpp
+YMFM_SRCS	:=	ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp ymfm_opm.cpp ymfm_opn.cpp ymfm_ssg.cpp
 YMFM_OBJS	:=	$(addprefix $(YMFMHOME)/src/,$(YMFM_SRCS:.cpp=.o))
 OBJS		+=	$(YMFM_OBJS)
 INCLUDE		+=	-isystem $(YMFMHOME)/src

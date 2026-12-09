@@ -638,6 +638,47 @@
   - Poučení: generátor syntetických obrazů (`tests/sampler/sampler_images.cpp`)
     zapisuje formát nezávisle na parseru; Chamberlinův filtr potřebuje omezení k
     nebo převzorkování (test s otevřeným filtrem dával NaN).
+
+- **FM Chips** (2026-12-09): `CFMChipsSynth` (`src/synth/fmchipssynth.cpp`, kopie
+  obalu Chips) obaluje `CFMChipsCore` (`src/synth/fmchips/fmchipscore.cpp`, bez
+  Circle, host test `tests/fmchips`) – FM čipy Yamaha z ymfm s MIDI vrstvou.
+  - Čip: šablona `TYmfmEmu<čip, mix>` podle `FmChip` z ACRComp
+    (`src/sound/ChipFm.cpp`, vlastní kód uživatele): zápis `port << 1 | adresa/data`,
+    převzorkování průměrem nativních vzorků za výstupní vzorek (16.16), mix výstupů
+    ymfm na L/P (OPN2 / OPM stereo, OPN a OPLL součet, OPNA FM L/P + SSG do obou).
+    ymfm je **stejná kopie** `external/ymfm` (`81aec25`, jako ACRComp); Kernel.mk a
+    `win/Makefile` nově překládají i `ymfm_opn.cpp` a `ymfm_ssg.cpp`.
+  - YM2203 / YM2608: `set_fidelity(OPN_FIDELITY_MIN)` – výchozí věrnost počítá SSG
+    taktem/8 (YM2608 ~1 MHz volání `generate`), minimum takt/24 a takt/48 (~166 kHz).
+    SSG ladí jako AY s taktem/2 (OPN) a taktem/4 (OPNA) – ověřeno testem.
+  - MIDI vrstva: hlas = kanál čipu (OPN2 / OPNA / OPLL / OPL 6, OPM 8, OPN 3 FM;
+    OPN / OPNA navíc 3 hlasy SSG). Nota zapíše patch (stínové registry, jen změny),
+    úroveň nosičů (TL patche + útlum velocity, CC 7, CC 11 po 0,75 dB = 40·log10),
+    frekvenci (OPN fnum/blok podle takt/144 resp. /72, OPM KC/KF, OPL / OPLL fnum
+    10 / 9 bitů) a klíč. 240× za sekundu (`ControlTick`) se přepočítá výška
+    (pitch bend, softwarové vibrato CC 1, pokles výšky bicích) a obálka SSG.
+  - **Nový úhoz na znějícím kanálu:** ymfm zpracuje změnu klíče až v taktu čipu –
+    vypnutí a zapnutí mezi dvěma takty by obálku nerestartovalo. Klíč se proto
+    vypne hned a zapne až na začátku dalšího `Render()` po `Step()` (4 nativní
+    vzorky bez výstupu); stejně rytmus YM2413 / Y8950 (`m_nRhythmPending`).
+  - YM2413 a Y8950 běží v rytmickém režimu (6 melodických kanálů + 5 bicích);
+    rytmické patche Y8950 a frekvence kanálů 6–8 nastaví `ChipInit` (hodnoty
+    z datasheetu YM2413, fnum OPL ×2). Výška tomů = frekvence kanálu 8 (i činel).
+  - YM2612: ymfm emuluje nespojitost DAC (ladder effect) → stejnosměrný posun
+    ~0,02 i v tichu. Horní propust 10 Hz na výstupu, po `SetChip` nastavená na
+    klidovou úroveň čipu. `AllSoundOff` = `reset()` čipu + `ChipInit` (ROM
+    nástroje a rytmus YM2413 jinak nejde hned ztlumit).
+  - YM2608: rytmus ADPCM-A potřebuje vnitřní ROM čipu – ymfm ji nemá (čte přes
+    `ymfm_external_read`, vrací 0) → bicí jako YM2203 (FM + šum SSG).
+  - Číslování: `TSynth::FMChips` = 26 (`F0 7D 03 1A F7`); `TSynth::AudioPCI` (25)
+    je v této větvi jen položka enumu, `ENUM(AudioPCI, audiopci)` v `config.h`
+    a prázdný profil v `controllermap.cpp` – **při slučování s větví AudioPCI
+    nahradit**.
+  - Pi kernel nestavěn: překlad s přepínači kernelu ověřuje
+    `tests/fmchips/check_aarch64.sh` (~93 KB kódu včetně ymfm OPN/SSG).
+  - Poučení: v heredocu Git Bash (`<<'EOF'`) se `\` na konci řádku uvnitř
+    Python skriptu spojí s dalším řádkem – úpravy Makefile s pokračováním řádku
+    dělat nástrojem Edit, ne skriptem z heredocu.
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

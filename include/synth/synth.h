@@ -50,6 +50,8 @@ enum class TSynth
 	Chips,
 	Theremin, // 23
 	Sampler,  // 24
+	AudioPCI, // 25 – engine AudioPCI (jiná větev), zde jen číslo pro SysEx
+	FMChips,  // 26
 };
 
 #endif

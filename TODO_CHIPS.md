@@ -24,7 +24,8 @@
 
 ## new features
 - (2026-12-09) Další čipy z ACRComp: FM (ChipFm/ymfm: YM2413, YM2612, YM2151…) a
-  řečové (TMS5220, SP0256, Votrax) – zatím mimo zadání.
+  řečové (TMS5220, SP0256, Votrax) – zatím mimo zadání. FM čipy zrealizovány
+  samostatným enginem 26 FM Chips (2026-12-09, `TODO_FMCHIPS.md`).
 - (2026-12-09) Dva čipy najednou (2× AY = 6 hlasů jako Turbo Sound, AY + SCC jako
   MSX) – SoundChip nemá globální stav, instancí může být víc.
 - (2026-12-09) Parametry nástroje z MIDI (CC 72/73/75 release / attack / decay,
