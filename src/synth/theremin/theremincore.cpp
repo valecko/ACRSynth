@@ -9,7 +9,8 @@
 // -> dolní propust modelu (jas) -> formantový filtr (TPT SVF, pásmová propust
 // přimíchaná k signálu) -> odstranění DC -> stereo echo s propustí ve zpětné
 // vazbě. Výška: glissando (jednopólové, v půltónech) + pitch bend + anténa +
-// vibrato s náběhem + pomalý náhodný drift.
+// vibrato s náběhem + pomalý náhodný drift. Výška jen z MIDI not (a pitch
+// bendu), plynulé ladění knobem engine nemá.
 //
 
 #include "synth/theremin/theremincore.h"
@@ -77,7 +78,7 @@ CThereminCore::CThereminCore(unsigned nSampleRate)
 	  m_nInvRate(1.0f / nSampleRate),
 	  m_nProgram(0),
 	  m_nModel(0),
-	  m_nBendRange(12),
+	  m_nBendRange(2),
 	  m_nRandom(0x12345678u),
 	  m_pEcho(nullptr),
 	  m_nEchoSize(0),
@@ -98,7 +99,6 @@ CThereminCore::CThereminCore(unsigned nSampleRate)
 	m_nGlideOffset = 0.0f;
 	m_nInc = m_nIncStep = 0.0f;
 	m_nControlCounter = 0;
-	m_nAntenna = 0.0f;
 	m_nPitch = 69.0f;
 	m_nPhase = m_nPhase2 = 0.0f;
 	m_nGate = m_nEnv = 0.0f;
@@ -143,7 +143,6 @@ void CThereminCore::ResetControllers()
 	m_nExpression = 127;
 	m_nModWheel = 0;
 	m_nPressure = 0;
-	m_nPitchAntenna = 8192;
 	m_nBend = 0;
 	m_bSustain = false;
 	if (m_bSustained && m_nHeld == 0)
@@ -321,8 +320,6 @@ void CThereminCore::ControlChange(uint8_t nCC, uint8_t nValue)
 		case CCVolumeAntenna: m_nVolumeAntenna = nValue; return;
 		case CCVolume: m_nVolume = nValue; return;
 		case CCExpression: m_nExpression = nValue; return;
-		case CCPitchAntenna: m_nPitchAntenna = static_cast<uint16_t>(nValue << 7); return;
-		case CCPitchAntenna + 32: m_nPitchAntenna = static_cast<uint16_t>((m_nPitchAntenna & 0x3F80) | nValue); return;
 
 		case CCGlide: m_nGlide = nValue; break;
 		case CCNoise: m_nNoise = nValue; break;
@@ -483,7 +480,6 @@ void CThereminCore::Render(float* pOutBuffer, size_t nFrames)
 
 	// Řídicí hodnoty pro celý blok
 	const float nBend = m_nBend / 8192.0f * m_nBendRange;
-	const float nAntennaTarget = (static_cast<int>(m_nPitchAntenna) - 8192) / 8192.0f * 12.0f;
 	const float nVolume = Norm(m_nVolume), nExpression = Norm(m_nExpression), nAntennaVolume = Norm(m_nVolumeAntenna);
 	const float nPressure = Norm(m_nPressure);
 	const float nLevelTarget = m_nVelocityLevel * nVolume * nVolume * nExpression * nExpression * nAntennaVolume * nAntennaVolume *
@@ -498,7 +494,6 @@ void CThereminCore::Render(float* pOutBuffer, size_t nFrames)
 	const float nDriftCoef = 2.0f * ControlBlock * m_nInvRate;    // ~0,3 Hz
 	const float nFlutterCoef = 25.0f * ControlBlock * m_nInvRate; // ~4 Hz
 	const float nGlideDecay = std::pow(1.0f - m_nGlideCoef, static_cast<float>(ControlBlock));
-	const float nSmoothBlock = 1.0f - std::pow(1.0f - m_nSmooth, static_cast<float>(ControlBlock));
 	const float nMaxFreq = 0.45f * m_nRate;
 	const float nEchoLPCoef = 1.0f - std::exp(-2.0f * Pi * 3000.0f * m_nInvRate);
 	const float nEchoDelayCoef = 4.0f * m_nInvRate;
@@ -522,7 +517,6 @@ void CThereminCore::Render(float* pOutBuffer, size_t nFrames)
 			m_nFlutter += (m_nFlutterTarget - m_nFlutter) * nFlutterCoef;
 
 			m_nGlideOffset *= nGlideDecay;
-			m_nAntenna += (nAntennaTarget - m_nAntenna) * nSmoothBlock;
 			m_nVibPhase += nVibInc * ControlBlock;
 			if (m_nVibPhase >= 1.0f)
 				m_nVibPhase -= 1.0f;
@@ -531,7 +525,7 @@ void CThereminCore::Render(float* pOutBuffer, size_t nFrames)
 			if (m_nVibAmount > 1.0f)
 				m_nVibAmount = 1.0f;
 			const float nVibrato = Sine(m_nVibPhase) * nVibCents * m_nVibAmount * 0.01f;
-			m_nPitch = m_nTargetNote + m_nGlideOffset + nOctave + nBend + m_nAntenna + nVibrato +
+			m_nPitch = m_nTargetNote + m_nGlideOffset + nOctave + nBend + nVibrato +
 			           m_nDrift * m_nDriftCents * 0.01f;
 
 			float nFreq = 440.0f * std::exp2((m_nPitch - 69.0f) * (1.0f / 12.0f));

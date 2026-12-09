@@ -139,10 +139,10 @@ namespace
 		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
 		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
 
-		// 23 Theremin: knoby = anténa výšky (jemně ±1 oktáva), glissando, vibrato, barva,
-		// formant, šum a echo; táhlo 1 = anténa hlasitosti (držená nota + táhlo)
-		{{CC(16, "Pitch antenna"), CC(5, "Glide"), CC(76, "Vibrato rate"), CC(77, "Vibrato depth"), CC(70, "Waveform"),
-		  CC(74, "Formant"), CC(17, "Noise/drift"), CC(91, "Echo mix")},
+		// 23 Theremin: výška jen z MIDI not; K1 = délka klouzání (glide), dál vibrato,
+		// barva, formant, šum a echo; táhlo 1 = anténa hlasitosti (držená nota + táhlo)
+		{{CC(5, "Glide time"), CC(76, "Vibrato rate"), CC(77, "Vibrato depth"), CC(70, "Waveform"), CC(74, "Formant"),
+		  CC(17, "Noise/drift"), CC(91, "Echo mix"), N},
 		 {CC(2, "Volume antenna"), CC(7, "Volume"), CC(11, "Expression"), CC(18, "Echo time"), CC(19, "Echo feedback"),
 		  CC(71, "Formant amount"), CC(78, "Vibrato delay"), N, N}},
 	};

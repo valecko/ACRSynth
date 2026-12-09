@@ -21,7 +21,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[sc55]` | nová sekce: `gain` (1,0), `model` (`auto`, `mk2`, `st`, `mk1`, `cm300`, `jv880`, `scb55`, `rlp3237`, `sc155`, `sc155mk2`), `rom_path` (`sc55`) | 2026-12-08 |
 | `[soundscape]` | nová sekce: `gain` (1,0), `rom_path` (`soundscape`: `ensoniq.2m`, `scope.cod`, `sndscape.co0`–`co4` / `sndscape.cod`) | 2026-12-09 |
 | `[opl4]` | nová sekce: `gain` (1,0), `rom_path` (`opl4`: `yrw801.rom`, 2 MB) | 2026-12-09 |
-| `[theremin]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `program` (1–12), `pitch_bend_range` (12, max 48) | 2026-12-09 |
+| `[theremin]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `program` (1–12), `pitch_bend_range` (2, max 48) | 2026-12-09 |
 | `[imfc]` | nová sekce: `gain` (1,0), `configuration` (1–20, výchozí 17 = single), `bank` (0 = podle konfigurace, 1–7), `program` (0 = podle konfigurace, 1–48) | 2026-12-08 |
 | `[aeolus]` | nová sekce: `gain` (1,0), `channel` (manuál, 0 = omni), `pedal_channel` (0 = žádný), `split_pedals` (0 = vypnuto), `program` (1–11), `temperament` (0–10, výchozí 5 = rovnoměrná) | 2026-12-08 |
 | `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
@@ -175,11 +175,10 @@ hlasitost kanálů 1–8 a 10. `README_ACRSynth.md`, kapitola 20.
 
 Monofonní, poslední stisknutá nota vede (legato s glissandem), sustain drží notu.
 CC 1 vibrato navíc, 2 anténa hlasitosti (výchozí 127), 5 čas glissanda,
-7 volume, 11 expression, 16 / 48 anténa výšky (±1 oktáva, 64 = střed), 17 šum
-a nestabilita, 18 / 19 / 91 čas / zpětná vazba / mix echa, 64 sustain, 70 tvar
+7 volume, 11 expression, 17 šum a nestabilita (výška jen z MIDI not), 18 / 19 / 91 čas / zpětná vazba / mix echa, 64 sustain, 70 tvar
 vlny, 71 / 74 síla / kmitočet formantu, 76 / 77 / 78 rychlost / hloubka / náběh
-vibrata, RPN 0 rozsah pitch bendu (výchozí 12), 120, 121, 123. Pitch bend,
+vibrata, RPN 0 rozsah pitch bendu (výchozí 2), 120, 121, 123. Pitch bend,
 aftertouch (hlasitost a vibrato), program change 0–11. Tlačítka: varianta = model
-(RCA, Etherwave, Sci-Fi), preset = program (12, vybere i model). Knoby: CC 16, 5,
-76, 77, 70, 74, 17, 91; táhla: CC 2 (anténa hlasitosti), 7, 11, 18, 19, 71, 78.
+(RCA, Etherwave, Sci-Fi), preset = program (12, vybere i model). Knoby: CC 5 (délka
+klouzání), 76, 77, 70, 74, 17, 91; táhla: CC 2 (anténa hlasitosti), 7, 11, 18, 19, 71, 78.
 `README_ACRSynth.md`, kapitola 23.

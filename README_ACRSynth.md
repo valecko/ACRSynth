@@ -29,7 +29,7 @@ se přepíná tlačítkem nebo SysExem.
 | 18 | **SC-55** (`sc55`) | emulace Roland Sound Canvas SC-55 / SC-55mk2 / CM-300 (SCC-1) / SC-155 a JV-880 (Nuked-SC55, GPL-2+): GS modul s vlastním firmwarem, model = varianta | 24–28 | ROM Roland na SD |
 | 19 | **SoundScape** (`soundscape`) | emulace zvukové karty Ensoniq SoundScape S-2000 (86Box, GPL-2+): General MIDI wavetable z originálního firmwaru (68000 + čip OTTO ES5506) | 32 | ROM a firmware Ensoniq na SD |
 | 20 | **OPL4** (`opl4`) | General MIDI modul na čipu Yamaha OPL4 YMF278B s ROM YRW801 (karty SW20 / SoundMan Wave, OPL4-ML): přehrávač GM z 86Boxu (GPL-2+), čip ymfm (BSD-3) | 24 | ROM `yrw801.rom` na SD |
-| 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): plynulé glissando, vibrato s náběhem, anténa výšky a hlasitosti na knobu / táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
+| 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -170,7 +170,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | SC-55 | modulace, panorama, dozvuk, chorus, expression, čas portamenta, portamento | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | SoundScape | modulace, panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | OPL4 | modulace (hloubka vibrata), panorama, expression, sustain, pseudo-reverb (CC 91 ≥ 64) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
-| Theremin | **anténa výšky** (±1 oktáva), glissando, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
+| Theremin | **délka klouzání (glide)**, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1099,14 +1099,14 @@ heterodynního thereminu (rozdíl dvou vysokofrekvenčních oscilátorů): sinus
 s vlastní fázovou modulací, od téměř čistého sinu po ostřejší tvar. Dál
 formantový filtr, jemný šum dechu a pomalá nestabilita výšky a lehké stereo echo.
 
-**Hraní:** mezi notami je vždy **glissando** (čas knobem K2), vede **poslední
+**Hraní:** výška je **jen z MIDI not** (plynulé ladění knobem engine nemá), mezi
+notami je vždy **glissando** – jeho délku nastavuje knob K1. Vede **poslední
 stisknutá klávesa** – nová nota během držení staré je legato, po uvolnění se výška
 vrátí na drženou notu. Vibrato pomalu nabíhá od začátku fráze (náběh táhlem F7).
 Velocity určuje hlasitost, aftertouch ji zvedne a prohloubí vibrato, modulační
-kolo přidá vibrato. **Pitch bend** má výchozí rozsah ±12 půltónů
-(`pitch_bend_range`, RPN 0). **Anténa výšky** = knob K1 (střed 64, ±1 oktáva,
-jemně s CC 48), **anténa hlasitosti** = táhlo F1 (CC 2): podrž notu (nebo sustain
-pedál) a hlasitost hraj táhlem.
+kolo přidá vibrato. **Pitch bend** má běžný rozsah ±2 půltóny
+(`pitch_bend_range`, RPN 0). **Anténa hlasitosti** = táhlo F1 (CC 2): podrž notu
+(nebo sustain pedál) a hlasitost hraj táhlem.
 
 **Varianty (modely):** **RCA** (klasický čistý, téměř sinus, teplý), **Etherwave**
 (podle Moog Etherwave: ostřejší, nesymetrický waveshaper), **Sci-Fi** (50. léta:
@@ -1135,7 +1135,7 @@ např. `A4+3`) a úroveň výstupu.
 
 **MIDI:** kanál `[theremin] channel` (0 = všechny). CC 1 vibrato navíc, 2 anténa
 hlasitosti (výchozí 127), 5 čas glissanda (5 ms–2 s), 7 hlasitost, 11 expression,
-16 / 48 anténa výšky (MSB / LSB), 17 šum a nestabilita, 18 čas echa (50–600 ms),
+17 šum a nestabilita, 18 čas echa (50–600 ms),
 19 zpětná vazba echa, 64 sustain, 70 tvar vlny, 71 síla formantu, 74 kmitočet
 formantu (200 Hz–4 kHz), 76 / 77 / 78 rychlost (2–10 Hz) / hloubka (0–100 centů) /
 náběh (0–2 s) vibrata, 91 mix echa, 6 + 100/101 (RPN 0 rozsah pitch bendu), 120,
@@ -1143,7 +1143,7 @@ náběh (0–2 s) vibrata, 91 mix echa, 6 + 100/101 (RPN 0 rozsah pitch bendu), 
 change vrátí knoby na hodnoty presetu.
 
 **Nastavení:** `[theremin] gain` (1,0), `channel` (0), `program` (1–12),
-`pitch_bend_range` (12, max 48).
+`pitch_bend_range` (2, max 48).
 
 > **Výkon:** jeden hlas, výška se počítá jednou za 16 vzorků. Na PC (Docker)
 > ~2–3 ms CPU na 1 s zvuku včetně echa (`tests/theremin`). **Na Pi 3 zatím

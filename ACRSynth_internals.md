@@ -491,7 +491,9 @@
   - Glissando je uložené jako **odchylka od cílové noty** klesající k nule:
     s `float m_nNote += (cíl - nota) * k` se při malém `k` (dlouhé glissando)
     výška zastavila ~2 centy před cílem (přírůstek pod rozlišením floatu u 72,0).
-  - Výška (glissando, anténa, vibrato, drift, `exp2`) se počítá jednou za 16
+  - Výška jen z MIDI not a pitch bendu (±2); anténu výšky na knobu (CC 16) uživatel
+    nechtěl (2026-12-09), K1 = délka klouzání (CC 5).
+  - Výška (glissando, vibrato, drift, `exp2`) se počítá jednou za 16
     vzorků, přírůstek fáze mezi tím lineárně; zátěž na PC klesla z ~5–10 na
     ~2–3 ms / 1 s.
   - Po tichu (obálka < 1e-4) nová nota začne přímo na své výšce, jinak glissando.

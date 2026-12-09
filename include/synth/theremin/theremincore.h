@@ -6,7 +6,8 @@
 // waveform of a heterodyne theremin (difference of two RF oscillators, one of
 // them slightly distorted), always-on glide in the log-frequency domain,
 // last-note priority with legato, delayed vibrato, formant filter, breath noise
-// and pitch drift, and a light stereo echo.
+// and pitch drift, and a light stereo echo. The pitch comes only from MIDI
+// notes (and pitch bend); the main knob sets the glide time.
 //
 // Models (variants): RCA (clean, almost sine), Etherwave (brighter, driven
 // waveshaper) and Sci-Fi (detuned heterodyne beat). Presets (programs) select
@@ -37,7 +38,6 @@ public:
 		CCGlide = 5,          // čas glissanda
 		CCVolume = 7,
 		CCExpression = 11,
-		CCPitchAntenna = 16,  // jemná výška ±1 oktáva (64 = střed), LSB = CC 48
 		CCNoise = 17,         // šum dechu a nestabilita výšky
 		CCEchoTime = 18,
 		CCEchoFeedback = 19,
@@ -115,7 +115,6 @@ private:
 
 	// Ovládání z MIDI
 	uint8_t m_nVolumeAntenna, m_nVolume, m_nExpression, m_nModWheel, m_nPressure;
-	uint16_t m_nPitchAntenna; // 14 bitů, 8192 = střed
 	int m_nBend;              // -8192..8191
 	uint8_t m_nRPNMSB, m_nRPNLSB;
 	bool m_bSustain, m_bSustained;
@@ -127,7 +126,6 @@ private:
 
 	// Stav hlasu
 	float m_nTargetNote, m_nGlideOffset; // cílová nota a odchylka glissanda (půltóny)
-	float m_nAntenna;             // vyhlazená anténa výšky v půltónech
 	float m_nPitch;
 	float m_nPhase, m_nPhase2;
 	float m_nInc, m_nIncStep;     // přírůstek fáze a jeho krok v bloku

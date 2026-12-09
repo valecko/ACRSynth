@@ -91,9 +91,9 @@ int main()
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(9, 7, 100), "OPL4 fader 9 -> drums volume (got %08X)", nMessage);
 
-	// Theremin: knob 1 -> anténa výšky (CC 16), táhlo 1 -> anténa hlasitosti (CC 2)
+	// Theremin: knob 1 -> délka klouzání (CC 5), táhlo 1 -> anténa hlasitosti (CC 2)
 	nMessage = CCMessage(0, 20, 64);
-	CHECK(Map.Translate(TSynth::Theremin, nMessage) && nMessage == CCMessage(0, 16, 64), "Theremin knob 1 -> CC 16 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Theremin, nMessage) && nMessage == CCMessage(0, 5, 64), "Theremin knob 1 -> CC 5 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 70, 30);
 	CHECK(Map.Translate(TSynth::Theremin, nMessage) && nMessage == CCMessage(0, 2, 30), "Theremin fader 1 -> CC 2 (got %08X)", nMessage);
 

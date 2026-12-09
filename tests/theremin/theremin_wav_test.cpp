@@ -2,8 +2,8 @@
 // theremin_wav_test.cpp
 //
 // Host test for CThereminCore: per program a held A4 (pitch by a Goertzel scan,
-// peak, render time), glissando and legato (pitch track), pitch bend ±12, pitch
-// antenna, volume antenna (held note + fader), sustain pedal, the three models
+// peak, render time), glissando and legato (pitch track), pitch bend ±2 / RPN 12,
+// CC 16 without effect (no pitch knob), volume antenna (held note + fader), sustain pedal, the three models
 // (harmonic content), all sound off with echo, and the render load of a long
 // phrase. Writes the whole test and a separate glissando demo as WAV.
 //
@@ -212,31 +212,31 @@ int main(int argc, char** argv)
 	printf("  release C5 -> back to held C4: pitch %.2f, %+.0f cents, peak %.3f\n", R.Core.GetPitch(), nC4, R.nPeak);
 	CHECK(std::fabs(nC4) <= 3 && R.nPeak > 0.05f, "legato return to C4");
 
-	// 3) Pitch bend ±12 (výchozí rozsah)
+	// 3) Pitch bend ±2 (výchozí rozsah), RPN 0 = 12
 	R.Msg(0xE0, 0x7F, 0x7F);
 	R.Run(0.3f);
 	R.Run(0.5f);
-	const double nUp = MeasureCents(R.Mono, 261.6256 * 2.0 * std::pow(2.0, -1.0 / 12.0 / 8192.0 * 12.0));
+	const double nUp = MeasureCents(R.Mono, 261.6256 * std::pow(2.0, 2.0 * 8191.0 / 8192.0 / 12.0));
+	R.CC(101, 0);
+	R.CC(100, 0);
+	R.CC(6, 12);
 	R.Msg(0xE0, 0x00, 0x00);
 	R.Run(0.3f);
 	R.Run(0.5f);
 	const double nDown = MeasureCents(R.Mono, 261.6256 / 2.0);
+	R.CC(6, 2);
 	R.Msg(0xE0, 0x00, 0x40);
-	printf("  pitch bend max %+.0f cents from C5, min %+.0f cents from C3\n", nUp, nDown);
+	printf("  pitch bend max (range 2) %+.0f cents from D4, min (RPN range 12) %+.0f cents from C3\n", nUp, nDown);
 	CHECK(std::fabs(nUp) <= 3 && std::fabs(nDown) <= 3, "pitch bend range");
 
-	// 4) Anténa výšky CC 16: 127 = +12 - 12/64, 0 = -12 půltónů
-	R.CC(CThereminCore::CCPitchAntenna, 127);
+	// 4) CC 16 (dříve anténa výšky) výšku nemění
+	R.CC(16, 127);
 	R.Run(0.3f);
 	R.Run(0.5f);
-	const double nAntUp = MeasureCents(R.Mono, 261.6256 * std::pow(2.0, (12.0 - 12.0 / 64.0) / 12.0));
-	R.CC(CThereminCore::CCPitchAntenna, 0);
-	R.Run(0.3f);
-	R.Run(0.5f);
-	const double nAntDown = MeasureCents(R.Mono, 261.6256 / 2.0);
-	R.CC(CThereminCore::CCPitchAntenna, 64);
-	printf("  pitch antenna 127: %+.0f cents, 0: %+.0f cents\n", nAntUp, nAntDown);
-	CHECK(std::fabs(nAntUp) <= 3 && std::fabs(nAntDown) <= 3, "pitch antenna");
+	const double nCC16 = MeasureCents(R.Mono, 261.6256);
+	R.CC(16, 64);
+	printf("  CC 16 = 127: %+.0f cents from C4 (no pitch knob)\n", nCC16);
+	CHECK(std::fabs(nCC16) <= 3, "CC 16 must not change pitch");
 
 	// 5) Anténa hlasitosti CC 2 s drženou notou
 	R.CC(CThereminCore::CCVolumeAntenna, 0);
@@ -323,16 +323,15 @@ int main(int argc, char** argv)
 		nLast = n.nNote;
 		R.Run(n.nSec);
 	}
-	for (int b = 0; b <= 32; ++b) // bend dolů o 12 a zpět
+	for (int b = 0; b <= 32; ++b) // bend dolů o 2 a zpět
 	{
 		const int v = 8192 - (b <= 16 ? b : 32 - b) * 512;
 		R.Msg(0xE0, v & 0x7F, (v >> 7) & 0x7F);
 		R.Run(0.05f);
 	}
 	R.Msg(0xE0, 0x00, 0x40);
-	for (int a = 0; a <= 40; ++a) // anténa výšky nahoru a hlasitost dolů
+	for (int a = 0; a <= 40; ++a) // anténa hlasitosti dolů
 	{
-		R.CC(CThereminCore::CCPitchAntenna, static_cast<uint8_t>(64 + a));
 		R.CC(CThereminCore::CCVolumeAntenna, static_cast<uint8_t>(127 - a * 3));
 		R.Run(0.05f);
 	}
