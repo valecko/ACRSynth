@@ -87,6 +87,26 @@ OBJS		:=	src/config.o \
 			src/synth/opl4/opl4emu_yrw801.o \
 			src/synth/opl4/opl4core.o \
 			src/synth/opl4synth.o \
+			src/synth/sid/residfp/Dac.o \
+			src/synth/sid/residfp/EnvelopeGenerator.o \
+			src/synth/sid/residfp/ExternalFilter.o \
+			src/synth/sid/residfp/Filter.o \
+			src/synth/sid/residfp/Filter6581.o \
+			src/synth/sid/residfp/Filter8580.o \
+			src/synth/sid/residfp/FilterModelConfig.o \
+			src/synth/sid/residfp/FilterModelConfig6581.o \
+			src/synth/sid/residfp/FilterModelConfig8580.o \
+			src/synth/sid/residfp/Integrator6581.o \
+			src/synth/sid/residfp/Integrator8580.o \
+			src/synth/sid/residfp/OpAmp.o \
+			src/synth/sid/residfp/SID.o \
+			src/synth/sid/residfp/Spline.o \
+			src/synth/sid/residfp/State.o \
+			src/synth/sid/residfp/WaveformCalculator.o \
+			src/synth/sid/residfp/WaveformGenerator.o \
+			src/synth/sid/residfp/resample/SincResampler.o \
+			src/synth/sid/sidcore.o \
+			src/synth/sidsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -111,6 +131,9 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sc55/*.d src/synth/sc55/*.o \
 			src/synth/soundscape/*.d src/synth/soundscape/*.o \
 			src/synth/opl4/*.d src/synth/opl4/*.o \
+			src/synth/sid/*.d src/synth/sid/*.o \
+			src/synth/sid/residfp/*.d src/synth/sid/residfp/*.o \
+			src/synth/sid/residfp/resample/*.d src/synth/sid/residfp/resample/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -367,6 +390,16 @@ src/synth/soundscape/sscapecore.o src/synth/soundscape/sscapecore.d: CFLAGS += $
 OPL4_FLAGS	:=	-iquote $(B86HOME)/src/sound -I $(B86HOME)/src/include
 src/synth/opl4/opl4emu_yrw801.o src/synth/opl4/opl4emu_yrw801.d: CFLAGS += -w $(OPL4_FLAGS)
 src/synth/opl4/opl4core.o src/synth/opl4/opl4core.d: CFLAGS += $(OPL4_FLAGS)
+# SID: reSIDfp (libresidfp 1.3.0) copied into src/synth/sid/residfp (headers in
+# include/synth/sid/residfp, siddefs-fp.h without threads / exceptions);
+# third-party code: -w. sidcore.cpp (MIDI layer) needs the same include paths.
+# sid_prefix.h: Circle macros WEAK / likely vs. reSIDfp, std::log1p (-ffreestanding)
+# (checked by tests/sid/check_aarch64.sh)
+SID_FLAGS	:=	-iquote include/synth/sid/residfp -iquote include/synth/sid/residfp/resample
+RESIDFP_OBJS	:=	$(filter src/synth/sid/residfp/%,$(OBJS))
+$(RESIDFP_OBJS) $(RESIDFP_OBJS:.o=.d): CFLAGS += -w $(SID_FLAGS)
+src/synth/sid/sidcore.o src/synth/sid/sidcore.d: CFLAGS += $(SID_FLAGS)
+$(RESIDFP_OBJS) $(RESIDFP_OBJS:.o=.d) src/synth/sid/sidcore.o src/synth/sid/sidcore.d: CPPFLAGS += -include include/sidcompat/sid_prefix.h
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

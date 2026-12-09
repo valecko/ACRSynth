@@ -75,6 +75,7 @@
 #include "synth/sc55synth.h"
 #include "synth/soundscapesynth.h"
 #include "synth/opl4synth.h"
+#include "synth/sidsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -155,6 +156,7 @@ private:
 	bool InitSC55Synth();
 	bool InitSoundScapeSynth();
 	bool InitOPL4Synth();
+	bool InitSidSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -290,6 +292,7 @@ private:
 	CSC55Synth* m_pSC55Synth;
 	CSoundScapeSynth* m_pSoundScapeSynth;
 	COPL4Synth* m_pOPL4Synth;
+	CSidSynth* m_pSidSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

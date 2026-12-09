@@ -143,7 +143,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pImfcSynth(nullptr),
 	  m_pSC55Synth(nullptr),
 	  m_pSoundScapeSynth(nullptr),
-	  m_pOPL4Synth(nullptr)
+	  m_pOPL4Synth(nullptr),
+	  m_pSidSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -380,6 +381,9 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init OPL4");
 	InitOPL4Synth();
 
+	LCDLog(TLCDLogType::Startup, "Init SID");
+	InitSidSynth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
@@ -407,6 +411,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::SC55, m_pSC55Synth, "SC-55");
 	m_Panel.AddEngine(TSynth::SoundScape, m_pSoundScapeSynth, "SoundScape");
 	m_Panel.AddEngine(TSynth::OPL4, m_pOPL4Synth, "OPL4");
+	m_Panel.AddEngine(TSynth::SID, m_pSidSynth, "SID");
 #ifdef ACRSYNTH_JV880
 	m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #else
@@ -458,6 +463,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pSoundScapeSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::OPL4)
 		m_pCurrentSynth = m_pOPL4Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SID)
+		m_pCurrentSynth = m_pSidSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -508,6 +515,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pSoundScapeSynth;
 		else if (m_pOPL4Synth)
 			m_pCurrentSynth = m_pOPL4Synth;
+		else if (m_pSidSynth)
+			m_pCurrentSynth = m_pSidSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -957,6 +966,25 @@ bool CMT32Pi::InitOPL4Synth()
 	return true;
 }
 
+bool CMT32Pi::InitSidSynth()
+{
+	assert(m_pSidSynth == nullptr);
+
+	m_pSidSynth = new CSidSynth(m_pConfig->AudioSampleRate);
+	if (!m_pSidSynth->Initialize())
+	{
+		LOGWARN("SID init failed");
+		m_Panel.SetInitError(TSynth::SID, m_pSidSynth->GetInitError());
+		delete m_pSidSynth;
+		m_pSidSynth = nullptr;
+		return false;
+	}
+
+	m_pSidSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1167,6 +1195,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pImfcSynth, TSynth::Imfc, "IMFC"}, {m_pSC55Synth, TSynth::SC55, "SC-55"},
 		{m_pSoundScapeSynth, TSynth::SoundScape, "SoundScape"},
 		{m_pOPL4Synth, TSynth::OPL4, "OPL4"},
+		{m_pSidSynth, TSynth::SID, "SID"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -1799,6 +1828,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pSoundScapeSynth->AllSoundOff();
 				if (m_pOPL4Synth)
 					m_pOPL4Synth->AllSoundOff();
+				if (m_pSidSynth)
+					m_pSidSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -1882,6 +1913,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pSoundScapeSynth;
 	else if (NewSynth == TSynth::OPL4)
 		pNewSynth = m_pOPL4Synth;
+	else if (NewSynth == TSynth::SID)
+		pNewSynth = m_pSidSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -1926,6 +1959,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::SC55      ? "SC-55 mode"
 	                    : NewSynth == TSynth::SoundScape ? "SoundScape mode"
 	                    : NewSynth == TSynth::OPL4      ? "OPL4 mode"
+	                    : NewSynth == TSynth::SID       ? "SID mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2026,6 +2060,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pSoundScapeSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pOPL4Synth)
 		m_pOPL4Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pSidSynth)
+		m_pSidSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

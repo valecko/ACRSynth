@@ -540,7 +540,12 @@ všechny <strong>BSD-3</strong> (slučitelné s GPL-3). Výjimky s GPL-2+ jsou <
 <li><strong>Casio CZ-101</strong> (MAME).</li>
 <li><strong>TX81Z</strong> (MAME / ymfm).</li>
 <li><strong>Casio GZ-70SP</strong> (MAME).</li>
-<li><strong>SID</strong> (reSIDfp).</li>
+<li><strong>SID</strong> (reSIDfp).
+   ✅ <strong>Hotovo 2026-12-09:</strong> engine <strong>21 · SID</strong> (SysEx <code>F0 7D 03 15 F7</code>) –
+   reSIDfp z libresidfp 1.3.0 (od libsidplayfp 3.0 samostatná knihovna), 6581 /
+   8580 jako varianty, 3 hlasy, 9 programů (<code>README_ACRSynth.md</code>, kapitola 21,
+   <code>TESTS_SID.md</code>). Odhad zátěže „nízká“ neplatí: emulace cyklus po cyklu stojí
+   na PC ~65–85 ms CPU / 1 s, na Pi 3 odhadem 45–70 % jádra → jen jeden čip.</li>
 </ol>
 <p>Synth_Dexed z MiniDexed už máme (engine DX7). mini-jv880 je předloha našeho JV-880.</p>
 <hr />
@@ -623,6 +628,119 @@ všechny <strong>BSD-3</strong> (slučitelné s GPL-3). Výjimky s GPL-2+ jsou <
 <li>nebude bit-exact, ale vrátí část charakteru Proteus.</li>
 </ol>
 <hr />
+<h2>Část E · Samplery Akai a E-mu, Fairlight (doplněno 2026-12-09)</h2>
+<h3>E1 · Stav emulace v MAME (master, kontrola 2026-12-09)</h3>
+<table>
+<thead>
+<tr>
+<th>Ovladač</th>
+<th>Modely</th>
+<th>Stav</th>
+<th>Co funguje / chybí</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>akai/s3000.cpp</code> (BSD-3, R. Belmont)</td>
+<td>S2000, S3000, CD3000i, S3000XL, CD3000XL</td>
+<td><code>MACHINE_NOT_WORKING</code></td>
+<td><strong>funguje:</strong> panel, LED, MIDI I/O, SCSI CD-ROM a HD, <strong>načítání a přehrávání zvuků z CD</strong>, boot S2000 z diskety / HD; <strong>chybí:</strong> nahrávání, efektová karta EB16 a filtr IB304F (zápisy se zahazují)</td>
+</tr>
+<tr>
+<td><code>devices/sound/l7a1045_l6028_dsp_a.cpp</code> (BSD-3, Belmont, Galibert)</td>
+<td>zvukový čip S2000/S3000/XL, MPC2000/3000, Hyper NeoGeo 64</td>
+<td>rozluštěný</td>
+<td>32 hlasů, 8bodová sinc interpolace, formát registrů hlasů popsán</td>
+</tr>
+<tr>
+<td><code>akai/s1000.cpp</code> (BSD-3, D. Acker)</td>
+<td>S1000, S1000PB, S1100</td>
+<td><code>NOT_WORKING</code>, <code>IMPERFECT_SOUND</code></td>
+<td>CD otestovaná, HD ne; zvuk čip L6009 (detaily chybí), efekty S1100 (DSP56001) ne</td>
+</tr>
+<tr>
+<td><code>akai/s900.cpp</code>, <code>mpc60/2000/3000.cpp</code>, <code>x7000.cpp</code></td>
+<td>další Akai</td>
+<td>–</td>
+<td>neprověřeno</td>
+</tr>
+<tr>
+<td><code>emu/emu3.cpp</code></td>
+<td>E-mu Emulator III</td>
+<td>kostra</td>
+<td>bez zvuku</td>
+</tr>
+<tr>
+<td><code>cmi.cpp</code> (BSD-3, P. Bennett)</td>
+<td>Fairlight CMI IIx</td>
+<td>neověřeno</td>
+<td>celý počítač (2× 6809, 8 hlasových karet, světelné pero), potřebuje systémové a hlasové diskety</td>
+</tr>
+</tbody>
+</table>
+<p>ROM se systémem S3000 (v1.50, 2.0), S3000XL (v1.06–2.0), S2000 (v1.0, 1.5)
+jsou chráněné – dodá uživatel.</p>
+<h3>E2 · Čtení CD a disků samplerů (převod)</h3>
+<table>
+<thead>
+<tr>
+<th>Nástroj</th>
+<th>Licence</th>
+<th>Formáty</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ConvertWithMoss</strong> (J. Moßgraber)</td>
+<td>open source</td>
+<td>Akai S1000/S3000 obrazy (ISO), E-mu EIII/IIIX/ESI (E3B, E3X, ESI), <strong>EIV / EOS (E4B, obrazy CD a HD: ISO, IMG, HDA)</strong>, Emulator I / II, Emax; výstup SF2, SFZ…</td>
+</tr>
+<tr>
+<td>akaiutil (K. M. Indlekofer)</td>
+<td>GPL-2</td>
+<td>Akai S900/S1000/S3000 souborový systém, WAV ↔ vzorky, vytváří obrazy</td>
+</tr>
+<tr>
+<td>akaiextract (gigtools / libgig)</td>
+<td>GPL-2</td>
+<td>vzorky z CD Akai do WAV</td>
+</tr>
+<tr>
+<td>EMU3 Filesystem Tools, emu3fs</td>
+<td>open source</td>
+<td>souborový systém E-mu EIII</td>
+</tr>
+<tr>
+<td>Translator, CDXtract, Awave Studio, SMPL2WAV</td>
+<td>komerční</td>
+<td>Akai, E-mu, Roland…</td>
+</tr>
+</tbody>
+</table>
+<h3>E3 · Dvě cesty pro ACRSynth</h3>
+<ol>
+<li><strong>Vlastní přehrávač obrazů CD (engine „Sampler“) – zkusit první.</strong>
+   Čte obraz CD / disku (<code>.iso</code> na SD kartě) přímo: souborový systém Akai
+   S1000/S3000 a E-mu EIII / EIV (EOS), varianta = obraz / svazek, preset =
+   program (Akai) / preset (E-mu). Přehrává vzorky s keygroupy / zónami, smyčkami,
+   obálkami, filtrem a LFO podle parametrů programu.</li>
+<li>Výhody: bez ROM, malá zátěž, na Pi 3 reálné, hned hratelné z MIDI.</li>
+<li><strong>Věrnost:</strong> nebude přesná (vlastní interpretace parametrů, filtr, obálky,
+     efekty). Přiblížit ji jde převzetím algoritmů z MAME (BSD-3): 8bodová sinc
+     interpolace L7A1045 (S3000), filtr a obálky podle dokumentace Akai, u E-mu
+     Z-plane filtry jen přibližně (viz D5, bod 4).</li>
+<li><strong>Emulace celého S3000 z MAME – později, pro věrnost.</strong>
+   Vytáhnout z MAME V53 (DMA, časovače, sériová linka), SCSI MB89352 s CD-ROM
+   (obraz ze SD karty), disketu, LCD a L7A1045. Hraje originální CD přesně jako
+   přístroj, ale: ROM se systémem od uživatele, ovládání přes emulovaný panel
+   Akai (programy z CD se vybírají jeho menu), velká práce a na Pi 3 nejistá
+   zátěž (V53 32 MHz + 32 hlasů se sinc interpolací ≈ celé jádro, změřit).
+   E-mu takto nejde (EIII v MAME je jen kostra).</li>
+</ol>
+<p><strong>Fairlight:</strong> realisticky jen zvuky (samply / SoundFont); emulace CMI IIx z
+MAME je celý počítač, na Pi 3 a jako MIDI modul nevhodná. Komerční náhrady:
+aplikace Fairlight (iOS), QasarBeach.</p>
+<hr />
 <h3>Zdroje</h3>
 <ul>
 <li>Proteus VX: <a href="https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758">https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758</a>,
@@ -638,6 +756,12 @@ všechny <strong>BSD-3</strong> (slučitelné s GPL-3). Výjimky s GPL-2+ jsou <
 <li>Ensoniq AudioPCI a banky ECW: <a href="https://en.wikipedia.org/wiki/Ensoniq_AudioPCI">https://en.wikipedia.org/wiki/Ensoniq_AudioPCI</a>,
   <a href="https://www.dosdays.co.uk/topics/software_wavetables_pt2.php">https://www.dosdays.co.uk/topics/software_wavetables_pt2.php</a>, <a href="https://sourceforge.net/projects/ecw2sfz">https://sourceforge.net/projects/ecw2sfz</a></li>
 <li>Sound Blaster Live! (EMU10K1): <a href="https://en.wikipedia.org/wiki/Sound_Blaster_Live!">https://en.wikipedia.org/wiki/Sound_Blaster_Live!</a></li>
+<li>Samplery (část E): <a href="https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s3000.cpp">https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s3000.cpp</a>,
+  <a href="https://raw.githubusercontent.com/mamedev/mame/master/src/devices/sound/l7a1045_l6028_dsp_a.cpp">https://raw.githubusercontent.com/mamedev/mame/master/src/devices/sound/l7a1045_l6028_dsp_a.cpp</a>,
+  <a href="https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s1000.cpp">https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s1000.cpp</a>,
+  <a href="https://newreleases.io/project/github/git-moss/ConvertWithMoss/release/20.0.0">https://newreleases.io/project/github/git-moss/ConvertWithMoss/release/20.0.0</a>,
+  <a href="https://synthanatomy.com/2026/08/convertwithmoss.html">https://synthanatomy.com/2026/08/convertwithmoss.html</a>, <a href="https://sourceforge.net/projects/akaiutil/">https://sourceforge.net/projects/akaiutil/</a>,
+  <a href="https://sourceforge.net/p/emu3fstools/code">https://sourceforge.net/p/emu3fstools/code</a>, <a href="https://git.redump.net/hbmame/plain/src/mame/drivers/cmi.cpp">https://git.redump.net/hbmame/plain/src/mame/drivers/cmi.cpp</a></li>
 <li>Wavetable karty: <a href="https://www.dosdays.co.uk/topics/Manufacturers/diamond/diamond_sonic_sound.php">https://www.dosdays.co.uk/topics/Manufacturers/diamond/diamond_sonic_sound.php</a>,
   <a href="https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound.php">https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound.php</a>,
   <a href="https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound_pinnacle.php">https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound_pinnacle.php</a>,

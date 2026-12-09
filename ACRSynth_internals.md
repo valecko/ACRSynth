@@ -481,6 +481,52 @@
   - Poučení: heredoc v Bash znovu rozbil `\` + nový řádek (`config.h`, `Kernel.mk`);
     úpravy s `\` dělat Pythonem ze souboru (`Write`) nebo nástrojem Edit.
 
+- **SID** (2026-12-09): `CSidSynth` (`src/synth/sidsynth.cpp`) obaluje přenositelné
+  jádro `CSidCore` (`src/synth/sid/sidcore.cpp`, MIDI vrstva nad registry SIDu)
+  a čip **reSIDfp** z libresidfp 1.3.0 (`5393471`, GPL-2.0-or-later).
+  - Od libsidplayfp 3.0 je reSIDfp samostatná knihovna **libresidfp**. Zkopírován
+    jen čip: `.cpp` do `src/synth/sid/residfp/`, hlavičky (se stejnou strukturou
+    `resample/`, `residfp/`) do `include/synth/sid/residfp/`; bez `version.cc`
+    a C API. Překlad s `-iquote include/synth/sid/residfp[/resample]`, `-w`.
+  - `siddefs-fp.h` je vlastní (upstream ho generuje configure): větvení a inline
+    zapnuté, navíc `RESIDFP_NO_THREADS`. Úpravy převzatého kódu (anglické komentáře
+    „ACRSynth:“): `FilterModelConfig6581/8580.cpp` – tabulky filtru postupně místo
+    `std::thread`, singleton bez `std::call_once`; `WaveformCalculator.cpp` – bez
+    `std::mutex`. Circle (newlib bez gthreads) `<mutex>`/`<thread>` nemá.
+  - `include/sidcompat/sid_prefix.h` (`-include` jen v `Kernel.mk`): Circle má
+    vlastní `assert.h` → `circle/macros.h` s makrem **`WEAK`** (koliduje s enumem
+    reSIDfp `CombinedWaveforms::WEAK`) a `likely/unlikely` (předefinováno shodně se
+    `siddefs-fp.h`); Circle překládá s `-ffreestanding`, takže `std::log1p` chybí
+    (doplněno `using ::log1p`). V `sidcore.cpp` proto `std::log` místo `std::log2`.
+  - `SID()` počítá tabulky filtru **obou** modelů v konstruktoru (6581: op-amp
+    model, ~0,5 s na PC; 8580 < 1 ms). `SetVariant` (model) pak trvá < 1 ms.
+    Paměť: tabulky ~10 MB (volume / resonance 2× 2 MB na model + mixer, summer).
+  - Čip taktuje 985 248 Hz (PAL) i v tichu; převzorkování `DECIMATE` (lineární).
+    Zátěž na PC 6581 ~85 ms, 8580 ~65 ms CPU / 1 s, `RESAMPLE` +30 ms, směrování
+    do filtru ani `-O3` nepomáhají → **jeden čip**, varianta 2× SID není.
+  - MIDI vrstva: řídicí tik 200 Hz (vibrato, PWM, pitch bend, filtr), snímek
+    50 Hz (kroky arpeggia a bicích, jako přehrávač C64). Registry se zapisují na
+    hranicích bloků `Render()` (noty hned, ne až v tiku). Režimy programu: Poly
+    (3 hlasy), Sync / Ring (mono: hlas 1 + modulátor hlas 3, 3OFF), Arp (mono,
+    držené noty vzestupně), Drums (kroky vlna + nota po snímcích). Velocity →
+    výdrž (S) a hloubka posunu cutoff (SID nemá hlasitost hlasu).
+  - **ADSR delay bug** (reSIDfp ho emuluje věrně: 15bit LFSR obálky musí při
+    přepnutí na rychlejší rychlost přetéct, až 33 ms): po doběhnutí release
+    (odhad z tabulky časů) se hlasu zapíše ADSR 0000, po 40 ms je „připravený“ a
+    nabíhá bez zpoždění. Přidělení hlasů: připravený → nejblíž připravenosti →
+    krádež nejstaršího. Mono režimy hrají legato (bez nového gate).
+  - Připravenému hlasu se nastaví vlna 0 a frekvence 0 (oscilátor jinak při nulové
+    obálce prosakuje, −40 dBFS) a výstup má DC blocker 5 Hz (reSIDfp nechává
+    stejnosměrnou složku po filtru, až 0,006). Šum nečinného čipu pak −64 dBFS.
+  - 8580 je v reSIDfp asi o 4,5 dB tišší → zesílení 1,7 v jádře (stejná hlasitost
+    variant).
+  - Poučení: kernel se překládá s `STDLIB_SUPPORT=3` (Circle **s výjimkami a RTTI**,
+    `-ffreestanding`, `-Werror -Wextra` pro náš kód). Převzatý kód s vlákny /
+    `std::` matematikou C99 ověřit bez stavby kernelu jen překladem objektů se
+    stejnými přepínači: `tests/sid/check_aarch64.sh` (vzor pro další enginy).
+  - Poučení: v Git Bash potřebuje `docker run -v …:/src` proměnnou
+    `MSYS_NO_PATHCONV=1`, jinak se `/src/...` přeloží na cestu Windows.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -524,7 +570,8 @@
 
 - `CSynthBase::m_pInitError` / `GetInitError()`: engine při selhání `Initialize()`
   nastaví krátký důvod (literál, max. 21 znaků), např. `"Missing ensoniq.2m"`.
-  Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape a OPL4; ostatní
+  Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape, OPL4 a SID
+  (`"Out of memory"`); ostatní
   dostanou `"Init failed"`.
 - Host (`CMT32Pi::Init*Synth`, `CHat::InitEngine`) před smazáním enginu volá
   `CPanel::SetInitError(TSynth, důvod[, co je potřeba])`; engine, který v buildu
@@ -583,6 +630,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, `[imfc]`, `[sc55]`, `[soundscape]`, `[opl4]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, `[imfc]`, `[sc55]`, `[soundscape]`, `[opl4]`, `[sid]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

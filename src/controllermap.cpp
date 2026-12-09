@@ -134,11 +134,19 @@ namespace
 		// zapne pseudo-reverb čipu, CC 1 = hloubka vibrata)
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Pseudo reverb"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 21 SID (reSIDfp, 3 hlasy): knoby = filtr, šířka pulzu a ADSR programu
+		// (program change je vrátí), táhla = hlasitost, mod wheel (vibrato / PWM), LFO
+		// a rychlost arpeggia
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(70, "Pulse width"), CC(80, "Filter type"), CC(73, "Attack"),
+		  CC(75, "Decay"), CC(79, "Sustain"), CC(72, "Release")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Vibrato/PWM"), CC(76, "LFO rate"), CC(77, "PWM depth"),
+		  CC(78, "Arp speed"), N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::OPL4) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::SID) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších osmnáct. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších dvacet. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -29,6 +29,7 @@ se přepíná tlačítkem nebo SysExem.
 | 18 | **SC-55** (`sc55`) | emulace Roland Sound Canvas SC-55 / SC-55mk2 / CM-300 (SCC-1) / SC-155 a JV-880 (Nuked-SC55, GPL-2+): GS modul s vlastním firmwarem, model = varianta | 24–28 | ROM Roland na SD |
 | 19 | **SoundScape** (`soundscape`) | emulace zvukové karty Ensoniq SoundScape S-2000 (86Box, GPL-2+): General MIDI wavetable z originálního firmwaru (68000 + čip OTTO ES5506) | 32 | ROM a firmware Ensoniq na SD |
 | 20 | **OPL4** (`opl4`) | General MIDI modul na čipu Yamaha OPL4 YMF278B s ROM YRW801 (karty SW20 / SoundMan Wave, OPL4-ML): přehrávač GM z 86Boxu (GPL-2+), čip ymfm (BSD-3) | 24 | ROM `yrw801.rom` na SD |
+| 21 | **SID** (`sid`) | zvukový čip Commodore 64 – MOS 6581 / CSG 8580 (reSIDfp, GPL-2+) s MIDI vrstvou jako hudební přehrávač C64: PWM, sync, kruhová modulace, filtr, bicí, arpeggio; model = varianta | 3 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -98,15 +99,15 @@ Windows.
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
 Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
 Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za JV-880 následují **plánované
-enginy** z rešerše (XG MU50, TG100, SC-88Pro, FB-01, CZ-101, TX81Z, GZ-70SP, SID)
+enginy** z rešerše (XG MU50, TG100, SC-88Pro, FB-01, CZ-101, TX81Z, GZ-70SP)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
-OPL3, IMFC), model (SC-55) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
+OPL3, IMFC), model (SC-55, SID) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
 jinak CC 7 / táhlo F1).
 
@@ -127,7 +128,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -169,6 +170,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | SC-55 | modulace, panorama, dozvuk, chorus, expression, čas portamenta, portamento | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | SoundScape | modulace, panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | OPL4 | modulace (hloubka vibrata), panorama, expression, sustain, pseudo-reverb (CC 91 ≥ 64) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| SID | cutoff, rezonance, šířka pulzu, typ filtru, náběh, pokles, výdrž, uvolnění (ADSR) | hlasitost, expression, vibrato/PWM (mod wheel), rychlost LFO, hloubka PWM, rychlost arpeggia |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1086,6 +1088,78 @@ a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu).
 > **Výkon:** čip běží pořád. Na PC (Docker) ~30–40 ms CPU na 1 s zvuku při 16
 > notách (měřeno se syntetickou ROM, `tests/opl4`). **Zvuk s ROM YRW801 a Pi 3
 > zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
+
+## 21 · SID (Commodore 64, reSIDfp)
+
+**Co to je:** zvukový čip **SID** počítače Commodore 64 – model **MOS 6581**
+(původní, „špinavější“ filtr) nebo **CSG 8580** (C64C, čistší filtr, jiné
+kombinované vlny). Čip emuluje **reSIDfp** z knihovny libresidfp 1.3.0 (Dag Lem,
+Antti Lankila, Leandro Nini; **GPL-2.0-or-later**) cyklus po cyklu (PAL 985 kHz),
+převzorkováno na výstup. Nad registry čipu je vlastní MIDI vrstva, která hraje
+jako hudební přehrávač C64: **3 hlasy** (čip má tři oscilátory), každý s vlnou
+trojúhelník / pila / puls / šum, obálkou ADSR, synchronizací a kruhovou modulací;
+jeden multimode filtr (LP / BP / HP / notch) společný pro hlasy.
+
+**Potřebuje:** nic (žádná ROM). Tabulky filtru obou modelů se počítají při startu
+(na PC ~0,5 s, na Pi 3 odhadem několik sekund; log „SID … tables N ms“).
+
+**Tlačítka:** varianta = model čipu (MOS 6581 / CSG 8580, přepne se hned, noty se
+utnou), preset = program. **Displej:** číslo a název programu, pod ním „SID 6581“
+nebo „SID 8580“ s počtem znějících hlasů (x/3) a úroveň výstupu.
+
+**Programy** (program change 0–8 nebo tlačítka 3/4):
+
+| # | Program | Režim | Co to je |
+|---|---|---|---|
+| 1 | Pulse Lead | 3 hlasy | puls s PWM (každý hlas s posunutou fází), zpožděné vibrato |
+| 2 | Saw Bass | 3 hlasy | pila přes dolní propust s rezonancí, filtr se při každé notě otevře a zavře |
+| 3 | Sync Lead | mono | hlas 1 synchronizovaný hlasem 3 (výška = nota, poměr slave 3,0 → 1,3 za 0,8 s) |
+| 4 | Ring Bell | mono | trojúhelník kruhově modulovaný hlasem 3 (poměr 2,83) – zvon / kov |
+| 5 | Filter Pad | 3 hlasy | puls s pomalou PWM, dolní propust s rezonancí a pomalým LFO, pomalý náběh |
+| 6 | Drum Kit | 3 hlasy | bicí podle čísla noty jako GM: 35/36 kopák, 37/38/40 virbl, 39 tlesk, 42/44 zavřený a 46 otevřený hi-hat, 41–50 tomy (výška podle noty), 49–59 činely, ostatní noty krátký „blip“ |
+| 7 | Arp Chords | mono | držené noty hraje jeden hlas jako rychlé arpeggio (krok 1 snímek = 20 ms, vzestupně), typický akord C64 |
+| 8 | Saw Brass | 3 hlasy | pila, filtr se při náběhu otevře |
+| 9 | Tri Flute | 3 hlasy | trojúhelník se zpožděným vibratem |
+
+V režimu **mono** (Sync, Ring, Arp) hraje hlas 1, u Sync a Ring je hlas 3 jen
+modulátor (neslyšet). Nová nota při držené předchozí jde legato (bez nového
+náběhu obálky). Bicí se hrají po snímcích 50 Hz (šum → pokles výšky jako v hudbě
+C64), note off je neovlivní.
+
+**MIDI:** kanál `[sid] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–8 | program (vrátí i parametry změněné knoby) |
+| velocity | výdrž obálky (sustain) a hloubka otevření filtru při náběhu – SID nemá hlasitost hlasu |
+| CC 1 | mod wheel: vibrato (až ±½ půltónu) nebo hloubka PWM, podle programu (Filter Pad a Arp Chords PWM) |
+| CC 74 / 71 | cutoff (11 bitů) / rezonance (0–15) |
+| CC 70 | šířka pulzu |
+| CC 80 | typ filtru: vypnutý / LP / BP / HP / notch (pět pásem 0–127) |
+| CC 73 / 75 / 79 / 72 | náběh / pokles / výdrž / uvolnění (ADSR 0–15, platí i pro znějící hlasy; Drum Kit má obálky bicích) |
+| CC 76 | rychlost LFO (vibrato, PWM, filtr) ¼× až 4× |
+| CC 77 | hloubka PWM |
+| CC 78 | rychlost arpeggia (127 = každý snímek, 0 = 8 snímků) |
+| CC 7 / 11 | hlasitost / expression (digitálně za čipem) |
+| CC 64 | sustain |
+| pitch bend | ± `pitch_bend_range` půltónů |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off |
+
+> **Pozn. „ADSR bug“:** skutečný SID (a reSIDfp věrně) někdy začne notu až o
+> ~33 ms později, když se obálka přepne na rychlejší rychlost, než měla. Hudba C64
+> to řeší „hard restartem“ předem. Engine proto hlasu po doznění nastaví ADSR 0000
+> a vypne oscilátor; takový **připravený hlas** nabíhá hned (test ≤ 0,2 ms). Hlasy
+> se přidělují nejdřív připravené. Zpoždění může nastat jen u hlasu, který ještě
+> doznívá (rychlé opakování not, ukradený hlas).
+
+**Nastavení:** `[sid] gain` (1,0), `channel` (0), `model` (`6581` / `8580`),
+`program` (1–9), `pitch_bend_range` (2).
+
+> **Výkon:** čip se taktuje pořád (985 tis. cyklů/s i v tichu). Na PC (Docker,
+> i5-3570) 6581 ~85 ms, 8580 ~65 ms CPU na 1 s – **nejnáročnější z „malých“ enginů**;
+> na Pi 3 odhadem 45–70 % jednoho jádra, proto **jen jeden čip** (varianta 2× SID
+> není). Převzorkování lineární (DECIMATE), sinc (RESAMPLE) by stál o ~30 ms
+> víc. **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
 
 ---
 

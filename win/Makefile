@@ -29,6 +29,9 @@ SC55EMU		:= $(addprefix src/synth/sc55/sc55emu_,mcu.cpp interrupt.cpp opcodes.cp
 SSCAPEEMU	:= $(addprefix src/synth/soundscape/sscapeemu_,m68kcpu.c m68kops.c softfloat.c es5506.c)
 # OPL4: C wrapper that compiles the unchanged 86Box YRW801 tables
 OPL4EMU		:= src/synth/opl4/opl4emu_yrw801.c
+# SID: reSIDfp (libresidfp 1.3.0, copy in src/synth/sid/residfp)
+RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)) \
+		   src/synth/sid/residfp/resample/SincResampler.cpp
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
@@ -50,7 +53,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/imfcsynth.cpp src/synth/imfc/imfccore.cpp src/synth/imfc/imfcfirmware.cpp \
 		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU) \
 		   src/synth/soundscapesynth.cpp src/synth/soundscape/sscapecore.cpp \
-		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp
+		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp \
+		   src/synth/sidsynth.cpp src/synth/sid/sidcore.cpp $(RESIDFP)
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -107,6 +111,7 @@ AEOLUS_FLAGS	:= -I $(SRC)/include/aeoluscompat -iquote $(EXT)/aeolus/source
 AEOLUS_PREFIX	:= -w -include $(SRC)/include/aeoluscompat/aeolus_prefix.h
 SSCAPE_FLAGS	:= -iquote $(EXT)/86Box/src/sound/musashi -iquote $(EXT)/86Box/src/sound -I $(EXT)/86Box/src/include
 OPL4_FLAGS	:= -iquote $(EXT)/86Box/src/sound -I $(EXT)/86Box/src/include
+SID_FLAGS	:= -iquote $(SRC)/include/synth/sid/residfp -iquote $(SRC)/include/synth/sid/residfp/resample
 
 .PHONY: all
 all: $(OUT)/ACRSynth.exe
@@ -138,6 +143,7 @@ $(OBJ)/core/src/synth/imfc/imfcfirmware.o: XFLAGS := -iquote $(EXT)/dosbox-stagi
 $(addprefix $(OBJ)/core/,$(SC55EMU:.cpp=.o)): XFLAGS := -iquote $(EXT)/Nuked-SC55/src -iquote $(SRC)/include/sc55compat
 $(OBJ)/core/src/synth/soundscape/sscapecore.o: XFLAGS := $(SSCAPE_FLAGS)
 $(OBJ)/core/src/synth/opl4/opl4core.o $(OBJ)/core/src/synth/opl4synth.o: XFLAGS := $(YM_FLAGS) $(OPL4_FLAGS)
+$(OBJ)/core/src/synth/sid/sidcore.o $(addprefix $(OBJ)/core/,$(RESIDFP:.cpp=.o)): XFLAGS := $(SID_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

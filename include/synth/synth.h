@@ -46,6 +46,7 @@ enum class TSynth
 	SC55,
 	SoundScape,
 	OPL4,
+	SID,
 };
 
 #endif

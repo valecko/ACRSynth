@@ -205,6 +205,11 @@ Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidS
 5. **TX81Z** (MAME / ymfm).
 6. **Casio GZ-70SP** (MAME).
 7. **SID** (reSIDfp).
+   ✅ **Hotovo 2026-12-09:** engine **21 · SID** (SysEx `F0 7D 03 15 F7`) –
+   reSIDfp z libresidfp 1.3.0 (od libsidplayfp 3.0 samostatná knihovna), 6581 /
+   8580 jako varianty, 3 hlasy, 9 programů (`README_ACRSynth.md`, kapitola 21,
+   `TESTS_SID.md`). Odhad zátěže „nízká“ neplatí: emulace cyklus po cyklu stojí
+   na PC ~65–85 ms CPU / 1 s, na Pi 3 odhadem 45–70 % jádra → jen jeden čip.
 
 Synth_Dexed z MiniDexed už máme (engine DX7). mini-jv880 je předloha našeho JV-880.
 
@@ -268,6 +273,58 @@ Synth_Dexed z MiniDexed už máme (engine DX7). mini-jv880 je předloha našeho 
 
 ---
 
+## Část E · Samplery Akai a E-mu, Fairlight (doplněno 2026-12-09)
+
+### E1 · Stav emulace v MAME (master, kontrola 2026-12-09)
+
+| Ovladač | Modely | Stav | Co funguje / chybí |
+|---|---|---|---|
+| `akai/s3000.cpp` (BSD-3, R. Belmont) | S2000, S3000, CD3000i, S3000XL, CD3000XL | `MACHINE_NOT_WORKING` | **funguje:** panel, LED, MIDI I/O, SCSI CD-ROM a HD, **načítání a přehrávání zvuků z CD**, boot S2000 z diskety / HD; **chybí:** nahrávání, efektová karta EB16 a filtr IB304F (zápisy se zahazují) |
+| `devices/sound/l7a1045_l6028_dsp_a.cpp` (BSD-3, Belmont, Galibert) | zvukový čip S2000/S3000/XL, MPC2000/3000, Hyper NeoGeo 64 | rozluštěný | 32 hlasů, 8bodová sinc interpolace, formát registrů hlasů popsán |
+| `akai/s1000.cpp` (BSD-3, D. Acker) | S1000, S1000PB, S1100 | `NOT_WORKING`, `IMPERFECT_SOUND` | CD otestovaná, HD ne; zvuk čip L6009 (detaily chybí), efekty S1100 (DSP56001) ne |
+| `akai/s900.cpp`, `mpc60/2000/3000.cpp`, `x7000.cpp` | další Akai | – | neprověřeno |
+| `emu/emu3.cpp` | E-mu Emulator III | kostra | bez zvuku |
+| `cmi.cpp` (BSD-3, P. Bennett) | Fairlight CMI IIx | neověřeno | celý počítač (2× 6809, 8 hlasových karet, světelné pero), potřebuje systémové a hlasové diskety |
+
+ROM se systémem S3000 (v1.50, 2.0), S3000XL (v1.06–2.0), S2000 (v1.0, 1.5)
+jsou chráněné – dodá uživatel.
+
+### E2 · Čtení CD a disků samplerů (převod)
+
+| Nástroj | Licence | Formáty |
+|---|---|---|
+| **ConvertWithMoss** (J. Moßgraber) | open source | Akai S1000/S3000 obrazy (ISO), E-mu EIII/IIIX/ESI (E3B, E3X, ESI), **EIV / EOS (E4B, obrazy CD a HD: ISO, IMG, HDA)**, Emulator I / II, Emax; výstup SF2, SFZ… |
+| akaiutil (K. M. Indlekofer) | GPL-2 | Akai S900/S1000/S3000 souborový systém, WAV ↔ vzorky, vytváří obrazy |
+| akaiextract (gigtools / libgig) | GPL-2 | vzorky z CD Akai do WAV |
+| EMU3 Filesystem Tools, emu3fs | open source | souborový systém E-mu EIII |
+| Translator, CDXtract, Awave Studio, SMPL2WAV | komerční | Akai, E-mu, Roland… |
+
+### E3 · Dvě cesty pro ACRSynth
+
+1. **Vlastní přehrávač obrazů CD (engine „Sampler“) – zkusit první.**
+   Čte obraz CD / disku (`.iso` na SD kartě) přímo: souborový systém Akai
+   S1000/S3000 a E-mu EIII / EIV (EOS), varianta = obraz / svazek, preset =
+   program (Akai) / preset (E-mu). Přehrává vzorky s keygroupy / zónami, smyčkami,
+   obálkami, filtrem a LFO podle parametrů programu.
+   - Výhody: bez ROM, malá zátěž, na Pi 3 reálné, hned hratelné z MIDI.
+   - **Věrnost:** nebude přesná (vlastní interpretace parametrů, filtr, obálky,
+     efekty). Přiblížit ji jde převzetím algoritmů z MAME (BSD-3): 8bodová sinc
+     interpolace L7A1045 (S3000), filtr a obálky podle dokumentace Akai, u E-mu
+     Z-plane filtry jen přibližně (viz D5, bod 4).
+2. **Emulace celého S3000 z MAME – později, pro věrnost.**
+   Vytáhnout z MAME V53 (DMA, časovače, sériová linka), SCSI MB89352 s CD-ROM
+   (obraz ze SD karty), disketu, LCD a L7A1045. Hraje originální CD přesně jako
+   přístroj, ale: ROM se systémem od uživatele, ovládání přes emulovaný panel
+   Akai (programy z CD se vybírají jeho menu), velká práce a na Pi 3 nejistá
+   zátěž (V53 32 MHz + 32 hlasů se sinc interpolací ≈ celé jádro, změřit).
+   E-mu takto nejde (EIII v MAME je jen kostra).
+
+**Fairlight:** realisticky jen zvuky (samply / SoundFont); emulace CMI IIx z
+MAME je celý počítač, na Pi 3 a jako MIDI modul nevhodná. Komerční náhrady:
+aplikace Fairlight (iOS), QasarBeach.
+
+---
+
 ### Zdroje
 
 - Proteus VX: https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758,
@@ -283,6 +340,12 @@ Synth_Dexed z MiniDexed už máme (engine DX7). mini-jv880 je předloha našeho 
 - Ensoniq AudioPCI a banky ECW: https://en.wikipedia.org/wiki/Ensoniq_AudioPCI,
   https://www.dosdays.co.uk/topics/software_wavetables_pt2.php, https://sourceforge.net/projects/ecw2sfz
 - Sound Blaster Live! (EMU10K1): https://en.wikipedia.org/wiki/Sound_Blaster_Live!
+- Samplery (část E): https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s3000.cpp,
+  https://raw.githubusercontent.com/mamedev/mame/master/src/devices/sound/l7a1045_l6028_dsp_a.cpp,
+  https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s1000.cpp,
+  https://newreleases.io/project/github/git-moss/ConvertWithMoss/release/20.0.0,
+  https://synthanatomy.com/2026/08/convertwithmoss.html, https://sourceforge.net/projects/akaiutil/,
+  https://sourceforge.net/p/emu3fstools/code, https://git.redump.net/hbmame/plain/src/mame/drivers/cmi.cpp
 - Wavetable karty: https://www.dosdays.co.uk/topics/Manufacturers/diamond/diamond_sonic_sound.php,
   https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound.php,
   https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound_pinnacle.php,

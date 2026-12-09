@@ -127,7 +127,6 @@ void CPanel::AddPlannedEngines()
 		{"CZ-101", "MAME port + CZ ROM"},
 		{"TX81Z", "MAME port + TX81Z ROM"},
 		{"GZ-70SP", "MAME port + GZ ROM"},
-		{"SID", "reSIDfp + MIDI layer"},
 	};
 
 	for (const auto& Engine : Planned)

@@ -224,6 +224,14 @@ CFG(gain,			float,				OPL4Gain,				1.0f						)
 CFG(rom_path,			CString,			OPL4RomPath,				"opl4"						)
 END_SECTION
 
+BEGIN_SECTION(sid)
+CFG(gain,			float,				SidGain,				1.0f						)
+CFG(channel,			int,				SidChannel,				0						)
+CFG(model,			int,				SidModel,				6581						)
+CFG(program,			int,				SidProgram,				1						)
+CFG(pitch_bend_range,		int,				SidPitchBendRange,			2						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

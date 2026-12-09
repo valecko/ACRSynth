@@ -3,6 +3,19 @@
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`.
 
+## 2026-12-09 14-00-00 akai_crc – ověření ROM Akai podle MAME
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: AKAI, ROM, CRC, MAME, SAMPLER
+
+```powershell
+C:\ProgramData\anaconda3\python.exe -I tests\roms\akai_crc.py archive\roms\akai -v
+```
+
+Porovná CRC32 členů ZIP (i vnořených) s tabulkou z MAME `akai/s3000.cpp` a
+`akai/s1000.cpp` (master 2026-12-09). Použito k roztřídění 68 nahraných ROM:
+17 ponecháno v `archive\roms\akai\` (12 se shodou CRC, CD3000i v2.0 po spojení
+čipů, ostatní bez sady v MAME / nečitelné), 51 přesunuto do
+`archive\roms\akai_other\`. Výsledek v `archive\roms\akai\README.md`.
+
 ## 2026-12-09 11-45-00 selftest – nedostupné a plánované enginy v menu
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: SELFTEST, PANEL, OLED, INFOSCREEN, NEDOSTUPNÝ
 

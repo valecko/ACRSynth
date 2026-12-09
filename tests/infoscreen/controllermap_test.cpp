@@ -23,9 +23,9 @@ int main()
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4"};
+	                               "SoundScape", "OPL4", "SID"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::OPL4); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::SID); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -90,6 +90,14 @@ int main()
 	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(0, 91, 100), "OPL4 knob 5 -> CC 91 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(9, 7, 100), "OPL4 fader 9 -> drums volume (got %08X)", nMessage);
+
+	// SID: knob 4 -> CC 80 (typ filtru), táhlo 6 -> CC 78 (rychlost arpeggia), táhlo 9 nepřiřazeno
+	nMessage = CCMessage(0, 23, 64);
+	CHECK(Map.Translate(TSynth::SID, nMessage) && nMessage == CCMessage(0, 80, 64), "SID knob 4 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 75, 20);
+	CHECK(Map.Translate(TSynth::SID, nMessage) && nMessage == CCMessage(0, 78, 20), "SID fader 6 -> CC 78 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 20);
+	CHECK(!Map.Translate(TSynth::SID, nMessage), "SID fader 9 must be dropped");
 
 	// Nepřiřazené táhlo 9 na DX7 se zahodí
 	nMessage = CCMessage(0, 78, 50);

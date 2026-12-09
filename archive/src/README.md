@@ -21,6 +21,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `nukedsc55/Nuked-SC55/` | git https://github.com/nukeykt/Nuked-SC55.git (emulátor Roland SC-55 / SC-55mk2 / CM-300 / JV-880: H8/532, sub-MCU, PCM čip); engine SC-55, viz `nukedsc55/README.md` | `0410d61` (2026-12-06) | 2026-12-08 | GPL-2.0-or-later (od `f6e5022`, 2026-09-04; ověřeno v `LICENSE` a hlavičkách souborů) |
 | `86box/86Box/` | git https://github.com/86Box/86Box.git – řídký klon `src/sound/snd_sscape.c`, `snd_es5506.c`, `musashi/` (Musashi `313ebf1`, MIT), `src/include/86box/snd_es5506.h`; engine SoundScape; `midi_opl4.c`, `midi_opl4_yrw801.c`, `yrw801.h`, `opl4_defines.h`, `snd_opl_ymfm.cpp`; engine OPL4, viz `86box/README.md` | `397e850` (2026-12-09) | 2026-12-09 | GPL-2.0-or-later (es5506 z MAME BSD-3, Musashi MIT, SoftFloat 2b, RoboPlay Simplified BSD) |
 | `linux-sscape/` | https://raw.githubusercontent.com/torvalds/linux/master/sound/isa/sscape.c – ovladač ALSA karty SoundScape (vzor nahrání firmwaru a hostitelských příkazů), viz `linux-sscape/README.md` | master k 2026-12-09 | 2026-12-09 | GPL-2.0-or-later |
+| `resid/libresidfp-1.3.0/` | git https://github.com/libsidplayfp/libresidfp.git, tag `v1.3.0` – reSIDfp (emulace SID 6581 / 8580), od libsidplayfp 3.0 samostatná knihovna; engine SID, viz `resid/README.md` | `5393471` (2026-11-13) | 2026-12-09 | GPL-2.0-or-later |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.
