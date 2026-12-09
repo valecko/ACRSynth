@@ -32,6 +32,8 @@ OPL4EMU		:= src/synth/opl4/opl4emu_yrw801.c
 # SID: reSIDfp (libresidfp 1.3.0, copy in src/synth/sid/residfp)
 RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)) \
 		   src/synth/sid/residfp/resample/SincResampler.cpp
+# Chips: sound chip emulations from ACRComp
+CHIPS		:= $(addprefix src/synth/chips/Chip,Ay8910.cpp GbDmg.cpp HuC6280.cpp K051649.cpp NesApu.cpp Pokey.cpp Saa1099.cpp Sn76489.cpp)
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
@@ -54,7 +56,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU) \
 		   src/synth/soundscapesynth.cpp src/synth/soundscape/sscapecore.cpp \
 		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp \
-		   src/synth/sidsynth.cpp src/synth/sid/sidcore.cpp $(RESIDFP)
+		   src/synth/sidsynth.cpp src/synth/sid/sidcore.cpp $(RESIDFP)	\
+		   src/synth/chipssynth.cpp src/synth/chips/chipscore.cpp $(CHIPS)
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif

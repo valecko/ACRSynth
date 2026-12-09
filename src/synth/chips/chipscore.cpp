@@ -1,0 +1,1409 @@
+//
+// chipscore.cpp
+//
+// ACRSynth: engine Chips – MIDI vrstva nad registry 8bitových zvukových čipů
+// (popis v include/synth/chips/chipscore.h a README_ACRSynth.md).
+//
+// Postup: MIDI zprávy mění jen stav hlasů (TVoice). Render() ControlRate krát
+// za sekundu spočítá pro každý kanál čipu výšku, hlasitost a barvu (TOut,
+// softwarová obálka, vibrato, arpeggio, sweep, bicí) a ovladač čipu (Apply*)
+// je zapíše do registrů – jen změněné hodnoty, jako přehrávač hudby na
+// původním počítači. Mezi takty čip počítá sám (render čipu).
+//
+// This file is part of ACRSynth (mt32-pi fork), GPLv3+.
+//
+
+#include "synth/chips/chipscore.h"
+
+#include <cmath>
+#include <cstring>
+#include <new>
+
+#include "synth/chips/ChipAy8910.h"
+#include "synth/chips/ChipGbDmg.h"
+#include "synth/chips/ChipHuC6280.h"
+#include "synth/chips/ChipK051649.h"
+#include "synth/chips/ChipNesApu.h"
+#include "synth/chips/ChipPokey.h"
+#include "synth/chips/ChipSaa1099.h"
+#include "synth/chips/ChipSn76489.h"
+
+using namespace acr::sound;
+
+namespace
+{
+	// Barva tónu presetu (ovladač čipu ji převede na střídu, vlnu, zkreslení …)
+	enum TTimbre : uint8_t
+	{
+		TSquare,
+		TPulse25,
+		TPulse12,
+		TTriangle,
+		TSaw,
+		TSine,
+		TOrgan,
+		TBuzzSaw, // AY: obálka jako pila (buzzer)
+		TBuzzTri, // AY: obálka jako trojúhelník
+		TPoly4,   // POKEY: 4bitový polynom (bzučivý bas)
+		TPoly5,   // POKEY: 5bitový polynom (kovový)
+		TDrums,   // celá klávesnice = sada bicích
+		TNoiseWave = 0xFE // SCC: náhodná vlna místo šumu
+	};
+
+	enum TArp : uint8_t
+	{
+		ArpNone,
+		ArpChord, // držené noty kanálu jedna po druhé na jednom kanálu čipu
+		ArpOctave,
+		ArpMajor,
+		ArpMinor
+	};
+
+	constexpr unsigned ArpTicks = 4; // 60 Hz při ControlRate 240 (jako přerušení snímku)
+	constexpr float TickMs = 1000.0f / CChipsCore::ControlRate;
+
+	struct TChipInfo
+	{
+		const char* pName;
+		const char* pKey;
+		uint32_t nClock;
+		unsigned nChannels;
+		unsigned nDrumChannel;
+		float nGain; // srovnání hlasitosti čipů (host test tests/chips)
+	};
+
+	const TChipInfo Chips[CChipsCore::ChipCount] = {
+		{"AY-3-8910", "ay8910", 1773400, 3, 2, 1.00f},
+		{"YM2149", "ym2149", 2000000, 3, 2, 1.25f},
+		{"SN76489", "sn76489", 3579545, 4, 3, 0.67f},
+		{"SAA1099", "saa1099", 8000000, 6, 5, 2.00f},
+		{"POKEY", "pokey", 1789772, 2, 1, 1.60f},
+		{"NES APU", "nes", 1789772, 4, 3, 2.20f},
+		{"Game Boy", "gameboy", 4194304, 4, 3, 1.30f},
+		{"Konami SCC", "scc", 1789772, 5, 4, 0.80f},
+		{"HuC6280", "huc6280", 3579545, 6, 5, 1.00f},
+	};
+
+	// Sada bicích (GM noty kanálu 10): nejdřív tón (sweep f0 -> f1), pak šum
+	struct TDrum
+	{
+		float nToneMs, nF0, nF1;
+		bool bNoise;
+		float nNoise, nDecayMs, nLevel;
+		bool bKick;
+	};
+
+	enum TDrumIndex : uint8_t
+	{
+		DrumKick,
+		DrumSnare,
+		DrumClap,
+		DrumStick,
+		DrumClosedHat,
+		DrumPedalHat,
+		DrumOpenHat,
+		DrumCrash,
+		DrumRide,
+		DrumPerc,
+		DrumTom // + 0..5 podle noty
+	};
+
+	const TDrum Drums[] = {
+		{200, 160, 45, false, 0.0f, 200, 1.0f, true},  // kopák
+		{30, 240, 180, true, 0.6f, 200, 0.9f, false},  // malý buben: tón, pak šum
+		{0, 0, 0, true, 0.7f, 140, 0.8f, false},       // tlesknutí
+		{0, 0, 0, true, 0.9f, 30, 0.6f, false},        // úder na obruč
+		{0, 0, 0, true, 0.95f, 50, 0.55f, false},      // zavřený hi-hat
+		{0, 0, 0, true, 0.95f, 70, 0.45f, false},      // pedálový hi-hat
+		{0, 0, 0, true, 0.95f, 350, 0.55f, false},     // otevřený hi-hat
+		{0, 0, 0, true, 0.85f, 800, 0.65f, false},     // činel crash
+		{0, 0, 0, true, 0.9f, 450, 0.5f, false},       // činel ride
+		{0, 0, 0, true, 0.8f, 100, 0.55f, false},      // ostatní perkuse
+	};
+
+	TDrum DrumFor(uint8_t nIndex)
+	{
+		if (nIndex < DrumTom)
+			return Drums[nIndex];
+		// tomy: tón klesající o kvartu, výška podle noty
+		const float nF0 = 90.0f * std::pow(2.0f, (nIndex - DrumTom) / 4.0f);
+		return {220, nF0, nF0 * 0.7f, false, 0.0f, 220, 0.9f, false};
+	}
+
+	uint8_t DrumIndex(uint8_t nNote)
+	{
+		switch (nNote)
+		{
+			case 35: case 36: return DrumKick;
+			case 38: case 40: return DrumSnare;
+			case 39: return DrumClap;
+			case 37: return DrumStick;
+			case 42: return DrumClosedHat;
+			case 44: return DrumPedalHat;
+			case 46: return DrumOpenHat;
+			case 49: case 52: case 55: case 57: return DrumCrash;
+			case 51: case 53: case 59: return DrumRide;
+			case 41: return DrumTom + 0;
+			case 43: return DrumTom + 1;
+			case 45: return DrumTom + 2;
+			case 47: return DrumTom + 3;
+			case 48: return DrumTom + 4;
+			case 50: return DrumTom + 5;
+			default: return DrumPerc;
+		}
+	}
+
+	// Lineární úroveň 0..1 -> krok hlasitosti
+	inline int LinSteps(float nLevel, int nMax)
+	{
+		const int n = static_cast<int>(nLevel * nMax + 0.5f);
+		return n < 0 ? 0 : (n > nMax ? nMax : n);
+	}
+
+	// Logaritmická hlasitost (nDb na krok, nMax = plná)
+	inline int LogSteps(float nLevel, float nDb, int nMax)
+	{
+		if (nLevel <= 0.0f)
+			return 0;
+		const int n = nMax + static_cast<int>(std::floor(20.0f * std::log10(nLevel) / nDb + 0.5f));
+		return n < 0 ? 0 : (n > nMax ? nMax : n);
+	}
+
+	inline int ClampInt(int n, int nMin, int nMax) { return n < nMin ? nMin : (n > nMax ? nMax : n); }
+
+	// Vlna 32 vzorků -1..1 (SCC, HuC6280, kanál vlny Game Boye)
+	float WaveSample(uint8_t nTimbre, unsigned i)
+	{
+		const float x = 6.2831853f * i / 32.0f;
+		switch (nTimbre)
+		{
+			case TPulse25: return i < 8 ? 1.0f : -1.0f;
+			case TPulse12: return i < 4 ? 1.0f : -1.0f;
+			case TTriangle: return 4.0f * std::fabs((i + 0.5f) / 32.0f - 0.5f) - 1.0f;
+			case TSaw: return 2.0f * (i + 0.5f) / 32.0f - 1.0f;
+			case TSine: return std::sin(x);
+			case TOrgan: return (std::sin(x) + 0.5f * std::sin(2 * x) + 0.33f * std::sin(3 * x) + 0.25f * std::sin(4 * x)) / 1.6f;
+			default: return i < 16 ? 1.0f : -1.0f;
+		}
+	}
+
+	bool IsWaveTimbre(uint8_t nTimbre) { return nTimbre >= TTriangle && nTimbre <= TOrgan; }
+	bool IsPulseTimbre(uint8_t nTimbre) { return nTimbre <= TPulse12; }
+
+	// DMC vzorek kopáku pro NES (1bitová delta, 33 kHz, od $C000)
+	constexpr uint8_t DmcLength = 41; // $4013: 41 * 16 + 1 bajtů
+	constexpr size_t DmcBytes = DmcLength * 16 + 1;
+}
+
+struct CChipsCore::TPreset
+{
+	const char* pName;
+	uint8_t nTimbre;
+	uint16_t nAttackMs, nDecayMs;
+	float nSustain;
+	uint16_t nReleaseMs;
+	float nVibDepth, nVibRate; // půltóny, Hz
+	uint16_t nVibDelayMs;
+	uint8_t nArp;
+	uint16_t nEchoMs;
+	float nEchoLevel;
+	float nSweepSemis; // pitch sweep na začátku tónu (k nule)
+	uint16_t nSweepMs;
+};
+
+namespace
+{
+	using TPreset = CChipsCore::TPreset;
+
+	// Nástroje; čip ukáže jen ty, jejichž barvu umí (CChipsCore::Supports)
+	const TPreset Presets[] = {
+		// název                barva      A    D    S     R    vib   Hz  zpož. arp        echo    sweep
+		{"Square Lead",       TSquare,   5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
+		{"Square Pluck",      TSquare,   0, 250, 0.0f, 80, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
+		{"Pulse 25% Lead",    TPulse25,  5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
+		{"Pulse 12.5% Lead",  TPulse12,  5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
+		{"Square Bass",       TSquare,   0, 300, 0.6f, 60, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
+		{"Echo Lead",         TSquare,   5, 300, 0.75f, 200, 0.12f, 5.5f, 300, ArpNone, 180, 0.4f, 0, 0},
+		{"Chord Arp",         TSquare,   0, 0, 1.0f, 100, 0.0f, 0.0f, 0, ArpChord,       0, 0.0f, 0, 0},
+		{"Octave Arp",        TSquare,   0, 0, 1.0f, 100, 0.0f, 0.0f, 0, ArpOctave,      0, 0.0f, 0, 0},
+		{"Major Arp",         TSquare,   0, 0, 1.0f, 100, 0.0f, 0.0f, 0, ArpMajor,       0, 0.0f, 0, 0},
+		{"Minor Arp",         TSquare,   0, 0, 1.0f, 100, 0.0f, 0.0f, 0, ArpMinor,       0, 0.0f, 0, 0},
+		{"Laser Zap",         TSquare,   0, 250, 0.0f, 50, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 24, 150},
+		{"Triangle Bass",     TTriangle, 0, 0, 1.0f, 60, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
+		{"Saw Lead",          TSaw,      5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
+		{"Sine Flute",        TSine,     40, 300, 0.8f, 200, 0.2f, 5.0f, 200, ArpNone,   0, 0.0f, 0, 0},
+		{"Organ",             TOrgan,    5, 0, 1.0f, 80, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
+		{"Buzzer Bass",       TBuzzSaw,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
+		{"Buzzer Tri",        TBuzzTri,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
+		{"Poly4 Buzz Bass",   TPoly4,    0, 300, 0.7f, 60, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
+		{"Poly5 Metal",       TPoly5,    0, 600, 0.3f, 120, 0.0f, 0.0f, 0, ArpNone,      0, 0.0f, 0, 0},
+		{"Noise Drums",       TDrums,    0, 0, 1.0f, 0, 0.0f, 0.0f, 0, ArpNone,          0, 0.0f, 0, 0},
+	};
+	static_assert(sizeof(Presets) / sizeof(Presets[0]) <= CChipsCore::MaxPresets, "MaxPresets too small");
+}
+
+CChipsCore::CChipsCore(unsigned nSampleRate)
+	: m_nSampleRate(nSampleRate ? nSampleRate : 44100),
+	  m_nChip(AY8910),
+	  m_pChip(nullptr),
+	  m_nClock(0),
+	  m_nPresetCount(0),
+	  m_nAge(0),
+	  m_nMixer(0),
+	  m_nNoiseMask(0),
+	  m_nNoiseLfsr(1),
+	  m_nTickStep(m_nSampleRate * 256 / ControlRate),
+	  m_nTickLeft(0),
+	  m_nDcR(1.0f - 6.2831853f * 20.0f / m_nSampleRate),
+	  m_nScale(0.0f)
+{
+	std::memset(m_Program, 0, sizeof(m_Program));
+	std::memset(m_Voices, 0, sizeof(m_Voices));
+	m_nDcX[0] = m_nDcX[1] = m_nDcY[0] = m_nDcY[1] = 0.0f;
+	ResetChannels();
+}
+
+CChipsCore::~CChipsCore()
+{
+	delete m_pChip;
+}
+
+const char* CChipsCore::GetChipName(unsigned nChip)
+{
+	return nChip < ChipCount ? Chips[nChip].pName : "";
+}
+
+int CChipsCore::FindChip(const char* pKey)
+{
+	for (unsigned i = 0; i < ChipCount; ++i)
+		if (pKey && std::strcmp(pKey, Chips[i].pKey) == 0)
+			return static_cast<int>(i);
+	return -1;
+}
+
+bool CChipsCore::SetChip(unsigned nChip)
+{
+	if (nChip >= ChipCount)
+		return false;
+
+	SoundChip* pChip = nullptr;
+	const uint32_t nClock = Chips[nChip].nClock;
+	switch (nChip)
+	{
+		case AY8910: pChip = new (std::nothrow) ChipAy8910(false, nClock); break;
+		case YM2149: pChip = new (std::nothrow) ChipAy8910(true, nClock); break;
+		case SN76489: pChip = new (std::nothrow) ChipSn76489(nClock); break;
+		case SAA1099: pChip = new (std::nothrow) ChipSaa1099(nClock); break;
+		case Pokey: pChip = new (std::nothrow) ChipPokey(nClock); break;
+		case NesApu: pChip = new (std::nothrow) ChipNesApu(nClock); break;
+		case GameBoy: pChip = new (std::nothrow) ChipGbDmg(nClock); break;
+		case SCC: pChip = new (std::nothrow) ChipK051649(nClock); break;
+		default: pChip = new (std::nothrow) ChipHuC6280(nClock); break;
+	}
+	if (!pChip)
+		return false;
+
+	delete m_pChip;
+	m_pChip = pChip;
+	m_nChip = nChip;
+	m_nClock = nClock;
+	m_nScale = Chips[nChip].nGain / 16384.0f;
+
+	// presety, jejichž barvu čip umí
+	m_nPresetCount = 0;
+	for (const TPreset& Preset : Presets)
+		for (unsigned nChannel = 0; nChannel < Chips[nChip].nChannels; ++nChannel)
+			if (Supports(nChannel, Preset.nTimbre))
+			{
+				m_Presets[m_nPresetCount++] = &Preset;
+				break;
+			}
+	for (unsigned& nProgram : m_Program)
+		if (nProgram >= m_nPresetCount)
+			nProgram = 0;
+
+	std::memset(m_Voices, 0, sizeof(m_Voices));
+	ChipInit();
+
+	// DC filtr na klidovou úroveň čipu (NES: DMC, Game Boy: DAC) – bez kliknutí
+	std::memset(m_Buffer, 0, sizeof(m_Buffer));
+	m_pChip->render(m_Buffer, 64);
+	for (unsigned c = 0; c < 2; ++c)
+	{
+		m_nDcX[c] = m_Buffer[2 * 63 + c] * m_nScale;
+		m_nDcY[c] = 0.0f;
+	}
+	return true;
+}
+
+const char* CChipsCore::GetPresetName(unsigned nIndex) const
+{
+	return nIndex < m_nPresetCount ? m_Presets[nIndex]->pName : "";
+}
+
+void CChipsCore::SetProgram(unsigned nChannel, unsigned nIndex)
+{
+	if (nIndex < m_nPresetCount)
+		m_Program[nChannel & 15] = nIndex;
+}
+
+const CChipsCore::TPreset* CChipsCore::PresetFor(uint8_t nChannel) const
+{
+	return m_Presets[m_Program[nChannel & 15]];
+}
+
+unsigned CChipsCore::GetChannelCount() const
+{
+	return Chips[m_nChip].nChannels;
+}
+
+unsigned CChipsCore::GetActiveChannels() const
+{
+	unsigned nCount = 0;
+	for (unsigned i = 0; i < GetChannelCount(); ++i)
+		nCount += m_Voices[i].Stage != Idle;
+	return nCount;
+}
+
+unsigned CChipsCore::DrumChannel() const
+{
+	return Chips[m_nChip].nDrumChannel;
+}
+
+// Umí kanál čipu hrát danou barvu?
+bool CChipsCore::Supports(unsigned nChannel, uint8_t nTimbre) const
+{
+	if (nTimbre == TDrums)
+		return true;
+	switch (m_nChip)
+	{
+		case AY8910:
+		case YM2149:
+			if (nTimbre == TBuzzSaw || nTimbre == TBuzzTri)
+				return nChannel == 0; // jedna obálka na čip
+			return nTimbre == TSquare && nChannel < 3;
+		case SN76489: return nTimbre == TSquare && nChannel < 3;
+		case SAA1099: return nTimbre == TSquare && nChannel < 6;
+		case Pokey: return (nTimbre == TSquare || nTimbre == TPoly4 || nTimbre == TPoly5) && nChannel < 2;
+		case NesApu:
+			if (nTimbre == TTriangle)
+				return nChannel == 2;
+			return IsPulseTimbre(nTimbre) && nChannel < 2;
+		case GameBoy:
+			if (IsWaveTimbre(nTimbre))
+				return nChannel == 2;
+			return IsPulseTimbre(nTimbre) && nChannel < 2;
+		case SCC: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 5;
+		default: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 6;
+	}
+}
+
+void CChipsCore::ResetChannels()
+{
+	for (TMidiChannel& Channel : m_Channels)
+	{
+		Channel.nVolume = 100;
+		Channel.nExpression = 127;
+		Channel.nPan = 64;
+		Channel.nModulation = 0;
+		Channel.bSustain = false;
+		Channel.nBend = 0;
+		Channel.nHeld = 0;
+	}
+}
+
+void CChipsCore::AllSoundOff()
+{
+	for (TVoice& Voice : m_Voices)
+		Voice.Stage = Idle;
+	for (TMidiChannel& Channel : m_Channels)
+	{
+		Channel.nHeld = 0;
+		Channel.bSustain = false;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// MIDI
+// ---------------------------------------------------------------------------
+
+void CChipsCore::ShortMessage(uint32_t nMessage)
+{
+	const uint8_t nStatus = nMessage & 0xFF;
+	const uint8_t nData1 = (nMessage >> 8) & 0x7F;
+	const uint8_t nData2 = (nMessage >> 16) & 0x7F;
+	const uint8_t nChannel = nStatus & 0x0F;
+
+	if (nStatus == 0xFF) // system reset
+	{
+		AllSoundOff();
+		ResetChannels();
+		return;
+	}
+
+	switch (nStatus & 0xF0)
+	{
+		case 0x80: NoteOff(nChannel, nData1); break;
+		case 0x90:
+			if (nData2)
+				NoteOn(nChannel, nData1, nData2);
+			else
+				NoteOff(nChannel, nData1);
+			break;
+		case 0xB0: ControlChange(nChannel, nData1, nData2); break;
+		case 0xC0: SetProgram(nChannel, nData1); break;
+		case 0xE0: m_Channels[nChannel].nBend = ((nData2 << 7) | nData1) - 8192; break;
+		default: break;
+	}
+}
+
+void CChipsCore::ControlChange(uint8_t nChannel, uint8_t nCC, uint8_t nValue)
+{
+	TMidiChannel& Channel = m_Channels[nChannel];
+	switch (nCC)
+	{
+		case 1: Channel.nModulation = nValue; break;
+		case 7: Channel.nVolume = nValue; break;
+		case 10: Channel.nPan = nValue; break;
+		case 11: Channel.nExpression = nValue; break;
+		case 64:
+			Channel.bSustain = nValue >= 64;
+			if (!Channel.bSustain)
+				for (TVoice& Voice : m_Voices)
+					if (Voice.Stage != Idle && Voice.bSustained && Voice.nMidiChannel == nChannel)
+					{
+						Voice.bSustained = false;
+						ReleaseVoice(Voice);
+					}
+			break;
+		case 120: // all sound off
+			for (TVoice& Voice : m_Voices)
+				if (Voice.nMidiChannel == nChannel)
+					Voice.Stage = Idle;
+			Channel.nHeld = 0;
+			break;
+		case 121: // reset all controllers
+			Channel.nModulation = 0;
+			Channel.nExpression = 127;
+			Channel.nBend = 0;
+			Channel.bSustain = false;
+			break;
+		case 123: // all notes off
+			Channel.nHeld = 0;
+			for (TVoice& Voice : m_Voices)
+				if (Voice.Stage != Idle && !Voice.bDrum && Voice.nMidiChannel == nChannel)
+					ReleaseVoice(Voice);
+			break;
+		default: break;
+	}
+}
+
+void CChipsCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
+{
+	TMidiChannel& Channel = m_Channels[nChannel];
+	bool bHeld = false;
+	for (unsigned i = 0; i < Channel.nHeld; ++i)
+		bHeld |= Channel.Held[i] == nNote;
+	if (!bHeld && Channel.nHeld < sizeof(Channel.Held))
+		Channel.Held[Channel.nHeld++] = nNote;
+
+	const TPreset* pPreset = PresetFor(nChannel);
+	if (nChannel == 9 || pPreset->nTimbre == TDrums)
+	{
+		DrumOn(nChannel, nNote, nVelocity);
+		return;
+	}
+
+	int nVoice = -1;
+	if (pPreset->nArp == ArpChord)
+	{
+		// arpeggio akordu: další nota se jen přidá k drženým
+		for (TVoice& Voice : m_Voices)
+			if (Voice.bChordArp && Voice.nMidiChannel == nChannel && Voice.Stage >= Attack && Voice.Stage < Release)
+				return;
+	}
+	else
+	{
+		// stejná nota znovu: stejný kanál čipu
+		for (unsigned i = 0; i < GetChannelCount(); ++i)
+			if (m_Voices[i].Stage != Idle && !m_Voices[i].bDrum && !m_Voices[i].bEcho && !m_Voices[i].bChordArp &&
+			    m_Voices[i].nMidiChannel == nChannel && m_Voices[i].nNote == nNote)
+				nVoice = static_cast<int>(i);
+	}
+
+	if (nVoice < 0)
+		nVoice = AllocateVoice(pPreset->nTimbre, false);
+	if (nVoice < 0)
+		return;
+	StartVoice(nVoice, nChannel, nNote, nVelocity, pPreset);
+	m_Voices[nVoice].bChordArp = pPreset->nArp == ArpChord;
+
+	// echo: zpožděná tišší kopie na volném kanálu (nekrade)
+	if (pPreset->nEchoMs)
+	{
+		const int nEcho = AllocateVoice(pPreset->nTimbre, true);
+		if (nEcho >= 0)
+		{
+			StartVoice(nEcho, nChannel, nNote, nVelocity, pPreset);
+			TVoice& Echo = m_Voices[nEcho];
+			Echo.bEcho = true;
+			Echo.Stage = Delay;
+			Echo.bTrigger = false;
+			Echo.nDelayTicks = pPreset->nEchoMs * ControlRate / 1000;
+		}
+	}
+}
+
+void CChipsCore::NoteOff(uint8_t nChannel, uint8_t nNote)
+{
+	TMidiChannel& Channel = m_Channels[nChannel];
+	for (unsigned i = 0; i < Channel.nHeld; ++i)
+		if (Channel.Held[i] == nNote)
+		{
+			std::memmove(&Channel.Held[i], &Channel.Held[i + 1], Channel.nHeld - i - 1);
+			--Channel.nHeld;
+			break;
+		}
+
+	for (unsigned i = 0; i < GetChannelCount(); ++i)
+	{
+		TVoice& Voice = m_Voices[i];
+		if (Voice.Stage == Idle || Voice.bDrum || Voice.nMidiChannel != nChannel)
+			continue;
+		if (Voice.bChordArp ? Channel.nHeld != 0 : Voice.nNote != nNote)
+			continue;
+
+		if (Channel.bSustain)
+			Voice.bSustained = true;
+		else
+			ReleaseVoice(Voice);
+	}
+}
+
+void CChipsCore::ReleaseVoice(TVoice& Voice)
+{
+	if (Voice.bEcho)
+	{
+		// echo skončí o zpoždění později (stejně dlouhé jako originál)
+		const unsigned nDelay = Voice.pPreset->nEchoMs * ControlRate / 1000;
+		if (Voice.Stage == Delay)
+			Voice.nReleaseAt = nDelay > Voice.nDelayTicks ? nDelay - Voice.nDelayTicks : 1;
+		else if (!Voice.nReleaseAt)
+			Voice.nReleaseAt = Voice.nTicks + nDelay;
+		return;
+	}
+
+	if (Voice.Stage == Delay)
+		Voice.Stage = Idle;
+	else if (Voice.Stage >= Attack && Voice.Stage < Release)
+	{
+		Voice.Stage = Release;
+		Voice.nReleaseFrom = Voice.nEnv;
+		Voice.bReleaseStart = true;
+	}
+}
+
+void CChipsCore::DrumOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
+{
+	const unsigned nIndex = DrumChannel();
+	StartVoice(nIndex, nChannel, nNote, nVelocity, nullptr);
+	m_Voices[nIndex].bDrum = true;
+	m_Voices[nIndex].nDrum = DrumIndex(nNote);
+}
+
+// Kanál pro novou notu: volný (bicí kanál až nakonec), uvolňovaný, nejstarší
+int CChipsCore::AllocateVoice(uint8_t nTimbre, bool bForEcho)
+{
+	const unsigned nChannels = GetChannelCount();
+	int nBest = -1;
+
+	for (int nPass = 0; nPass < 2 && nBest < 0; ++nPass)
+		for (unsigned i = 0; i < nChannels && nBest < 0; ++i)
+			if (Supports(i, nTimbre) && m_Voices[i].Stage == Idle && (nPass == 1 || i != DrumChannel()))
+				nBest = static_cast<int>(i);
+	if (nBest >= 0 || bForEcho)
+		return nBest;
+
+	for (int nPass = 0; nPass < 2 && nBest < 0; ++nPass)
+	{
+		unsigned nOldest = ~0u;
+		for (unsigned i = 0; i < nChannels; ++i)
+		{
+			const TVoice& Voice = m_Voices[i];
+			if (!Supports(i, nTimbre) || (nPass == 0 && Voice.Stage != Release) || Voice.bDrum)
+				continue;
+			if (Voice.nAge < nOldest)
+			{
+				nOldest = Voice.nAge;
+				nBest = static_cast<int>(i);
+			}
+		}
+	}
+
+	// zbývá jen kanál, kde hrají bicí
+	for (unsigned i = 0; i < nChannels && nBest < 0; ++i)
+		if (Supports(i, nTimbre))
+			nBest = static_cast<int>(i);
+	return nBest;
+}
+
+void CChipsCore::StartVoice(unsigned nIndex, uint8_t nChannel, uint8_t nNote, uint8_t nVelocity, const TPreset* pPreset)
+{
+	TVoice& Voice = m_Voices[nIndex];
+	std::memset(&Voice, 0, sizeof(Voice));
+	Voice.Stage = Attack;
+	Voice.bTrigger = true;
+	Voice.nMidiChannel = nChannel;
+	Voice.nNote = nNote;
+	Voice.nVelocity = nVelocity;
+	Voice.pPreset = pPreset;
+	Voice.nAge = ++m_nAge;
+}
+
+// ---------------------------------------------------------------------------
+// Takt MIDI vrstvy: obálka, výška, výstup na čip
+// ---------------------------------------------------------------------------
+
+void CChipsCore::TickVoice(unsigned nIndex, TOut& Out)
+{
+	std::memset(&Out, 0, sizeof(Out));
+	Out.nPan = 0.5f;
+
+	TVoice& Voice = m_Voices[nIndex];
+	if (Voice.Stage == Idle)
+		return;
+	if (Voice.Stage == Delay)
+	{
+		if (Voice.nDelayTicks > 1)
+		{
+			--Voice.nDelayTicks;
+			return;
+		}
+		Voice.Stage = Attack;
+		Voice.bTrigger = true;
+	}
+
+	const TMidiChannel& Channel = m_Channels[Voice.nMidiChannel];
+	const float nVolume = (Channel.nVolume / 127.0f) * (Channel.nVolume / 127.0f) * (Channel.nExpression / 127.0f) *
+	                      (Channel.nExpression / 127.0f);
+	const float nVelocity = Voice.nVelocity / 127.0f;
+	const float nMs = Voice.nTicks * TickMs;
+
+	Out.bTrigger = Voice.bTrigger;
+	Out.bRelease = Voice.bReleaseStart;
+	Out.nPan = Channel.nPan / 127.0f;
+	Voice.bTrigger = false;
+	Voice.bReleaseStart = false;
+	++Voice.nTicks;
+
+	if (Voice.bDrum)
+	{
+		const TDrum Drum = DrumFor(Voice.nDrum);
+		if (nMs >= Drum.nDecayMs)
+		{
+			Voice.Stage = Idle;
+			return;
+		}
+		const float nDecay = 1.0f - nMs / Drum.nDecayMs;
+		Out.bOn = true;
+		Out.bKick = Drum.bKick;
+		Out.nTimbre = TTriangle;
+		Out.nDecayMs = Drum.nDecayMs;
+		Out.nLevel = nDecay * nDecay * Drum.nLevel * nVelocity * nVolume;
+		Out.nSustain = Drum.nLevel * nVelocity * nVolume; // počáteční úroveň (hardwarová obálka)
+		if (nMs < Drum.nToneMs)
+			Out.nFreq = Drum.nF0 * std::pow(Drum.nF1 / Drum.nF0, nMs / Drum.nToneMs);
+		else if (Drum.bNoise)
+		{
+			Out.bNoise = true;
+			Out.nNoise = Drum.nNoise;
+		}
+		else
+			Out.nFreq = Drum.nF1;
+		return;
+	}
+
+	const TPreset& Preset = *Voice.pPreset;
+
+	// echo: konec o zpoždění po originálu
+	if (Voice.nReleaseAt && Voice.nTicks >= Voice.nReleaseAt && Voice.Stage < Release)
+	{
+		Voice.Stage = Release;
+		Voice.nReleaseFrom = Voice.nEnv;
+		Out.bRelease = true;
+	}
+
+	switch (Voice.Stage)
+	{
+		case Attack:
+			Voice.nEnv = Preset.nAttackMs ? Voice.nEnv + TickMs / Preset.nAttackMs : 1.0f;
+			if (Voice.nEnv >= 1.0f)
+			{
+				Voice.nEnv = 1.0f;
+				Voice.Stage = Decay;
+			}
+			break;
+		case Decay:
+			Voice.nEnv = Preset.nDecayMs ? Voice.nEnv - (1.0f - Preset.nSustain) * TickMs / Preset.nDecayMs : Preset.nSustain;
+			if (Voice.nEnv <= Preset.nSustain)
+			{
+				Voice.nEnv = Preset.nSustain;
+				Voice.Stage = Sustain;
+			}
+			break;
+		case Sustain:
+			if (Preset.nSustain <= 0.0f)
+			{
+				Voice.Stage = Idle;
+				return;
+			}
+			break;
+		default: // Release
+			Voice.nEnv -= Voice.nReleaseFrom * TickMs / (Preset.nReleaseMs ? Preset.nReleaseMs : 1);
+			if (Voice.nEnv <= 0.0f)
+			{
+				Voice.Stage = Idle;
+				return;
+			}
+			break;
+	}
+
+	// výška: nota (arpeggio), pitch bend +-2, vibrato (+ modulační kolo), sweep
+	float nNote = Voice.nNote;
+	const unsigned nStep = Voice.nTicks / ArpTicks;
+	switch (Preset.nArp)
+	{
+		case ArpChord:
+			if (Channel.nHeld)
+				Voice.nNote = Channel.Held[nStep % Channel.nHeld];
+			nNote = Voice.nNote;
+			break;
+		case ArpOctave: nNote += (nStep % 2) * 12; break;
+		case ArpMajor: nNote += "\0\4\7"[nStep % 3]; break;
+		case ArpMinor: nNote += "\0\3\7"[nStep % 3]; break;
+		default: break;
+	}
+	nNote += Channel.nBend * (2.0f / 8192.0f);
+	const float nVibDepth = (nMs >= Preset.nVibDelayMs ? Preset.nVibDepth : 0.0f) + Channel.nModulation * (0.5f / 127.0f);
+	if (nVibDepth > 0.0f)
+		nNote += nVibDepth * std::sin(6.2831853f * (Preset.nVibRate > 0.0f ? Preset.nVibRate : 5.5f) * nMs / 1000.0f);
+	if (Preset.nSweepMs && nMs < Preset.nSweepMs)
+		nNote += Preset.nSweepSemis * (1.0f - nMs / Preset.nSweepMs);
+
+	const float nPeak = nVelocity * nVolume * (Voice.bEcho ? Preset.nEchoLevel : 1.0f);
+	Out.bOn = true;
+	Out.nTimbre = Preset.nTimbre;
+	Out.nFreq = 440.0f * std::pow(2.0f, (nNote - 69.0f) / 12.0f);
+	Out.nLevel = Voice.nEnv * nPeak;
+	Out.nDecayMs = Preset.nDecayMs;
+	Out.nSustain = nPeak; // počáteční úroveň pro hardwarovou obálku (Game Boy)
+	Out.nReleaseMs = Preset.nReleaseMs;
+	if (Preset.nSustain >= 0.5f || !Preset.nDecayMs)
+		Out.nDecayMs = 0.0f; // Game Boy: obálka čipu stojí
+}
+
+void CChipsCore::ControlTick()
+{
+	for (unsigned i = 0; i < GetChannelCount(); ++i)
+	{
+		TOut Out;
+		TickVoice(i, Out);
+		Apply(i, Out);
+		m_bWasOn[i] = Out.bOn;
+	}
+}
+
+void CChipsCore::Render(float* pOut, size_t nFrames)
+{
+	while (nFrames)
+	{
+		if (m_nTickLeft < 256)
+		{
+			ControlTick();
+			m_nTickLeft += m_nTickStep;
+		}
+
+		size_t nCount = m_nTickLeft >> 8;
+		if (nCount > nFrames)
+			nCount = nFrames;
+		if (nCount > sizeof(m_Buffer) / sizeof(m_Buffer[0]) / 2)
+			nCount = sizeof(m_Buffer) / sizeof(m_Buffer[0]) / 2;
+
+		std::memset(m_Buffer, 0, nCount * 2 * sizeof(m_Buffer[0]));
+		m_pChip->render(m_Buffer, static_cast<int>(nCount));
+
+		for (size_t i = 0; i < nCount * 2; ++i)
+		{
+			// odstranění stejnosměrné složky (horní propust 20 Hz)
+			const unsigned c = i & 1;
+			const float x = m_Buffer[i] * m_nScale;
+			const float y = x - m_nDcX[c] + m_nDcR * m_nDcY[c];
+			m_nDcX[c] = x;
+			m_nDcY[c] = y;
+			pOut[i] = y;
+		}
+
+		pOut += nCount * 2;
+		nFrames -= nCount;
+		m_nTickLeft -= static_cast<uint32_t>(nCount) << 8;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Ovladače čipů
+// ---------------------------------------------------------------------------
+
+void CChipsCore::Write(uint32_t nReg, uint8_t nValue)
+{
+	m_pChip->write(nReg, nValue);
+	if (nReg < ShadowSize)
+		m_Shadow[nReg] = nValue;
+}
+
+void CChipsCore::WriteIfChanged(uint32_t nReg, uint8_t nValue)
+{
+	if (nReg >= ShadowSize || m_Shadow[nReg] != nValue)
+		Write(nReg, nValue);
+}
+
+void CChipsCore::ChipInit()
+{
+	m_pChip->reset();
+	m_pChip->setRate(m_nSampleRate);
+	for (uint16_t& nValue : m_Shadow)
+		nValue = 0xFFFF;
+	std::memset(m_WaveTimbre, 0xFF, sizeof(m_WaveTimbre));
+	std::memset(m_bWasOn, 0, sizeof(m_bWasOn));
+	m_nMixer = 0;
+	m_nNoiseMask = 0;
+	m_nTickLeft = 0;
+
+	switch (m_nChip)
+	{
+		case AY8910:
+		case YM2149:
+			static_cast<ChipAy8910*>(m_pChip)->setStereo(ChipAy8910::STEREO_MONO);
+			m_nMixer = 0x3F; // tón i šum vypnuté
+			Write(7, m_nMixer);
+			for (unsigned i = 0; i < 3; ++i)
+				Write(8 + i, 0);
+			break;
+
+		case SN76489:
+			// původní TI SN76489: šum 15 bitů, odbočky 0 a 1
+			static_cast<ChipSn76489*>(m_pChip)->setVariant(0x0003, 15, 0);
+			for (unsigned i = 0; i < 4; ++i)
+				Write(0, 0x90 | (i << 5) | 0x0F);
+			break;
+
+		case SAA1099:
+			Write(0x1C, 0x02); // reset generátorů
+			Write(0x1C, 0x01); // výstup zapnutý
+			Write(0x14, 0);
+			Write(0x15, 0);
+			Write(0x16, 0);
+			Write(0x18, 0);
+			Write(0x19, 0);
+			for (unsigned i = 0; i < 6; ++i)
+				Write(i, 0);
+			break;
+
+		case Pokey:
+			// kanály 1+2 a 3+4 spojené do 16 bitů s taktem 1,79 MHz
+			Write(8, 0x78);
+			for (unsigned i = 0; i < 8; ++i)
+				Write(i, 0);
+			break;
+
+		case NesApu:
+		{
+			Write(0x15, 0x0F);
+			Write(0x17, 0x40);
+			Write(0x00, 0x30);
+			Write(0x04, 0x30);
+			Write(0x01, 0x08); // sweep vypnutý (negace: cíl nikdy > $7FF)
+			Write(0x05, 0x08);
+			Write(0x08, 0x80);
+			Write(0x0C, 0x30);
+			Write(0x11, 0x40); // výchozí úroveň DMC
+
+			// vzorek kopáku: klesající sinus 110 -> 45 Hz, kódovaný jako 1bitová delta
+			uint8_t Sample[DmcBytes];
+			const float nRate = 1789772.0f / 54.0f; // DMC rychlost 15
+			int nLevel = 64;
+			float nPhase = 0.0f;
+			for (size_t i = 0; i < DmcBytes * 8; ++i)
+			{
+				const float t = i / nRate;
+				nPhase += 6.2831853f * (45.0f + 65.0f * std::exp(-t / 0.03f)) / nRate;
+				const float nTarget = 64.0f + 60.0f * std::exp(-t / 0.06f) * std::sin(nPhase);
+				const bool bUp = nTarget > nLevel;
+				if (bUp)
+					nLevel = nLevel <= 125 ? nLevel + 2 : nLevel;
+				else
+					nLevel = nLevel >= 2 ? nLevel - 2 : nLevel;
+				if (i % 8 == 0)
+					Sample[i / 8] = 0;
+				Sample[i / 8] |= static_cast<uint8_t>(bUp) << (i % 8);
+			}
+			m_pChip->writeMemory(0, 0xC000, Sample, DmcBytes);
+			break;
+		}
+
+		case GameBoy:
+			Write(0x16, 0x80); // NR52 zapnuto
+			Write(0x14, 0x77); // NR50 hlavní hlasitost
+			Write(0x15, 0xFF); // NR51 všechny kanály do obou stran
+			Write(0x00, 0x00); // NR10 sweep vypnutý
+			break;
+
+		case SCC:
+			Write(0x300, 0);
+			break;
+
+		default: // HuC6280
+			Write(1, 0xFF);
+			for (unsigned i = 0; i < 6; ++i)
+			{
+				Write(0, i);
+				Write(4, 0);
+				Write(5, 0xFF);
+				Write(7, 0);
+			}
+			break;
+	}
+}
+
+void CChipsCore::Apply(unsigned nChannel, const TOut& Out)
+{
+	switch (m_nChip)
+	{
+		case AY8910:
+		case YM2149: ApplyAY(nChannel, Out); break;
+		case SN76489: ApplySN(nChannel, Out); break;
+		case SAA1099: ApplySAA(nChannel, Out); break;
+		case Pokey: ApplyPokey(nChannel, Out); break;
+		case NesApu: ApplyNes(nChannel, Out); break;
+		case GameBoy: ApplyGB(nChannel, Out); break;
+		case SCC: ApplySCC(nChannel, Out); break;
+		default: ApplyHuC(nChannel, Out); break;
+	}
+}
+
+// Vlna 32 vzorků do kanálu čipu (SCC, HuC6280, Game Boy)
+void CChipsCore::LoadWave(unsigned nChannel, uint8_t nTimbre)
+{
+	m_WaveTimbre[nChannel] = nTimbre;
+	if (m_nChip == SCC)
+	{
+		for (unsigned i = 0; i < 32; ++i)
+		{
+			float x;
+			if (nTimbre == TNoiseWave)
+			{
+				m_nNoiseLfsr = m_nNoiseLfsr * 1103515245u + 12345u;
+				x = static_cast<int>((m_nNoiseLfsr >> 16) & 0xFF) / 128.0f - 1.0f;
+			}
+			else
+				x = WaveSample(nTimbre, i);
+			// port 4 = vlny SCC+ (každý kanál vlastní, viz README)
+			Write(0x400 + nChannel * 32 + i, static_cast<uint8_t>(static_cast<int8_t>(ClampInt(static_cast<int>(x * 127.0f), -128, 127))));
+		}
+	}
+	else if (m_nChip == HuC6280)
+	{
+		// zápis vlny jen do vypnutého kanálu; DDA bez zapnutí vynuluje index
+		Write(0, nChannel);
+		Write(4, 0x40);
+		Write(4, 0x00);
+		for (unsigned i = 0; i < 32; ++i)
+			Write(6, static_cast<uint8_t>(ClampInt(static_cast<int>((WaveSample(nTimbre, i) + 1.0f) * 15.5f), 0, 31)));
+		m_Shadow[0x10 + nChannel] = 0xFFFF; // řízení kanálu znovu zapsat
+	}
+	else if (m_nChip == GameBoy)
+	{
+		Write(0x0A, 0x00); // NR30: DAC vypnutý při zápisu vlny
+		for (unsigned i = 0; i < 16; ++i)
+		{
+			const int a = ClampInt(static_cast<int>((WaveSample(nTimbre, 2 * i) + 1.0f) * 7.5f + 0.5f), 0, 15);
+			const int b = ClampInt(static_cast<int>((WaveSample(nTimbre, 2 * i + 1) + 1.0f) * 7.5f + 0.5f), 0, 15);
+			Write(0x20 + i, static_cast<uint8_t>((a << 4) | b));
+		}
+		Write(0x0A, 0x80);
+	}
+}
+
+// AY-3-8910 / YM2149: 3 kanály, šum a obálka sdílené
+void CChipsCore::ApplyAY(unsigned nChannel, const TOut& Out)
+{
+	const bool bBuzz = Out.nTimbre == TBuzzSaw || Out.nTimbre == TBuzzTri;
+	const bool bTone = Out.bOn && Out.nFreq > 0.0f && !bBuzz;
+	const bool bNoise = Out.bOn && Out.bNoise;
+
+	m_nMixer = static_cast<uint8_t>((m_nMixer & ~(9u << nChannel)) | (bTone ? 0 : 1u << nChannel) | (bNoise ? 0 : 8u << nChannel));
+	WriteIfChanged(7, m_nMixer);
+
+	if (Out.nFreq > 0.0f)
+	{
+		const int nPeriod = ClampInt(static_cast<int>(m_nClock / (16.0f * Out.nFreq) + 0.5f), 1, 4095);
+		WriteIfChanged(2 * nChannel, nPeriod & 0xFF);
+		WriteIfChanged(2 * nChannel + 1, nPeriod >> 8);
+	}
+	if (bNoise)
+		WriteIfChanged(6, static_cast<uint8_t>(ClampInt(static_cast<int>(31.0f - Out.nNoise * 30.0f), 1, 31)));
+
+	if (Out.bOn && bBuzz)
+	{
+		// obálka jako vlna: pila 16 kroků po 16*E taktech, trojúhelník dvojnásobek
+		const float nSteps = Out.nTimbre == TBuzzSaw ? 256.0f : 512.0f;
+		const int nPeriod = ClampInt(static_cast<int>(m_nClock / (nSteps * Out.nFreq) + 0.5f), 1, 0xFFFF);
+		WriteIfChanged(11, nPeriod & 0xFF);
+		WriteIfChanged(12, nPeriod >> 8);
+		if (Out.bTrigger)
+			Write(13, Out.nTimbre == TBuzzSaw ? 0x08 : 0x0A);
+		WriteIfChanged(8 + nChannel, Out.nLevel > 0.05f ? 0x10 : 0);
+	}
+	else
+		WriteIfChanged(8 + nChannel, Out.bOn ? LogSteps(Out.nLevel, 3.0f, 15) : 0);
+}
+
+// SN76489: 3 tóny (10bitová perioda) + šum, útlum po 2 dB
+void CChipsCore::ApplySN(unsigned nChannel, const TOut& Out)
+{
+	const int nAtten = Out.bOn ? 15 - LogSteps(Out.nLevel, 2.0f, 15) : 15;
+	if (nChannel < 3)
+	{
+		if (Out.bOn && Out.nFreq > 0.0f)
+		{
+			int nPeriod = static_cast<int>(m_nClock / (32.0f * Out.nFreq) + 0.5f);
+			while (nPeriod > 1023) // pod rozsahem čipu (A2): o oktávu výš
+				nPeriod >>= 1;
+			nPeriod = ClampInt(nPeriod, 1, 1023);
+			if (m_Shadow[0x100 + nChannel] != nPeriod)
+			{
+				m_pChip->write(0, static_cast<uint8_t>(0x80 | (nChannel << 5) | (nPeriod & 0x0F)));
+				m_pChip->write(0, static_cast<uint8_t>((nPeriod >> 4) & 0x3F));
+				m_Shadow[0x100 + nChannel] = static_cast<uint16_t>(nPeriod);
+			}
+		}
+	}
+	else if (Out.bOn)
+	{
+		// šum: bílý (bit 2) s rychlostí podle výšky; tónová část bicích = periodický šum
+		uint8_t nControl;
+		if (Out.bNoise)
+			nControl = 4 | (Out.nNoise > 0.66f ? 0 : (Out.nNoise > 0.33f ? 1 : 2));
+		else
+			nControl = Out.nFreq > 120.0f ? 1 : 2;
+		if (Out.bTrigger || m_Shadow[0x108] != nControl)
+		{
+			m_pChip->write(0, static_cast<uint8_t>(0xE0 | nControl)); // zápis vynuluje LFSR
+			m_Shadow[0x108] = nControl;
+		}
+	}
+
+	if (m_Shadow[0x110 + nChannel] != nAtten)
+	{
+		m_pChip->write(0, static_cast<uint8_t>(0x90 | (nChannel << 5) | nAtten));
+		m_Shadow[0x110 + nChannel] = static_cast<uint16_t>(nAtten);
+	}
+}
+
+// SAA1099: 6 kanálů, oktáva + 8bitová frekvence, hlasitost L/P, 2 šumy
+void CChipsCore::ApplySAA(unsigned nChannel, const TOut& Out)
+{
+	const bool bTone = Out.bOn && Out.nFreq > 0.0f;
+	const bool bNoise = Out.bOn && Out.bNoise;
+
+	if (bTone)
+	{
+		// f = clock * 2^okt / (512 * (511 - n)): oktáva, kde 256 <= clock * 2^okt / (512 f) <= 511
+		int nOctave = 0;
+		float x = m_nClock / (512.0f * Out.nFreq);
+		while (x < 256.0f && nOctave < 7)
+		{
+			x *= 2.0f;
+			++nOctave;
+		}
+		const int n = ClampInt(511 - static_cast<int>(x + 0.5f), 0, 255);
+		WriteIfChanged(0x08 + nChannel, static_cast<uint8_t>(n));
+		const uint32_t nReg = 0x10 + nChannel / 2;
+		const uint8_t nOld = m_Shadow[nReg] == 0xFFFF ? 0 : static_cast<uint8_t>(m_Shadow[nReg]);
+		const uint8_t nNew = (nChannel & 1) ? (nOld & 0x0F) | (nOctave << 4) : (nOld & 0xF0) | nOctave;
+		WriteIfChanged(nReg, nNew);
+	}
+	if (bNoise)
+	{
+		const unsigned nShift = nChannel / 3 * 4;
+		const uint8_t nRate = Out.nNoise > 0.66f ? 0 : (Out.nNoise > 0.33f ? 1 : 2);
+		const uint8_t nOld = m_Shadow[0x16] == 0xFFFF ? 0 : static_cast<uint8_t>(m_Shadow[0x16]);
+		WriteIfChanged(0x16, static_cast<uint8_t>((nOld & ~(3u << nShift)) | (nRate << nShift)));
+	}
+
+	m_nMixer = static_cast<uint8_t>((m_nMixer & ~(1u << nChannel)) | (bTone ? 1u << nChannel : 0));
+	m_nNoiseMask = static_cast<uint8_t>((m_nNoiseMask & ~(1u << nChannel)) | (bNoise ? 1u << nChannel : 0));
+	WriteIfChanged(0x14, m_nMixer);
+	WriteIfChanged(0x15, m_nNoiseMask);
+
+	const float nLeft = Out.nPan < 0.5f ? 1.0f : 2.0f * (1.0f - Out.nPan);
+	const float nRight = Out.nPan > 0.5f ? 1.0f : 2.0f * Out.nPan;
+	const int nL = Out.bOn ? LinSteps(Out.nLevel * nLeft, 15) : 0;
+	const int nR = Out.bOn ? LinSteps(Out.nLevel * nRight, 15) : 0;
+	WriteIfChanged(nChannel, static_cast<uint8_t>((nR << 4) | nL));
+}
+
+// POKEY: 2 hlasy = dvojice kanálů spojené do 16 bitů (1,79 MHz), zkreslení AUDC
+void CChipsCore::ApplyPokey(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nF = nChannel * 4; // AUDF1 / AUDF3 (dolní bajt), +2 horní, +3 AUDC výstupu
+	WriteIfChanged(nF + 1, 0);        // nižší kanál dvojice mlčí
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nF + 3, 0);
+		return;
+	}
+
+	uint8_t nDistortion = 0xA0; // čistý tón
+	int nDivider;               // takty na přetečení čítače (AUDF16 + 7)
+	if (Out.bNoise)
+	{
+		nDistortion = 0x80; // 17bitový polynom = bílý šum
+		nDivider = static_cast<int>(8.0f * std::pow(2.0f, (1.0f - Out.nNoise) * 7.0f));
+	}
+	else if (Out.nTimbre == TPoly4)
+	{
+		// výstup = 4bitový polynom (perioda 15 přetečení), dělič nesoudělný s 15
+		nDistortion = 0xC0;
+		nDivider = static_cast<int>(m_nClock / (15.0f * Out.nFreq) + 0.5f);
+		while (nDivider % 3 == 0 || nDivider % 5 == 0)
+			++nDivider;
+	}
+	else if (Out.nTimbre == TPoly5)
+	{
+		// překlápění hradlované 5bitovým polynomem (perioda 31 přetečení)
+		nDistortion = 0x20;
+		nDivider = static_cast<int>(m_nClock / (31.0f * Out.nFreq) + 0.5f);
+		if (nDivider % 31 == 0)
+			++nDivider;
+	}
+	else
+		nDivider = static_cast<int>(m_nClock / (2.0f * Out.nFreq) + 0.5f);
+
+	const int nValue = ClampInt(nDivider - 7, 0, 0xFFFF);
+	WriteIfChanged(nF, nValue & 0xFF);
+	WriteIfChanged(nF + 2, nValue >> 8);
+	WriteIfChanged(nF + 3, static_cast<uint8_t>(nDistortion | LinSteps(Out.nLevel, 15)));
+}
+
+// NES APU: 2 pulzy, trojúhelník, šum (+ DMC kopák)
+void CChipsCore::ApplyNes(unsigned nChannel, const TOut& Out)
+{
+	if (nChannel < 2)
+	{
+		const uint32_t nBase = nChannel * 4;
+		if (!Out.bOn)
+		{
+			WriteIfChanged(nBase, 0x30);
+			return;
+		}
+		const uint8_t nDuty = Out.nTimbre == TPulse12 ? 0 : (Out.nTimbre == TPulse25 ? 1 : 2);
+		WriteIfChanged(nBase, static_cast<uint8_t>((nDuty << 6) | 0x30 | LinSteps(Out.nLevel, 15)));
+		const int nTimer = ClampInt(static_cast<int>(m_nClock / (16.0f * Out.nFreq) - 0.5f), 8, 2047);
+		WriteIfChanged(nBase + 2, nTimer & 0xFF);
+		// $4003 restartuje fázi: jen při novém tónu nebo změně horních bitů
+		if (Out.bTrigger || !m_bWasOn[nChannel] || m_Shadow[nBase + 3] != (0xF8 | (nTimer >> 8)))
+			Write(nBase + 3, static_cast<uint8_t>(0xF8 | (nTimer >> 8)));
+	}
+	else if (nChannel == 2)
+	{
+		// trojúhelník nemá hlasitost: jen zapnuto / vypnuto lineárním čítačem
+		if (!Out.bOn || Out.nLevel < 0.02f)
+		{
+			WriteIfChanged(0x08, 0x80);
+			return;
+		}
+		WriteIfChanged(0x08, 0xFF);
+		const int nTimer = ClampInt(static_cast<int>(m_nClock / (32.0f * Out.nFreq) - 0.5f), 2, 2047);
+		WriteIfChanged(0x0A, nTimer & 0xFF);
+		if (Out.bTrigger || !m_bWasOn[nChannel] || m_Shadow[0x0B] != (0xF8 | (nTimer >> 8)))
+			Write(0x0B, static_cast<uint8_t>(0xF8 | (nTimer >> 8)));
+	}
+	else
+	{
+		if (Out.bOn && Out.bKick && Out.bTrigger)
+		{
+			// kopák: vzorek DMC od $C000 (rychlost 15, bez smyčky)
+			Write(0x15, 0x0F);
+			Write(0x10, 0x0F);
+			Write(0x12, 0x00);
+			Write(0x13, DmcLength);
+			Write(0x15, 0x1F);
+		}
+		if (!Out.bOn)
+		{
+			WriteIfChanged(0x0C, 0x30);
+			return;
+		}
+		// tónová část bicích: hluboký šum poloviční hlasitosti
+		const int nIndex = Out.bNoise ? ClampInt(static_cast<int>((1.0f - Out.nNoise) * 15.0f + 0.5f), 0, 15) : 13;
+		const float nLevel = Out.bNoise ? Out.nLevel : Out.nLevel * 0.5f;
+		WriteIfChanged(0x0C, static_cast<uint8_t>(0x30 | LinSteps(nLevel, 15)));
+		WriteIfChanged(0x0E, static_cast<uint8_t>(nIndex));
+		if (Out.bTrigger)
+			Write(0x0F, 0xF8);
+	}
+}
+
+// Game Boy: 2 pulzy a šum s hardwarovou obálkou (hlasitost jen při spuštění), vlna
+void CChipsCore::ApplyGB(unsigned nChannel, const TOut& Out)
+{
+	// perioda obálky (1..7, krok n/64 s) pro dobu od úrovně nVolume k nule
+	auto EnvPeriod = [](float nMs, int nVolume) { return ClampInt(static_cast<int>(nMs * 64.0f / 1000.0f / (nVolume ? nVolume : 1) + 0.5f), 1, 7); };
+
+	if (nChannel < 2)
+	{
+		const uint32_t nBase = nChannel == 0 ? 0x01 : 0x06; // NRx1
+		if (!Out.bOn)
+		{
+			if (m_bWasOn[nChannel])
+				Write(nBase + 1, 0); // DAC vypnutý = kanál stojí
+			return;
+		}
+		const int nX = ClampInt(static_cast<int>(2048.0f - 131072.0f / Out.nFreq + 0.5f), 0, 2047);
+		if (Out.bTrigger)
+		{
+			const uint8_t nDuty = Out.nTimbre == TPulse12 ? 0 : (Out.nTimbre == TPulse25 ? 1 : 2);
+			const int nVolume = ClampInt(LinSteps(Out.nSustain, 15), 1, 15);
+			Write(nBase, static_cast<uint8_t>(nDuty << 6));
+			Write(nBase + 1, static_cast<uint8_t>((nVolume << 4) | (Out.nDecayMs > 0.0f ? EnvPeriod(Out.nDecayMs, nVolume) : 0)));
+			Write(nBase + 2, nX & 0xFF);
+			Write(nBase + 3, static_cast<uint8_t>(0x80 | (nX >> 8)));
+		}
+		else if (Out.bRelease)
+		{
+			// uvolnění: znovu spustit s aktuální hlasitostí a obálkou dolů
+			const int nVolume = m_pChip->channelLevel(nChannel);
+			if (!nVolume || Out.nReleaseMs < 5.0f)
+				Write(nBase + 1, 0);
+			else
+			{
+				Write(nBase + 1, static_cast<uint8_t>((nVolume << 4) | EnvPeriod(Out.nReleaseMs, nVolume)));
+				Write(nBase + 2, nX & 0xFF);
+				Write(nBase + 3, static_cast<uint8_t>(0x80 | (nX >> 8)));
+			}
+		}
+		else
+		{
+			// změna výšky bez restartu
+			WriteIfChanged(nBase + 2, nX & 0xFF);
+			WriteIfChanged(nBase + 3, static_cast<uint8_t>(nX >> 8));
+		}
+	}
+	else if (nChannel == 2)
+	{
+		if (!Out.bOn)
+		{
+			WriteIfChanged(0x0C, 0); // NR32 ticho
+			return;
+		}
+		const int nX = ClampInt(static_cast<int>(2048.0f - 65536.0f / Out.nFreq + 0.5f), 0, 2047);
+		const uint8_t nCode = Out.nLevel > 0.75f ? 1 : (Out.nLevel > 0.37f ? 2 : (Out.nLevel > 0.1f ? 3 : 0));
+		WriteIfChanged(0x0C, static_cast<uint8_t>(nCode << 5));
+		if (Out.bTrigger)
+		{
+			if (m_WaveTimbre[2] != Out.nTimbre)
+				LoadWave(2, Out.nTimbre);
+			Write(0x0D, nX & 0xFF);
+			Write(0x0E, static_cast<uint8_t>(0x80 | (nX >> 8)));
+		}
+		else
+		{
+			WriteIfChanged(0x0D, nX & 0xFF);
+			WriteIfChanged(0x0E, static_cast<uint8_t>(nX >> 8));
+		}
+	}
+	else
+	{
+		if (!Out.bOn)
+		{
+			if (m_bWasOn[nChannel])
+				Write(0x11, 0);
+			return;
+		}
+		// NR43: f = 524288 / r / 2^(s+1); tónová část bicích = 7bitový LFSR (perioda 127)
+		uint8_t nPoly;
+		if (Out.bNoise)
+			nPoly = static_cast<uint8_t>(ClampInt(static_cast<int>((1.0f - Out.nNoise) * 9.0f + 0.5f), 0, 13) << 4 | 1);
+		else
+		{
+			const int nShift = static_cast<int>(std::log2(524288.0f / (Out.nFreq * 127.0f)) - 1.0f + 0.5f);
+			nPoly = static_cast<uint8_t>(ClampInt(nShift, 0, 13) << 4 | 0x08 | 1);
+		}
+		WriteIfChanged(0x12, nPoly);
+		if (Out.bTrigger)
+		{
+			const int nVolume = ClampInt(LinSteps(Out.nSustain, 15), 1, 15);
+			Write(0x11, static_cast<uint8_t>((nVolume << 4) | EnvPeriod(Out.nDecayMs, nVolume)));
+			Write(0x13, 0x80);
+		}
+	}
+}
+
+// Konami SCC: 5 kanálů s vlnou 32 bajtů; šum = náhodná vlna (každý takt nová)
+void CChipsCore::ApplySCC(unsigned nChannel, const TOut& Out)
+{
+	if (Out.bOn)
+	{
+		float nFreq = Out.nFreq;
+		if (Out.bNoise)
+		{
+			LoadWave(nChannel, TNoiseWave);
+			nFreq = 500.0f + Out.nNoise * 3500.0f;
+		}
+		else if (m_WaveTimbre[nChannel] != Out.nTimbre)
+			LoadWave(nChannel, Out.nTimbre);
+
+		const int nF = ClampInt(static_cast<int>(m_nClock / (16.0f * nFreq) - 0.5f), 9, 4095);
+		WriteIfChanged(0x100 + nChannel * 2, nF & 0xFF);
+		WriteIfChanged(0x101 + nChannel * 2, nF >> 8);
+		WriteIfChanged(0x200 + nChannel, LinSteps(Out.nLevel, 15));
+	}
+	m_nMixer = static_cast<uint8_t>((m_nMixer & ~(1u << nChannel)) | (Out.bOn ? 1u << nChannel : 0));
+	WriteIfChanged(0x300, m_nMixer);
+}
+
+// HuC6280: 6 kanálů s vlnou 32 × 5 bitů, šum na kanálech 5 a 6, balance L/P
+void CChipsCore::ApplyHuC(unsigned nChannel, const TOut& Out)
+{
+	// registry kanálu jsou za výběrem (reg 0): stín podle kanálu na 0x10 + 16 * typ
+	auto Set = [this, nChannel](uint32_t nReg, uint32_t nKey, uint8_t nValue) {
+		if (m_Shadow[nKey] == nValue)
+			return;
+		WriteIfChanged(0, static_cast<uint8_t>(nChannel));
+		m_pChip->write(nReg, nValue);
+		m_Shadow[nKey] = nValue;
+	};
+
+	if (!Out.bOn)
+	{
+		Set(4, 0x10 + nChannel, 0);
+		return;
+	}
+
+	const bool bNoise = Out.bNoise && nChannel >= 4;
+	if (!bNoise && m_WaveTimbre[nChannel] != Out.nTimbre)
+		LoadWave(nChannel, Out.nTimbre);
+
+	const float nFreq = Out.nFreq > 0.0f ? Out.nFreq : 440.0f;
+	const int nF = ClampInt(static_cast<int>(m_nClock / (32.0f * nFreq) + 0.5f), 1, 4095);
+	Set(2, 0x30 + nChannel, nF & 0xFF);
+	Set(3, 0x40 + nChannel, static_cast<uint8_t>(nF >> 8));
+	if (nChannel >= 4)
+		Set(7, 0x50 + nChannel, bNoise ? static_cast<uint8_t>(0x80 | ClampInt(static_cast<int>(Out.nNoise * 31.0f + 0.5f), 0, 31)) : 0);
+
+	const float nLeft = Out.nPan < 0.5f ? 1.0f : 2.0f * (1.0f - Out.nPan);
+	const float nRight = Out.nPan > 0.5f ? 1.0f : 2.0f * Out.nPan;
+	Set(5, 0x20 + nChannel, static_cast<uint8_t>((LinSteps(nLeft, 15) << 4) | LinSteps(nRight, 15)));
+	const int nVolume = LogSteps(Out.nLevel, 1.5f, 31);
+	Set(4, 0x10 + nChannel, static_cast<uint8_t>(nVolume ? 0x80 | nVolume : 0));
+}

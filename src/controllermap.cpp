@@ -142,11 +142,17 @@ namespace
 		  CC(75, "Decay"), CC(79, "Sustain"), CC(72, "Release")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Vibrato/PWM"), CC(76, "LFO rate"), CC(77, "PWM depth"),
 		  CC(78, "Arp speed"), N, N, N}},
+
+		// 22 Chips (8bitové čipy, nástroj na každém MIDI kanálu): knoby = CC, které MIDI
+		// vrstva zpracuje (CC 1 = hloubka vibrata, CC 10 jen SAA1099 a HuC6280),
+		// táhla = mixpult GM (kanály 1-8, bicí 10)
+		{{CC(1, "Vibrato"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::SID) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Chips) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

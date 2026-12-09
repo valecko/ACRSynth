@@ -47,6 +47,7 @@ enum class TSynth
 	SoundScape,
 	OPL4,
 	SID,
+	Chips,
 };
 
 #endif

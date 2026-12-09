@@ -655,7 +655,7 @@ namespace
 		const unsigned nRate = Hat::GetSampleRate();
 
 		std::string First = Hat::GetEngineName();
-		// až po návrat na první engine (21 enginů s JV-880, SC-55, SoundScape, OPL4 a SID, rezerva)
+		// až po návrat na první engine (22 enginů s JV-880, SC-55, SoundScape, OPL4, SID a Chips, rezerva)
 		for (int nEngine = 0; nEngine < 32; ++nEngine)
 		{
 			const std::string Name = Hat::GetEngineName();
@@ -739,9 +739,23 @@ namespace
 				fprintf(pReport, "    variants %u, presets %u\n", nVariants, nPresets);
 			if (nVariants > 1)
 			{
-				Hat::SetSelectMode(1);
 				for (unsigned nStep = 1; nStep <= nVariants; ++nStep)
+				{
+					Hat::SetSelectMode(1);
 					PlayStep("variant", nStep, nVariants);
+
+					// malá sada presetů závislá na variantě (Chips, JV-880): presety
+					// v každé variantě; poslední (= první) varianta až níže
+					unsigned nStepVariants = 0, nStepPresets = 0;
+					Hat::GetCounts(nStepVariants, nStepPresets);
+					if (nStep < nVariants && nStepPresets > 0 && nStepPresets <= 16)
+					{
+						Hat::SetSelectMode(2);
+						const std::string Kind = "v" + std::to_string(nStep) + "-p";
+						for (unsigned nPreset = 1; nPreset <= nStepPresets; ++nPreset)
+							PlayStep(Kind, nPreset, nStepPresets);
+					}
+				}
 				Hat::GetCounts(nVariants, nPresets);
 			}
 			if (nPresets > 0)
