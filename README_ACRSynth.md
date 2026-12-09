@@ -29,6 +29,7 @@ se přepíná tlačítkem nebo SysExem.
 | 18 | **SC-55** (`sc55`) | emulace Roland Sound Canvas SC-55 / SC-55mk2 / CM-300 (SCC-1) / SC-155 a JV-880 (Nuked-SC55, GPL-2+): GS modul s vlastním firmwarem, model = varianta | 24–28 | ROM Roland na SD |
 | 19 | **SoundScape** (`soundscape`) | emulace zvukové karty Ensoniq SoundScape S-2000 (86Box, GPL-2+): General MIDI wavetable z originálního firmwaru (68000 + čip OTTO ES5506) | 32 | ROM a firmware Ensoniq na SD |
 | 20 | **OPL4** (`opl4`) | General MIDI modul na čipu Yamaha OPL4 YMF278B s ROM YRW801 (karty SW20 / SoundMan Wave, OPL4-ML): přehrávač GM z 86Boxu (GPL-2+), čip ymfm (BSD-3) | 24 | ROM `yrw801.rom` na SD |
+| 22 | **Chips** (`chips`) | zvukové čipy 8bitových počítačů a konzolí (emulace z ACRComp): AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, Konami SCC, HuC6280 – čip = varianta, nástroje s obálkou, arpeggiem a echem, bicí na šumu | 2–6 podle čipu | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -98,7 +99,7 @@ Windows.
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
 Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -127,7 +128,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, Chips = `16`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -169,6 +170,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | SC-55 | modulace, panorama, dozvuk, chorus, expression, čas portamenta, portamento | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | SoundScape | modulace, panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | OPL4 | modulace (hloubka vibrata), panorama, expression, sustain, pseudo-reverb (CC 91 ≥ 64) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Chips | vibrato (CC 1), panorama (SAA1099, HuC6280), expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1086,6 +1088,76 @@ a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu).
 > **Výkon:** čip běží pořád. Na PC (Docker) ~30–40 ms CPU na 1 s zvuku při 16
 > notách (měřeno se syntetickou ROM, `tests/opl4`). **Zvuk s ROM YRW801 a Pi 3
 > zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
+
+---
+
+## 22 · Chips (8bitové zvukové čipy)
+
+**Co to je:** zvukové čipy 8bitových počítačů a konzolí hrané z MIDI. Emulace čipů
+jsou z projektu ACRComp (vlastní kód, `src/synth/chips/Chip*.cpp`), nad registry je
+MIDI vrstva jako v chiptune přehrávačích: noty se rozdělují na tónové kanály čipu,
+bicí jdou na kanál šumu, čipy bez obálky dostanou softwarovou obálku, vibrato,
+arpeggio akordů, echo a pitch bend. Registry se zapisují 240× za sekundu (jen
+změněné hodnoty), mezi tím čip počítá sám – zvuk je tedy zvuk čipu, včetně jeho
+omezení (rozsah, kroky hlasitosti, sdílený šum).
+
+**Varianty (tlačítko 1 → varianta) = čip:**
+
+| Varianta | Čip a takt | Tónové kanály | Bicí | Poznámky |
+|---|---|---|---|---|
+| AY-3-8910 | General Instrument, 1,7734 MHz (ZX Spectrum 128) | 3 obdélníky | šum na kanálu C (krade notu) | presety *Buzzer* = obálka čipu jako pila / trojúhelník, jen kanál A (mono), bez dynamiky |
+| YM2149 | Yamaha, 2 MHz (Atari ST, MSX) | 3 | jako AY | obálka 32 kroků, jiná tabulka hlasitosti |
+| SN76489 | Texas Instruments, 3,58 MHz (ColecoVision, BBC Micro, Sega PSG) | 3 | vlastní kanál šumu | tóny pod A2 (110 Hz) čip neumí – zahrají se o oktávu výš |
+| SAA1099 | Philips, 8 MHz (SAM Coupé, Game Blaster) | 6 | šum na kanálu 6 (krade) | **stereo** podle CC 10 |
+| POKEY | Atari, 1,79 MHz (Atari 800) | 2 (kanály spojené do 16 bitů) | šum na hlasu 2 (krade) | presety *Poly4 Buzz Bass* / *Poly5 Metal* = zkreslení polynomy čipu |
+| NES APU | Ricoh 2A03, 1,79 MHz | 2 pulzy (12,5 / 25 / 50 %) + trojúhelník | šum + vzorek kopáku DMC | trojúhelník (*Triangle Bass*) nemá hlasitost; pulzní presety hrají jen na 2 pulzech |
+| Game Boy | DMG, 4,19 MHz | 2 pulzy + kanál vlny | vlastní kanál šumu | hlasitost pulzů a šumu jen obálkou čipu: nastaví se při úderu, CC 7 / 11 během tónu nepůsobí; vlny (*Triangle / Saw / Sine / Organ*) jen na kanálu vlny (mono), 4 kroky hlasitosti |
+| Konami SCC | K051649, 1,79 MHz (MSX) | 5 vlnových | náhodná vlna na kanálu 5 (krade) | vlny zapisuje jako SCC+ (každý kanál vlastní vlnu; původní SCC má kanály 4 a 5 se společnou vlnou) |
+| HuC6280 | Hudson, 3,58 MHz (PC Engine) | 6 vlnových | šum na kanálu 6 (krade) | **stereo** podle CC 10 |
+
+„Krade“ = čip nemá samostatný kanál šumu, bicí použijí poslední tónový kanál a
+znějící notu na něm ukončí (noty ho dostanou až nakonec).
+
+**Presety (nástroje)** – čip ukáže jen ty, které umí (AY 12, SN76489 a SAA1099 10,
+POKEY 12, NES 13, Game Boy, SCC a HuC6280 16):
+
+| Preset | Zvuk | Čipy |
+|---|---|---|
+| Square Lead | obdélník, obálka, zpožděné vibrato | všechny |
+| Square Pluck | krátký obdélník bez sustainu | všechny |
+| Pulse 25% Lead / Pulse 12.5% Lead | užší pulz (tenčí zvuk) | NES, Game Boy, SCC, HuC6280 |
+| Square Bass | obdélník s krátkým poklesem | všechny |
+| Echo Lead | nota + zpožděná tišší kopie (180 ms) na volném kanálu | všechny |
+| Chord Arp | držené noty akordu se střídají na **jednom** kanálu (60 Hz) | všechny |
+| Octave Arp / Major Arp / Minor Arp | jedna nota → rychlé arpeggio oktáva / dur / moll | všechny |
+| Laser Zap | sestup o 2 oktávy za 150 ms | všechny |
+| Triangle Bass | trojúhelník | NES, Game Boy, SCC, HuC6280 |
+| Saw Lead / Sine Flute / Organ | vlna pila / sinus s vibratem / varhanní vlna | Game Boy (kanál vlny), SCC, HuC6280 |
+| Buzzer Bass / Buzzer Tri | obálka AY jako zvukový průběh | AY-3-8910, YM2149 |
+| Poly4 Buzz Bass / Poly5 Metal | zkreslení POKEY | POKEY |
+| Noise Drums | celá klávesnice = sada bicích (jako kanál 10) | všechny |
+
+**Tlačítka:** varianta = čip, preset = nástroj na **kanálu 1**. Každý MIDI kanál má
+vlastní nástroj (program change 0 … počet presetů − 1, vyšší se ignoruje), kanál 10
+jsou vždy bicí. **Displej:** číslo a název nástroje kanálu 1, pod ním čip a počet
+znějících kanálů (např. `AY-3-8910 2/3`), vpravo úroveň výstupu.
+
+**Bicí (kanál 10):** 35/36 kopák, 38/40 malý buben, 39 tlesknutí, 37 obruč, 42/44/46
+hi-hat zavřený / pedál / otevřený, 49/52/55/57 crash, 51/53/59 ride, 41–50 tomy,
+ostatní krátký šum. Kopák a tomy = tón klesající výšky, malý buben = krátký tón a
+šum. Čipy jen se šumem (SN76489, NES, Game Boy) hrají tón jako hluboký periodický
+šum; NES k tomu pustí vzorek kopáku z DMC.
+
+**MIDI:** note on/off (velocity = hlasitost), program change, pitch bend ±2 půltóny,
+CC 1 (vibrato), 7, 10 (jen SAA1099 a HuC6280), 11, 64, 120, 121, 123, system reset.
+SysEx se ignoruje. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10.
+
+**Nastavení:** `[chips] gain` (1,0), `chip` (čip po startu: `ay8910`, `ym2149`,
+`sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`).
+
+> **Výkon:** na PC (Docker) 2–6 ms CPU na 1 s zvuku podle čipu (akord 6 not +
+> bicí, `tests/chips`). **Pi 3 zatím neověřeno**; engine každých 10 s zapíše
+> zátěž do logu.
 
 ---
 

@@ -29,6 +29,8 @@ SC55EMU		:= $(addprefix src/synth/sc55/sc55emu_,mcu.cpp interrupt.cpp opcodes.cp
 SSCAPEEMU	:= $(addprefix src/synth/soundscape/sscapeemu_,m68kcpu.c m68kops.c softfloat.c es5506.c)
 # OPL4: C wrapper that compiles the unchanged 86Box YRW801 tables
 OPL4EMU		:= src/synth/opl4/opl4emu_yrw801.c
+# Chips: sound chip emulations from ACRComp
+CHIPS		:= $(addprefix src/synth/chips/Chip,Ay8910.cpp GbDmg.cpp HuC6280.cpp K051649.cpp NesApu.cpp Pokey.cpp Saa1099.cpp Sn76489.cpp)
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
@@ -50,7 +52,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/imfcsynth.cpp src/synth/imfc/imfccore.cpp src/synth/imfc/imfcfirmware.cpp \
 		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU) \
 		   src/synth/soundscapesynth.cpp src/synth/soundscape/sscapecore.cpp \
-		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp
+		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp \
+		   src/synth/chipssynth.cpp src/synth/chips/chipscore.cpp $(CHIPS)
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif

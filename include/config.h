@@ -56,7 +56,9 @@ public:
 		ENUM(Imfc, imfc)                  \
 		ENUM(SC55, sc55)                  \
 		ENUM(SoundScape, soundscape)      \
-		ENUM(OPL4, opl4)
+		ENUM(OPL4, opl4)                  \
+		ENUM(Sid, sid)                    \
+		ENUM(Chips, chips)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

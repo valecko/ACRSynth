@@ -1,7 +1,17 @@
 # TESTS – ACRSynth (společné)
 
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
-`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`.
+`TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`, `TESTS_CHIPS.md`.
+
+## 2026-12-09 17-30-00 selftest – presety v každé variantě (≤ 16 presetů)
+- Stav: **OK** · Opakovat: ano · Prostředí: Win · Klíče: SELFTEST, PRESET, PANEL, CHIPS
+
+`win/main_win.cpp` `SelfTest()`: u enginu s víc variantami a nejvýš 16 presety
+v dané variantě přehraje po každé variantě i všechny její presety (řádky
+`vN-p` v reportu); poslední (= první) varianta má presety jako dřív. Týká se
+Chips (presety podle čipu); JV-880 má v režimu performance 0 presetů, ostatní
+enginy s variantami mají presetů víc než 16 nebo žádné – jejich řádky se
+nezměnily. Výsledek v `TESTS_CHIPS.md` (2026-12-09 17-30-00).
 
 ## 2026-12-09 11-45-00 selftest – nedostupné a plánované enginy v menu
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: SELFTEST, PANEL, OLED, INFOSCREEN, NEDOSTUPNÝ

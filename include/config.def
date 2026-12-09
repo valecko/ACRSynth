@@ -224,6 +224,11 @@ CFG(gain,			float,				OPL4Gain,				1.0f						)
 CFG(rom_path,			CString,			OPL4RomPath,				"opl4"						)
 END_SECTION
 
+BEGIN_SECTION(chips)
+CFG(gain,			float,				ChipsGain,				1.0f						)
+CFG(chip,			CString,			ChipsChip,				"ay8910"					)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

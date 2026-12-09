@@ -481,6 +481,44 @@
   - Poučení: heredoc v Bash znovu rozbil `\` + nový řádek (`config.h`, `Kernel.mk`);
     úpravy s `\` dělat Pythonem ze souboru (`Write`) nebo nástrojem Edit.
 
+- **Chips** (2026-12-09): `CChipsSynth` (`src/synth/chipssynth.cpp`) obaluje
+  `CChipsCore` (`src/synth/chips/chipscore.cpp`, nezávislé na Circle) – 8bitové
+  zvukové čipy z ACRComp s MIDI vrstvou.
+  - Čipy zkopírované z `D:\Sources\CPP\ACRComp\src\sound\` (commit `a4f7072`, vlastní
+    kód uživatele, licenčně volný pro ACRSynth): `ChipAy8910`, `ChipSn76489`,
+    `ChipSaa1099`, `ChipPokey`, `ChipNesApu`, `ChipGbDmg`, `ChipK051649`,
+    `ChipHuC6280`, `SoundChip.h`, `ChipUtil.h` → `include/synth/chips/`,
+    `src/synth/chips/`. **Jediná úprava:** `#include "ChipXxx.h"` v `.cpp` →
+    `"synth/chips/ChipXxx.h"`. `SoundChip.h` deklaruje `createChip()` /
+    `defaultClock()` (v ACRComp v `SoundMixer.cpp`) – nepoužívají se, nedefinují se.
+    Tabulky hlasitosti AY/YM jsou podle emulátoru ayumi (MIT).
+  - MIDI vrstva: zprávy mění jen stav hlasů; `Render()` 240× za sekundu spočítá
+    pro každý kanál čipu `TOut` (výška, úroveň, barva, šum, spouštění) a ovladač
+    čipu (`Apply*`) zapíše registry – jen změněné (stínové registry `m_Shadow`,
+    u HuC6280 podle vybraného kanálu, u SN76489 podle latch). Kanál čipu = hlas;
+    barva presetu (`TTimbre`) určuje, které kanály ji umí (`Supports`), z toho se
+    skládá i seznam presetů čipu. Bicí mají pevný kanál (`nDrumChannel`): u SN /
+    NES / Game Boy kanál šumu, jinde poslední tónový (krade notu).
+  - Zvláštnosti ovladačů: NES `$4003` / `$400B` jen při úderu nebo změně horních
+    bitů (restart fáze), trojúhelník zap/vyp lineárním čítačem, kopák = 1bitový
+    delta vzorek DMC vygenerovaný při startu do `$C000`. Game Boy: hlasitost jen
+    obálkou čipu při spuštění (uvolnění = nové spuštění s obálkou dolů), vlna se
+    zapisuje s vypnutým DAC. SCC: vlny přes port 4 (SCC+, 5 vlastních vln), šum =
+    náhodná vlna přepisovaná každý takt. HuC6280: vlna jen do vypnutého kanálu
+    (DDA bit vynuluje index). POKEY: dvojice kanálů 16 bitů 1,79 MHz, dělič pro
+    polynomy nesoudělný s 15 / 31.
+  - Výstup čipu int32 (~±12 000 na čip) × `Chips[].nGain` / 16384, horní propust
+    20 Hz (AY je unipolární); po `SetChip` se filtr nastaví na klidovou úroveň čipu
+    (NES DMC / Game Boy DAC by jinak klikly). Zisky čipů srovnané host testem na
+    RMS akordu ~0,08.
+  - `TSynth`: `Sid` (21, engine SID v jiné větvi) je jen položka enumu kvůli
+    číslování, `Chips` = 22 (SysEx `F0 7D 03 16 F7`); profil knobů SIDu prázdný,
+    `CConfig::TSystemDefaultSynth` má `sid` a `chips` ve stejném pořadí (Windows
+    `CHat` převádí enum přímo na `TSynth`). Při slučování se SID nahradí.
+  - Poučení: souběžné podsessiony – vlastní worktree a Docker svazek
+    `mt32pi-work-chips` (kopie `hammond/external` a `win/build-munt` ze svazku
+    `mt32pi-work` připojeného jen pro čtení), výstupy do `out\` worktree.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).

@@ -87,6 +87,16 @@ OBJS		:=	src/config.o \
 			src/synth/opl4/opl4emu_yrw801.o \
 			src/synth/opl4/opl4core.o \
 			src/synth/opl4synth.o \
+			src/synth/chips/ChipAy8910.o \
+			src/synth/chips/ChipGbDmg.o \
+			src/synth/chips/ChipHuC6280.o \
+			src/synth/chips/ChipK051649.o \
+			src/synth/chips/ChipNesApu.o \
+			src/synth/chips/ChipPokey.o \
+			src/synth/chips/ChipSaa1099.o \
+			src/synth/chips/ChipSn76489.o \
+			src/synth/chips/chipscore.o \
+			src/synth/chipssynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -111,6 +121,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sc55/*.d src/synth/sc55/*.o \
 			src/synth/soundscape/*.d src/synth/soundscape/*.o \
 			src/synth/opl4/*.d src/synth/opl4/*.o \
+			src/synth/chips/*.d src/synth/chips/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

@@ -46,6 +46,8 @@ enum class TSynth
 	SC55,
 	SoundScape,
 	OPL4,
+	Sid,   // engine SID (jiná větev), jen číslo 21 pro SysEx
+	Chips,
 };
 
 #endif

@@ -134,11 +134,20 @@ namespace
 		// zapne pseudo-reverb čipu, CC 1 = hloubka vibrata)
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Pseudo reverb"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 21 SID: profil doplní větev enginu SID (při slučování nahradit)
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 22 Chips (8bitové čipy, nástroj na každém MIDI kanálu): knoby = CC, které MIDI
+		// vrstva zpracuje (CC 1 = hloubka vibrata, CC 10 jen SAA1099 a HuC6280),
+		// táhla = mixpult GM (kanály 1-8, bicí 10)
+		{{CC(1, "Vibrato"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::OPL4) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Chips) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 
