@@ -80,6 +80,7 @@
 #include "synth/thereminsynth.h"
 #include "synth/samplersynth.h"
 #include "synth/audiopcisynth.h"
+#include "synth/fmchipssynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -165,6 +166,7 @@ private:
 	bool InitThereminSynth();
 	bool InitSamplerSynth();
 	bool InitAudioPCISynth();
+	bool InitFMChipsSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -305,6 +307,7 @@ private:
 	CThereminSynth* m_pThereminSynth;
 	CSamplerSynth* m_pSamplerSynth;
 	CAudioPCISynth* m_pAudioPCISynth;
+	CFMChipsSynth* m_pFMChipsSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

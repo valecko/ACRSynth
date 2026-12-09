@@ -23,9 +23,9 @@ int main()
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI"};
+	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::AudioPCI); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::FMChips); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -117,6 +117,13 @@ int main()
 	CHECK(Map.Translate(TSynth::Sampler, nMessage) && nMessage == CCMessage(0, 77, 90), "Sampler knob 8 -> CC 77 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 73, 10);
 	CHECK(Map.Translate(TSynth::Sampler, nMessage) && nMessage == CCMessage(0, 10, 10), "Sampler fader 4 -> CC 10 (got %08X)", nMessage);
+	// FM Chips: knob 1 -> CC 74 (modulační index), knob 8 -> CC 76 (rychlost vibrata), táhlo 9 -> bicí
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::FMChips, nMessage) && nMessage == CCMessage(0, 74, 30), "FM Chips knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 90);
+	CHECK(Map.Translate(TSynth::FMChips, nMessage) && nMessage == CCMessage(0, 76, 90), "FM Chips knob 8 -> CC 76 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::FMChips, nMessage) && nMessage == CCMessage(9, 7, 100), "FM Chips fader 9 -> drums volume (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

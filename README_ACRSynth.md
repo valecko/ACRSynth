@@ -34,6 +34,7 @@ se přepíná tlačítkem nebo SysExem.
 | 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 | 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
 | 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
+| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -107,6 +108,7 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -135,7 +137,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -182,6 +184,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Theremin | **délka klouzání (glide)**, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
 | Sampler | cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění, rychlost LFO, hloubka LFO (vše relativně k programu, střed = beze změny) | hlasitost, expression, mod wheel, panorama |
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1416,6 +1419,72 @@ bez účinku.
 > smyčky, uvolnění, 32 hlasů ~10–13 ms CPU na 1 s zvuku na PC, paměť = velikost
 > banky (max. 8,3 MB). **Srovnání s ovladačem a Pi 3 zatím neověřeny**; engine
 > každých 10 s (při hraní) zapíše zátěž do logu.
+
+---
+
+## 26 · FM Chips (FM čipy Yamaha)
+
+**Co to je:** FM syntezátorové čipy Yamaha z konzolí, herních automatů a japonských
+počítačů hrané z MIDI. Čipy emuluje knihovna **ymfm** (Aaron Giles, BSD-3; stejná
+kopie `external/ymfm` jako u OPL3, IMFC a OPL4), obal čipu vychází z `ChipFm`
+z projektu ACRComp. Nad registry je MIDI vrstva (`src/synth/fmchips/`): noty se
+rozdělují na FM kanály čipu, každý MIDI kanál má vlastní nástroj, velocity a
+hlasitost řídí úroveň nosičů (total level), knoby mění parametry FM nástroje.
+Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
+
+**Varianty (tlačítko 1 → varianta) = čip:**
+
+| Varianta | Kde byl | Takt | Kanály | Bicí (kanál 10) |
+|---|---|---|---|---|
+| YM2612 | Sega Mega Drive / Genesis (OPN2) | 7,67 MHz | 6 FM (4op), stereo | FM bicí na FM kanálech |
+| YM3438 | Mega Drive 2, CMOS OPN2 (čistší DAC) | 7,67 MHz | 6 FM, stereo | FM bicí |
+| YM2151 | arkády (Capcom, Sega, Konami…), Sharp X68000 (OPM) | 3,58 MHz | 8 FM (4op), stereo | FM bicí |
+| YM2413 | MSX-MUSIC, Sega Master System FM (OPLL) | 3,58 MHz | 6 FM (2op, ROM nástroje) | **rytmus čipu** (5 bicích) |
+| YM2203 | NEC PC-88 (OPN) | 3,99 MHz | 3 FM + 3 SSG (obdélník) | kopák a tomy FM, snare, hi-hat a činely **šum SSG** |
+| YM2608 | NEC PC-98, PC-9801-86 (OPNA) | 7,99 MHz | 6 FM + 3 SSG, stereo | jako YM2203 |
+| Y8950 | MSX-AUDIO (OPL + ADPCM) | 3,58 MHz | 6 FM (2op) | **rytmus čipu** (5 bicích) |
+
+OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. **YM2608:** rytmus
+čipu (ADPCM-A) potřebuje vnitřní ROM čipu, kterou ymfm nemá – bicí jsou proto jako
+u YM2203 (FM + šum SSG). Y8950 nemá vzorky ADPCM (bez RAM s daty).
+
+**Presety (nástroje):**
+
+| Čipy | Presety |
+|---|---|
+| YM2612, YM3438, YM2151, YM2203, YM2608 (4op) | MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums |
+| YM2203, YM2608 navíc | SSG Square (obdélník SSG s obálkou), SSG Blip (krátký obdélník o oktávu výš) – hrají na 3 kanálech SSG |
+| YM2413 | 15 vestavěných nástrojů čipu: Violin, Guitar, Piano, Flute, Clarinet, Oboe, Trumpet, Organ, Horn, Synthesizer, Harpsichord, Vibraphone, Synth Bass, Acoustic Bass, E.Guitar + FM Drums |
+| Y8950 (2op) | Piano, E.Piano, Organ, Bass, Synth Bass, Brass, Strings, Flute, Clarinet, Square Lead, Bell, Vibraphone, Guitar, FM Drums |
+
+Nástroje jsou napsané pro tento engine (žádná převzatá banka), basy hrají o oktávu
+níž, zvony výš. *FM Drums* = celá klávesnice jako sada bicích (jako kanál 10).
+
+**Tlačítka:** varianta = čip, preset = nástroj na **kanálu 1**. Každý MIDI kanál má
+vlastní nástroj (program change modulo počet presetů), kanál 10 jsou vždy bicí.
+**Displej:** číslo a název nástroje kanálu 1, pod ním čip a počet znějících
+kanálů (např. `YM2612 3/6`), vpravo úroveň výstupu.
+
+**Bicí (kanál 10):** 35/36 kopák, 37 obruč, 38/39/40 snare, 41/43 nízký, 45/47
+střední a 48/50 vysoký tom, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash,
+51/53/59 ride, 54 tamburína (hi-hat), 56 kravský zvon (obruč). YM2413 a Y8950 hrají
+rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů podle noty).
+
+**MIDI:** note on/off (velocity → úroveň nosičů), program change, pitch bend ±2
+půltóny, CC 1 (vibrato, softwarové ±0,5 půltónu), 7, 10 (panorama vlevo / oba /
+vpravo; YM2612, YM3438, YM2151, YM2608), 11, 64, 120, 121, 123, system reset a
+knoby relativně k nástroji (64 = beze změny): **CC 74** modulační index (TL
+modulátorů), **71** feedback, **70** algoritmus (Y8950: FM / aditivní), **73** náběh,
+**75** pokles, **72** uvolnění, **76** rychlost vibrata (2,75–11 Hz). YM2413 má jen
+ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
+
+**Nastavení:** `[fmchips] gain` (1,0), `chip` (čip po startu: `ym2612`, `ym3438`,
+`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`).
+
+> **Stav (2026-12-09):** host test `tests/fmchips` (ladění, bicí, pitch bend,
+> velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
+> na PC 7–28 ms CPU na 1 s zvuku (všechny kanály; nejvíc YM2608, nejméně Y8950).
+> **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
 
 ---
 

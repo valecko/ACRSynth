@@ -51,6 +51,7 @@
 #include "synth/thereminsynth.h"
 #include "synth/samplersynth.h"
 #include "synth/audiopcisynth.h"
+#include "synth/fmchipssynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -179,6 +180,7 @@ namespace
 		CThereminSynth* m_pThereminSynth = nullptr;
 		CSamplerSynth* m_pSamplerSynth = nullptr;
 		CAudioPCISynth* m_pAudioPCISynth = nullptr;
+		CFMChipsSynth* m_pFMChipsSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -263,6 +265,7 @@ namespace
 		m_pThereminSynth = InitEngine(TSynth::Theremin, new CThereminSynth(nRate), "Theremin");
 		m_pSamplerSynth = InitEngine(TSynth::Sampler, new CSamplerSynth(nRate), "Sampler");
 		m_pAudioPCISynth = InitEngine(TSynth::AudioPCI, new CAudioPCISynth(nRate), "AudioPCI");
+		m_pFMChipsSynth = InitEngine(TSynth::FMChips, new CFMChipsSynth(nRate), "FM Chips");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -270,7 +273,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -311,6 +314,7 @@ namespace
 		m_Panel.AddEngine(TSynth::Theremin, m_pThereminSynth, "Theremin");
 		m_Panel.AddEngine(TSynth::Sampler, m_pSamplerSynth, "Sampler");
 		m_Panel.AddEngine(TSynth::AudioPCI, m_pAudioPCISynth, "AudioPCI");
+		m_Panel.AddEngine(TSynth::FMChips, m_pFMChipsSynth, "FM Chips");
 #ifdef ACRSYNTH_JV880
 		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #else
@@ -352,6 +356,7 @@ namespace
 			case TSynth::Theremin: return m_pThereminSynth;
 			case TSynth::Sampler: return m_pSamplerSynth;
 			case TSynth::AudioPCI: return m_pAudioPCISynth;
+			case TSynth::FMChips: return m_pFMChipsSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -386,6 +391,7 @@ namespace
 		if (p == m_pThereminSynth) return "Theremin";
 		if (p == m_pSamplerSynth) return "Sampler";
 		if (p == m_pAudioPCISynth) return "AudioPCI";
+		if (p == m_pFMChipsSynth) return "FM Chips";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -434,7 +440,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -528,7 +534,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::AudioPCI); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::FMChips); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return m_Panel.GetEngineID(m_pCurrentSynth);
