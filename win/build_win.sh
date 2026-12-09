@@ -12,6 +12,9 @@ MUNT=$W/build-munt
 OUT=/out/win
 mkdir -p $W $OUT
 
+# 86Box sources of the SoundScape and OPL4 engines (also fetched by docker/build_hammond.sh)
+sh /src/docker/fetch_86box.sh $EXT
+
 # Munt (mt32emu) as a static MinGW library
 if [ ! -f $MUNT/libmt32emu.a ]; then
     echo "== Munt"
@@ -39,5 +42,15 @@ done
 if [ -d /src/sdcard/sc55 ]; then
     mkdir -p $OUT/sc55
     cp -rn /src/sdcard/sc55/. $OUT/sc55/
+fi
+# SoundScape: the same for the user's sample ROM and firmware ($OUT/soundscape)
+if [ -d /src/sdcard/soundscape ]; then
+    mkdir -p $OUT/soundscape
+    cp -rn /src/sdcard/soundscape/. $OUT/soundscape/
+fi
+# OPL4: the same for the user's YRW801 ROM ($OUT/opl4)
+if [ -d /src/sdcard/opl4 ]; then
+    mkdir -p $OUT/opl4
+    cp -rn /src/sdcard/opl4/. $OUT/opl4/
 fi
 ls -la $OUT/ACRSynth.exe

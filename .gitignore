@@ -10,9 +10,17 @@ sdcard/*
 !sdcard/minisynth/
 !sdcard/jv880/
 !sdcard/sc55/
+!sdcard/soundscape/
+!sdcard/opl4/
 # Roland ROMs / NVRAM are never committed
 sdcard/jv880/*.bin
 sdcard/sc55/*.bin
+# Ensoniq SoundScape sample ROM and firmware are never committed
+sdcard/soundscape/*
+!sdcard/soundscape/README.txt
+# Yamaha YRW801 (OPL4) ROM is never committed
+sdcard/opl4/*
+!sdcard/opl4/README.txt
 
 # Kernel files
 *.elf

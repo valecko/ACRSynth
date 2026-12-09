@@ -44,6 +44,8 @@ enum class TSynth
 	Piano,
 	Imfc,
 	SC55,
+	SoundScape,
+	OPL4,
 };
 
 #endif

@@ -415,6 +415,72 @@
     `win/Makefile` (Python `replace` ve skriptu z heredocu) a `\n` v `printf` testu –
     kontrola `git diff | grep -F '\n'` to chytila. Řetězce s `\` jen nástrojem Edit.
 
+- **SoundScape** (2026-12-09): `CSoundScapeSynth` (`src/synth/soundscapesynth.cpp`)
+  obaluje `CSoundScapeCore` (`src/synth/soundscape/sscapecore.cpp`) – emulace karty
+  Ensoniq SoundScape S-2000 z **86Box** (`397e850f`, GPL-2.0-or-later).
+  - Zdroje 86Boxu stahuje `docker/fetch_86box.sh` (mělký sparse checkout:
+    `src/sound/musashi/`, `snd_es5506.c/.h`, `snd_sscape.c`) do `external/86Box`
+    (`B86HOME` v `Config.mk`); volá ho `build_hammond.sh`, `win/build_win.sh` i
+    `tests/soundscape`. Musashi (68000, MIT, konfigurace 86Boxu s
+    `sscape_m68k_int_ack`) a ES5506 (OTTO, port MAME BSD-3) se překládají **beze
+    změny** přes obalové C soubory `sscapeemu_{m68kcpu,m68kops,softfloat,es5506}.c`.
+  - `sscapecore.cpp` = deska podle `snd_sscape.c` bez ISA, PIC, AD1848, SoundBlaster
+    / OPL emulace a gameportu (paměť, ODIE, porty, DMA, přerušení, časovače, sběrnice
+    68000 a callbacky Musashi). Hostitelské DMA čte z bufferu nahrávaného souboru.
+    68000 běží 8 MHz / frekvence OTTO cyklů na vzorek (dvě poloviny, mezi nimi
+    bajt MIDI do portu MPU-401 → až 2 bajty za vzorek), OTTO 16 MHz → 31 250 Hz při
+    32 hlasech, lineární převzorkování na výstup, 20 bit → float.
+  - Hostitel jako ovladač ALSA `sound/isa/sscape.c` (archiv `archive/src/linux-sscape`):
+    `sscape_configure_board` (bez startu procesoru), `upload_dma_data` (reset, DMA A
+    8 bit, start, potvrzení 0xFE/0xFF a 0xFE), bootblock `scope.cod` → bajt verze
+    (bit 4 → SMCFGA 0x2f), `sndscape.co<verze>`, hostitelské příkazy (hlasitost MIDI
+    127, ext. MIDI vypnuto), režim MIDI, test MPU-401 (`& 0xc0 == 0x80`), příkazy
+    MPU 0xFF a 0x3F. Časové limity v tikách OTTO (emulovaný čas).
+  - `scope.cod` určuje verzi podle **bajtu 0x12 vzorkové ROM** (0xFD → 0, 0x0F → 1,
+    0x19 → 2, 0x00 → 3, nebo 4 podle zpětného čtení registru ODIE 6), jinak 15 =
+    neplatná. Soubory `.co?` jsou slova little-endian (DMA ukládá první bajt do
+    dolní poloviny), reset vektor kódu je na začátku souboru.
+  - Firmware nechává běžet všech 32 hlasů (ticho = nulová hlasitost);
+    `GetPlayingVoices()` proto počítá hlasy bez STOP s nenulovou hlasitostí.
+  - Musashi má globální stav: jen jedna instance (`Start` jinak vrátí `Busy`).
+  - Zátěž na PC (Docker): ~45–55 ms CPU na 1 s s originálním firmwarem (bez ROM).
+  - Poučení: protokol karty jde ověřit i bez ROM – ručně sestavený program 68000
+    v testu (DMA, potvrzení, MPU-401) a originální firmware s prázdnou ROM, kde
+    bajt 0x12 = 0x00 (`tests/soundscape`).
+
+- **OPL4** (2026-12-09): `COPL4Synth` (`src/synth/opl4synth.cpp`) obaluje
+  `COPL4Core` (`src/synth/opl4/opl4core.cpp`) – GM modul Yamaha YMF278B + ROM YRW801.
+  - Přehrávač GM = **port** 86Box `src/sound/midi_opl4.c` (`397e850f`, GPL-2+, bez
+    licenční hlavičky; „based off ROBOPLAY's OPL4 MID player“, RoboPlay = Simplified
+    BSD podle README projektu, `opl4_defines.h` / `yrw801.h` jen „Copyright RoboSoft
+    Inc.“). Logika a názvy polí beze změny, bez zařízení / časovače 86Boxu: MIDI
+    přichází mezi bloky `Render()`, blok se dělí jen na hranicích odloženého key
+    on/off (`KEY_OFF_FRAMES` = 3 výstupní vzorky). Počítadla vzorků běží na výstupní
+    frekvenci (v 86Boxu pevně `FREQ_48000`). Tabulka `g_wave_pitch_map` je
+    v `opl4pitchmap.inc` (nezměněná).
+  - Tabulky nástrojů `midi_opl4_yrw801.c` (z ovladače Linux `opl4`) se překládají
+    **beze změny** obalem `opl4emu_yrw801.c`; `yrw801.h` a `86box/opl4_defines.h`
+    z `external/86Box` (`docker/fetch_86box.sh`, nově i soubory OPL4; skript
+    stáhne klon znovu, když chybí `midi_opl4_yrw801.c`).
+  - Čip = `ymfm::ymf278b` (ymfm se už překládá kvůli OPL3/IMFC, žádné nové
+    soubory). Porty 86Boxu: 0x380/0x381 → offset 4/5 (PCM), 0x38A/0x389 → 2/1;
+    init = registr 0x105 = 3 (NEW2). Výstup DO2 (`data[4]`, `data[5]` = FM + PCM
+    kanály 0/1) jako 86Box `snd_opl_ymfm.cpp`, 44,1 kHz lineárně převzorkováno.
+    ROM se čte přes `ymfm_external_read(ACCESS_PCM)`, adresy ≥ 2 MB vrací 0xFF.
+  - `opl4synth.h` jádro jen dopředně deklaruje: hlavička jádra tahá `ymfm_opl.h`
+    a `yrw801.h` a `win/hat.cpp` / `mt32pi.cpp` cesty k nim nemají (Windows build
+    má ymfm jen u vybraných objektů). `TVoice` je definovaný až v `.cpp`, protože
+    `YRW801_WAVE_DATA` je typedef anonymní struktury (nejde dopředně deklarovat).
+  - Host test se syntetickou ROM (`tests/opl4`): 384 hlaviček tónů → jedna smyčka
+    sinu; ověří zvuk, pitch bend, release, bicí, všech 128 programů, limit 24
+    hlasů a SysEx bez autorsky chráněných dat. Zátěž na PC ~30–40 ms / 1 s.
+  - Poučení: u GM přehrávačů „karta bez procesoru“ (ovladač v PC) stačí převést
+    logiku ovladače do jádra a čip vzít z ymfm; syntetická ROM (hlavičky tónů dle
+    `ymfm_pcm.cpp::load_wavetable`, konec smyčky záporně) otestuje celou cestu i bez
+    ROM uživatele.
+  - Poučení: heredoc v Bash znovu rozbil `\` + nový řádek (`config.h`, `Kernel.mk`);
+    úpravy s `\` dělat Pythonem ze souboru (`Write`) nebo nástrojem Edit.
+
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).
@@ -454,6 +520,32 @@
 - Host test `tests/infoscreen` (snímek do `out/infoscreen_test.bmp`, kontrola
   zápisu mimo buffer, převody knobů a táhel).
 
+## Nedostupné enginy v menu (2026-12-09)
+
+- `CSynthBase::m_pInitError` / `GetInitError()`: engine při selhání `Initialize()`
+  nastaví krátký důvod (literál, max. 21 znaků), např. `"Missing ensoniq.2m"`.
+  Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape a OPL4; ostatní
+  dostanou `"Init failed"`.
+- Host (`CMT32Pi::Init*Synth`, `CHat::InitEngine`) před smazáním enginu volá
+  `CPanel::SetInitError(TSynth, důvod[, co je potřeba])`; engine, který v buildu
+  není (SoundFont ve Windows, JV-880 bez `JV880=1`), dostane důvod ručně.
+- `CPanel::AddEngine(…, nullptr, …)` vytvoří tichého zástupce
+  (`CUnavailableSynth` v `panel.cpp`, `IsUnavailable() == true`), který jde
+  vybrat. Co je potřeba bere `CPanel::NeedFor(TSynth)` (cesta k ROM), jinak
+  „See log for details“. `SwitchSynth` sáhne po zástupci přes
+  `CPanel::GetEngine`, název a číslo enginu přes `CPanel::GetEngineName/ID`.
+- OLED: `CPanel::DrawUnavailablePage` (engine + `N/A`, důvod, co je potřeba,
+  pozice); informační displej: `TStatus::pUnavailableReason/Need` →
+  `CInfoScreen::DrawUnavailable` místo sloupců kanálů. Selftest píše
+  `N/A: <důvod>` a ukládá `<n>_<engine>_na.pbm`.
+- `CPanel::MaxEngines` zvětšen z 20 na 32 – s OPL4 a JV-880 je enginů 21 a
+  JV-880 by z menu tiše vypadl.
+- Plánované enginy: `CPanel::AddPlannedEngines()` (seznam v `panel.cpp`) přidá
+  na konec menu zástupce s `TSynth` = `CPanel::PlannedSynth` (0xFF, SysEx je
+  nevybere, informační displej ukáže číslo `-`).
+- **Nový engine:** při selhání nastavit `m_pInitError` a s ROM doplnit řádek do
+  `CPanel::NeedFor`; když byl v plánovaných, odebrat ho z `AddPlannedEngines`.
+
 ## Verze pro Windows (2026-12-07)
 
 - `win/`: stejné třídy enginů, `CConfig`, `CMIDIParser`, `CUserInterface` a driver
@@ -491,6 +583,6 @@
 - `src/mt32pi.cpp`: inicializace a přepínání nových enginů, tlačítka 1/2,
   hlasitost hlášená na LCD pro všechny enginy mimo MT-32.
 - `include/config.def`, `include/config.h`, `include/synth/synth.h`: sekce
-  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, `[imfc]`, `[sc55]`, hodnoty `default_synth`, `TSynth`.
+  `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, `[imfc]`, `[sc55]`, `[soundscape]`, `[opl4]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.

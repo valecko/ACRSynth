@@ -655,12 +655,27 @@ namespace
 		const unsigned nRate = Hat::GetSampleRate();
 
 		std::string First = Hat::GetEngineName();
-		// až po návrat na první engine (18 enginů s JV-880, IMFC a SC-55, rezerva)
+		// až po návrat na první engine (20 enginů s JV-880, SC-55, SoundScape a OPL4, rezerva)
 		for (int nEngine = 0; nEngine < 32; ++nEngine)
 		{
 			const std::string Name = Hat::GetEngineName();
 			if (nEngine > 0 && Name == First)
 				break;
+
+			// Nedostupný engine (zástupce v menu): jen obrazovky a důvod do reportu
+			if (const char* pReason = Hat::GetUnavailableReason())
+			{
+				RunFor(1.0f, nRate, nullptr, nullptr);
+				WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_switch.pbm");
+				RunFor(2.5f, nRate, nullptr, nullptr); // po zprávě o přepnutí stránka s důvodem
+				WriteDisplay(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_na.pbm");
+				WriteInfoScreen(Dir + "\\" + std::to_string(nEngine) + "_" + Name + "_info.bmp");
+				if (pReport)
+					fprintf(pReport, "%d %-10s N/A: %s\n", nEngine, Name.c_str(), pReason);
+				Hat::SetSelectMode(0);
+				Hat::Button(3, false); // next engine
+				continue;
+			}
 
 			std::vector<float> Samples;
 			float nPeak = 0;
@@ -742,7 +757,11 @@ namespace
 		}
 
 		if (pReport)
+		{
+			const char* pSkipped = Hat::GetSkippedEngines();
+			fprintf(pReport, "skipped (init failed): %s\n", *pSkipped ? pSkipped : "none");
 			fclose(pReport);
+		}
 		return 0;
 	}
 }

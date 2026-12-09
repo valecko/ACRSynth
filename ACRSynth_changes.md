@@ -7,7 +7,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
@@ -19,6 +19,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[obxd]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (6, max 8), `program` (1–64), `pitch_bend_range` (2) | 2026-12-08 |
 | `[piano]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (32, max 64), `program` (1–10), `pitch_bend_range` (2) | 2026-12-08 |
 | `[sc55]` | nová sekce: `gain` (1,0), `model` (`auto`, `mk2`, `st`, `mk1`, `cm300`, `jv880`, `scb55`, `rlp3237`, `sc155`, `sc155mk2`), `rom_path` (`sc55`) | 2026-12-08 |
+| `[soundscape]` | nová sekce: `gain` (1,0), `rom_path` (`soundscape`: `ensoniq.2m`, `scope.cod`, `sndscape.co0`–`co4` / `sndscape.cod`) | 2026-12-09 |
+| `[opl4]` | nová sekce: `gain` (1,0), `rom_path` (`opl4`: `yrw801.rom`, 2 MB) | 2026-12-09 |
 | `[imfc]` | nová sekce: `gain` (1,0), `configuration` (1–20, výchozí 17 = single), `bank` (0 = podle konfigurace, 1–7), `program` (0 = podle konfigurace, 1–48) | 2026-12-08 |
 | `[aeolus]` | nová sekce: `gain` (1,0), `channel` (manuál, 0 = omni), `pedal_channel` (0 = žádný), `split_pedals` (0 = vypnuto), `program` (1–11), `temperament` (0–10, výchozí 5 = rovnoměrná) | 2026-12-08 |
 | `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
@@ -32,12 +34,14 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55 | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4 | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
 | Roland SysEx | v enginu JV-880 jde nezměněně do emulovaného firmwaru | 2026-12-07 |
 | Roland GS / JV-880, GM reset | v enginu SC-55 jde nezměněně do emulovaného firmwaru (Nuked-SC55) | 2026-12-08 |
+| GM / ostatní SysEx | v enginu SoundScape jde nezměněně do firmwaru karty (port MPU-401) | 2026-12-09 |
+| GM reset, XG system on, GM master volume, XG master tune | v enginu OPL4 zpracuje přehrávač GM (jako 86Box), ostatní SysEx se ignoruje | 2026-12-09 |
 | Yamaha IMFC / FB-01 (`F0 43 75 …`) | v enginu IMFC jde do firmwaru karty (parametry uzlu a nástrojů, hlasy, konfigurace; např. `F0 43 75 00 10 22 nn F7` = konfigurace `nn`) | 2026-12-08 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 
@@ -45,7 +49,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Tlačítko | Změna | Od |
 |---|---|---|
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1, 3/4 | nedostupný engine se nepřeskakuje: jde vybrat (ticho), OLED ukáže `N/A`, důvod a co je potřeba; totéž po SysEx přepnutí. Na konci seznamu plánované enginy (`Not implemented yet`) | 2026-12-09 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |
 
 ## MIDI CC v enginu DX7
@@ -149,3 +154,18 @@ SysEx; u JV-880 jeho MIDI implementace. Tlačítka: varianta = model s kompletn�
 ROM (restart emulátoru), preset = program na kanálu 1 (128 GS), u JV-880 vnitřní
 patch (64, režim Patch). Knoby: CC 1, 10, 91, 93, 11, 5, 65; táhla hlasitost
 kanálů 1–8 a 10. `README_ACRSynth.md`, kapitola 18.
+
+## MIDI v enginu SoundScape
+
+Vše jde nezměněně do firmwaru karty Ensoniq SoundScape S-2000 (port MPU-401):
+16 kanálů GM, bicí na kanálu 10, program change, CC, pitch bend, SysEx. Varianty
+nejsou, preset = program na kanálu 1 (128 GM). Knoby: CC 1, 10, 11, 64; táhla
+hlasitost kanálů 1–8 a 10. `README_ACRSynth.md`, kapitola 19.
+
+## MIDI v enginu OPL4
+
+GM přehrávač z 86Boxu (YMF278B + YRW801): 16 kanálů, bicí na kanálu 10, 24 hlasů.
+Zpracuje note on/off, program change, pitch bend, CC 1 (vibrato), 6/38/100/101
+(RPN 0–2), 7, 10, 11, 64, 91 (≥ 64 = pseudo-reverb), 120, 121, 123–127. Varianty
+nejsou, preset = program na kanálu 1 (128 GM). Knoby: CC 1, 10, 11, 64, 91; táhla
+hlasitost kanálů 1–8 a 10. `README_ACRSynth.md`, kapitola 20.

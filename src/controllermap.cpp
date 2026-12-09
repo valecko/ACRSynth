@@ -123,11 +123,22 @@ namespace
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb send"), CC(93, "Chorus send"), CC(11, "Expression"),
 		  CC(5, "Portamento time"), CC(65, "Portamento"), N},
 		 GM_MIXER_FADERS},
+
+		// 19 SoundScape (86Box): GM karta bez efektů, táhla = mixpult GM (kanály 1-8,
+		// bicí 10); knoby = základní CC GM, které firmware karty přijímá
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
+		 GM_MIXER_FADERS},
+
+		// 20 OPL4 (YMF278B + YRW801, přehrávač z 86Boxu): GM bez efektů, táhla = mixpult
+		// GM (kanály 1-8, bicí 10); knoby = CC, které přehrávač zpracuje (CC 91 >= 64
+		// zapne pseudo-reverb čipu, CC 1 = hloubka vibrata)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Pseudo reverb"), N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::SC55) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::OPL4) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

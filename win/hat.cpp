@@ -18,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
+#include <string>
 #include <vector>
 
 #include <circle/i2cmaster.h>
@@ -43,6 +44,8 @@
 #include "synth/pianosynth.h"
 #include "synth/imfcsynth.h"
 #include "synth/sc55synth.h"
+#include "synth/soundscapesynth.h"
+#include "synth/opl4synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -120,17 +123,24 @@ namespace
 			nPresets = static_cast<unsigned>(p->GetPresetCount());
 		}
 		const char* EngineName() const;
+		const char* UnavailableReason() const
+		{
+			const char *pReason = nullptr, *pNeed = nullptr;
+			return m_Panel.GetUnavailable(m_pCurrentSynth, pReason, pNeed) ? pReason : nullptr;
+		}
 
 		std::mutex m_MIDIMutex;
+		// Enginy, jejichž Initialize() selhalo (chybí ROM apod.), pro selftest
+		std::string m_SkippedEngines;
 
 	protected:
 		virtual void OnShortMessage(u32 nMessage) override;
 		virtual void OnSysExMessage(const u8* pData, size_t nSize) override;
 
 	private:
-		template <class T> T* InitEngine(T* pSynth, const char* pName);
+		template <class T> T* InitEngine(TSynth Synth, T* pSynth, const char* pName);
 		bool ParseCustomSysEx(const u8* pData, size_t nSize);
-		void SwitchSynth(TSynth NewSynth);
+		void SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder = nullptr);
 		void SetMasterVolume(int nVolume);
 		CSynthBase* SynthFor(TSynth Synth) const;
 		void LCDMessage(const char* pFormat, ...);
@@ -157,6 +167,8 @@ namespace
 		CPianoSynth* m_pPianoSynth = nullptr;
 		CImfcSynth* m_pImfcSynth = nullptr;
 		CSC55Synth* m_pSC55Synth = nullptr;
+		CSoundScapeSynth* m_pSoundScapeSynth = nullptr;
+		COPL4Synth* m_pOPL4Synth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -166,19 +178,22 @@ namespace
 		CInfoScreen m_InfoScreen;
 		CControllerMap m_ControllerMap;
 		CPanel m_Panel;
-		virtual void PanelSwitchSynth(TSynth Synth) override;
+		virtual void PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth) override;
 		TSynth CurrentSynthID() const;
 		unsigned m_nLCDUpdateTime = 0;
 	};
 
 	CHat* pHat = nullptr;
 
-	template <class T> T* CHat::InitEngine(T* pSynth, const char* pName)
+	template <class T> T* CHat::InitEngine(TSynth Synth, T* pSynth, const char* pName)
 	{
 		LCDMessage("Init %s", pName);
 		if (!pSynth->Initialize())
 		{
 			LOGWARN("%s init failed", pName);
+			// Důvod pro zástupce v menu (CPanel), než se engine smaže
+			m_Panel.SetInitError(Synth, pSynth->GetInitError());
+			m_SkippedEngines += m_SkippedEngines.empty() ? pName : std::string(", ") + pName;
 			delete pSynth;
 			return nullptr;
 		}
@@ -208,37 +223,39 @@ namespace
 		const unsigned nRate = m_Config.AudioSampleRate;
 		m_ControllerMap.Configure(m_Config.MIDIControllerMap, m_Config.MIDIControllerKnobs, m_Config.MIDIControllerFaders);
 
-		m_pMT32Synth = InitEngine(new CMT32Synth(nRate, m_Config.MT32EmuGain, m_Config.MT32EmuReverbGain, m_Config.MT32EmuResamplerQuality), "mt32emu");
+		m_pMT32Synth = InitEngine(TSynth::MT32, new CMT32Synth(nRate, m_Config.MT32EmuGain, m_Config.MT32EmuReverbGain, m_Config.MT32EmuResamplerQuality), "mt32emu");
 		if (m_pMT32Synth)
 		{
 			if (m_Config.MT32EmuMIDIChannels == CMT32Synth::TMIDIChannels::Alternate)
 				m_pMT32Synth->SetMIDIChannels(m_Config.MT32EmuMIDIChannels);
 			m_pMT32Synth->SetReversedStereo(m_Config.MT32EmuReversedStereo);
 		}
-		m_pHammondSynth = InitEngine(new CHammondSynth(nRate), "setBfree");
-		m_pDexedSynth = InitEngine(new CDexedSynth(nRate), "Synth_Dexed");
-		m_pOPL3Synth = InitEngine(new COPL3Synth(nRate), "OPL3");
-		m_pMiniSynthSynth = InitEngine(new CMiniSynthSynth(nRate), "MiniSynth");
-		m_pOpen303Synth = InitEngine(new COpen303Synth(nRate), "Open303");
-		m_pPlaitsSynth = InitEngine(new CPlaitsSynth(nRate), "Plaits");
-		m_pAmySynth = InitEngine(new CAmySynth(nRate), "AMY");
-		m_pPhysicalSynth = InitEngine(new CPhysicalSynth(nRate), "Physical");
-		m_pEPianoSynth = InitEngine(new CEPianoSynth(nRate), "ePiano");
-		m_pStkSynth = InitEngine(new CStkSynth(nRate), "STK");
-		m_pAeolusSynth = InitEngine(new CAeolusSynth(nRate), "Aeolus");
-		m_pJX10Synth = InitEngine(new CJX10Synth(nRate), "JX10");
-		m_pObxdSynth = InitEngine(new CObxdSynth(nRate), "OB-Xd");
-		m_pPianoSynth = InitEngine(new CPianoSynth(nRate), "Piano");
-		m_pImfcSynth = InitEngine(new CImfcSynth(nRate), "IMFC");
-		m_pSC55Synth = InitEngine(new CSC55Synth(nRate), "SC-55");
+		m_pHammondSynth = InitEngine(TSynth::Hammond, new CHammondSynth(nRate), "setBfree");
+		m_pDexedSynth = InitEngine(TSynth::Dexed, new CDexedSynth(nRate), "Synth_Dexed");
+		m_pOPL3Synth = InitEngine(TSynth::OPL3, new COPL3Synth(nRate), "OPL3");
+		m_pMiniSynthSynth = InitEngine(TSynth::MiniSynth, new CMiniSynthSynth(nRate), "MiniSynth");
+		m_pOpen303Synth = InitEngine(TSynth::Open303, new COpen303Synth(nRate), "Open303");
+		m_pPlaitsSynth = InitEngine(TSynth::Plaits, new CPlaitsSynth(nRate), "Plaits");
+		m_pAmySynth = InitEngine(TSynth::Amy, new CAmySynth(nRate), "AMY");
+		m_pPhysicalSynth = InitEngine(TSynth::Physical, new CPhysicalSynth(nRate), "Physical");
+		m_pEPianoSynth = InitEngine(TSynth::EPiano, new CEPianoSynth(nRate), "ePiano");
+		m_pStkSynth = InitEngine(TSynth::Stk, new CStkSynth(nRate), "STK");
+		m_pAeolusSynth = InitEngine(TSynth::Aeolus, new CAeolusSynth(nRate), "Aeolus");
+		m_pJX10Synth = InitEngine(TSynth::JX10, new CJX10Synth(nRate), "JX10");
+		m_pObxdSynth = InitEngine(TSynth::Obxd, new CObxdSynth(nRate), "OB-Xd");
+		m_pPianoSynth = InitEngine(TSynth::Piano, new CPianoSynth(nRate), "Piano");
+		m_pImfcSynth = InitEngine(TSynth::Imfc, new CImfcSynth(nRate), "IMFC");
+		m_pSC55Synth = InitEngine(TSynth::SC55, new CSC55Synth(nRate), "SC-55");
+		m_pSoundScapeSynth = InitEngine(TSynth::SoundScape, new CSoundScapeSynth(nRate), "SoundScape");
+		m_pOPL4Synth = InitEngine(TSynth::OPL4, new COPL4Synth(nRate), "OPL4");
 #ifdef ACRSYNTH_JV880
-		m_pJV880Synth = InitEngine(new CJV880Synth(nRate), "JV-880");
+		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
 
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -253,6 +270,9 @@ namespace
 		// Pořadí výběru enginu tlačítky 3/4 (jako na Pi; SoundFont ve Windows není)
 		m_Panel.SetHost(this);
 		m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
+		// SoundFont (FluidSynth) ve Windows není: v menu jako nedostupný s návodem
+		m_Panel.SetInitError(TSynth::SoundFont, "Not in Windows build", "Needs FluidSynth port");
+		m_Panel.AddEngine(TSynth::SoundFont, nullptr, "SoundFont");
 		m_Panel.AddEngine(TSynth::Hammond, m_pHammondSynth, "Hammond");
 		m_Panel.AddEngine(TSynth::Dexed, m_pDexedSynth, "DX7");
 		m_Panel.AddEngine(TSynth::OPL3, m_pOPL3Synth, "OPL3");
@@ -269,9 +289,15 @@ namespace
 		m_Panel.AddEngine(TSynth::Piano, m_pPianoSynth, "Piano");
 		m_Panel.AddEngine(TSynth::Imfc, m_pImfcSynth, "IMFC");
 		m_Panel.AddEngine(TSynth::SC55, m_pSC55Synth, "SC-55");
+		m_Panel.AddEngine(TSynth::SoundScape, m_pSoundScapeSynth, "SoundScape");
+		m_Panel.AddEngine(TSynth::OPL4, m_pOPL4Synth, "OPL4");
 #ifdef ACRSYNTH_JV880
 		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
+#else
+		m_Panel.SetInitError(TSynth::JV880, "Not in this build", "Build with JV880=1");
+		m_Panel.AddEngine(TSynth::JV880, nullptr, "JV-880");
 #endif
+		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
 		LOGNOTE("%s ready, engine: %s, %u Hz", AppName, EngineName(), nRate);
@@ -299,6 +325,8 @@ namespace
 			case TSynth::Piano: return m_pPianoSynth;
 			case TSynth::Imfc: return m_pImfcSynth;
 			case TSynth::SC55: return m_pSC55Synth;
+			case TSynth::SoundScape: return m_pSoundScapeSynth;
+			case TSynth::OPL4: return m_pOPL4Synth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -326,10 +354,12 @@ namespace
 		if (p == m_pPianoSynth) return "Piano";
 		if (p == m_pImfcSynth) return "IMFC";
 		if (p == m_pSC55Synth) return "SC-55";
+		if (p == m_pSoundScapeSynth) return "SoundScape";
+		if (p == m_pOPL4Synth) return "OPL4";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
-		return "?";
+		return m_Panel.GetEngineName(p); // zástupce nedostupného enginu
 	}
 
 	void CHat::LCDMessage(const char* pFormat, ...)
@@ -342,9 +372,12 @@ namespace
 		m_UserInterface.ShowSystemMessage(Buffer);
 	}
 
-	void CHat::SwitchSynth(TSynth NewSynth)
+	void CHat::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	{
 		CSynthBase* pNewSynth = SynthFor(NewSynth);
+		// Nedostupný engine: tichý zástupce z panelu (OLED ukáže důvod)
+		if (!pNewSynth)
+			pNewSynth = pPlaceholder ? pPlaceholder : m_Panel.GetEngine(NewSynth);
 		if (!pNewSynth)
 		{
 			LCDMessage("Synth unavailable!");
@@ -359,7 +392,10 @@ namespace
 		m_pCurrentSynth.load()->AllSoundOff();
 		m_pCurrentSynth = pNewSynth;
 		LOGNOTE("Switching to %s mode", EngineName());
-		LCDMessage("%s mode", EngineName());
+		if (pNewSynth->IsUnavailable())
+			LCDMessage("Engine not available");
+		else
+			LCDMessage("%s mode", EngineName());
 	}
 
 	void CHat::SetMasterVolume(int nVolume)
@@ -368,7 +404,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -388,9 +424,9 @@ namespace
 		m_Panel.Button(nIndex, bRepeat, m_pCurrentSynth);
 	}
 
-	void CHat::PanelSwitchSynth(TSynth Synth)
+	void CHat::PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth)
 	{
-		SwitchSynth(Synth);
+		SwitchSynth(Synth, pSynth);
 	}
 
 	void CHat::OnShortMessage(u32 nMessage)
@@ -462,10 +498,10 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::SC55); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::OPL4); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
-		return TSynth::MT32;
+		return m_Panel.GetEngineID(m_pCurrentSynth);
 	}
 
 	void CHat::UpdateInfoScreen(u16* pPixels)
@@ -507,6 +543,7 @@ namespace
 		}
 		Status.pVariant = Variant;
 		Status.pPreset = Preset;
+		m_Panel.GetUnavailable(pCurrent, Status.pUnavailableReason, Status.pUnavailableNeed);
 		m_InfoScreen.Render(pPixels, CInfoScreen::Width, Status, CTimer::GetClockTicks());
 	}
 
@@ -591,6 +628,16 @@ void Hat::UpdateInfoScreen(uint16_t* pPixels)
 {
 	std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
 	pHat->UpdateInfoScreen(pPixels);
+}
+
+const char* Hat::GetSkippedEngines()
+{
+	return pHat ? pHat->m_SkippedEngines.c_str() : "";
+}
+
+const char* Hat::GetUnavailableReason()
+{
+	return pHat ? pHat->UnavailableReason() : nullptr;
 }
 
 const char* Hat::GetEngineName()

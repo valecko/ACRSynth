@@ -51,6 +51,11 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## recommended
 
+- **Nedostupné a plánované enginy v menu ověřit na Pi** (navrženo 2026-12-09):
+  kernel se kvůli zákazu buildů nepřekládal. Až to půjde: přeložit, na desce
+  projít tlačítky 1 a 3/4 všechny položky (OLED `N/A`, důvod, co je potřeba),
+  SysEx `F0 7D 03 13 F7` bez ROM SoundScape a informační displej.
+
 - **České komentáře ve vlastním kódu** (navrženo 2026-12-08): podle `CLAUDE.md`
   (sekce Jazyk) mají komentáře ve vlastním kódu být česky, ale engine Physical,
   ePiano, OPL3 přepínání bank, `tools/*.py` a Windows verze (`win/`) mají

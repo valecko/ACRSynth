@@ -20,19 +20,140 @@
 #include "synth/synthbase.h"
 #include "utility.h"
 
+namespace
+{
+	// Zástupce nedostupného enginu: jde vybrat, hraje ticho, MIDI jen do monitoru
+	class CUnavailableSynth : public CSynthBase
+	{
+	public:
+		CUnavailableSynth() : CSynthBase(0) {}
+
+		virtual bool Initialize() override { return true; }
+		virtual void HandleMIDISysExMessage(const u8* pData, size_t nSize) override { (void)pData, (void)nSize; }
+		virtual bool IsActive() override { return false; }
+		virtual void SetMasterVolume(u8 nVolume) override { (void)nVolume; }
+		virtual size_t Render(s16* pOutBuffer, size_t nFrames) override
+		{
+			memset(pOutBuffer, 0, nFrames * 2 * sizeof(*pOutBuffer));
+			return nFrames;
+		}
+		virtual size_t Render(float* pOutBuffer, size_t nFrames) override
+		{
+			memset(pOutBuffer, 0, nFrames * 2 * sizeof(*pOutBuffer));
+			return nFrames;
+		}
+		virtual void ReportStatus() const override {}
+		virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override { (void)LCD, (void)nTicks; }
+		virtual bool IsUnavailable() const override { return true; }
+	};
+}
+
 CPanel::CPanel()
 	: m_pHost(nullptr),
 	  m_Engines{},
 	  m_nEngines(0),
+	  m_InitErrors{},
+	  m_InitNeeds{},
 	  m_SelectMode(TSelectMode::Preset),
 	  m_DisplayMode(TDisplayMode::EnginePreset)
 {
 }
 
+CPanel::~CPanel()
+{
+	for (unsigned i = 0; i < m_nEngines; ++i)
+		if (m_Engines[i].bPlaceholder)
+			delete m_Engines[i].pSynth;
+}
+
+void CPanel::SetInitError(TSynth Synth, const char* pReason, const char* pNeed)
+{
+	const unsigned nIndex = static_cast<unsigned>(Synth);
+	if (nIndex < MaxEngines)
+	{
+		m_InitErrors[nIndex] = pReason ? pReason : "Init failed";
+		m_InitNeeds[nIndex] = pNeed;
+	}
+}
+
+// Co je potřeba, aby engine šel (max. 21 znaků = řádek OLED); složky jsou
+// na SD kartě, ve Windows vedle ACRSynth.exe
+const char* CPanel::NeedFor(TSynth Synth)
+{
+	switch (Synth)
+	{
+		case TSynth::MT32: return "ROMs -> roms/";
+		case TSynth::SoundFont: return ".sf2 -> soundfonts/";
+		case TSynth::JV880: return "ROMs -> jv880/";
+		case TSynth::SC55: return "ROMs -> sc55/";
+		case TSynth::SoundScape: return "ROM -> soundscape/";
+		case TSynth::OPL4: return "yrw801.rom -> opl4/";
+		default: return "See log for details";
+	}
+}
+
 void CPanel::AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName)
 {
-	if (m_nEngines < MaxEngines)
-		m_Engines[m_nEngines++] = {Synth, pSynth, pName};
+	if (m_nEngines >= MaxEngines)
+		return;
+
+	TEngine Engine = {Synth, pSynth, pName, false, nullptr, nullptr};
+	if (!pSynth)
+	{
+		const unsigned nIndex = static_cast<unsigned>(Synth);
+		const char* pError = nIndex < MaxEngines ? m_InitErrors[nIndex] : nullptr;
+		const char* pNeed = nIndex < MaxEngines ? m_InitNeeds[nIndex] : nullptr;
+		Engine.pSynth = new CUnavailableSynth();
+		Engine.bPlaceholder = true;
+		// Bez chyby z Initialize() engine v tomto buildu vůbec není
+		Engine.pReason = pError ? pError : "Not in this build";
+		Engine.pNeed = pNeed ? pNeed : pError ? NeedFor(Synth) : "Needs another build";
+	}
+	m_Engines[m_nEngines++] = Engine;
+}
+
+void CPanel::AddPlannedEngines()
+{
+	// Pořadí podle rešerše (B2, C2); co je potřeba max. 21 znaků
+	static const struct
+	{
+		const char* pName;
+		const char* pNeed;
+	} Planned[] = {
+		{"XG MU50", "MAME port + MU50 ROMs"},
+		{"TG100", "MAME port + TG100 ROM"},
+		{"SC-88Pro", "Nuked/MAME + 88 ROMs"},
+		{"FB-01", "MAME port + FB-01 ROM"},
+		{"CZ-101", "MAME port + CZ ROM"},
+		{"TX81Z", "MAME port + TX81Z ROM"},
+		{"GZ-70SP", "MAME port + GZ ROM"},
+		{"SID", "reSIDfp + MIDI layer"},
+	};
+
+	for (const auto& Engine : Planned)
+	{
+		if (m_nEngines >= MaxEngines)
+			return;
+		m_Engines[m_nEngines++] = {PlannedSynth, new CUnavailableSynth(), Engine.pName, true, "Not implemented yet", Engine.pNeed};
+	}
+}
+
+CSynthBase* CPanel::GetEngine(TSynth Synth) const
+{
+	for (unsigned i = 0; i < m_nEngines; ++i)
+		if (m_Engines[i].Synth == Synth)
+			return m_Engines[i].pSynth;
+	return nullptr;
+}
+
+bool CPanel::GetUnavailable(const CSynthBase* pCurrent, const char*& pReason, const char*& pNeed) const
+{
+	const int nIndex = FindEngine(pCurrent);
+	if (nIndex < 0 || !m_Engines[nIndex].bPlaceholder)
+		return false;
+	pReason = m_Engines[nIndex].pReason;
+	pNeed = m_Engines[nIndex].pNeed;
+	return true;
 }
 
 int CPanel::FindEngine(const CSynthBase* pCurrent) const
@@ -74,7 +195,7 @@ void CPanel::StepEngine(int nDelta, CSynthBase* pCurrent)
 		                  static_cast<int>(m_nEngines);
 		if (m_Engines[nNext].pSynth)
 		{
-			m_pHost->PanelSwitchSynth(m_Engines[nNext].Synth);
+			m_pHost->PanelSwitchSynth(m_Engines[nNext].Synth, m_Engines[nNext].pSynth);
 			return;
 		}
 	}
@@ -262,6 +383,30 @@ void CPanel::DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent)
 		DrawText(LCD, 1, 24, Buffer, false);
 }
 
+void CPanel::DrawUnavailablePage(CLCD& LCD, const TEngine& Engine)
+{
+	// Řádek 0: engine (vybraný) a „N/A“, 8: důvod, 16: co je potřeba, 24: pozice
+	const int nWidth = LCD.Width();
+	const int nNameWidth = static_cast<int>(strlen(Engine.pName)) * 6;
+	LCD.DrawFilledRect(0, 0, static_cast<u8>(Utility::Min(nNameWidth + 1, nWidth - 1)), 7);
+	DrawText(LCD, 1, 0, Engine.pName, true);
+	DrawText(LCD, nNameWidth + 8, 0, "N/A", false, 1, nWidth);
+
+	DrawText(LCD, 1, 8, Engine.pReason, false, 1, nWidth);
+	DrawText(LCD, 1, 16, Engine.pNeed, false, 1, nWidth);
+
+	if (LCD.Height() >= 32)
+	{
+		unsigned nPosition = 0;
+		for (unsigned i = 0; i < m_nEngines; ++i)
+			if (&m_Engines[i] == &Engine)
+				nPosition = i + 1;
+		char Buffer[32];
+		snprintf(Buffer, sizeof(Buffer), "3/4: Engine %u/%u", nPosition, m_nEngines);
+		DrawText(LCD, 1, 24, Buffer, false);
+	}
+}
+
 void CPanel::DrawChannelsPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
 {
 	char Buffer[48];
@@ -317,8 +462,25 @@ void CPanel::Draw(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
 			m_SelectMode = TSelectMode::Engine;
 	}
 
+	const int nIndex = FindEngine(pCurrent);
+	const bool bUnavailable = nIndex >= 0 && m_Engines[nIndex].bPlaceholder;
+
 	if (LCD.GetType() == CLCD::TType::Character)
-		DrawCharacterLCD(LCD, pCurrent);
+	{
+		if (bUnavailable)
+		{
+			// Znakový LCD: engine a „N/A“, pod tím důvod
+			char Line[48];
+			snprintf(Line, sizeof(Line), ">%s N/A", m_Engines[nIndex].pName);
+			LCD.Print(Line, 0, 0, true, false);
+			if (LCD.Height() > 1)
+				LCD.Print(m_Engines[nIndex].pReason, 0, 1, true, false);
+		}
+		else
+			DrawCharacterLCD(LCD, pCurrent);
+	}
+	else if (bUnavailable && m_DisplayMode == TDisplayMode::EnginePreset)
+		DrawUnavailablePage(LCD, m_Engines[nIndex]);
 	else if (m_DisplayMode == TDisplayMode::Channels)
 		DrawChannelsPage(LCD, pCurrent, nTicks);
 	else

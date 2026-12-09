@@ -252,11 +252,113 @@ ePiano (Rhodes podle mda ePiano).</p>
 <td>jako modul bez ovladače nemá smysl</td>
 <td>přes SoundFont hned</td>
 </tr>
+<tr>
+<td><strong>Ensoniq AudioPCI / Creative SB128 / SB PCI64</strong> (ES1370 / ES1371)</td>
+<td>86Box emuluje jen PCM kodek karty. MIDI hrál <strong>softwarový wavetable syntezátor v ovladači</strong> (na CPU počítače), karta žádný syntezátor nemá. Banky ve formátu <strong>ECW</strong>: <code>EAPCI2M</code> / <code>4M</code> / <code>8M</code> (2/4/8 MB, z ovladače). Převod <code>ecw2sfz</code> (ECW → SFZ), dál do SF2</td>
+<td>SF2 převedené z ECW (z ovladače, proprietární, nešířit)</td>
+<td>jako SoundFont nízká zátěž</td>
+<td><strong>přes SoundFont</strong> – převést ECW banku (2026-12-09)</td>
+</tr>
+<tr>
+<td><strong>Creative Sound Blaster Live!</strong> (EMU10K1)</td>
+<td>Emulace karty nenalezena (86Box, MAME, PCem). Syntezátor je hardwarový <strong>přehrávač SoundFontů</strong> (64 hlasů) + DSP FX8010 (reverb, chorus)</td>
+<td><code>8MBGMSFX.SF2</code> / <code>2GMGSMT.SF2</code> / <code>4GMGSMT.SF2</code> z ovladače (proprietární, nešířit)</td>
+<td>jako SoundFont nízká zátěž, efekty z FluidSynth</td>
+<td><strong>přes SoundFont</strong> – zvuk ≈ banka Creative ve FluidSynth (2026-12-09)</td>
+</tr>
 </tbody>
 </table>
 <p>Všechny cesty přes MAME znamenají vyjmout jádro CPU, zvukový čip a lepidlo z
 frameworku MAME (zařízení, plánovač, adresové mapy). Je to větší práce, ne jen
 přeložení.</p>
+<h3>B1a · Wavetable ISA karty a daughterboardy (doplněno 2026-12-09)</h3>
+<table>
+<thead>
+<tr>
+<th>Karta / čip</th>
+<th>Syntezátor</th>
+<th>Emulace</th>
+<th>Banka / ROM</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sierra Aria</strong> (Diamond SonicSound, Prometheus Aria16)</td>
+<td>DSP Aria 9246/9248 s ROM nástrojů, syntéza ve firmwaru DSP</td>
+<td>žádná (86Box ani MAME ji nemají)</td>
+<td>ROM karty, žádný SF2</td>
+<td><strong>neproveditelné</strong></td>
+</tr>
+<tr>
+<td><strong>Turtle Beach MultiSound Classic</strong></td>
+<td>modul <strong>E-mu Proteus 1/XR</strong> s vlastní GM sadou (SysEx)</td>
+<td>MAME <code>proteus_snd</code> (NOT_WORKING, viz Proteus v B1)</td>
+<td>Proteus 1 SF2 (viz část D)</td>
+<td><strong>přes SoundFont</strong> – Proteus 1 SF2 + GM mapování</td>
+</tr>
+<tr>
+<td><strong>Turtle Beach Pinnacle / Fiji</strong></td>
+<td><strong>Kurzweil MA-1</strong> (2 MB ROM, 32 hlasů, reverb, chorus)</td>
+<td>žádná (Kurzweil v MAME nefunguje)</td>
+<td>jen ROM karty</td>
+<td><strong>neproveditelné</strong></td>
+</tr>
+<tr>
+<td><strong>Turtle Beach Maui / Tropez / Rio</strong></td>
+<td><strong>ICS WaveFront</strong> ICS2115 + 68EC000 s OS <code>OSWF.MOT</code> (Rio: 4 MB ROM, jiný firmware)</td>
+<td>MAME má jen čip <code>ics2115</code> (BSD-3), kartu nikdo</td>
+<td>ROM Rio / banky <code>.WFB</code></td>
+<td><strong>neproveditelné nyní</strong> – chybí emulace 68000 části karty a firmware</td>
+</tr>
+<tr>
+<td><strong>Yamaha OPL4</strong> (YMF278B + YRW801)</td>
+<td>viz C1: 86Box <code>midi_opl4.c</code> + ymfm</td>
+<td>GPL-2+ / BSD-3</td>
+<td>YRW801 2 MB</td>
+<td><strong>dobrý</strong> – viz C2 bod 2</td>
+</tr>
+<tr>
+<td><strong>ESS ES689 / ES690 + ES981P / ES982</strong></td>
+<td>samostatný GM syntezátor (ES689 bez efektů, ES690 s reverb/chorus)</td>
+<td>žádná; komunita dumpuje ROM ES981 (1 MB) a ES982 (2 MB)</td>
+<td>dump ROM</td>
+<td><strong>neproveditelné</strong> (jen ROM, chybí jádro)</td>
+</tr>
+<tr>
+<td><strong>QSound QS1000 / QS700</strong> (QWave, McQub, Audician)</td>
+<td>QS1000 = 8051 + wavetable, ROM QS1001A (512 kB), QS1002 (1 MB), QS1003 (2 MB)</td>
+<td>MAME <code>qs1000.cpp</code> (BSD-3, funguje „okay“, z arkád Eolith)</td>
+<td>dump QS1001/QS1003</td>
+<td><strong>možná</strong> – čip je v MAME, chybí GM firmware a ROM daughterboardu</td>
+</tr>
+<tr>
+<td><strong>Crystal CS4237B</strong> (-XQ3)</td>
+<td>sám má jen FM (OPL3 kompatibilní) + rozhraní pro wavetable čip <strong>CS9236</strong> (Dream)</td>
+<td>FM = OPL3 (máme engine OPL3), CS9236 žádná</td>
+<td>ROM CS9236</td>
+<td><strong>FM už máme</strong>, wavetable neproveditelné</td>
+</tr>
+<tr>
+<td><strong>Dream SAM</strong> (SAM9233/9236 v Crystal CS9233/CS9236, SAM9407 v Terratec EWS64 / Guillemot Maxi Sound 64, SAM2195 v DreamBlaster S1/S2)</td>
+<td>DSP Dream s firmwarem a GM ROM; SAM9407 umí banky <code>.94B</code> v RAM</td>
+<td>žádná otevřená emulace (ani MAME, ani 86Box)</td>
+<td>ROM / banky <code>.94B</code> (bez převodníku do SF2)</td>
+<td><strong>neproveditelné</strong> – DreamBlaster S2/X2 existují jako nový hardware na MIDI výstup</td>
+</tr>
+<tr>
+<td><strong>Creative AWE32 / AWE64</strong> (EMU8000)</td>
+<td>EMU8000: 32 hlasů, 1 MB ROM GM (AWE64 = EMU8000 v jednom čipu, Gold 4 MB RAM)</td>
+<td>86Box <code>snd_emu8k.c</code> (GPL-2+), ROM <code>awe32.raw</code></td>
+<td>1/2/4/8MBGM.sf2 z ovladače</td>
+<td><strong>přes SoundFont</strong> – EMU8000 přehrává SF2, jádro z 86Box jen pro věrnost (filtr, efekty)</td>
+</tr>
+</tbody>
+</table>
+<p>Shrnutí: z karet má reálnou cestu jen <strong>OPL4</strong> (emulace) a <strong>AWE32/64,
+MultiSound Classic</strong> (SoundFont). QS1000 je v MAME, ale bez firmwaru GM
+daughterboardu by šlo jen o čip. Aria, Pinnacle, WaveFront, ESS a Dream SAM nemají
+emulaci.</p>
 <h3>B2 · Doporučené pořadí</h3>
 <ol>
 <li><strong>Hned:</strong> engine <strong>SC-55</strong> (mk2 / mk1) na upstream <strong>Nuked-SC55 (GPL-2+)</strong>.</li>
@@ -269,9 +371,17 @@ přeložení.</p>
      mini-jv880 zůstává beze změny). Zátěž na PC: mk2 ~550 ms CPU na 1 s zvuku,
      SC-55 / CM-300 ~330–360 ms – SC-55 tedy <strong>není</strong> lehčí než JV-880, na Pi 3
      zatím neověřeno (<code>README_ACRSynth.md</code>, kapitola 18, <code>TESTS_SC55.md</code>).</li>
-<li><strong>Hned:</strong> <strong>profily SoundFontů</strong> v enginu SoundFont pro SC-55, Proteus 1, DB50XG/XG a AWE.</li>
+<li><strong>Hned:</strong> <strong>profily SoundFontů</strong> v enginu SoundFont pro SC-55, Proteus 1, DB50XG/XG, AWE,
+   <strong>SB Live!</strong> (<code>8MBGMSFX.SF2</code>) a <strong>AudioPCI / SB128</strong> (ECW převedená na SF2).</li>
 <li>SF2 dodá uživatel. Volné SF2 přidat do <code>install_banks.py</code>.</li>
 <li><strong>Další:</strong> <strong>Ensoniq SoundScape</strong> z 86Box (GPL-2+).</li>
+<li>✅ <strong>Hotovo 2026-12-09 (bez vzorkové ROM):</strong> engine <strong>19 · SoundScape</strong> (SysEx
+     <code>F0 7D 03 13 F7</code>) nad 86Box <code>397e850f</code> (Musashi + ES5506 beze změny, deska
+     upravená z <code>snd_sscape.c</code>), nahrání firmwaru jako ovladač ALSA. Originální
+     firmware uživatele (SCOPE.COD → SNDSCAPE.CO4) nabootuje a hraje noty, zátěž na
+     PC ~45–55 ms CPU na 1 s – výrazně lehčí než SC-55. Zvuk se vzorkovou ROM
+     <code>ensoniq.2m</code> a Pi 3 neověřeny (<code>README_ACRSynth.md</code>, kapitola 19,
+     <code>TESTS_SOUNDSCAPE.md</code>).</li>
 <li><strong>Další:</strong> <strong>Yamaha MU50 / DB50XG</strong> z MAME (BSD-3).</li>
 <li><strong>Později:</strong></li>
 <li>TG100 z MAME;</li>
@@ -525,6 +635,17 @@ všechny <strong>BSD-3</strong> (slučitelné s GPL-3). Výjimky s GPL-2+ jsou <
 <li>Nuked-SC55: <a href="https://github.com/nukeykt/Nuked-SC55">https://github.com/nukeykt/Nuked-SC55</a> (LICENSE, commit <code>f6e5022</code>)</li>
 <li>MAME: <a href="https://github.com/mamedev/mame/tree/master/src/mame/roland">https://github.com/mamedev/mame/tree/master/src/mame/roland</a>, <code>.../yamaha</code>,
   <code>.../emusys</code> (licence v hlavičce každého souboru)</li>
+<li>Ensoniq AudioPCI a banky ECW: <a href="https://en.wikipedia.org/wiki/Ensoniq_AudioPCI">https://en.wikipedia.org/wiki/Ensoniq_AudioPCI</a>,
+  <a href="https://www.dosdays.co.uk/topics/software_wavetables_pt2.php">https://www.dosdays.co.uk/topics/software_wavetables_pt2.php</a>, <a href="https://sourceforge.net/projects/ecw2sfz">https://sourceforge.net/projects/ecw2sfz</a></li>
+<li>Sound Blaster Live! (EMU10K1): <a href="https://en.wikipedia.org/wiki/Sound_Blaster_Live!">https://en.wikipedia.org/wiki/Sound_Blaster_Live!</a></li>
+<li>Wavetable karty: <a href="https://www.dosdays.co.uk/topics/Manufacturers/diamond/diamond_sonic_sound.php">https://www.dosdays.co.uk/topics/Manufacturers/diamond/diamond_sonic_sound.php</a>,
+  <a href="https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound.php">https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound.php</a>,
+  <a href="https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound_pinnacle.php">https://www.dosdays.co.uk/topics/Manufacturers/turtlebeach/multisound_pinnacle.php</a>,
+  <a href="https://dosdays.co.uk/topics/Manufacturers/turtlebeach/maui.php">https://dosdays.co.uk/topics/Manufacturers/turtlebeach/maui.php</a>, <a href="https://alsa.opensrc.org/Wavefront">https://alsa.opensrc.org/Wavefront</a>,
+  <a href="https://www.vogons.org/viewtopic.php?p=981237">https://www.vogons.org/viewtopic.php?p=981237</a> (QS1000 v MAME),
+  <a href="https://electronix.org.ru/datasheet/ESS-tech/PB689.PDF">https://electronix.org.ru/datasheet/ESS-tech/PB689.PDF</a> (ES689),
+  <a href="https://sunsite2.icm.edu.pl/Linux/alsa/manuals/cirrus/4237b.pdf">https://sunsite2.icm.edu.pl/Linux/alsa/manuals/cirrus/4237b.pdf</a> (CS4237B),
+  <a href="https://www.vogons.org/viewtopic.php?p=870174">https://www.vogons.org/viewtopic.php?p=870174</a> (Dream SAM, DreamBlaster)</li>
 <li>86Box SoundScape: <a href="https://github.com/86Box/86Box/blob/master/src/sound/snd_sscape.c">https://github.com/86Box/86Box/blob/master/src/sound/snd_sscape.c</a>,
   dumper ROM: <a href="https://www.os2museum.com/wp/?p=3975">https://www.os2museum.com/wp/?p=3975</a></li>
 <li>XG v MAME: <a href="https://www.vogons.org/viewtopic.php?p=1205363">https://www.vogons.org/viewtopic.php?p=1205363</a></li>

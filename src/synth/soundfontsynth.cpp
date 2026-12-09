@@ -166,6 +166,8 @@ bool CSoundFontSynth::Initialize()
 {
 	const CConfig* const pConfig = CConfig::Get();
 
+	// ACRSynth: reason shown for an unavailable engine
+	m_pInitError = "No SoundFont found";
 	if (!m_SoundFontManager.ScanSoundFonts())
 		return false;
 
@@ -184,6 +186,7 @@ bool CSoundFontSynth::Initialize()
 	if (!pSoundFontPath)
 		return false;
 
+	m_pInitError = "SoundFont load failed";
 	TFXProfile FXProfile = m_SoundFontManager.GetSoundFontFXProfile(m_nCurrentSoundFontIndex);
 
 	// Install logging handlers

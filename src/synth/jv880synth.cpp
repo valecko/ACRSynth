@@ -136,6 +136,8 @@ bool CJV880Synth::Initialize()
 		}
 	}
 	else
+		m_pInitError = "Missing JV-880 ROMs";
+	if (!(pRom1 && pRom2 && pWave1 && pWave2))
 		LOGWARN("JV-880 ROMs missing in %s (jv880_rom1/rom2/waverom1/waverom2.bin)", RomDirectory);
 
 	delete[] pRom1;

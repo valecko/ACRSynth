@@ -72,6 +72,8 @@ CMT32Synth::~CMT32Synth()
 
 bool CMT32Synth::Initialize()
 {
+	// ACRSynth: reason shown for an unavailable engine
+	m_pInitError = "Missing MT-32 ROMs";
 	if (!m_ROMManager.ScanROMs())
 		return false;
 
@@ -82,6 +84,7 @@ bool CMT32Synth::Initialize()
 
 	if (!m_ROMManager.GetROMSet(InitialROMSet, m_CurrentROMSet, m_pControlROMImage, m_pPCMROMImage))
 		return false;
+	m_pInitError = "Bad MT-32 ROMs";
 
 	m_pSynth = new MT32Emu::Synth(this);
 

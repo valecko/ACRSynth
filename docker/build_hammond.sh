@@ -131,6 +131,10 @@ if [ ! -f external/Nuked-SC55/src/mcu.cpp ]; then
 fi
 git -C external/Nuked-SC55 checkout -q $NUKEDSC55_SHA
 
+# 86Box (GPL-2.0-or-later): Musashi 68000 + ES5506 OTTO of the SoundScape engine,
+# GM player tables (YRW801) of the OPL4 engine
+sh /src/docker/fetch_86box.sh external
+
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,
 # see synth/jv880/jv880core.h). Override with JV880=0 in the environment.
 make -j"$(nproc)" BOARD=pi3-64 JV880=${JV880:-1} > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }

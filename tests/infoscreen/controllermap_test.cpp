@@ -22,9 +22,10 @@ int main()
 {
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
-	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55"};
+	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
+	                               "SoundScape", "OPL4"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::SC55); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::OPL4); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -75,6 +76,20 @@ int main()
 	CHECK(Map.Translate(TSynth::SC55, nMessage) && nMessage == CCMessage(0, 91, 64), "SC-55 knob 3 -> CC 91 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::SC55, nMessage) && nMessage == CCMessage(9, 7, 100), "SC-55 fader 9 -> drums volume (got %08X)", nMessage);
+
+	// SoundScape: knob 3 -> expression, knob 4 -> sustain, táhlo 1 -> hlasitost kanálu 1
+	nMessage = CCMessage(0, 22, 80);
+	CHECK(Map.Translate(TSynth::SoundScape, nMessage) && nMessage == CCMessage(0, 11, 80), "SoundScape knob 3 -> CC 11 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 127);
+	CHECK(Map.Translate(TSynth::SoundScape, nMessage) && nMessage == CCMessage(0, 64, 127), "SoundScape knob 4 -> CC 64 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 90);
+	CHECK(Map.Translate(TSynth::SoundScape, nMessage) && nMessage == CCMessage(0, 7, 90), "SoundScape fader 1 -> ch1 volume (got %08X)", nMessage);
+
+	// OPL4: knob 5 -> CC 91 (pseudo-reverb), táhlo 9 -> hlasitost bicích (kanál 10)
+	nMessage = CCMessage(0, 24, 100);
+	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(0, 91, 100), "OPL4 knob 5 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(9, 7, 100), "OPL4 fader 9 -> drums volume (got %08X)", nMessage);
 
 	// Nepřiřazené táhlo 9 na DX7 se zahodí
 	nMessage = CCMessage(0, 78, 50);

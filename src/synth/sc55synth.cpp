@@ -168,6 +168,7 @@ bool CSC55Synth::Initialize()
 
 	if (!m_nModels)
 	{
+		m_pInitError = "No complete ROM set";
 		LOGWARN("No complete SC-55 ROM set in %s (see README_ACRSynth.md, SC-55)", m_RomPath);
 		return false;
 	}

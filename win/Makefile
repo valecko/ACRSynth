@@ -25,6 +25,10 @@ endif
 # --- mt32-pi code and the Windows front end ---------------------------------
 # SC-55: wrappers that include the unchanged Nuked-SC55 sources in namespace NukedSC55
 SC55EMU		:= $(addprefix src/synth/sc55/sc55emu_,mcu.cpp interrupt.cpp opcodes.cpp timer.cpp submcu.cpp pcm.cpp)
+# SoundScape: C wrappers that compile the unchanged 86Box sources (Musashi, ES5506)
+SSCAPEEMU	:= $(addprefix src/synth/soundscape/sscapeemu_,m68kcpu.c m68kops.c softfloat.c es5506.c)
+# OPL4: C wrapper that compiles the unchanged 86Box YRW801 tables
+OPL4EMU		:= src/synth/opl4/opl4emu_yrw801.c
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
@@ -44,11 +48,14 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/obxdsynth.cpp src/synth/obxd/obxdcore.cpp src/synth/obxd/obxdprograms.cpp \
 		   src/synth/pianosynth.cpp src/synth/piano/pianocore.cpp \
 		   src/synth/imfcsynth.cpp src/synth/imfc/imfccore.cpp src/synth/imfc/imfcfirmware.cpp \
-		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU)
+		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU) \
+		   src/synth/soundscapesynth.cpp src/synth/soundscape/sscapecore.cpp \
+		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
-CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy/amyglue.o $(OBJ)/inih/ini.o
+CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy/amyglue.o $(OBJ)/inih/ini.o \
+		   $(addprefix $(OBJ)/core/,$(SSCAPEEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(OPL4EMU:.c=.o))
 
 # --- engine libraries (unchanged sources) -------------------------------------
 SB_SRCS		:= src/tonegen.c src/vibrato.c src/midi.c src/program.c src/pgmParser.c src/cfgParser.c src/state.c \
@@ -98,6 +105,8 @@ STK_FLAGS	:= -include $(SRC)/include/stkcompat/stk_prefix.h -iquote $(EXT)/stk/i
 JV_FLAGS	:= -include $(SRC)/include/jv880compat/jv880_prefix.h -iquote $(EXT)/mini-jv880/src
 AEOLUS_FLAGS	:= -I $(SRC)/include/aeoluscompat -iquote $(EXT)/aeolus/source
 AEOLUS_PREFIX	:= -w -include $(SRC)/include/aeoluscompat/aeolus_prefix.h
+SSCAPE_FLAGS	:= -iquote $(EXT)/86Box/src/sound/musashi -iquote $(EXT)/86Box/src/sound -I $(EXT)/86Box/src/include
+OPL4_FLAGS	:= -iquote $(EXT)/86Box/src/sound -I $(EXT)/86Box/src/include
 
 .PHONY: all
 all: $(OUT)/ACRSynth.exe
@@ -127,12 +136,24 @@ $(OBJ)/core/src/synth/piano/pianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
 $(OBJ)/core/src/synth/imfcsynth.o $(OBJ)/core/src/synth/imfc/imfccore.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/imfc/imfcfirmware.o: XFLAGS := -iquote $(EXT)/dosbox-staging/src/hardware/audio
 $(addprefix $(OBJ)/core/,$(SC55EMU:.cpp=.o)): XFLAGS := -iquote $(EXT)/Nuked-SC55/src -iquote $(SRC)/include/sc55compat
+$(OBJ)/core/src/synth/soundscape/sscapecore.o: XFLAGS := $(SSCAPE_FLAGS)
+$(OBJ)/core/src/synth/opl4/opl4core.o $(OBJ)/core/src/synth/opl4synth.o: XFLAGS := $(YM_FLAGS) $(OPL4_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)
 	@echo "  CPP   $*"
 	@$(CXX) $(CXXFLAGS) $(XFLAGS) -c -o $@ $<
+
+$(OBJ)/core/src/synth/soundscape/%.o: $(SRC)/src/synth/soundscape/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    soundscape/$*"
+	@$(CC) $(CFLAGS) $(SSCAPE_FLAGS) -c -o $@ $<
+
+$(OBJ)/core/src/synth/opl4/%.o: $(SRC)/src/synth/opl4/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    opl4/$*"
+	@$(CC) $(CFLAGS) $(OPL4_FLAGS) -c -o $@ $<
 
 $(OBJ)/core/src/synth/amy/amyglue.o: $(SRC)/src/synth/amy/amyglue.c
 	@mkdir -p $(dir $@)

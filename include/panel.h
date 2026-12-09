@@ -47,17 +47,39 @@ public:
 	{
 	public:
 		virtual ~IHost() = default;
-		virtual void PanelSwitchSynth(TSynth Synth) = 0;
+		// pSynth = vybraný engine nebo zástupce (plánované enginy mají stejné TSynth)
+		virtual void PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth) = 0;
 	};
 
-	static constexpr unsigned MaxEngines = 20;
+	// Rezerva nad počtem TSynth (hodnoty TSynth slouží i jako index)
+	static constexpr unsigned MaxEngines = 32;
 
 	CPanel();
+	~CPanel();
 
 	void SetHost(IHost* pHost) { m_pHost = pHost; }
 
-	// Enginy v pořadí výběru (nullptr = nedostupný, přeskočí se)
+	// Důvod, proč engine selhal v Initialize() (CSynthBase::GetInitError(),
+	// nullptr = neznámý) a případně co je potřeba (nullptr = podle enginu);
+	// volat před AddEngine. Také pro engine, který v buildu není.
+	void SetInitError(TSynth Synth, const char* pReason, const char* pNeed = nullptr);
+
+	// Enginy v pořadí výběru. nullptr = nedostupný: panel místo něj vytvoří
+	// tichý zástupný engine, který jde vybrat a OLED u něj ukáže důvod
+	// (SetInitError, jinak „Not in this build“) a co je potřeba.
 	void AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName);
+
+	// Plánované enginy z rešerše (docs/RESERSE_PIANO_GM_MODULY.md) na konec
+	// seznamu jako nedostupné: „Not implemented yet“ a co je potřeba. Nemají
+	// číslo TSynth (PlannedSynth), SysEx je nevybere.
+	static constexpr TSynth PlannedSynth = static_cast<TSynth>(0xFF);
+	void AddPlannedEngines();
+
+	// Engine nebo jeho zástupce (nullptr = není v seznamu)
+	CSynthBase* GetEngine(TSynth Synth) const;
+
+	// Důvod a co je potřeba, když je pCurrent zástupce nedostupného enginu
+	bool GetUnavailable(const CSynthBase* pCurrent, const char*& pReason, const char*& pNeed) const;
 
 	// Tlačítko 0-3 (stisk / automatické opakování při držení)
 	void Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent);
@@ -85,7 +107,13 @@ private:
 		TSynth Synth;
 		CSynthBase* pSynth;
 		const char* pName;
+		bool bPlaceholder;   // pSynth patří panelu (nedostupný engine)
+		const char* pReason; // jen u zástupce
+		const char* pNeed;
 	};
+
+	static const char* NeedFor(TSynth Synth);
+	void DrawUnavailablePage(CLCD& LCD, const TEngine& Engine);
 
 	int FindEngine(const CSynthBase* pCurrent) const;
 	void StepEngine(int nDelta, CSynthBase* pCurrent);
@@ -100,6 +128,8 @@ private:
 	IHost* m_pHost;
 	TEngine m_Engines[MaxEngines];
 	unsigned m_nEngines;
+	const char* m_InitErrors[MaxEngines]; // podle TSynth, nullptr = engine neselhal
+	const char* m_InitNeeds[MaxEngines];
 	TSelectMode m_SelectMode;
 	TDisplayMode m_DisplayMode;
 	CMIDIMonitor m_MIDIMonitor;

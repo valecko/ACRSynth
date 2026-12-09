@@ -3,7 +3,7 @@
 ACRSynth je MIDI syntezátor pro **Raspberry Pi 3** (s MT32 hatem: MIDI IN, DAC na
 I2S, OLED displej 128×32). Vychází z projektu
 [mt32-pi](https://github.com/dwhinham/mt32-pi) a k jeho dvěma enginům (MT-32 a
-SoundFont) přidává dalších sedmnáct. Najednou hraje vždy **jeden engine**; mezi enginy
+SoundFont) přidává dalších osmnáct. Najednou hraje vždy **jeden engine**; mezi enginy
 se přepíná tlačítkem nebo SysExem.
 
 | # | Engine | Co to je | Hlasy | Potřebuje |
@@ -27,6 +27,8 @@ se přepíná tlačítkem nebo SysExem.
 | 16 | **Piano** (`piano`) | akustické piano ze vzorků (podle mda Piano): 15 skupin kláves, damper / sostenuto / soft pedál, 10 programů | 32 (max 64) | nic |
 | 17 | **IMFC** (`imfc`) | IBM Music Feature Card – FM modul her Sierra s jádrem Yamaha FB-01 (firmware z DOSBox Staging, čip YM2164 přes ymfm): 240 hlasů v ROM, konfigurace single / mono 8 / dual / split | 8 | nic |
 | 18 | **SC-55** (`sc55`) | emulace Roland Sound Canvas SC-55 / SC-55mk2 / CM-300 (SCC-1) / SC-155 a JV-880 (Nuked-SC55, GPL-2+): GS modul s vlastním firmwarem, model = varianta | 24–28 | ROM Roland na SD |
+| 19 | **SoundScape** (`soundscape`) | emulace zvukové karty Ensoniq SoundScape S-2000 (86Box, GPL-2+): General MIDI wavetable z originálního firmwaru (68000 + čip OTTO ES5506) | 32 | ROM a firmware Ensoniq na SD |
+| 20 | **OPL4** (`opl4`) | General MIDI modul na čipu Yamaha OPL4 YMF278B s ROM YRW801 (karty SW20 / SoundMan Wave, OPL4-ML): přehrávač GM z 86Boxu (GPL-2+), čip ymfm (BSD-3) | 24 | ROM `yrw801.rom` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -96,8 +98,14 @@ Windows.
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
 Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 (→ JV-880),
-nedostupné se přeskočí. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → JV-880.
+**Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
+buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
+vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
+potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
+Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za JV-880 následují **plánované
+enginy** z rešerše (XG MU50, TG100, SC-88Pro, FB-01, CZ-101, TX81Z, GZ-70SP, SID)
+s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
 jinak CC 7 / táhlo F1).
@@ -119,7 +127,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -159,6 +167,8 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Piano | jas, tvrdost, doznívání, uvolnění, stereo šířka, jemné ladění, natažené ladění, náhodné ladění | hlasitost, expression |
 | IMFC | modulace, breath, foot, čas portamenta, panorama, portamento (0 / 127) | hlasitost kanálů 1–8 (konfigurace mono 8 a hry Sierra), F9 kanál 10 |
 | SC-55 | modulace, panorama, dozvuk, chorus, expression, čas portamenta, portamento | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| SoundScape | modulace, panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| OPL4 | modulace (hloubka vibrata), panorama, expression, sustain, pseudo-reverb (CC 91 ≥ 64) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -998,6 +1008,84 @@ tabulky), `rom_path` (`sc55`).
 > **Na Pi 3 zatím neověřeno – pravděpodobně nestíhá v reálném čase**; engine
 > každých 10 s zapíše zátěž do logu. Ladění A4: mk2 +2, SC-55 +7 (Square Wave),
 > CM-300 0, JV-880 +4 centy.
+
+## 19 · SoundScape (Ensoniq SoundScape S-2000)
+
+**Co to je:** emulace zvukové karty Ensoniq SoundScape S-2000 (1994) z emulátoru
+86Box (`snd_sscape.c`, **GPL-2.0-or-later**): hradlové pole ODIE, procesor 68EC000
+(Musashi) s originálním firmwarem z ovladače Ensoniq a wavetable čip OTTO ES5506
+(port z MAME) se vzorkovou ROM 2 MB. Hraje tedy jako karta: General MIDI, 32 hlasů,
+bicí na kanálu 10, bez efektů (dozvuk měla až SoundScape Elite). Firmware se do
+karty nahrává stejně jako v ovladači Linux ALSA (`sound/isa/sscape.c`): bootblock
+`scope.cod` podle ROM určí verzi kódu a nahraje se `sndscape.co<verze>`, MIDI jde
+přes port MPU-401 karty.
+
+**Potřebuje:** vlastní soubory ve složce `soundscape/` na SD kartě
+(`[soundscape] rom_path`), viz `soundscape/README.txt`:
+
+| Soubor | Co to je |
+|---|---|
+| `ensoniq.2m` | vzorková ROM karty, přesně 2 MB (2 097 152 B) – stejný soubor jako v 86Boxu `roms/sound/ensoniq/soundscape/ensoniq.2m` (dump z karty) |
+| `scope.cod` | bootblock z ovladače (256 B), vybere verzi kódu podle ROM |
+| `sndscape.co0` … `sndscape.co4` | kód procesoru z oficiálního ovladače (DOS `sndscape.zip`), bootblock vybere jeden |
+| `sndscape.cod` | volitelný jediný soubor kódu – použije se bez `scope.cod`, nebo když chybí `sndscape.co<verze>` |
+
+Nutné jsou `ensoniq.2m` a aspoň jeden `sndscape.co?` / `sndscape.cod`. Bez nich
+engine zůstane vypnutý (log „SoundScape init failed“), ostatní enginy hrají dál.
+Na velikosti písmen nezáleží.
+
+**Tlačítka:** varianty nejsou (jedna karta, jeden firmware), preset = program na
+**kanálu 1** (128 programů GM, názvy z tabulky GM). **Displej:** číslo a název
+programu kanálu 1, pod ním „SoundScape S-2000“ a úroveň výstupu.
+
+**MIDI:** vše jde nezměněně do firmwaru karty (16 kanálů GM, program change,
+kontrolery, pitch bend, SysEx). Firmware sám rozhoduje, co přijímá; knoby posílají
+základní CC GM (modulace, panorama, expression, sustain).
+
+**Nastavení:** `[soundscape] gain` (1,0), `rom_path` (`soundscape`).
+
+> **Výkon:** emulace běží pořád (68000 na 8 MHz a OTTO na 31,25 kHz při 32
+> hlasech, převzorkováno na výstupní frekvenci). Na PC (Docker) ~45–55 ms CPU na
+> 1 s zvuku s originálním firmwarem (měřeno bez vzorkové ROM). **Zvuk s ROM
+> a Pi 3 zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
+
+## 20 · OPL4 (Yamaha YMF278B + YRW801)
+
+**Co to je:** General MIDI modul na wavetable čipu Yamaha OPL4 (YMF278B) s GM ROM
+YRW801 (2 MB), jak ho měly karty SW20, SoundMan Wave nebo daughterboard OPL4-ML.
+Taková karta neměla vlastní procesor – GM přehrávač běžel v ovladači. Ten je
+převzatý z emulátoru 86Box (`midi_opl4.c`, **GPL-2.0-or-later**, podle přehrávače
+RoboPlay, Simplified BSD) včetně tabulek nástrojů YRW801 (`midi_opl4_yrw801.c`,
+z ovladače Linux `opl4`, ověřené proti Mediatrix PLAYMIDI). Čip emuluje **ymfm**
+(BSD-3) na 44,1 kHz, převzorkováno na výstupní frekvenci. 24 hlasů (nástroj má
+1–2 vrstvy), bicí na kanálu 10, bez efektů – CC 91 ≥ 64 jen zapne pseudo-reverb
+čipu.
+
+**Potřebuje:** vlastní ROM ve složce `opl4/` na SD kartě (`[opl4] rom_path`),
+viz `opl4/README.txt`:
+
+| Soubor | Co to je |
+|---|---|
+| `yrw801.rom` | GM ROM YRW801-M, přesně 2 MB (2 097 152 B) – stejný soubor jako v 86Boxu `roms/sound/yamaha/yrw801.rom` (dump z karty) |
+
+Bez ROM (nebo s jinou velikostí) engine zůstane vypnutý (log „OPL4 init failed“),
+ostatní enginy hrají dál. Na velikosti písmen nezáleží. Ve Windows patří ROM do
+`out\win\opl4\`.
+
+**Tlačítka:** varianty nejsou (jedna ROM), preset = program na **kanálu 1** (128
+programů GM). **Displej:** číslo a název programu kanálu 1, pod ním
+„OPL4 YRW801“ s počtem znějících hlasů (x/24) a úroveň výstupu.
+
+**MIDI:** přehrávač zpracuje note on/off, program change, pitch bend, CC 1
+(vibrato), 6/38 + 100/101 (RPN: rozsah pitch bendu, jemné a hrubé ladění), 7, 10,
+11, 64, 91, 120, 121, 123–127; SysEx GM reset, XG system on, GM master volume
+a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu).
+
+**Nastavení:** `[opl4] gain` (1,0), `rom_path` (`opl4`).
+
+> **Výkon:** čip běží pořád. Na PC (Docker) ~30–40 ms CPU na 1 s zvuku při 16
+> notách (měřeno se syntetickou ROM, `tests/opl4`). **Zvuk s ROM YRW801 a Pi 3
+> zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
 
 ---
 

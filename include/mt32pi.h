@@ -73,6 +73,8 @@
 #include "synth/pianosynth.h"
 #include "synth/imfcsynth.h"
 #include "synth/sc55synth.h"
+#include "synth/soundscapesynth.h"
+#include "synth/opl4synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -151,6 +153,8 @@ private:
 	bool InitPianoSynth();
 	bool InitImfcSynth();
 	bool InitSC55Synth();
+	bool InitSoundScapeSynth();
+	bool InitOPL4Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -161,7 +165,7 @@ private:
 	void UpdateInfoScreen(unsigned nTicks);
 	const char* CurrentEngineName(unsigned& nNumber) const;
 	TSynth CurrentSynthID() const;
-	virtual void PanelSwitchSynth(TSynth Synth) override;
+	virtual void PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth) override;
 	void AudioTask();
 
 	void UpdateUSB(bool bStartup = false);
@@ -175,7 +179,7 @@ private:
 	void ProcessButtonEvent(const TButtonEvent& Event);
 
 	// Actions that can be triggered via events
-	void SwitchSynth(TSynth Synth);
+	void SwitchSynth(TSynth Synth, CSynthBase* pPlaceholder = nullptr);
 	void SwitchMT32ROMSet(TMT32ROMSet ROMSet);
 	void NextMT32ROMSet();
 	void SwitchSoundFont(size_t nIndex);
@@ -284,6 +288,8 @@ private:
 	CPianoSynth* m_pPianoSynth;
 	CImfcSynth* m_pImfcSynth;
 	CSC55Synth* m_pSC55Synth;
+	CSoundScapeSynth* m_pSoundScapeSynth;
+	COPL4Synth* m_pOPL4Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

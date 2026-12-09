@@ -46,6 +46,12 @@ namespace Hat
 	void SetSelectMode(unsigned nMode);
 	void GetCounts(unsigned& nVariants, unsigned& nPresets);
 
+	// Selftest: enginy, které se nenainicializovaly (chybí ROM apod.), oddělené čárkou
+	const char* GetSkippedEngines();
+
+	// Selftest: důvod, proč aktuální engine nejde (zástupce v menu), jinak nullptr
+	const char* GetUnavailableReason();
+
 	// Name of the current engine, for the window title
 	const char* GetEngineName();
 }

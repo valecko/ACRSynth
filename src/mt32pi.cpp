@@ -141,7 +141,9 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pObxdSynth(nullptr),
 	  m_pPianoSynth(nullptr),
 	  m_pImfcSynth(nullptr),
-	  m_pSC55Synth(nullptr)
+	  m_pSC55Synth(nullptr),
+	  m_pSoundScapeSynth(nullptr),
+	  m_pOPL4Synth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -372,6 +374,12 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init SC-55");
 	InitSC55Synth();
 
+	LCDLog(TLCDLogType::Startup, "Init SoundScape");
+	InitSoundScapeSynth();
+
+	LCDLog(TLCDLogType::Startup, "Init OPL4");
+	InitOPL4Synth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
@@ -397,9 +405,16 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::Piano, m_pPianoSynth, "Piano");
 	m_Panel.AddEngine(TSynth::Imfc, m_pImfcSynth, "IMFC");
 	m_Panel.AddEngine(TSynth::SC55, m_pSC55Synth, "SC-55");
+	m_Panel.AddEngine(TSynth::SoundScape, m_pSoundScapeSynth, "SoundScape");
+	m_Panel.AddEngine(TSynth::OPL4, m_pOPL4Synth, "OPL4");
 #ifdef ACRSYNTH_JV880
 	m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
+#else
+	// Bez JV880=1 je engine v menu jako nedostupný s návodem
+	m_Panel.SetInitError(TSynth::JV880, "Not in this build", "Build with JV880=1");
+	m_Panel.AddEngine(TSynth::JV880, nullptr, "JV-880");
 #endif
+	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
 	// Set initial synthesizer
@@ -439,6 +454,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pImfcSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SC55)
 		m_pCurrentSynth = m_pSC55Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SoundScape)
+		m_pCurrentSynth = m_pSoundScapeSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::OPL4)
+		m_pCurrentSynth = m_pOPL4Synth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -485,6 +504,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pImfcSynth;
 		else if (m_pSC55Synth)
 			m_pCurrentSynth = m_pSC55Synth;
+		else if (m_pSoundScapeSynth)
+			m_pCurrentSynth = m_pSoundScapeSynth;
+		else if (m_pOPL4Synth)
+			m_pCurrentSynth = m_pOPL4Synth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -574,6 +597,7 @@ bool CMT32Pi::InitMT32Synth()
 	if (!m_pMT32Synth->Initialize())
 	{
 		LOGWARN("mt32emu init failed; no ROMs present?");
+		m_Panel.SetInitError(TSynth::MT32, m_pMT32Synth->GetInitError());
 		delete m_pMT32Synth;
 		m_pMT32Synth = nullptr;
 		return false;
@@ -599,6 +623,7 @@ bool CMT32Pi::InitSoundFontSynth()
 	if (!m_pSoundFontSynth->Initialize())
 	{
 		LOGWARN("FluidSynth init failed; no SoundFonts present?");
+		m_Panel.SetInitError(TSynth::SoundFont, m_pSoundFontSynth->GetInitError());
 		delete m_pSoundFontSynth;
 		m_pSoundFontSynth = nullptr;
 		return false;
@@ -617,6 +642,7 @@ bool CMT32Pi::InitHammondSynth()
 	if (!m_pHammondSynth->Initialize())
 	{
 		LOGWARN("setBfree init failed");
+		m_Panel.SetInitError(TSynth::Hammond, m_pHammondSynth->GetInitError());
 		delete m_pHammondSynth;
 		m_pHammondSynth = nullptr;
 		return false;
@@ -635,6 +661,7 @@ bool CMT32Pi::InitDexedSynth()
 	if (!m_pDexedSynth->Initialize())
 	{
 		LOGWARN("Synth_Dexed init failed");
+		m_Panel.SetInitError(TSynth::Dexed, m_pDexedSynth->GetInitError());
 		delete m_pDexedSynth;
 		m_pDexedSynth = nullptr;
 		return false;
@@ -653,6 +680,7 @@ bool CMT32Pi::InitOPL3Synth()
 	if (!m_pOPL3Synth->Initialize())
 	{
 		LOGWARN("OPL3 init failed");
+		m_Panel.SetInitError(TSynth::OPL3, m_pOPL3Synth->GetInitError());
 		delete m_pOPL3Synth;
 		m_pOPL3Synth = nullptr;
 		return false;
@@ -671,6 +699,7 @@ bool CMT32Pi::InitMiniSynthSynth()
 	if (!m_pMiniSynthSynth->Initialize())
 	{
 		LOGWARN("MiniSynth init failed");
+		m_Panel.SetInitError(TSynth::MiniSynth, m_pMiniSynthSynth->GetInitError());
 		delete m_pMiniSynthSynth;
 		m_pMiniSynthSynth = nullptr;
 		return false;
@@ -689,6 +718,7 @@ bool CMT32Pi::InitOpen303Synth()
 	if (!m_pOpen303Synth->Initialize())
 	{
 		LOGWARN("Open303 init failed");
+		m_Panel.SetInitError(TSynth::Open303, m_pOpen303Synth->GetInitError());
 		delete m_pOpen303Synth;
 		m_pOpen303Synth = nullptr;
 		return false;
@@ -707,6 +737,7 @@ bool CMT32Pi::InitPlaitsSynth()
 	if (!m_pPlaitsSynth->Initialize())
 	{
 		LOGWARN("Plaits init failed");
+		m_Panel.SetInitError(TSynth::Plaits, m_pPlaitsSynth->GetInitError());
 		delete m_pPlaitsSynth;
 		m_pPlaitsSynth = nullptr;
 		return false;
@@ -725,6 +756,7 @@ bool CMT32Pi::InitAmySynth()
 	if (!m_pAmySynth->Initialize())
 	{
 		LOGWARN("AMY init failed");
+		m_Panel.SetInitError(TSynth::Amy, m_pAmySynth->GetInitError());
 		delete m_pAmySynth;
 		m_pAmySynth = nullptr;
 		return false;
@@ -743,6 +775,7 @@ bool CMT32Pi::InitPhysicalSynth()
 	if (!m_pPhysicalSynth->Initialize())
 	{
 		LOGWARN("Physical init failed");
+		m_Panel.SetInitError(TSynth::Physical, m_pPhysicalSynth->GetInitError());
 		delete m_pPhysicalSynth;
 		m_pPhysicalSynth = nullptr;
 		return false;
@@ -761,6 +794,7 @@ bool CMT32Pi::InitEPianoSynth()
 	if (!m_pEPianoSynth->Initialize())
 	{
 		LOGWARN("ePiano init failed");
+		m_Panel.SetInitError(TSynth::EPiano, m_pEPianoSynth->GetInitError());
 		delete m_pEPianoSynth;
 		m_pEPianoSynth = nullptr;
 		return false;
@@ -779,6 +813,7 @@ bool CMT32Pi::InitStkSynth()
 	if (!m_pStkSynth->Initialize())
 	{
 		LOGWARN("STK init failed");
+		m_Panel.SetInitError(TSynth::Stk, m_pStkSynth->GetInitError());
 		delete m_pStkSynth;
 		m_pStkSynth = nullptr;
 		return false;
@@ -797,6 +832,7 @@ bool CMT32Pi::InitAeolusSynth()
 	if (!m_pAeolusSynth->Initialize())
 	{
 		LOGWARN("Aeolus init failed");
+		m_Panel.SetInitError(TSynth::Aeolus, m_pAeolusSynth->GetInitError());
 		delete m_pAeolusSynth;
 		m_pAeolusSynth = nullptr;
 		return false;
@@ -815,6 +851,7 @@ bool CMT32Pi::InitJX10Synth()
 	if (!m_pJX10Synth->Initialize())
 	{
 		LOGWARN("JX10 init failed");
+		m_Panel.SetInitError(TSynth::JX10, m_pJX10Synth->GetInitError());
 		delete m_pJX10Synth;
 		m_pJX10Synth = nullptr;
 		return false;
@@ -833,6 +870,7 @@ bool CMT32Pi::InitObxdSynth()
 	if (!m_pObxdSynth->Initialize())
 	{
 		LOGWARN("OB-Xd init failed");
+		m_Panel.SetInitError(TSynth::Obxd, m_pObxdSynth->GetInitError());
 		delete m_pObxdSynth;
 		m_pObxdSynth = nullptr;
 		return false;
@@ -851,6 +889,7 @@ bool CMT32Pi::InitPianoSynth()
 	if (!m_pPianoSynth->Initialize())
 	{
 		LOGWARN("Piano init failed");
+		m_Panel.SetInitError(TSynth::Piano, m_pPianoSynth->GetInitError());
 		delete m_pPianoSynth;
 		m_pPianoSynth = nullptr;
 		return false;
@@ -869,12 +908,51 @@ bool CMT32Pi::InitImfcSynth()
 	if (!m_pImfcSynth->Initialize())
 	{
 		LOGWARN("IMFC init failed");
+		m_Panel.SetInitError(TSynth::Imfc, m_pImfcSynth->GetInitError());
 		delete m_pImfcSynth;
 		m_pImfcSynth = nullptr;
 		return false;
 	}
 
 	m_pImfcSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitSoundScapeSynth()
+{
+	assert(m_pSoundScapeSynth == nullptr);
+
+	m_pSoundScapeSynth = new CSoundScapeSynth(m_pConfig->AudioSampleRate);
+	if (!m_pSoundScapeSynth->Initialize())
+	{
+		LOGWARN("SoundScape init failed (ROM / firmware missing?)");
+		m_Panel.SetInitError(TSynth::SoundScape, m_pSoundScapeSynth->GetInitError());
+		delete m_pSoundScapeSynth;
+		m_pSoundScapeSynth = nullptr;
+		return false;
+	}
+
+	m_pSoundScapeSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitOPL4Synth()
+{
+	assert(m_pOPL4Synth == nullptr);
+
+	m_pOPL4Synth = new COPL4Synth(m_pConfig->AudioSampleRate);
+	if (!m_pOPL4Synth->Initialize())
+	{
+		LOGWARN("OPL4 init failed (YRW801 ROM missing?)");
+		m_Panel.SetInitError(TSynth::OPL4, m_pOPL4Synth->GetInitError());
+		delete m_pOPL4Synth;
+		m_pOPL4Synth = nullptr;
+		return false;
+	}
+
+	m_pOPL4Synth->SetUserInterface(&m_UserInterface);
 
 	return true;
 }
@@ -887,6 +965,7 @@ bool CMT32Pi::InitSC55Synth()
 	if (!m_pSC55Synth->Initialize())
 	{
 		LOGWARN("SC-55 init failed (ROMs missing?)");
+		m_Panel.SetInitError(TSynth::SC55, m_pSC55Synth->GetInitError());
 		delete m_pSC55Synth;
 		m_pSC55Synth = nullptr;
 		return false;
@@ -906,6 +985,7 @@ bool CMT32Pi::InitJV880Synth()
 	if (!m_pJV880Synth->Initialize())
 	{
 		LOGWARN("JV-880 init failed");
+		m_Panel.SetInitError(TSynth::JV880, m_pJV880Synth->GetInitError());
 		delete m_pJV880Synth;
 		m_pJV880Synth = nullptr;
 		return false;
@@ -1085,6 +1165,8 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pAeolusSynth, TSynth::Aeolus, "Aeolus"}, {m_pJX10Synth, TSynth::JX10, "JX10"},
 		{m_pObxdSynth, TSynth::Obxd, "OB-Xd"}, {m_pPianoSynth, TSynth::Piano, "Piano"},
 		{m_pImfcSynth, TSynth::Imfc, "IMFC"}, {m_pSC55Synth, TSynth::SC55, "SC-55"},
+		{m_pSoundScapeSynth, TSynth::SoundScape, "SoundScape"},
+		{m_pOPL4Synth, TSynth::OPL4, "OPL4"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -1097,13 +1179,14 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 			return Engine.pName;
 		}
 
-	nNumber = 0;
-	return "?";
+	// Zástupce nedostupného enginu (CPanel)
+	nNumber = static_cast<unsigned>(m_Panel.GetEngineID(m_pCurrentSynth));
+	return m_Panel.GetEngineName(m_pCurrentSynth);
 }
 
-void CMT32Pi::PanelSwitchSynth(TSynth Synth)
+void CMT32Pi::PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth)
 {
-	SwitchSynth(Synth);
+	SwitchSynth(Synth, pSynth);
 }
 
 TSynth CMT32Pi::CurrentSynthID() const
@@ -1148,6 +1231,7 @@ void CMT32Pi::UpdateInfoScreen(unsigned nTicks)
 	}
 	Status.pVariant = Variant;
 	Status.pPreset = Preset;
+	m_Panel.GetUnavailable(pCurrent, Status.pUnavailableReason, Status.pUnavailableNeed);
 
 	// Obsah OLED (jen grafické SSD1306 / SH1106; znakové LCD se nezrcadlí)
 	if (m_pLCD && m_pLCD->GetType() == CLCD::TType::Graphical)
@@ -1711,6 +1795,10 @@ void CMT32Pi::ProcessEventQueue()
 					m_pImfcSynth->AllSoundOff();
 				if (m_pSC55Synth)
 					m_pSC55Synth->AllSoundOff();
+				if (m_pSoundScapeSynth)
+					m_pSoundScapeSynth->AllSoundOff();
+				if (m_pOPL4Synth)
+					m_pOPL4Synth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -1750,7 +1838,7 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 		m_Panel.Button(nIndex, Event.bRepeat, m_pCurrentSynth);
 }
 
-void CMT32Pi::SwitchSynth(TSynth NewSynth)
+void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 {
 	CSynthBase* pNewSynth = nullptr;
 
@@ -1790,10 +1878,19 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 		pNewSynth = m_pImfcSynth;
 	else if (NewSynth == TSynth::SC55)
 		pNewSynth = m_pSC55Synth;
+	else if (NewSynth == TSynth::SoundScape)
+		pNewSynth = m_pSoundScapeSynth;
+	else if (NewSynth == TSynth::OPL4)
+		pNewSynth = m_pOPL4Synth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
 #endif
+
+	// ACRSynth: engine, který se nenainicializoval, jde vybrat jako tichý
+	// zástupce; OLED ukáže důvod a co je potřeba (CPanel)
+	if (pNewSynth == nullptr)
+		pNewSynth = pPlaceholder ? pPlaceholder : m_Panel.GetEngine(NewSynth);
 
 	if (pNewSynth == nullptr)
 	{
@@ -1827,7 +1924,11 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth)
 	                    : NewSynth == TSynth::Piano     ? "Piano mode"
 	                    : NewSynth == TSynth::Imfc      ? "IMFC mode"
 	                    : NewSynth == TSynth::SC55      ? "SC-55 mode"
+	                    : NewSynth == TSynth::SoundScape ? "SoundScape mode"
+	                    : NewSynth == TSynth::OPL4      ? "OPL4 mode"
 	                                                    : "JV-880 mode";
+	if (pNewSynth->IsUnavailable())
+		pMode = "Engine not available";
 	LOGNOTE("Switching to %s", pMode);
 	LCDLog(TLCDLogType::Notice, pMode);
 }
@@ -1921,6 +2022,10 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pImfcSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pSC55Synth)
 		m_pSC55Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pSoundScapeSynth)
+		m_pSoundScapeSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pOPL4Synth)
+		m_pOPL4Synth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

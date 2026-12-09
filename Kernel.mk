@@ -78,6 +78,15 @@ OBJS		:=	src/config.o \
 			src/synth/sc55/sc55emu_pcm.o \
 			src/synth/sc55/sc55core.o \
 			src/synth/sc55synth.o \
+			src/synth/soundscape/sscapeemu_m68kcpu.o \
+			src/synth/soundscape/sscapeemu_m68kops.o \
+			src/synth/soundscape/sscapeemu_softfloat.o \
+			src/synth/soundscape/sscapeemu_es5506.o \
+			src/synth/soundscape/sscapecore.o \
+			src/synth/soundscapesynth.o \
+			src/synth/opl4/opl4emu_yrw801.o \
+			src/synth/opl4/opl4core.o \
+			src/synth/opl4synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -100,6 +109,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/piano/*.d src/synth/piano/*.o \
 			src/synth/imfc/*.d src/synth/imfc/*.o \
 			src/synth/sc55/*.d src/synth/sc55/*.o \
+			src/synth/soundscape/*.d src/synth/soundscape/*.o \
+			src/synth/opl4/*.d src/synth/opl4/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -343,6 +354,19 @@ src/synth/imfc/imfcfirmware.o src/synth/imfc/imfcfirmware.d: CFLAGS += -w -iquot
 # mcu, pcm, rom1 – no clash with Mini-JV880); SDL stand-ins in include/sc55compat
 SC55EMU_OBJS	:=	$(addprefix src/synth/sc55/sc55emu_,mcu.o interrupt.o opcodes.o timer.o submcu.o pcm.o)
 $(SC55EMU_OBJS) $(SC55EMU_OBJS:.o=.d): CFLAGS += -w -iquote $(NUKEDSC55HOME)/src -iquote include/sc55compat
+# SoundScape: unchanged 86Box sources (Musashi 68000, ES5506 OTTO) compiled by the
+# sscapeemu_*.c wrappers (third-party code: -w); sscapecore.cpp (board emulation adapted
+# from 86Box snd_sscape.c) needs their headers. Musashi state is global (one instance).
+SSCAPE_FLAGS	:=	-iquote $(B86HOME)/src/sound/musashi -iquote $(B86HOME)/src/sound -I $(B86HOME)/src/include
+SSCAPEEMU_OBJS	:=	$(addprefix src/synth/soundscape/sscapeemu_,m68kcpu.o m68kops.o softfloat.o es5506.o)
+$(SSCAPEEMU_OBJS) $(SSCAPEEMU_OBJS:.o=.d): CFLAGS += -w $(SSCAPE_FLAGS)
+src/synth/soundscape/sscapecore.o src/synth/soundscape/sscapecore.d: CFLAGS += $(SSCAPE_FLAGS)
+# OPL4: YRW801 tables of 86Box (midi_opl4_yrw801.c) compiled unchanged by the
+# opl4emu_yrw801.c wrapper (-w); opl4core.cpp (GM player ported from midi_opl4.c)
+# needs yrw801.h and 86box/opl4_defines.h; the chip is ymfm (global -isystem)
+OPL4_FLAGS	:=	-iquote $(B86HOME)/src/sound -I $(B86HOME)/src/include
+src/synth/opl4/opl4emu_yrw801.o src/synth/opl4/opl4emu_yrw801.d: CFLAGS += -w $(OPL4_FLAGS)
+src/synth/opl4/opl4core.o src/synth/opl4/opl4core.d: CFLAGS += $(OPL4_FLAGS)
 AMY_FLAGS	:=	-DAMY_NO_MINIAUDIO -DAMY_HOST_MIDI -DAMY_WAVETABLE -iquote $(AMYHOME)/src
 $(AMY_OBJS) $(AMY_OBJS:.o=.d) src/synth/amy/amyglue.o src/synth/amy/amyglue.d: CFLAGS += -w $(AMY_FLAGS)
 

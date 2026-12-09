@@ -214,6 +214,16 @@ CFG(model,			CString,			SC55Model,				"auto"						)
 CFG(rom_path,			CString,			SC55RomPath,				"sc55"						)
 END_SECTION
 
+BEGIN_SECTION(soundscape)
+CFG(gain,			float,				SoundScapeGain,				1.0f						)
+CFG(rom_path,			CString,			SoundScapeRomPath,			"soundscape"					)
+END_SECTION
+
+BEGIN_SECTION(opl4)
+CFG(gain,			float,				OPL4Gain,				1.0f						)
+CFG(rom_path,			CString,			OPL4RomPath,				"opl4"						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

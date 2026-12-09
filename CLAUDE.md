@@ -22,6 +22,10 @@
   režim; jinak počet 0) a `GetPreset…/SetPreset` (program s názvem), přidat se do
   `m_Panel.AddEngine` v `src\mt32pi.cpp` a `win\hat.cpp`. OLED vždy ukazuje
   název presetu; maximální úroveň výstupu je jen na informačním displeji.
+  Nedostupný engine zůstává v menu: při selhání `Initialize()` nastav
+  `m_pInitError` (krátký důvod, max. 21 znaků) a engine s ROM doplň do
+  `CPanel::NeedFor` (co a kam nahrát). Plánované enginy jsou v menu přes
+  `CPanel::AddPlannedEngines`; hotový engine odtud odeber.
 - **Informační displej** 320×240 (`src\infoscreen.cpp`, `[lcd] info_screen`) je
   navíc k OLED: na Pi na video výstupu, ve Windows vedle hatu. Nové údaje pro
   všechny enginy patří tam, OLED zůstává beze změny.

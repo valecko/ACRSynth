@@ -43,6 +43,8 @@ public:
 		const char* pPreset = "";        // „12 Název“ presetu
 		int nVariantIndex = -1;          // změna indexu / enginu vynuluje maximum úrovně
 		int nPresetIndex = -1;
+		const char* pUnavailableReason = nullptr; // nedostupný engine (CPanel): důvod
+		const char* pUnavailableNeed = nullptr;   // a co je potřeba
 	};
 
 	CInfoScreen();
@@ -82,6 +84,7 @@ private:
 	void DrawOLED(const TStatus& Status);
 	void DrawOutputMeters(unsigned nTicks);
 	void DrawChannels(unsigned nTicks);
+	void DrawUnavailable(const TStatus& Status);
 	void DrawKeyboard();
 	void DrawLog(unsigned nTicks);
 	void DrawFooter(const TStatus& Status, unsigned nTicks);

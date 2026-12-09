@@ -129,6 +129,11 @@ DOSBOXHOME=$(realpath external/dosbox-staging)
 # Nuked-SC55 (Roland SC-55 family / JV-880 emulator, GPL-2.0-or-later), SC-55 engine
 NUKEDSC55HOME=$(realpath external/Nuked-SC55)
 
+# 86Box (GPL-2.0-or-later): Musashi 68000 and ES5506 OTTO of the SoundScape engine,
+# YRW801 tables of the OPL4 engine
+# (docker/fetch_86box.sh, sparse checkout)
+B86HOME=$(realpath external/86Box)
+
 # OB-Xd 2.10 (Oberheim OB-X polysynth): header-only engine in Source/Engine
 OBXDHOME=$(realpath external/obxd)
 

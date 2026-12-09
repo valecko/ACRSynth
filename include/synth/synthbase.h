@@ -72,7 +72,16 @@ public:
 	virtual void GetPresetName(char* pBuffer, size_t nSize) const { if (nSize) pBuffer[0] = '\0'; }
 	virtual bool SetPreset(size_t nIndex) { (void)nIndex; return false; }
 
+	// ACRSynth: short reason (string literal, max. 21 chars for the OLED) why
+	// Initialize() failed, e.g. "Missing yrw801.rom"; nullptr = unknown. Read by
+	// the host before deleting the engine (CPanel::SetInitError).
+	const char* GetInitError() const { return m_pInitError; }
+
+	// ACRSynth: placeholder of an engine that is not available (CPanel)
+	virtual bool IsUnavailable() const { return false; }
+
 	CSpinLock m_Lock;
+	const char* m_pInitError = nullptr;
 	unsigned int m_nSampleRate;
 	CMIDIMonitor m_MIDIMonitor;
 	CUserInterface* m_pUI;

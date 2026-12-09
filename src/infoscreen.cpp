@@ -232,7 +232,11 @@ void CInfoScreen::DrawHeader(const TStatus& Status)
 	DrawText(4, 5, "ACRSynth", ColorDim);
 
 	char Buffer[40];
-	snprintf(Buffer, sizeof(Buffer), "%u", Status.nEngineNumber);
+	// Plánovaný engine nemá číslo TSynth (CPanel::PlannedSynth)
+	if (Status.nEngineNumber < 0x80)
+		snprintf(Buffer, sizeof(Buffer), "%u", Status.nEngineNumber);
+	else
+		snprintf(Buffer, sizeof(Buffer), "-");
 	DrawText(62, 1, Buffer, ColorAccent, 2);
 	const int nNameX = 62 + 12 * static_cast<int>(strlen(Buffer)) + 6;
 	DrawText(nNameX, 1, Status.pEngineName, ColorText, 2);
@@ -332,6 +336,20 @@ void CInfoScreen::DrawOutputMeters(unsigned nTicks)
 
 	if (MillisSince(nTicks, m_nClipTicks) < 1000)
 		DrawText(nX0 - 1, nY0 - 1, "CLIP", ColorBad);
+}
+
+// Místo sloupců kanálů: proč engine nejde a co je potřeba
+void CInfoScreen::DrawUnavailable(const TStatus& Status)
+{
+	constexpr int nX0 = 6, nY0 = 94, nW = Width - 12, nH = 52;
+	FillRect(nX0, nY0, nW, nH, ColorPanel);
+	FrameRect(nX0, nY0, nW, nH, ColorBad);
+	DrawText(nX0 + 8, nY0 + 6, "ENGINE NOT AVAILABLE", ColorBad, 2);
+	char Line[64];
+	snprintf(Line, sizeof(Line), "Reason: %s", Status.pUnavailableReason);
+	DrawText(nX0 + 8, nY0 + 26, Line, ColorText);
+	snprintf(Line, sizeof(Line), "Needed: %s", Status.pUnavailableNeed ? Status.pUnavailableNeed : "-");
+	DrawText(nX0 + 8, nY0 + 38, Line, ColorWarn);
 }
 
 void CInfoScreen::DrawChannels(unsigned nTicks)
@@ -566,7 +584,10 @@ void CInfoScreen::Render(u16* pPixels, unsigned nPitch, const TStatus& Status, u
 	DrawHeader(Status);
 	DrawOLED(Status);
 	DrawOutputMeters(nTicks);
-	DrawChannels(nTicks);
+	if (Status.pUnavailableReason)
+		DrawUnavailable(Status);
+	else
+		DrawChannels(nTicks);
 	DrawControl(Status, nTicks);
 	DrawKeyboard();
 	DrawLog(nTicks);

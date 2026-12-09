@@ -3,6 +3,20 @@
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`.
 
+## 2026-12-09 11-45-00 selftest – nedostupné a plánované enginy v menu
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: SELFTEST, PANEL, OLED, INFOSCREEN, NEDOSTUPNÝ
+
+Stejné příkazy jako záznam „2026-12-08 17-20-00“ (host test `tests/infoscreen` OK,
+21 profilů). Windows `--selftest` prochází tlačítky všech 29 položek menu:
+20 hrajících enginů OK (MT-32 bez akordu na kanálech 2–9 TICHO jako dřív),
+`N/A` u SoundFont (`Not in Windows build`), SoundScape (`Missing ensoniq.2m`),
+OPL4 (`Missing yrw801.rom`) a osmi plánovaných (`Not implemented yet`, XG MU50 až
+SID). U nedostupných ukládá `<n>_<engine>_na.pbm` (OLED: engine + N/A, důvod,
+co je potřeba, pozice) a `_info.bmp` (rámeček ENGINE NOT AVAILABLE místo
+sloupců kanálů); obojí ručně zkontrolováno. První běh odhalil zaseknutí na prvním
+plánovaném enginu (stejné `TSynth` = 0xFF) – opraveno předáním ukazatele v
+`CPanel::IHost::PanelSwitchSynth`.
+
 ## 2026-12-08 21-30-00 infoscreen + controllermap a selftest se SC-55 (19 profilů)
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: INFOSCREEN, CC, KNOBY, TÁHLA, SELFTEST, SC55
 
