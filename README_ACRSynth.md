@@ -33,6 +33,7 @@ se přepíná tlačítkem nebo SysExem.
 | 22 | **Chips** (`chips`) | zvukové čipy 8bitových počítačů a konzolí (emulace z ACRComp): AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, Konami SCC, HuC6280 – čip = varianta, nástroje s obálkou, arpeggiem a echem, bicí na šumu | 2–6 podle čipu | nic |
 | 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 | 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
+| 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -105,7 +106,7 @@ Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -134,7 +135,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -180,6 +181,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Chips | vibrato (CC 1), panorama (SAA1099, HuC6280), expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Theremin | **délka klouzání (glide)**, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
 | Sampler | cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění, rychlost LFO, hloubka LFO (vše relativně k programu, střed = beze změny) | hlasitost, expression, mod wheel, panorama |
+| AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1360,6 +1362,59 @@ na jeden program), `midi_channel` (0).
 > S1000 / S3000, E-mu EOS na disku EMU3 i samostatná `.e4b`, EIIIX): názvy,
 > mapování not, vrstvy, smyčky, výška tónu, filtr, stereo. 32 hlasů ~55–60 ms CPU
 > na 1 s zvuku na PC. **Skutečná sample CD a Pi 3 zatím neověřeny**; engine
+> každých 10 s (při hraní) zapíše zátěž do logu.
+
+## 25 · AudioPCI (Ensoniq AudioPCI / Creative SB PCI64 / SB128)
+
+**Co to je:** General MIDI syntezátor zvukových karet Ensoniq AudioPCI (ES1370 /
+ES1371), Sound Blaster PCI64 / PCI128 a SB128. Karta sama syntezátor neměla – MIDI
+hrál **softwarový wavetable syntezátor v ovladači** (na CPU počítače) z bank ve
+formátu **ECW** (Ensoniq Concert Wavetable) o velikosti 2, 4 nebo 8 MB. ACRSynth
+hraje **přímo tyto banky**, nic se nepřevádí. Parser ECW je vlastní, podle
+specifikace J. N. Engelmanna z projektu ecw2sfz (public domain), doplněné
+měřením skutečných bank: ladění vzorků, smyčky se zlomkem vzorku, „rámce“
+smyček (EP, kytary: smyčka hraje poslední, nejtmavší rámec). Přehrávač je vlastní:
+32 hlasů, lineární interpolace, nástroje s 1–2 vrstvami (stereo / split / rozdělení
+klaviatury), obálky amplitudy a výšky tónu z banky, vibrato s náběhem, exkluzivní
+skupiny bicích (hi-hat), GS variace (CC 0) a bicí sady (program na kanálu 10)
+podle map banky. **Věrnost:** výška tónu je ověřená měřením (A4 = 440 Hz ±13 centů
+u 10 programů všech tří bank), **jednotky časů a úrovní obálek ECW nejsou nikde
+popsané – převod je odhad** (krok úrovně 0,75 dB, čas 12 ms·2^(t/8)); reverb /
+chorus ovladače a „wavetable obálka“ zatím nejsou – seznam v `TODO_AUDIOPCI.md`.
+
+**Potřebuje:** banky z ovladače ve složce `audiopci/` na SD kartě (`[audiopci]
+path`), viz `audiopci/README.txt`:
+
+| Soubor | Co to je |
+|---|---|
+| `eapci2m.ecw` | „2 MB Waveset ver 3“ (2,2 MB, © 1999 Creative) |
+| `eapci4m.ecw` | „4 Megabyte Waveset Version 3“ (5,0 MB, © 1997 ENSONIQ), 14 map programů (GS variace) |
+| `eapci8m.ecw` | „8 MB GM/GS Waveset ver 5“ (8,3 MB, © 1999 Creative), 14 map programů, 9 bicích sad |
+
+Stačí kterákoli z nich (jakýkoli soubor `*.ecw`, na velikosti písmen nezáleží).
+Banky jsou součástí ovladačů Ensoniq / Creative: **nikdy do gitu ani do
+`sdcard\`**. Bez banky engine zůstane v menu jako „Missing eapci*.ecw“
+(„.ecw -> audiopci/“). Ve Windows patří banky do `out\win\audiopci\`.
+
+**Tlačítka:** varianta = **banka** (řazené podle velikosti, při startu se načte
+největší; přepnutí načte celou banku do paměti – 8 MB, chvíli to trvá), preset =
+program na **kanálu 1** (128 programů GM).
+
+**Displej:** číslo a název programu kanálu 1, pod ním banka (`eapci8m`) s počtem
+znějících hlasů (x/32), vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change, bank select (CC 0 → mapa banky), pitch bend
+(RPN 0 rozsah, výchozí ±2), RPN 1 / 2 (jemné / hrubé ladění), CC 1 (vibrato podle
+citlivosti patche), 7, 10, 11, 64 (sustain), 120, 121, 123; bicí na **kanálu 10**;
+SysEx GM reset, GS reset a GM master volume. CC 91 / 93 (dozvuk, chorus) zatím
+bez účinku.
+
+**Nastavení:** `[audiopci] gain` (1,0), `path` (`audiopci`).
+
+> **Stav (2026-12-09):** ověřeno host testem se **skutečnými bankami** 2M / 4M / 8M
+> (`tests/audiopci`): parser, všech 128 programů a bicí sada zní, výška A4,
+> smyčky, uvolnění, 32 hlasů ~10–13 ms CPU na 1 s zvuku na PC, paměť = velikost
+> banky (max. 8,3 MB). **Srovnání s ovladačem a Pi 3 zatím neověřeny**; engine
 > každých 10 s (při hraní) zapíše zátěž do logu.
 
 ---

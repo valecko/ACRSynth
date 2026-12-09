@@ -124,6 +124,9 @@ OBJS		:=	src/config.o \
 			src/synth/sampler/samplerakai.o \
 			src/synth/sampler/sampleremu.o \
 			src/synth/samplersynth.o \
+			src/synth/audiopci/ecwbank.o \
+			src/synth/audiopci/audiopcicore.o \
+			src/synth/audiopcisynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -154,6 +157,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/chips/*.d src/synth/chips/*.o \
 			src/synth/theremin/*.d src/synth/theremin/*.o \
 			src/synth/sampler/*.d src/synth/sampler/*.o \
+			src/synth/audiopci/*.d src/synth/audiopci/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

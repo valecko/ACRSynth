@@ -60,7 +60,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/chipssynth.cpp src/synth/chips/chipscore.cpp $(CHIPS)	\
 		   src/synth/thereminsynth.cpp src/synth/theremin/theremincore.cpp	\
 		   src/synth/samplersynth.cpp src/synth/sampler/samplercore.cpp src/synth/sampler/samplerlibrary.cpp \
-		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp
+		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp \
+		   src/synth/audiopcisynth.cpp src/synth/audiopci/audiopcicore.cpp src/synth/audiopci/ecwbank.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif

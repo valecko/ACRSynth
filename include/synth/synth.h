@@ -50,6 +50,7 @@ enum class TSynth
 	Chips,
 	Theremin, // 23
 	Sampler,  // 24
+	AudioPCI, // 25
 };
 
 #endif

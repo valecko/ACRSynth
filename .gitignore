@@ -13,6 +13,7 @@ sdcard/*
 !sdcard/soundscape/
 !sdcard/opl4/
 !sdcard/sampler/
+!sdcard/audiopci/
 # Roland ROMs / NVRAM are never committed
 sdcard/jv880/*.bin
 sdcard/sc55/*.bin
@@ -25,6 +26,9 @@ sdcard/opl4/*
 # Sample CD / disk images (Akai, E-mu) are never committed
 sdcard/sampler/*
 !sdcard/sampler/README.txt
+# Ensoniq / Creative ECW banks (AudioPCI driver) are never committed
+sdcard/audiopci/*
+!sdcard/audiopci/README.txt
 
 # Kernel files
 *.elf

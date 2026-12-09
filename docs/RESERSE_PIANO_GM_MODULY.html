@@ -257,7 +257,7 @@ ePiano (Rhodes podle mda ePiano).</p>
 <td>86Box emuluje jen PCM kodek karty. MIDI hrál <strong>softwarový wavetable syntezátor v ovladači</strong> (na CPU počítače), karta žádný syntezátor nemá. Banky ve formátu <strong>ECW</strong>: <code>EAPCI2M</code> / <code>4M</code> / <code>8M</code> (2/4/8 MB, z ovladače). Převod <code>ecw2sfz</code> (ECW → SFZ), dál do SF2</td>
 <td>SF2 převedené z ECW (z ovladače, proprietární, nešířit)</td>
 <td>jako SoundFont nízká zátěž</td>
-<td><strong>přes SoundFont</strong> – převést ECW banku (2026-12-09)</td>
+<td><strong>přes SoundFont</strong> – převést ECW banku (2026-12-09); <strong>realizováno přímo: engine 25 AudioPCI</strong> hraje banky ECW bez převodu (2026-12-09, <code>README_ACRSynth.md</code> kap. 25)</td>
 </tr>
 <tr>
 <td><strong>Creative Sound Blaster Live!</strong> (EMU10K1)</td>
@@ -372,7 +372,8 @@ emulaci.</p>
      SC-55 / CM-300 ~330–360 ms – SC-55 tedy <strong>není</strong> lehčí než JV-880, na Pi 3
      zatím neověřeno (<code>README_ACRSynth.md</code>, kapitola 18, <code>TESTS_SC55.md</code>).</li>
 <li><strong>Hned:</strong> <strong>profily SoundFontů</strong> v enginu SoundFont pro SC-55, Proteus 1, DB50XG/XG, AWE,
-   <strong>SB Live!</strong> (<code>8MBGMSFX.SF2</code>) a <strong>AudioPCI / SB128</strong> (ECW převedená na SF2).</li>
+   <strong>SB Live!</strong> (<code>8MBGMSFX.SF2</code>) a <strong>AudioPCI / SB128</strong> (ECW převedená na SF2;
+   od 2026-12-09 hraje banky ECW přímo engine 25 AudioPCI).</li>
 <li>SF2 dodá uživatel. Volné SF2 přidat do <code>install_banks.py</code>.</li>
 <li><strong>Další:</strong> <strong>Ensoniq SoundScape</strong> z 86Box (GPL-2+).</li>
 <li>✅ <strong>Hotovo 2026-12-09 (bez vzorkové ROM):</strong> engine <strong>19 · SoundScape</strong> (SysEx
@@ -741,6 +742,204 @@ jsou chráněné – dodá uživatel.</p>
 MAME je celý počítač, na Pi 3 a jako MIDI modul nevhodná. Komerční náhrady:
 aplikace Fairlight (iOS), QasarBeach.</p>
 <hr />
+<h2>Část F · Granulární a vektorová syntéza, experimentální projekty, staré nástroje (doplněno 2026-12-09)</h2>
+<p>Omezení jako všude: Pi 3 bez OS (Circle), čisté C/C++, licence slučitelná s
+GPL-3. Hat nemá audio vstup – granulární syntéza tedy zpracovává vzorky ze SD
+karty nebo vlastní tabulky, ne živý signál.</p>
+<h3>F1 · Granulární syntéza</h3>
+<table>
+<thead>
+<tr>
+<th>Projekt</th>
+<th>Licence</th>
+<th>Co umí</th>
+<th>Pi 3</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mutable Instruments Clouds</strong> (<code>external/eurorack/clouds</code>, už máme submodul)</td>
+<td>MIT (kód), hardware CC-BY-SA</td>
+<td>granulátor, pitch-shifter, „looping delay“, spektrální režim; běžel na STM32F4 168 MHz</td>
+<td>jedno jádro A53 bohatě stačí</td>
+<td><strong>dobrý</strong> – nejvěrohodnější, ověřený kód</td>
+</tr>
+<tr>
+<td><strong>Mutable Instruments Beads</strong> (nástupce Clouds, od 2026-10 open source)</td>
+<td>MIT</td>
+<td>granulátor s plynulou hustotou zrn, reverb, vestavěné „wavetable“ zdroje bez vstupu</td>
+<td>dtto</td>
+<td><strong>dobrý</strong> – umí hrát i bez vstupu (vestavěné vlny)</td>
+</tr>
+<tr>
+<td>DaisySP <code>GranularPlayer</code> (Electrosmith)</td>
+<td>MIT (část modulů v DaisySP-LGPL)</td>
+<td>jednoduchý granulární přehrávač vzorku</td>
+<td>velmi nízká</td>
+<td>dobrý jako jednodušší varianta</td>
+</tr>
+<tr>
+<td>Soundpipe (P. Batchelor)</td>
+<td>MIT (ověřit LICENSE)</td>
+<td>FOF / FOG – granulární formantová syntéza (porty z Csoundu)</td>
+<td>nízká</td>
+<td>možná – zajímavé pro „zpívající“ zvuky</td>
+</tr>
+<tr>
+<td>Csound <code>partikkel</code>, <code>syncgrain</code>, <code>grain</code></td>
+<td>LGPL-2.1+</td>
+<td>nejbohatší granulární opcody</td>
+<td>jen s celým Csoundem (F3)</td>
+<td>viz F3</td>
+</tr>
+</tbody>
+</table>
+<p>Návrh enginu <strong>„Granular“</strong>: jádro Clouds / Beads, zdroj = WAV ze SD karty
+(varianta = soubor nebo sada), vestavěné vlny Beads pro hraní bez souborů, nota
+= výška zrn, knoby = hustota, velikost, pozice, rozptyl, textura, zpětná vazba.</p>
+<h3>F2 · Vektorová syntéza</h3>
+<table>
+<thead>
+<tr>
+<th>Projekt</th>
+<th>Stav</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sequential <strong>Prophet VS</strong> (1986, 4 oscilátory s tabulkami vln, joystick míchá A/B/C/D, obálka směsi)</td>
+<td>otevřená emulace nenalezena; komerční Arturia Prophet-VS V, DenverSynthLabs Victory; freeware Augur (ukončený)</td>
+<td><strong>vlastní engine</strong></td>
+</tr>
+<tr>
+<td>Korg <strong>Wavestation</strong> (vektor + wave sequencing), Yamaha <strong>SY22 / TG33</strong></td>
+<td>otevřená emulace nenalezena (MAME Wavestation nefunguje, viz C1)</td>
+<td>vlastní engine</td>
+</tr>
+</tbody>
+</table>
+<p>Návrh enginu <strong>„Vector“</strong> (vlastní kód, bez ROM, nízká zátěž): 4 zdroje A–D
+(tabulky vln: vlastní, z Plaits / Braids (MIT), nebo jednocyklové vlny ze SD),
+pozice X/Y = 2 knoby nebo mod wheel + aftertouch, <strong>obálka vektoru</strong> (dráha
+mezi body v čase, smyčka), filtr a VCA jako Prophet VS, volitelně
+<strong>wave sequencing</strong> ve stylu Wavestation. Presety ve stylu VS (pady, „glass“
+zvuky, evoluce).</p>
+<h3>F3 · Experimentální, univerzitní a open-source DSP projekty</h3>
+<table>
+<thead>
+<tr>
+<th>Projekt</th>
+<th>Původ / licence</th>
+<th>Na Pi 3 bez OS</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Csound</strong></td>
+<td>MIT Media Lab (B. Vercoe, 1985), LGPL-2.1+</td>
+<td>běží na Bela a RPi (Linux); fórum hlásí sestavení <strong>bez OS</strong> na dvou platformách, Csound 7 cílí i na bare-metal</td>
+<td><strong>s úsilím, unikátní</strong> – engine „Csound“: orchestry <code>.csd</code> ze SD karty (varianta = soubor, preset = instrument); závislosti (soubory, vlákna) pokrýt circle-stdlib; licence LGPL = šířit i zdroj kernelu (už děláme, GPL)</td>
+</tr>
+<tr>
+<td><strong>Soundpipe</strong></td>
+<td>P. Batchelor, porty Csound opcodů, MIT (ověřit)</td>
+<td>čisté C, jediná statická knihovna</td>
+<td><strong>dobrý</strong> jako zásobárna modulů (FOF, filtry, fyzikální modely) pro vlastní enginy</td>
+</tr>
+<tr>
+<td><strong>DaisySP</strong></td>
+<td>Electrosmith, MIT (+ DaisySP-LGPL)</td>
+<td>psané pro Cortex-M7 bez OS</td>
+<td><strong>dobrý</strong> – Karplus-Strong, modální syntéza, rezonátory, analogové bicí (808), granulární přehrávač</td>
+</tr>
+<tr>
+<td><strong>Faust</strong> + <code>physmodels.lib</code></td>
+<td>GRAME (Lyon) / CCRMA Stanford; kompilátor generuje C++, knihovny ověřit (část STK = MIT styl)</td>
+<td>vygenerovaný C++ běží kdekoli</td>
+<td><strong>velmi dobrý</strong> – housle, flétny, zvony (<code>englishBell</code>), kytary, modální nástroje; jeden engine „Faust“ s předgenerovanými nástroji</td>
+</tr>
+<tr>
+<td>Pure Data (libpd)</td>
+<td>M. Puckette (UCSD), BSD</td>
+<td>přenositelné C, patche ze SD</td>
+<td>možná – engine „Pd“, náročnější na paměť</td>
+</tr>
+<tr>
+<td>SuperCollider, ChucK, pyo (Python)</td>
+<td>GPL / LGPL</td>
+<td>potřebují OS, vlákna, sítě</td>
+<td><strong>neproveditelné</strong> bez Linuxu</td>
+</tr>
+<tr>
+<td><strong>Bristol</strong> (N. Nicol)</td>
+<td>GPL</td>
+<td>Linux aplikace; vytáhnout jen DSP jádro</td>
+<td><strong>s úsilím</strong> – viz F4</td>
+</tr>
+</tbody>
+</table>
+<h3>F4 · Emulátory starých syntezátorů, modulů a mechanických nástrojů</h3>
+<table>
+<thead>
+<tr>
+<th>Projekt / nástroj</th>
+<th>Licence / stav</th>
+<th>Verdikt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bristol</strong>: Moog Mini, Explorer/Voyager, Memory, Sonic 6, Realistic MG-1, Sequential Prophet-5/5FX/10, Pro-One, Hammond, Rhodes, DX-7, Juno, ARP, Oberheim OB-X, Korg MS-20 a další</td>
+<td>GPL, Linux (JACK/ALSA), engine v C</td>
+<td><strong>s úsilím</strong> – vytáhnout DSP vybraných modelů (Minimoog, Prophet-5, Juno, ARP Odyssey) jako engine „Bristol“ s variantou = model</td>
+</tr>
+<tr>
+<td><strong>MAME – syntezátory na úrovni čipů</strong> (Autodafe Vintage Emulator Studio 2026 jich běží 44: syntezátory, samplery, bicí automaty, moduly)</td>
+<td>BSD-3 / GPL, ROM od uživatele</td>
+<td>případ od případu (jako SC-55, C1) – stav jednotlivých ovladačů ověřit</td>
+</tr>
+<tr>
+<td><strong>Hrací strojek (music box)</strong></td>
+<td>vlastní modální model (nebo Faust / DaisySP modal), Twinklr (GPL) je jen přehrávač</td>
+<td><strong>dobrý</strong> – snadný vlastní engine nebo preset modálního enginu</td>
+</tr>
+<tr>
+<td><strong>Zvony, zvonkohra (carillon)</strong></td>
+<td>Faust <code>englishBell</code> (CCRMA), STK <code>TubeBell</code> (máme)</td>
+<td><strong>dobrý</strong> – Faust</td>
+</tr>
+<tr>
+<td><strong>Mellotron / Chamberlin</strong></td>
+<td>otevřená emulace nenalezena; jde o pásky → vzorky (Sampler / SoundFont) + simulace pásku (wow &amp; flutter, náběh, 8 s limit)</td>
+<td><strong>dobrý</strong> – engine „Tape“ nad vzorky uživatele</td>
+</tr>
+<tr>
+<td><strong>Pianola, flašinet, calliope</strong></td>
+<td>otevřené modely nenalezeny; pianola = Piano engine + „děrný pás“ (MIDI soubor), calliope / flašinet = varhanní píšťaly (Aeolus) s mechanickým laděním</td>
+<td>možná – jako presety existujících enginů</td>
+</tr>
+<tr>
+<td>Wurlitzer (OpenWurli), RipplerX (modální syntéza ve stylu Chromaphone), Piano (waveguide, GPL-3)</td>
+<td>GitHub, licence ověřit</td>
+<td>možná – doplnit ePiano / Physical</td>
+</tr>
+</tbody>
+</table>
+<h3>F5 · Doporučené pořadí (F)</h3>
+<ol>
+<li><strong>Granular</strong> na Clouds / Beads (MIT, kód už částečně v projektu) – zdroj WAV ze
+   SD a vestavěné vlny Beads.</li>
+<li><strong>Vector</strong> (vlastní, Prophet VS / Wavestation styl) – málo práce, bez ROM.</li>
+<li><strong>Faust</strong> – předgenerované fyzikální modely (housle, flétna, zvony, hrací
+   strojek, kytara) jako jeden engine s variantami.</li>
+<li><strong>Tape</strong> (Mellotron / Chamberlin) nad vzorky uživatele.</li>
+<li><strong>Csound</strong> – orchestry <code>.csd</code> ze SD karty; velký, ale jedinečný.</li>
+<li><strong>Bristol</strong> – vybrané analogové modely.</li>
+</ol>
+<hr />
 <h3>Zdroje</h3>
 <ul>
 <li>Proteus VX: <a href="https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758">https://www.kvraudio.com/news/e_mu_releases_proteus_vx_as_free_download_with_included_v2_proteus_x_composer_bank_9758</a>,
@@ -756,6 +955,15 @@ aplikace Fairlight (iOS), QasarBeach.</p>
 <li>Ensoniq AudioPCI a banky ECW: <a href="https://en.wikipedia.org/wiki/Ensoniq_AudioPCI">https://en.wikipedia.org/wiki/Ensoniq_AudioPCI</a>,
   <a href="https://www.dosdays.co.uk/topics/software_wavetables_pt2.php">https://www.dosdays.co.uk/topics/software_wavetables_pt2.php</a>, <a href="https://sourceforge.net/projects/ecw2sfz">https://sourceforge.net/projects/ecw2sfz</a></li>
 <li>Sound Blaster Live! (EMU10K1): <a href="https://en.wikipedia.org/wiki/Sound_Blaster_Live!">https://en.wikipedia.org/wiki/Sound_Blaster_Live!</a></li>
+<li>Část F: <a href="https://cdm.link/beads-is-now-open-source/">https://cdm.link/beads-is-now-open-source/</a>, <a href="https://github.com/electro-smith/DaisySP-LGPL">https://github.com/electro-smith/DaisySP-LGPL</a>,
+  <a href="https://github.com/paulbatchelor/soundpipe">https://github.com/paulbatchelor/soundpipe</a>, <a href="https://paulbatchelor.github.io/proj/soundpipe">https://paulbatchelor.github.io/proj/soundpipe</a>,
+  <a href="https://forum.csound.com/t/csnd-csound-running-on-bare-metal/1460">https://forum.csound.com/t/csnd-csound-running-on-bare-metal/1460</a>, <a href="https://learn.bela.io/using-bela/languages/csound">https://learn.bela.io/using-bela/languages/csound</a>,
+  <a href="https://Www.wikipedia.org/wiki/Csound">https://Www.wikipedia.org/wiki/Csound</a>, <a href="https://faustlibraries.grame.fr/libs/physmodels">https://faustlibraries.grame.fr/libs/physmodels</a>,
+  <a href="https://ccrma.stanford.edu/~rmichon/pmFaust">https://ccrma.stanford.edu/~rmichon/pmFaust</a>, <a href="https://bristol.sourceforge.net/about.html">https://bristol.sourceforge.net/about.html</a>,
+  <a href="https://dyn.manpages.debian.org/trixie/bristol/bristol.1">https://dyn.manpages.debian.org/trixie/bristol/bristol.1</a>,
+  <a href="https://www.matrixsynth.com/2005/10/three-prophet-vs-emulations.html">https://www.matrixsynth.com/2005/10/three-prophet-vs-emulations.html</a>,
+  <a href="https://www.tomshardware.com/video-games/retro-gaming/vintage-emulator-studio-recreates-44-legendary-synths-down-to-the-chip-level-free-mame-powered-component-level-emulation-should-offer-exceedingly-accurate-sound">https://www.tomshardware.com/video-games/retro-gaming/vintage-emulator-studio-recreates-44-legendary-synths-down-to-the-chip-level-free-mame-powered-component-level-emulation-should-offer-exceedingly-accurate-sound</a>,
+  <a href="https://twinklr.github.io">https://twinklr.github.io</a>, <a href="https://github.com/hal0zer0/openwurli">https://github.com/hal0zer0/openwurli</a>, <a href="https://github.com/tiagolr/ripplerx">https://github.com/tiagolr/ripplerx</a></li>
 <li>Samplery (část E): <a href="https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s3000.cpp">https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s3000.cpp</a>,
   <a href="https://raw.githubusercontent.com/mamedev/mame/master/src/devices/sound/l7a1045_l6028_dsp_a.cpp">https://raw.githubusercontent.com/mamedev/mame/master/src/devices/sound/l7a1045_l6028_dsp_a.cpp</a>,
   <a href="https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s1000.cpp">https://raw.githubusercontent.com/mamedev/mame/master/src/mame/akai/s1000.cpp</a>,

@@ -60,7 +60,8 @@ public:
 		ENUM(SID, sid)	\
 		ENUM(Chips, chips)	\
 		ENUM(Theremin, theremin)	\
-		ENUM(Sampler, sampler)
+		ENUM(Sampler, sampler)	\
+		ENUM(AudioPCI, audiopci)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

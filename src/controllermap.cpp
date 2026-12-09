@@ -163,11 +163,17 @@ namespace
 		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
 		  CC(72, "Release"), CC(76, "LFO rate"), CC(77, "LFO depth")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(10, "Pan"), N, N, N, N, N}},
+
+		// 25 AudioPCI (banky ECW ovladače Ensoniq AudioPCI): GM bez efektů, táhla =
+		// mixpult GM (kanály 1-8, bicí 10); knoby = CC, které přehrávač zpracuje
+		// (CC 1 = vibrato podle citlivosti patche)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Sampler) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::AudioPCI) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

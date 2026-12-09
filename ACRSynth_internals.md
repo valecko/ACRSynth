@@ -638,6 +638,39 @@
   - Poučení: generátor syntetických obrazů (`tests/sampler/sampler_images.cpp`)
     zapisuje formát nezávisle na parseru; Chamberlinův filtr potřebuje omezení k
     nebo převzorkování (test s otevřeným filtrem dával NaN).
+
+- **AudioPCI** (2026-12-09): `CAudioPCISynth` (`src/synth/audiopcisynth.cpp`) obaluje
+  banku `CEcwBank` a přehrávač `CAudioPCICore` (`src/synth/audiopci/`, vlastní kód,
+  GPLv3+, bez Circle – host test `tests/audiopci`).
+  - Formát ECW podle „.ECW file specification 1.5“ (J. N. Engelmann) z projektu
+    **ecw2sfz** (SourceForge, **public domain**, `archive/src/ecw2sfz/`, SVN r3);
+    kód Perlu se nepřebírá (neúplný, jen vzorky). Banka se načte celá do RAM
+    (buffer o 1 B delší: oblast vzorků na lichém offsetu se posune kvůli zarovnání
+    int16). Řetězec: mapa bank / bicích sad → mapa programů / not → nástroj
+    (typ 2: 1–2 vrstvy, režim 0/1/2/3; typ 255: rozdělení klaviatury) → patch
+    (obálky, vibrato) → pole 1 → pole 3 → první hlavička vzorku → podle `nMaxNote`.
+  - Odchylky od specifikace (zjištěno měřením, `tests/audiopci/ecw_*.py`): fine
+    tune vzorku je **bez znaménka** (coarse·256 + fine = u16 v 1/256 půltónu);
+    výška = nota + root/256 − 128 + coarse + fine/256 vrstvy − **134,81** půltónů
+    vůči 1:1 při 44,1 kHz (rozptyl ±0,07 na ~240 programech); pozice v **1/16
+    vzorku**; flag ≥ 129 = (flag − 128) dalších rámců smyčky za koncem (smyčka hraje
+    poslední); v bicí sadě vzorek s flag 0 hraje bez ladění nástroje jako nota 60;
+    pole 1 = 0xFFFF = patch bez vzorku (banky 2M, 4M). Scale 1 = pevná výška
+    (nota 60), 2 = čtvrttóny.
+  - Odhady (nepopsané jednotky): úroveň obálky 0,75 dB / krok, čas 12 ms·2^(t/8),
+    citlivost na notu 32 = poloviční časy o oktávu, velocity jako GM
+    (40·log10 při citlivosti 40), vibrato centy + mod wheel · citlivost · 5 centů,
+    rychlost 0,1 Hz / krok, obálka výšky hloubka·úroveň/(127·4) půltónů.
+  - Obálka: zpoždění → náběh → pokles → úsek k výdrži → výdrž → uvolnění (lineárně
+    v dB), `bNoRelease` (bicí) ignoruje note off, dokud obálka nedojde na výdrž.
+    Řízení po 16 vzorcích, hlasitost s rampou uvnitř bloku, pozice 32.32,
+    lineární interpolace. Kradení hlasu: nejtišší uvolněný, jinak nejstarší.
+  - Číslování: `TSynth::AudioPCI` = 25 (`F0 7D 03 19 F7`), za Samplerem.
+  - Poučení: úpravy souborů pomocnými skripty v Pythonu – zpětná lomítka v běžných
+    (ne raw) řetězcích Python přeloží jako escape sekvence (`\a` = znak BEL,
+    lomítko na konci řádku v Makefile / `config.h`); text se zpětnými lomítky
+    vkládat nástrojem Edit nebo přes `chr(92)` a po úpravě zkontrolovat `git diff`.
+
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na
@@ -667,7 +700,7 @@
   nastaví krátký důvod (literál, max. 21 znaků), např. `"Missing ensoniq.2m"`.
   Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape, OPL4 a SID
   (`"Out of memory"`); ostatní
-  Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape, OPL4 a Sampler; ostatní
+  Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape, OPL4, Sampler a AudioPCI; ostatní
   dostanou `"Init failed"`.
 - Host (`CMT32Pi::Init*Synth`, `CHat::InitEngine`) před smazáním enginu volá
   `CPanel::SetInitError(TSynth, důvod[, co je potřeba])`; engine, který v buildu

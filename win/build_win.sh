@@ -58,4 +58,9 @@ if [ -d /src/sdcard/sampler ]; then
     mkdir -p $OUT/sampler
     cp -rn /src/sdcard/sampler/. $OUT/sampler/
 fi
+# AudioPCI: the same for the user's ECW banks of the driver ($OUT/audiopci, never in git)
+if [ -d /src/sdcard/audiopci ]; then
+    mkdir -p $OUT/audiopci
+    cp -rn /src/sdcard/audiopci/. $OUT/audiopci/
+fi
 ls -la $OUT/ACRSynth.exe
