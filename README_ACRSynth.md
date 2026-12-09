@@ -32,6 +32,7 @@ se přepíná tlačítkem nebo SysExem.
 | 21 | **SID** (`sid`) | zvukový čip Commodore 64 – MOS 6581 / CSG 8580 (reSIDfp, GPL-2+) s MIDI vrstvou jako hudební přehrávač C64: PWM, sync, kruhová modulace, filtr, bicí, arpeggio; model = varianta | 3 | nic |
 | 22 | **Chips** (`chips`) | zvukové čipy 8bitových počítačů a konzolí (emulace z ACRComp): AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, Konami SCC, HuC6280 – čip = varianta, nástroje s obálkou, arpeggiem a echem, bicí na šumu | 2–6 podle čipu | nic |
 | 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
+| 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -104,6 +105,7 @@ Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -132,7 +134,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -177,6 +179,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | SID | cutoff, rezonance, šířka pulzu, typ filtru, náběh, pokles, výdrž, uvolnění (ADSR) | hlasitost, expression, vibrato/PWM (mod wheel), rychlost LFO, hloubka PWM, rychlost arpeggia |
 | Chips | vibrato (CC 1), panorama (SAA1099, HuC6280), expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Theremin | **délka klouzání (glide)**, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
+| Sampler | cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění, rychlost LFO, hloubka LFO (vše relativně k programu, střed = beze změny) | hlasitost, expression, mod wheel, panorama |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1296,6 +1299,68 @@ change vrátí knoby na hodnoty presetu.
 > **Výkon:** jeden hlas, výška se počítá jednou za 16 vzorků. Na PC (Docker)
 > ~2–3 ms CPU na 1 s zvuku včetně echa (`tests/theremin`). **Na Pi 3 zatím
 > neověřeno.**
+
+---
+
+## 24 · Sampler (Akai S1000/S3000, E-mu EIII / EIV)
+
+**Co to je:** přehrávač zvukových knihoven hardwarových samplerů – obrazů sample CD
+a disků **Akai S1000 / S3000** a **E-mu Emulator III (EIII / EIIIX / ESI)** a
+**Emulator IV / EOS** (E4, E64, E4X, E6400, E-Synth…). Obrazy se čtou přímo ze SD
+karty, nic se nepřevádí. Formáty podle open-source převodníku ConvertWithMoss
+(LGPL-3); přehrávač je vlastní: 32 hlasů, **8bodová okénková sinc interpolace
+podle čipu Akai L7A1045** ze S3000 (MAME, BSD-3), u S3000 jeho stavový filtr
+s rezonancí, u S1000 tři jednopólové stupně, obálky a filtr podle tabulek převzatých
+z firmwaru (časy obálek, mezní kmitočty, stupnice hlasitosti), LFO, smyčky
+(i se zlomkem vzorku), keygroupy / zóny a velocity vrstvy. E-mu: nativní 6úsekové
+obálky EOS, filtry LP / HP / BP, modulační kabely (rychlost, klávesa, LFO, obálky,
+mod wheel). **Věrnost:** efekty, Z-plane filtry E-mu, křížové prolínání vrstev
+a další detaily zatím nejsou – seznam v `TODO_SAMPLER.md`. Emulace celého S3000
+z MAME (cesta 2, s ROM přístroje) je budoucí položka tamtéž.
+
+**Potřebuje:** vlastní obrazy ve složce `sampler/` na SD kartě (`[sampler] path`),
+viz `sampler/README.txt`:
+
+| Formát | Soubory |
+|---|---|
+| Akai S1000 / S3000 | obraz CD / pevného disku `.iso`, `.img`, `.hda`, `.bin` (všechny oddíly A, B, …) |
+| E-mu EOS (EIV) | obraz CD / disku `.iso`, `.img`, `.hda` (souborový systém EMU3), samostatné banky `.e4b` |
+| E-mu EIII / EIIIX / ESI | obraz disku `.iso`, `.img`, `.hda`, samostatné banky `.e3b`, `.e3x`, `.esi` |
+
+**Jak připravit obraz sample CD:** Windows CD Akai ani E-mu nepřečte (vlastní
+souborový systém), proto se kopíruje **celý disk jako datový obraz se sektory
+2048 B**: např. ImgBurn → „Create image file from disc“ (ISO), v Linuxu
+`dd if=/dev/cdrom of=disk.iso bs=2048`. Obraz `.bin` / `.cue` se sektory 2352 B
+nefunguje – uložte ISO. Soubor zkopírujte do `sampler/` na SD kartě (ve Windows
+`out\win\sampler\`). Jeden obraz CD má 650–700 MB, FAT32 unese soubory do 4 GB.
+Obrazy jsou chráněná data: **nikdy do gitu ani do `sdcard\`**.
+
+**Tlačítka:** varianta = **svazek Akai** („A:STRINGS 1“ = oddíl A, svazek) / **banka
+E-mu**; s více obrazy je před názvem zkratka souboru. Preset = **program Akai /
+preset E-mu** s názvem z obrazu. Výběr presetu (tlačítko nebo program change)
+**načte jeho vzorky** do paměti – chvíli to trvá (čtení ze SD), starý program se
+uvolní předem. Program větší než `max_memory` se nenačte, OLED ukáže
+„Program too large“. Seznam svazků se čte při startu, seznam programů při výběru
+svazku, vzorky až při výběru programu.
+
+**Displej:** řádek 1 číslo a název programu, řádek 2 svazek / banka (nebo chyba
+načtení), vpravo úroveň výstupu.
+
+**MIDI:** note on/off (velocity vrstvy), program change (preset vybraného svazku),
+pitch bend (rozsah z programu), CC 1 (mod wheel → hloubka LFO podle programu),
+7, 10, 11, 64 (sustain), 120, 121, 123 a zvukové ovladače relativně k programu
+(64 = beze změny): CC 74 cutoff (±4 okt.), 71 rezonance, 79 hloubka obálky filtru,
+73 / 75 / 72 časy náběhu / poklesu / uvolnění (×1/8 … ×8), 76 rychlost LFO,
+77 hloubka LFO. Kanál `[sampler] midi_channel` (0 = všechny).
+
+**Nastavení:** `[sampler] gain` (1,0), `path` (`sampler`), `max_memory` (192 MB
+na jeden program), `midi_channel` (0).
+
+> **Stav (2026-12-09):** ověřeno host testem se **syntetickými obrazy** (Akai
+> S1000 / S3000, E-mu EOS na disku EMU3 i samostatná `.e4b`, EIIIX): názvy,
+> mapování not, vrstvy, smyčky, výška tónu, filtr, stereo. 32 hlasů ~55–60 ms CPU
+> na 1 s zvuku na PC. **Skutečná sample CD a Pi 3 zatím neověřeny**; engine
+> každých 10 s (při hraní) zapíše zátěž do logu.
 
 ---
 

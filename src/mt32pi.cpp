@@ -146,7 +146,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pOPL4Synth(nullptr),
 	  m_pSidSynth(nullptr),
 	  m_pChipsSynth(nullptr),
-	  m_pThereminSynth(nullptr)
+	  m_pThereminSynth(nullptr),
+	  m_pSamplerSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -389,6 +390,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitChipsSynth();
 	LCDLog(TLCDLogType::Startup, "Init Theremin");
 	InitThereminSynth();
+	LCDLog(TLCDLogType::Startup, "Init Sampler");
+	InitSamplerSynth();
 
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
@@ -420,6 +423,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::SID, m_pSidSynth, "SID");
 	m_Panel.AddEngine(TSynth::Chips, m_pChipsSynth, "Chips");
 	m_Panel.AddEngine(TSynth::Theremin, m_pThereminSynth, "Theremin");
+	m_Panel.AddEngine(TSynth::Sampler, m_pSamplerSynth, "Sampler");
 #ifdef ACRSYNTH_JV880
 	m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #else
@@ -477,6 +481,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pChipsSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Theremin)
 		m_pCurrentSynth = m_pThereminSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Sampler)
+		m_pCurrentSynth = m_pSamplerSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -533,6 +539,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pChipsSynth;
 		else if (m_pThereminSynth)
 			m_pCurrentSynth = m_pThereminSynth;
+		else if (m_pSamplerSynth)
+			m_pCurrentSynth = m_pSamplerSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1039,6 +1047,25 @@ bool CMT32Pi::InitThereminSynth()
 	return true;
 }
 
+bool CMT32Pi::InitSamplerSynth()
+{
+	assert(m_pSamplerSynth == nullptr);
+
+	m_pSamplerSynth = new CSamplerSynth(m_pConfig->AudioSampleRate);
+	if (!m_pSamplerSynth->Initialize())
+	{
+		LOGWARN("Sampler init failed (no Akai / E-mu images?)");
+		m_Panel.SetInitError(TSynth::Sampler, m_pSamplerSynth->GetInitError());
+		delete m_pSamplerSynth;
+		m_pSamplerSynth = nullptr;
+		return false;
+	}
+
+	m_pSamplerSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1252,6 +1279,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pSidSynth, TSynth::SID, "SID"},
 		{m_pChipsSynth, TSynth::Chips, "Chips"},
 		{m_pThereminSynth, TSynth::Theremin, "Theremin"},
+		{m_pSamplerSynth, TSynth::Sampler, "Sampler"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -1890,6 +1918,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pChipsSynth->AllSoundOff();
 				if (m_pThereminSynth)
 					m_pThereminSynth->AllSoundOff();
+				if (m_pSamplerSynth)
+					m_pSamplerSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -1979,6 +2009,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pChipsSynth;
 	else if (NewSynth == TSynth::Theremin)
 		pNewSynth = m_pThereminSynth;
+	else if (NewSynth == TSynth::Sampler)
+		pNewSynth = m_pSamplerSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2026,6 +2058,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::SID       ? "SID mode"
 	                    : NewSynth == TSynth::Chips     ? "Chips mode"
 	                    : NewSynth == TSynth::Theremin  ? "Theremin mode"
+	                    : NewSynth == TSynth::Sampler   ? "Sampler mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2132,6 +2165,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pChipsSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pThereminSynth)
 		m_pThereminSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pSamplerSynth)
+		m_pSamplerSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

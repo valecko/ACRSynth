@@ -119,6 +119,11 @@ OBJS		:=	src/config.o \
 			src/synth/chipssynth.o \
 			src/synth/theremin/theremincore.o \
 			src/synth/thereminsynth.o \
+			src/synth/sampler/samplercore.o \
+			src/synth/sampler/samplerlibrary.o \
+			src/synth/sampler/samplerakai.o \
+			src/synth/sampler/sampleremu.o \
+			src/synth/samplersynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -148,6 +153,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sid/residfp/resample/*.d src/synth/sid/residfp/resample/*.o \
 			src/synth/chips/*.d src/synth/chips/*.o \
 			src/synth/theremin/*.d src/synth/theremin/*.o \
+			src/synth/sampler/*.d src/synth/sampler/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

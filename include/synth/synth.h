@@ -49,6 +49,7 @@ enum class TSynth
 	SID,
 	Chips,
 	Theremin, // 23
+	Sampler,  // 24
 };
 
 #endif

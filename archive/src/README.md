@@ -22,6 +22,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `86box/86Box/` | git https://github.com/86Box/86Box.git – řídký klon `src/sound/snd_sscape.c`, `snd_es5506.c`, `musashi/` (Musashi `313ebf1`, MIT), `src/include/86box/snd_es5506.h`; engine SoundScape; `midi_opl4.c`, `midi_opl4_yrw801.c`, `yrw801.h`, `opl4_defines.h`, `snd_opl_ymfm.cpp`; engine OPL4, viz `86box/README.md` | `397e850` (2026-12-09) | 2026-12-09 | GPL-2.0-or-later (es5506 z MAME BSD-3, Musashi MIT, SoftFloat 2b, RoboPlay Simplified BSD) |
 | `linux-sscape/` | https://raw.githubusercontent.com/torvalds/linux/master/sound/isa/sscape.c – ovladač ALSA karty SoundScape (vzor nahrání firmwaru a hostitelských příkazů), viz `linux-sscape/README.md` | master k 2026-12-09 | 2026-12-09 | GPL-2.0-or-later |
 | `resid/libresidfp-1.3.0/` | git https://github.com/libsidplayfp/libresidfp.git, tag `v1.3.0` – reSIDfp (emulace SID 6581 / 8580), od libsidplayfp 3.0 samostatná knihovna; engine SID, viz `resid/README.md` | `5393471` (2026-11-13) | 2026-12-09 | GPL-2.0-or-later |
+| `sampler/` | git https://github.com/git-moss/ConvertWithMoss.git (LGPL-3.0, formáty Akai S1000/S3000 a E-mu EIII / EOS) a řídký klon MAME (čip Akai L7A1045, `s3000.cpp`, `s1000.cpp`, BSD-3); engine Sampler, viz `sampler/README.md` | ConvertWithMoss `3a90d76`, MAME `1e890da` | 2026-12-09 | LGPL-3.0 / BSD-3-Clause |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

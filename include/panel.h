@@ -52,7 +52,7 @@ public:
 	};
 
 	// Rezerva nad počtem TSynth (hodnoty TSynth slouží i jako index)
-	static constexpr unsigned MaxEngines = 32;
+	static constexpr unsigned MaxEngines = 48;
 
 	CPanel();
 	~CPanel();

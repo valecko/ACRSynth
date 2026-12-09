@@ -78,6 +78,7 @@
 #include "synth/sidsynth.h"
 #include "synth/chipssynth.h"
 #include "synth/thereminsynth.h"
+#include "synth/samplersynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -161,6 +162,7 @@ private:
 	bool InitSidSynth();
 	bool InitChipsSynth();
 	bool InitThereminSynth();
+	bool InitSamplerSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -299,6 +301,7 @@ private:
 	CSidSynth* m_pSidSynth;
 	CChipsSynth* m_pChipsSynth;
 	CThereminSynth* m_pThereminSynth;
+	CSamplerSynth* m_pSamplerSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

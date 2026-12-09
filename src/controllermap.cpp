@@ -155,11 +155,19 @@ namespace
 		  CC(17, "Noise/drift"), CC(91, "Echo mix"), N},
 		 {CC(2, "Volume antenna"), CC(7, "Volume"), CC(11, "Expression"), CC(18, "Echo time"), CC(19, "Echo feedback"),
 		  CC(71, "Formant amount"), CC(78, "Vibrato delay"), N, N}},
+		// 21 SID, 22 Chips, 23 Theremin: enginy z jiných podsessionů, zde jen prázdné
+
+		// 24 Sampler (Akai S1000/S3000, E-mu EIII / EOS): knoby relativně k programu
+		// (64 = hodnota z obrazu) – filtr, obálka hlasitosti, LFO 1; táhla = hlasitost,
+		// expression, mod wheel (hloubka LFO podle programu), pan
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(76, "LFO rate"), CC(77, "LFO depth")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(10, "Pan"), N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Theremin) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Sampler) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

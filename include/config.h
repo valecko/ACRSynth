@@ -59,7 +59,8 @@ public:
 		ENUM(OPL4, opl4)                  \
 		ENUM(SID, sid)	\
 		ENUM(Chips, chips)	\
-		ENUM(Theremin, theremin)
+		ENUM(Theremin, theremin)	\
+		ENUM(Sampler, sampler)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

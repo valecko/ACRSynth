@@ -601,6 +601,43 @@
     (`include/jv880compat/jv880_prefix.h`, přes strážné makro hlavičky Circle).
   - Výstup 32 kHz → lineární převzorkování na 48 kHz.
 
+
+- **Sampler** (2026-12-09): `CSamplerSynth` (`src/synth/samplersynth.cpp`) obaluje
+  knihovnu obrazů `CSamplerLibrary` a přehrávač `CSamplerCore`
+  (`src/synth/sampler/`, vlastní kód, GPLv3+, bez Circle – host test `tests/sampler`).
+  - Model programu `TSamplerProgram` (`samplerprogram.h`): vzorky (mono int16,
+    stereo = dva vzorky a dvě zóny), parametry hlasu (obálky amp / mod / aux,
+    filtr, LFO 1/2 cíle, citlivosti), zóny (klávesy, rychlost, kořen, ladění,
+    smyčka). Parsery převádějí parametry přístroje na s / Hz / dB / půltóny.
+  - Formáty podle **ConvertWithMoss** (J. Moßgraber, LGPL-3.0, slučitelná s GPLv3;
+    `archive/src/sampler/ConvertWithMoss`, `3a90d76`): Akai `format/akai/diskformat`
+    + `s1000` (z libgig akai.cpp), E-mu `format/emu/emulator3`, `emulator4`,
+    `Emu3DiskImage`. Kód se nepřebírá (Java), převzaté jsou struktury a tabulky
+    (časy obálek Akai, mezní kmitočty filtru, stupnice hlasitosti 0,2372 dB,
+    tabulky EIII, vzorce EOS). akaiutil a libgig (GPL-2-only) nepoužity.
+  - Interpolace = tabulka 8bodové okénkové sinc **L7A1045** z MAME
+    (`src/devices/sound/l7a1045_l6028_dsp_a.cpp`, BSD-3, R. Belmont, O. Galibert,
+    `archive/src/sampler/mame`, `1e890da`) – stejný výpočet v Q30, převedený na
+    float; historie po přeskoku smyčky = vzorky před koncem smyčky. Filtr S3000 =
+    Chamberlin z téhož čipu (q = 1 - R/16), běží **2× převzorkovaný** (jinak je při
+    q = 1 nad ~fs/5 nestabilní); S1000 = tři jednopólové stupně podle tabulky.
+  - Akai: oddíly (u16 velikost v 8KB blocích), kořenový adresář 0xCA, svazky
+    (typ 1 / 3 / 7), soubory souvisle od počátečního bloku (FAT jen pro položky
+    adresáře nad 341). Délka hlavičky programu / vzorku (150 / 192 B) se určuje
+    z velikosti souboru (S3000 typy mají bit 7). Obálka hlasitosti v logaritmické
+    oblasti (stupnice 60,5 dB), smyčka se zlomkem délky (FINE) v 32.32.
+  - E-mu: disk EMU3 (superblok, FAT u16, banky typ 0x81) → banka jako souvislý
+    soubor přes úseky clusterů (`OpenBank/ReadBank`); E4B kusy E4P1 / E3S1, EIII
+    tabulky presetů / vzorků, odkazy presetů (vrstvy). Obálky EOS 6 úseků
+    nativně (`bDuration`: úsek trvá daný čas, stejná úroveň = výdrž).
+  - Líné načítání: `Scan` při startu (jen svazky s programy / banky s presety),
+    `SelectVariant` čte seznam presetů, `LoadPreset` vzorky (limit
+    `[sampler] max_memory`, starý program se uvolní před načtením nového).
+    Program change načítá přímo v MIDI vlákně (trvá podle velikosti programu).
+  - Číslování: `TSynth::Sampler` = 24 (`F0 7D 03 18 F7`), za SID, Chips a Theremin.
+  - Poučení: generátor syntetických obrazů (`tests/sampler/sampler_images.cpp`)
+    zapisuje formát nezávisle na parseru; Chamberlinův filtr potřebuje omezení k
+    nebo převzorkování (test s otevřeným filtrem dával NaN).
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na
@@ -630,6 +667,7 @@
   nastaví krátký důvod (literál, max. 21 znaků), např. `"Missing ensoniq.2m"`.
   Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape, OPL4 a SID
   (`"Out of memory"`); ostatní
+  Nastavují ho MT-32, SoundFont, JV-880, SC-55, SoundScape, OPL4 a Sampler; ostatní
   dostanou `"Init failed"`.
 - Host (`CMT32Pi::Init*Synth`, `CHat::InitEngine`) před smazáním enginu volá
   `CPanel::SetInitError(TSynth, důvod[, co je potřeba])`; engine, který v buildu
