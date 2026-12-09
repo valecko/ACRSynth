@@ -48,6 +48,7 @@ enum class TSynth
 	OPL4,
 	SID,
 	Chips,
+	Theremin, // 23
 };
 
 #endif

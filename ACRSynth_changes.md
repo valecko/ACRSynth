@@ -7,7 +7,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `sid`, `chips`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `sid`, `chips`, `theremin`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
@@ -23,6 +23,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[opl4]` | nová sekce: `gain` (1,0), `rom_path` (`opl4`: `yrw801.rom`, 2 MB) | 2026-12-09 |
 | `[sid]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `model` (`6581` / `8580`), `program` (1–9), `pitch_bend_range` (2) | 2026-12-09 |
 | `[chips]` | nová sekce: `gain` (1,0), `chip` (`ay8910`, `ym2149`, `sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`) | 2026-12-09 |
+| `[theremin]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `program` (1–12), `pitch_bend_range` (2, max 48) | 2026-12-09 |
 | `[imfc]` | nová sekce: `gain` (1,0), `configuration` (1–20, výchozí 17 = single), `bank` (0 = podle konfigurace, 1–7), `program` (0 = podle konfigurace, 1–48) | 2026-12-08 |
 | `[aeolus]` | nová sekce: `gain` (1,0), `channel` (manuál, 0 = omni), `pedal_channel` (0 = žádný), `split_pedals` (0 = vypnuto), `program` (1–11), `temperament` (0–10, výchozí 5 = rovnoměrná) | 2026-12-08 |
 | `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
@@ -36,7 +37,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
@@ -53,6 +54,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 |---|---|---|
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1, 3/4 | nedostupný engine se nepřeskakuje: jde vybrat (ticho), OLED ukáže `N/A`, důvod a co je potřeba; totéž po SysEx přepnutí. Na konci seznamu plánované enginy (`Not implemented yet`) | 2026-12-09 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |
 
@@ -192,3 +194,14 @@ note on/off, pitch bend (±2), CC 1 (vibrato), 7, 10 (SAA1099, HuC6280), 11, 64,
 120, 121, 123, system reset; SysEx se ignoruje. Varianta = čip, preset = nástroj
 na kanálu 1. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10.
 `README_ACRSynth.md`, kapitola 22.
+## MIDI v enginu Theremin
+
+Monofonní, poslední stisknutá nota vede (legato s glissandem), sustain drží notu.
+CC 1 vibrato navíc, 2 anténa hlasitosti (výchozí 127), 5 čas glissanda,
+7 volume, 11 expression, 17 šum a nestabilita (výška jen z MIDI not), 18 / 19 / 91 čas / zpětná vazba / mix echa, 64 sustain, 70 tvar
+vlny, 71 / 74 síla / kmitočet formantu, 76 / 77 / 78 rychlost / hloubka / náběh
+vibrata, RPN 0 rozsah pitch bendu (výchozí 2), 120, 121, 123. Pitch bend,
+aftertouch (hlasitost a vibrato), program change 0–11. Tlačítka: varianta = model
+(RCA, Etherwave, Sci-Fi), preset = program (12, vybere i model). Knoby: CC 5 (délka
+klouzání), 76, 77, 70, 74, 17, 91; táhla: CC 2 (anténa hlasitosti), 7, 11, 18, 19, 71, 78.
+`README_ACRSynth.md`, kapitola 23.

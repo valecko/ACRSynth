@@ -563,6 +563,28 @@
     `mt32pi-work-chips` (kopie `hammond/external` a `win/build-munt` ze svazku
     `mt32pi-work` připojeného jen pro čtení), výstupy do `out\` worktree.
 
+- **Theremin** (2026-12-09): `CThereminSynth` (`src/synth/thereminsynth.cpp`)
+  obaluje `CThereminCore` (`src/synth/theremin/theremincore.cpp`) – vlastní DSP,
+  bez převzatého kódu a bez ROM, přenositelné C++ bez Circle (`tests/theremin`).
+  - TSynth 23 (`F0 7D 03 17 F7`), za SID (21) a Chips (22).
+  - Glissando je uložené jako **odchylka od cílové noty** klesající k nule:
+    s `float m_nNote += (cíl - nota) * k` se při malém `k` (dlouhé glissando)
+    výška zastavila ~2 centy před cílem (přírůstek pod rozlišením floatu u 72,0).
+  - Výška jen z MIDI not a pitch bendu (±2); anténu výšky na knobu (CC 16) uživatel
+    nechtěl (2026-12-09), K1 = délka klouzání (CC 5).
+  - Výška (glissando, vibrato, drift, `exp2`) se počítá jednou za 16
+    vzorků, přírůstek fáze mezi tím lineárně; zátěž na PC klesla z ~5–10 na
+    ~2–3 ms / 1 s.
+  - Po tichu (obálka < 1e-4) nová nota začne přímo na své výšce, jinak glissando.
+  - CC 120 nuluje i stavy filtrů a propust ve zpětné vazbě echa (jinak zbyl
+    dozvuk ~0,005).
+  - Echo: jedna linka 0,65 s (~125 KB při 48 kHz), odbočky L = čas, R = 0,71 × čas.
+  - Varianta = model jádra (`SetModel`), preset = program napříč modely
+    (`SetProgram` nastaví model i hodnoty knobů) – selftest tak projde všech 12
+    presetů.
+  - Docker ve worktree: vlastní svazek `mt32pi-work-theremin`, do něj zkopírováno
+    `/work/hammond/external` a `/work/win/build-munt` ze `mt32pi-work` (připojen
+    jen pro čtení).
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).

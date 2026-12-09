@@ -117,6 +117,8 @@ OBJS		:=	src/config.o \
 			src/synth/chips/ChipSn76489.o \
 			src/synth/chips/chipscore.o \
 			src/synth/chipssynth.o \
+			src/synth/theremin/theremincore.o \
+			src/synth/thereminsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -145,6 +147,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sid/residfp/*.d src/synth/sid/residfp/*.o \
 			src/synth/sid/residfp/resample/*.d src/synth/sid/residfp/resample/*.o \
 			src/synth/chips/*.d src/synth/chips/*.o \
+			src/synth/theremin/*.d src/synth/theremin/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

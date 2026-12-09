@@ -148,11 +148,18 @@ namespace
 		// táhla = mixpult GM (kanály 1-8, bicí 10)
 		{{CC(1, "Vibrato"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 23 Theremin: výška jen z MIDI not; K1 = délka klouzání (glide), dál vibrato,
+		// barva, formant, šum a echo; táhlo 1 = anténa hlasitosti (držená nota + táhlo)
+		{{CC(5, "Glide time"), CC(76, "Vibrato rate"), CC(77, "Vibrato depth"), CC(70, "Waveform"), CC(74, "Formant"),
+		  CC(17, "Noise/drift"), CC(91, "Echo mix"), N},
+		 {CC(2, "Volume antenna"), CC(7, "Volume"), CC(11, "Expression"), CC(18, "Echo time"), CC(19, "Echo feedback"),
+		  CC(71, "Formant amount"), CC(78, "Vibrato delay"), N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Chips) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Theremin) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 
