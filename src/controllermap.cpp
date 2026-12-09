@@ -134,11 +134,24 @@ namespace
 		// zapne pseudo-reverb čipu, CC 1 = hloubka vibrata)
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Pseudo reverb"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 21 SID, 22 Chips, 23 Theremin: enginy z jiných podsessionů, zde jen prázdné
+		// profily kvůli číslování (při slučování je nahradí skutečné)
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 24 Sampler (Akai S1000/S3000, E-mu EIII / EOS): knoby relativně k programu
+		// (64 = hodnota z obrazu) – filtr, obálka hlasitosti, LFO 1; táhla = hlasitost,
+		// expression, mod wheel (hloubka LFO podle programu), pan
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(76, "LFO rate"), CC(77, "LFO depth")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(10, "Pan"), N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::OPL4) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Sampler) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

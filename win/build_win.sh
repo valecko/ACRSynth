@@ -53,4 +53,9 @@ if [ -d /src/sdcard/opl4 ]; then
     mkdir -p $OUT/opl4
     cp -rn /src/sdcard/opl4/. $OUT/opl4/
 fi
+# Sampler: the same for the user's sample CD / disk images ($OUT/sampler, never in git)
+if [ -d /src/sdcard/sampler ]; then
+    mkdir -p $OUT/sampler
+    cp -rn /src/sdcard/sampler/. $OUT/sampler/
+fi
 ls -la $OUT/ACRSynth.exe

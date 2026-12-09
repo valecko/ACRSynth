@@ -88,6 +88,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::SC55: return "ROMs -> sc55/";
 		case TSynth::SoundScape: return "ROM -> soundscape/";
 		case TSynth::OPL4: return "yrw801.rom -> opl4/";
+		case TSynth::Sampler: return ".iso -> sampler/";
 		default: return "See log for details";
 	}
 }

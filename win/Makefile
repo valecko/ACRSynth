@@ -50,7 +50,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/imfcsynth.cpp src/synth/imfc/imfccore.cpp src/synth/imfc/imfcfirmware.cpp \
 		   src/synth/sc55synth.cpp src/synth/sc55/sc55core.cpp $(SC55EMU) \
 		   src/synth/soundscapesynth.cpp src/synth/soundscape/sscapecore.cpp \
-		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp
+		   src/synth/opl4synth.cpp src/synth/opl4/opl4core.cpp \
+		   src/synth/samplersynth.cpp src/synth/sampler/samplercore.cpp src/synth/sampler/samplerlibrary.cpp \
+		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif

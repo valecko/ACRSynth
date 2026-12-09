@@ -12,6 +12,7 @@ sdcard/*
 !sdcard/sc55/
 !sdcard/soundscape/
 !sdcard/opl4/
+!sdcard/sampler/
 # Roland ROMs / NVRAM are never committed
 sdcard/jv880/*.bin
 sdcard/sc55/*.bin
@@ -21,6 +22,9 @@ sdcard/soundscape/*
 # Yamaha YRW801 (OPL4) ROM is never committed
 sdcard/opl4/*
 !sdcard/opl4/README.txt
+# Sample CD / disk images (Akai, E-mu) are never committed
+sdcard/sampler/*
+!sdcard/sampler/README.txt
 
 # Kernel files
 *.elf
