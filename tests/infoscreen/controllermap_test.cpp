@@ -23,9 +23,9 @@ int main()
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4"};
+	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::OPL4); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Theremin); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -90,6 +90,12 @@ int main()
 	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(0, 91, 100), "OPL4 knob 5 -> CC 91 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::OPL4, nMessage) && nMessage == CCMessage(9, 7, 100), "OPL4 fader 9 -> drums volume (got %08X)", nMessage);
+
+	// Theremin: knob 1 -> anténa výšky (CC 16), táhlo 1 -> anténa hlasitosti (CC 2)
+	nMessage = CCMessage(0, 20, 64);
+	CHECK(Map.Translate(TSynth::Theremin, nMessage) && nMessage == CCMessage(0, 16, 64), "Theremin knob 1 -> CC 16 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 30);
+	CHECK(Map.Translate(TSynth::Theremin, nMessage) && nMessage == CCMessage(0, 2, 30), "Theremin fader 1 -> CC 2 (got %08X)", nMessage);
 
 	// Nepřiřazené táhlo 9 na DX7 se zahodí
 	nMessage = CCMessage(0, 78, 50);

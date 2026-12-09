@@ -134,11 +134,22 @@ namespace
 		// zapne pseudo-reverb čipu, CC 1 = hloubka vibrata)
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Pseudo reverb"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 21 SID, 22 Chips: zatím prázdné (skutečné profily přinesou jejich podsessiony)
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 23 Theremin: knoby = anténa výšky (jemně ±1 oktáva), glissando, vibrato, barva,
+		// formant, šum a echo; táhlo 1 = anténa hlasitosti (držená nota + táhlo)
+		{{CC(16, "Pitch antenna"), CC(5, "Glide"), CC(76, "Vibrato rate"), CC(77, "Vibrato depth"), CC(70, "Waveform"),
+		  CC(74, "Formant"), CC(17, "Noise/drift"), CC(91, "Echo mix")},
+		 {CC(2, "Volume antenna"), CC(7, "Volume"), CC(11, "Expression"), CC(18, "Echo time"), CC(19, "Echo feedback"),
+		  CC(71, "Formant amount"), CC(78, "Vibrato delay"), N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::OPL4) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Theremin) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -87,6 +87,8 @@ OBJS		:=	src/config.o \
 			src/synth/opl4/opl4emu_yrw801.o \
 			src/synth/opl4/opl4core.o \
 			src/synth/opl4synth.o \
+			src/synth/theremin/theremincore.o \
+			src/synth/thereminsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -111,6 +113,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sc55/*.d src/synth/sc55/*.o \
 			src/synth/soundscape/*.d src/synth/soundscape/*.o \
 			src/synth/opl4/*.d src/synth/opl4/*.o \
+			src/synth/theremin/*.d src/synth/theremin/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

@@ -481,6 +481,29 @@
   - Poučení: heredoc v Bash znovu rozbil `\` + nový řádek (`config.h`, `Kernel.mk`);
     úpravy s `\` dělat Pythonem ze souboru (`Write`) nebo nástrojem Edit.
 
+- **Theremin** (2026-12-09): `CThereminSynth` (`src/synth/thereminsynth.cpp`)
+  obaluje `CThereminCore` (`src/synth/theremin/theremincore.cpp`) – vlastní DSP,
+  bez převzatého kódu a bez ROM, přenositelné C++ bez Circle (`tests/theremin`).
+  - TSynth 23 (`F0 7D 03 17 F7`); `Sid` (21) a `Chips` (22) jsou v `synth.h`,
+    `config.h` (`sid`, `chips`) a v `controllermap.cpp` (prázdné profily) jen
+    kvůli číslování – vlastní enginy přinesou jejich podsessiony (souběh ve
+    worktree, slučuje hlavní session).
+  - Glissando je uložené jako **odchylka od cílové noty** klesající k nule:
+    s `float m_nNote += (cíl - nota) * k` se při malém `k` (dlouhé glissando)
+    výška zastavila ~2 centy před cílem (přírůstek pod rozlišením floatu u 72,0).
+  - Výška (glissando, anténa, vibrato, drift, `exp2`) se počítá jednou za 16
+    vzorků, přírůstek fáze mezi tím lineárně; zátěž na PC klesla z ~5–10 na
+    ~2–3 ms / 1 s.
+  - Po tichu (obálka < 1e-4) nová nota začne přímo na své výšce, jinak glissando.
+  - CC 120 nuluje i stavy filtrů a propust ve zpětné vazbě echa (jinak zbyl
+    dozvuk ~0,005).
+  - Echo: jedna linka 0,65 s (~125 KB při 48 kHz), odbočky L = čas, R = 0,71 × čas.
+  - Varianta = model jádra (`SetModel`), preset = program napříč modely
+    (`SetProgram` nastaví model i hodnoty knobů) – selftest tak projde všech 12
+    presetů.
+  - Docker ve worktree: vlastní svazek `mt32pi-work-theremin`, do něj zkopírováno
+    `/work/hammond/external` a `/work/win/build-munt` ze `mt32pi-work` (připojen
+    jen pro čtení).
 - **JV-880** (2026-12-07): `CJV880Synth` (`src/synth/jv880synth.cpp`) obaluje
   jádro `CJV880Core` (`src/synth/jv880/jv880core.cpp`) nad emulátorem Mini-JV880
   (submodul `external/mini-jv880`, `126bf6e`, zdroje `src/emulator` beze změny).

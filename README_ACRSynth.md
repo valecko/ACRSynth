@@ -29,6 +29,7 @@ se přepíná tlačítkem nebo SysExem.
 | 18 | **SC-55** (`sc55`) | emulace Roland Sound Canvas SC-55 / SC-55mk2 / CM-300 (SCC-1) / SC-155 a JV-880 (Nuked-SC55, GPL-2+): GS modul s vlastním firmwarem, model = varianta | 24–28 | ROM Roland na SD |
 | 19 | **SoundScape** (`soundscape`) | emulace zvukové karty Ensoniq SoundScape S-2000 (86Box, GPL-2+): General MIDI wavetable z originálního firmwaru (68000 + čip OTTO ES5506) | 32 | ROM a firmware Ensoniq na SD |
 | 20 | **OPL4** (`opl4`) | General MIDI modul na čipu Yamaha OPL4 YMF278B s ROM YRW801 (karty SW20 / SoundMan Wave, OPL4-ML): přehrávač GM z 86Boxu (GPL-2+), čip ymfm (BSD-3) | 24 | ROM `yrw801.rom` na SD |
+| 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): plynulé glissando, vibrato s náběhem, anténa výšky a hlasitosti na knobu / táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -98,7 +99,7 @@ Windows.
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
 Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -127,7 +128,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, Theremin = `17`; `15` a `16` jsou vyhrazené pro SID a Chips) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -169,6 +170,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | SC-55 | modulace, panorama, dozvuk, chorus, expression, čas portamenta, portamento | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | SoundScape | modulace, panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | OPL4 | modulace (hloubka vibrata), panorama, expression, sustain, pseudo-reverb (CC 91 ≥ 64) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Theremin | **anténa výšky** (±1 oktáva), glissando, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1086,6 +1088,66 @@ a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu).
 > **Výkon:** čip běží pořád. Na PC (Docker) ~30–40 ms CPU na 1 s zvuku při 16
 > notách (měřeno se syntetickou ROM, `tests/opl4`). **Zvuk s ROM YRW801 a Pi 3
 > zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
+
+---
+
+## 23 · Theremin
+
+**Co to je:** monofonní theremin hratelný z MIDI klávesnice, vlastní DSP bez ROM
+(`src/synth/theremin/theremincore.cpp`, GPLv3+). Oscilátor napodobuje vlnu
+heterodynního thereminu (rozdíl dvou vysokofrekvenčních oscilátorů): sinus
+s vlastní fázovou modulací, od téměř čistého sinu po ostřejší tvar. Dál
+formantový filtr, jemný šum dechu a pomalá nestabilita výšky a lehké stereo echo.
+
+**Hraní:** mezi notami je vždy **glissando** (čas knobem K2), vede **poslední
+stisknutá klávesa** – nová nota během držení staré je legato, po uvolnění se výška
+vrátí na drženou notu. Vibrato pomalu nabíhá od začátku fráze (náběh táhlem F7).
+Velocity určuje hlasitost, aftertouch ji zvedne a prohloubí vibrato, modulační
+kolo přidá vibrato. **Pitch bend** má výchozí rozsah ±12 půltónů
+(`pitch_bend_range`, RPN 0). **Anténa výšky** = knob K1 (střed 64, ±1 oktáva,
+jemně s CC 48), **anténa hlasitosti** = táhlo F1 (CC 2): podrž notu (nebo sustain
+pedál) a hlasitost hraj táhlem.
+
+**Varianty (modely):** **RCA** (klasický čistý, téměř sinus, teplý), **Etherwave**
+(podle Moog Etherwave: ostřejší, nesymetrický waveshaper), **Sci-Fi** (50. léta:
+druhý rozladěný oscilátor dává záznějovou „heterodynní“ vlnu). Změna varianty
+změní jen model aktuálního zvuku.
+
+**Presety** (program change 0–11, preset vybere i svůj model):
+
+| # | Preset | Model | Charakter |
+|---|---|---|---|
+| 1 | Clara Rockmore | RCA | čistý, výrazné zpožděné vibrato, malé echo |
+| 2 | Classic RCA | RCA | téměř sinus, bez echa |
+| 3 | Cello-like | RCA | o oktávu níž, tmavý formant |
+| 4 | Vocal | RCA | silný formant („á“) |
+| 5 | Etherwave | Etherwave | jasnější klasika |
+| 6 | Bright Lead | Etherwave | ostrý sólový zvuk s echem |
+| 7 | Tannerin Pop | Etherwave | o oktávu výš, rychlý nástup, mělké vibrato |
+| 8 | Deep Bass | Etherwave | o dvě oktávy níž |
+| 9 | Spooky | Sci-Fi | pomalý nástup, hluboké vibrato, echo |
+| 10 | UFO | Sci-Fi | rychlé hluboké vibrato, dlouhé glissando, echo |
+| 11 | Space Echo | Sci-Fi | dlouhé echo s vysokou zpětnou vazbou |
+| 12 | Martian | Sci-Fi | ostrý, šum, výrazný formant |
+
+**Displej:** číslo a název presetu, pod ním model a aktuální výška (nota a centy,
+např. `A4+3`) a úroveň výstupu.
+
+**MIDI:** kanál `[theremin] channel` (0 = všechny). CC 1 vibrato navíc, 2 anténa
+hlasitosti (výchozí 127), 5 čas glissanda (5 ms–2 s), 7 hlasitost, 11 expression,
+16 / 48 anténa výšky (MSB / LSB), 17 šum a nestabilita, 18 čas echa (50–600 ms),
+19 zpětná vazba echa, 64 sustain, 70 tvar vlny, 71 síla formantu, 74 kmitočet
+formantu (200 Hz–4 kHz), 76 / 77 / 78 rychlost (2–10 Hz) / hloubka (0–100 centů) /
+náběh (0–2 s) vibrata, 91 mix echa, 6 + 100/101 (RPN 0 rozsah pitch bendu), 120,
+121, 123. Pitch bend, channel i polyfonní aftertouch (vedoucí nota). Program
+change vrátí knoby na hodnoty presetu.
+
+**Nastavení:** `[theremin] gain` (1,0), `channel` (0), `program` (1–12),
+`pitch_bend_range` (12, max 48).
+
+> **Výkon:** jeden hlas, výška se počítá jednou za 16 vzorků. Na PC (Docker)
+> ~2–3 ms CPU na 1 s zvuku včetně echa (`tests/theremin`). **Na Pi 3 zatím
+> neověřeno.**
 
 ---
 

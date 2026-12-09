@@ -46,6 +46,9 @@ enum class TSynth
 	SC55,
 	SoundScape,
 	OPL4,
+	Sid,      // 21: SID engine (separate session; profile here is a placeholder)
+	Chips,    // 22: Chips engine (separate session; profile here is a placeholder)
+	Theremin, // 23
 };
 
 #endif
