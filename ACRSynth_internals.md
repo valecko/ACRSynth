@@ -787,6 +787,80 @@
     chyba v zapojení enginu by se jinak ukázala až při stavbě kernelu).
   - Poučení: newlib nemá ani `std::exp2` / `std::lround` – použít `exp2f`,
     `lroundf` (globální C funkce).
+- **Bristol** (2026-12-10): `CBristolSynth` (`src/synth/bristolsynth.cpp`) obaluje
+  `CBristolCore` (`src/synth/bristol/bristolcore.cpp`, bez Circle, host test
+  `tests/bristol`) nad **Bristolem 0.60.11** (Nick Copeland, GPLv3+, tarball ze
+  SourceForge, `archive/src/bristol/`). 6 emulací: Minimoog, Explorer (Voyager),
+  Prophet-5, OB-X, Juno-60, Odyssey.
+  - **Kopie zdrojů** `src/synth/bristol/upstream/` (není git, jako reSIDfp u SID):
+    34 `.c` (operátory `dco`, `envelope`, `dca`, `filter`, `filter2`, `noise`, `lfo`,
+    `prophetdco`, `hpf`, `junodco`, `dimensionD`, `expdco`, `arpdco`, `ringmod`, `blo`;
+    algoritmy `bristolmm/explorer/prophet/obx/juno/odyssey.c`; `audioEngine.c`,
+    `midinote.c`, `arpeggiator.c`, `activesense.c`, `soundManager.c`, `mixroutines.c`,
+    `opmgt.c`; GUI `brighton<Mini|Explorer|Prophet|OBX|Juno|Odyssey>.c`) a jen
+    použité hlavičky. Změněné (anglické komentáře `ACRSynth:`): `bristol.h` (bez
+    `<config.h>`, `<pthread.h>`, `<strings.h>`, `<unistd.h>`, `sched_param`; BSD typy
+    `u_char`/`u_int64_t` pro MinGW, `bzero`/`bcopy` jako `memset`/`memmove`,
+    `printf`, `sleep`, `usleep` prázdná makra, `BRISTOL_RAMP_RATE` 10), `brighton.h`
+    (totéž pro GUI), `bristolmidi.h` (prototyp s `pthread_t`), `bristolodyssey.c`
+    (chyba PPC, viz níže). Ostatní beze změny (ověřeno `cmp` s tarballem).
+  - **Hostitel** `src/synth/bristol/bristolhost.c` nahrazuje démon Bristolu
+    (`audiothread.c`, `midithread.c`, `midihandlers.c`, `bristolsystem.c`,
+    `bristol.c`, `libbristol` malloc): paleta 14 operátorů, tabulky frekvencí (A3 =
+    220 Hz), sekvence HELLO + `initBristolAudio` pro každou emulaci (všech 6 instancí
+    `Baudio` při startu, aktivní je jen jedna v `audiolist`), MIDI noty přímo
+    `rbMidiNote()` (jack ringbuffer = prázdné stuby), CC / pitch bend / aftertouch
+    podle `midihandlers.c`, NRP/RP podle `bristolMidiController()`, systémové zprávy
+    GUI (transpozice, hold, unison). Jedno vlákno pod zámkem enginu.
+  - **Bezhlavé GUI** `src/synth/bristol/bristolgui.c`: originální `brighton<Synth>.c`
+    se překládají beze změny proti náhradě libbrighton – `findSynth`,
+    `bristolMidiSendMsg/NRP/RP` (přímo do hostitele), `loadMemory` (z
+    `brightonRoutines.c`, paměti zkompilované), `brightonParamChange` (chování
+    zařízení rotary / scale / button / lever z libbrighton: zaokrouhlení
+    stupňovitých ovladačů, CHECKBUTTON bez callbacku), ostatní prázdné. Init
+    rutina GUI postaví dispatch tabulku a pošle základní parametry, configure
+    globály (gain, detune, glide, pitch bend; mono emulace `-hnp -retrig -lvel`
+    jako `brighton.c`). Preset = MIDI program change vlastního `midiCallback` GUI
+    (OB-X po načtení posílá šířky pulsů, které se během načítání neposílají);
+    Explorer jen `loadMemory` (jeho callback paměť nenačte, jen `BRISTOL_STAT`).
+    Knoby MIDI klávesnice = `BristolGuiSetControl` (jako pohyb ovladače panelu).
+  - **Paměti:** `tests/bristol/gen_memories.py` → `bristolmemories.c` (165 pamětí,
+    float hodnoty ovladačů; prázdné Mini 3 a 12 vynechány).
+  - `-fcommon` pro kopii Bristolu: hlavičky obsahují předběžné definice (`blo`,
+    `note_diff`, `pidsr`) sdílené mezi soubory; GCC ≥ 10 má `-fno-common` (chyba
+    „multiple definition“).
+  - **Chyba Bristolu – mono hlas po all notes off:** `allNotesOff()` označí hlasy
+    KEYDONE, ale mono emulace s prioritou not (`-hnp`) hlas nechává v playlistu a
+    `doAudioOps` KEYDONE zase maže; další nota vezme jiný hlas, starý se nikdy
+    neuvolní a po několika all notes off emulace mlčí. `BristolHostAllNotesOff()`
+    (i CC 120–127, hold off) proto po `allNotesOff()` vrátí všechny hlasy do
+    freelistu (`hostResetVoices`, totéž při výběru emulace).
+  - **Chyba Bristolu – Odyssey PPC:** pady Flat / Sharp počítaly ladění vzorcem
+    knobu 0–1 se středem 0,5 (`ivalue * 2 - 1`) – puštěný pad = o půltón níž,
+    Sharp z paměti o půltón výš. Opraveno na `ivalue` (−1 / 0 / +1) a pady se po
+    načtení paměti pustí (paměti je obsahují, komentář GUI „should not save“).
+  - **Žádná alokace za běhu:** `bristolmalloc` počítá bajty (2,4 MB při startu).
+    Algoritmy Prophet / OB-X alokují buffery při prvním hlasu a `prophetdco.c`
+    tabulky vln při prvním použití každého hlasu (`local->wave0`) → při startu
+    „zahřátí“ každé emulace 16 notami (hlasy dočasně 16). Test hlídá, že se počet
+    bajtů po `Initialize` nezmění.
+  - Výstup Bristolu ±32767 → ×1/32768 × zisk varianty (medián noty A4 přes presety
+    ≈ −24 dB), Bristol gain NRP 32 (0,125) jako v GUI. Bloky 64 vzorků, flush-to-zero.
+    Drift ladění `-detune` (náhodně ± na notu, ne spojitě): Bristol 100 = ±10,5 centu,
+    výchozí `[bristol] detune = 25`.
+  - Displej: počet znějících hlasů počítá `Render()` (UI vlákno nesmí procházet
+    seznamy hlasů enginu).
+  - Číslování: `TSynth::Bristol` = 31 (`F0 7D 03 1F F7`); 29 Faust a 30 Tape mají ve
+    worktree Bristolu zástupné položky (`synth.h`, `config.h`, prázdné profily v
+    `controllermap.cpp`), při slučování je nahradí skutečné enginy.
+  - Pi kernel nestavěn: `tests/bristol/check_aarch64.sh` (~490 KB kódu a dat, jen
+    libc/libm symboly; `printf` jen v `blo.c` při startu – nevkládá `bristol.h`).
+  - Poučení: u převzaté aplikace s GUI v jiném procesu (Bristol: brighton ↔ engine
+    přes socket) jde GUI vrstvu přeložit beze změny proti malé náhradě knihovny
+    oken – mapování ovladačů a pamětí na parametry enginu se pak nemusí přepisovat.
+  - Poučení: `printf`/`sleep` v převzatém C kódu potlačit makrem v jeho společné
+    hlavičce až za `#include <stdio.h>` (deklarace se makrem nerozbije).
+
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

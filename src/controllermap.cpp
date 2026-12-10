@@ -193,11 +193,22 @@ namespace
 		  CC(73, "Attack"), CC(72, "Release"), CC(76, "LFO rate")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(79, "Filter env"), CC(75, "Decay"), CC(93, "Chorus"),
 		  CC(19, "LFO vector"), CC(77, "Vibrato"), N, N}},
+
+		// 29 Faust, 30 Tape: zástupci – profily dodají podsessiony těchto enginů
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 31 Bristol (Minimoog, Voyager, Prophet-5, OB-X, Juno-60, Odyssey): knoby = ovladače
+		// panelu emulace (cutoff, rezonance, obálka filtru, VCA náběh / pokles / uvolnění, LFO,
+		// glide); táhla = hlasitost, expression, modulační kolečko, ladění oscilátoru 2
+		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(76, "LFO rate"), CC(5, "Glide")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(94, "Osc2 detune"), N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Vector) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Bristol) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

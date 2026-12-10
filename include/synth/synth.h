@@ -54,6 +54,9 @@ enum class TSynth
 	FMChips,  // 26
 	Granular, // 27
 	Vector,   // 28
+	Faust,    // 29 (zástupce – engine Faust dodá jeho podsession)
+	Tape,     // 30 (zástupce – engine Tape dodá jeho podsession)
+	Bristol,  // 31
 };
 
 #endif

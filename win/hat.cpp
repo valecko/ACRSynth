@@ -54,6 +54,7 @@
 #include "synth/fmchipssynth.h"
 #include "synth/granularsynth.h"
 #include "synth/vectorsynth.h"
+#include "synth/bristolsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -185,6 +186,7 @@ namespace
 		CFMChipsSynth* m_pFMChipsSynth = nullptr;
 		CGranularSynth* m_pGranularSynth = nullptr;
 		CVectorSynth* m_pVectorSynth = nullptr;
+		CBristolSynth* m_pBristolSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -272,6 +274,7 @@ namespace
 		m_pFMChipsSynth = InitEngine(TSynth::FMChips, new CFMChipsSynth(nRate), "FM Chips");
 		m_pGranularSynth = InitEngine(TSynth::Granular, new CGranularSynth(nRate), "Granular");
 		m_pVectorSynth = InitEngine(TSynth::Vector, new CVectorSynth(nRate), "Vector");
+		m_pBristolSynth = InitEngine(TSynth::Bristol, new CBristolSynth(nRate), "Bristol");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -279,7 +282,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Bristol, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -323,6 +326,7 @@ namespace
 		m_Panel.AddEngine(TSynth::FMChips, m_pFMChipsSynth, "FM Chips");
 		m_Panel.AddEngine(TSynth::Granular, m_pGranularSynth, "Granular");
 		m_Panel.AddEngine(TSynth::Vector, m_pVectorSynth, "Vector");
+		m_Panel.AddEngine(TSynth::Bristol, m_pBristolSynth, "Bristol");
 #ifdef ACRSYNTH_JV880
 		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #else
@@ -367,6 +371,7 @@ namespace
 			case TSynth::FMChips: return m_pFMChipsSynth;
 			case TSynth::Granular: return m_pGranularSynth;
 			case TSynth::Vector: return m_pVectorSynth;
+			case TSynth::Bristol: return m_pBristolSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -404,6 +409,7 @@ namespace
 		if (p == m_pFMChipsSynth) return "FM Chips";
 		if (p == m_pGranularSynth) return "Granular";
 		if (p == m_pVectorSynth) return "Vector";
+		if (p == m_pBristolSynth) return "Bristol";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -452,7 +458,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pBristolSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -546,7 +552,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::Vector); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::Bristol); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return m_Panel.GetEngineID(m_pCurrentSynth);

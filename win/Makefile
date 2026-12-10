@@ -64,12 +64,17 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/audiopcisynth.cpp src/synth/audiopci/audiopcicore.cpp src/synth/audiopci/ecwbank.cpp	\
 		   src/synth/fmchipssynth.cpp src/synth/fmchips/fmchipscore.cpp src/synth/fmchips/fmchipspatches.cpp	\
 		   src/synth/granularsynth.cpp src/synth/granular/granularcore.cpp src/synth/granular/granularwav.cpp	\
-		   src/synth/vectorsynth.cpp src/synth/vector/vectorcore.cpp src/synth/vector/vectordata.cpp
+		   src/synth/vectorsynth.cpp src/synth/vector/vectorcore.cpp src/synth/vector/vectordata.cpp	\
+		   src/synth/bristolsynth.cpp src/synth/bristol/bristolcore.cpp
+# Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
+BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
+		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
 CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy/amyglue.o $(OBJ)/inih/ini.o \
-		   $(addprefix $(OBJ)/core/,$(SSCAPEEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(OPL4EMU:.c=.o))
+		   $(addprefix $(OBJ)/core/,$(SSCAPEEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(OPL4EMU:.c=.o)) \
+		   $(addprefix $(OBJ)/core/,$(BRISTOLC:.c=.o))
 
 # --- engine libraries (unchanged sources) -------------------------------------
 SB_SRCS		:= src/tonegen.c src/vibrato.c src/midi.c src/program.c src/pgmParser.c src/cfgParser.c src/state.c \
@@ -174,6 +179,12 @@ $(OBJ)/core/src/synth/opl4/%.o: $(SRC)/src/synth/opl4/%.c
 	@mkdir -p $(dir $@)
 	@echo "  CC    opl4/$*"
 	@$(CC) $(CFLAGS) $(OPL4_FLAGS) -c -o $@ $<
+
+# Bristol: -fcommon for the tentative definitions in the bristol headers (as Kernel.mk)
+$(OBJ)/core/src/synth/bristol/%.o: $(SRC)/src/synth/bristol/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    bristol/$*"
+	@$(CC) $(CFLAGS) -fcommon -c -o $@ $<
 
 $(OBJ)/core/src/synth/amy/amyglue.o: $(SRC)/src/synth/amy/amyglue.c
 	@mkdir -p $(dir $@)

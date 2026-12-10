@@ -393,7 +393,10 @@ zvuky, evoluce).
    strojek, kytara) jako jeden engine s variantami.
 4. **Tape** (Mellotron / Chamberlin) nad vzorky uživatele.
 5. **Csound** – orchestry `.csd` ze SD karty; velký, ale jedinečný.
-6. **Bristol** – vybrané analogové modely.
+6. **Bristol** – vybrané analogové modely. **Realizováno: engine 31 Bristol** (2026-12-10,
+   `README_ACRSynth.md` kap. 31): Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60, ARP
+   Odyssey; převzaté jádro syntézy + originální GUI soubory bez oken (mapování panelu a
+   pamětí), 165 pamětí Bristolu jako presety.
 
 ---
 
