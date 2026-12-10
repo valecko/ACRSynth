@@ -64,7 +64,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/audiopcisynth.cpp src/synth/audiopci/audiopcicore.cpp src/synth/audiopci/ecwbank.cpp	\
 		   src/synth/fmchipssynth.cpp src/synth/fmchips/fmchipscore.cpp src/synth/fmchips/fmchipspatches.cpp	\
 		   src/synth/granularsynth.cpp src/synth/granular/granularcore.cpp src/synth/granular/granularwav.cpp	\
-		   src/synth/vectorsynth.cpp src/synth/vector/vectorcore.cpp src/synth/vector/vectordata.cpp
+		   src/synth/vectorsynth.cpp src/synth/vector/vectorcore.cpp src/synth/vector/vectordata.cpp	\
+		   src/synth/tapesynth.cpp src/synth/tape/tapecore.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif

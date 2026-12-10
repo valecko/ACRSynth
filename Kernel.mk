@@ -136,6 +136,8 @@ OBJS		:=	src/config.o \
 			src/synth/vector/vectorcore.o \
 			src/synth/vector/vectordata.o \
 			src/synth/vectorsynth.o \
+			src/synth/tape/tapecore.o \
+			src/synth/tapesynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -170,6 +172,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/fmchips/*.d src/synth/fmchips/*.o \
 			src/synth/granular/*.d src/synth/granular/*.o \
 			src/synth/vector/*.d src/synth/vector/*.o \
+			src/synth/tape/*.d src/synth/tape/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

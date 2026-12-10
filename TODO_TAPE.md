@@ -1,0 +1,41 @@
+# TODO – Tape (Mellotron / Chamberlin)
+
+## bugs / neověřeno
+- (2026-12-10) **Pi 3 neověřeno** (kernel se nestavěl, jen `tests/tape/check_aarch64.sh`):
+  zátěž z logu („Render load …“ každých 10 s hry; PC ~19 ms / 1 s s 35 pásky, odhad
+  Pi 3 10–25 % jádra), doba načtení sady z SD („Set … loaded in … ms“), paměť, zvuk
+  presetů, OLED (preset, sada, zbývající pásek), přepínání sad tlačítkem 1 (UI stojí
+  po dobu načítání), N/A bez sady (`No tape samples`, `WAV -> tape/<set>/`), SysEx
+  `F0 7D 03 1E F7`, knoby a táhla z klávesnice.
+- (2026-12-10) **Skutečné vzorky Mellotronu nevyzkoušeny** – jen syntetické sady.
+  Ověřit pojmenování reálných sad (oktáva `middle_c_octave`, vrstvy `v1/v2`), úroveň
+  (společná normalizace), délku souborů (> 8 s?) a jak zní konec pásku.
+- (2026-12-10) **Poslech:** host test měří ladění, kolísání, délku pásku, úrovně;
+  hloubky wow / flutter, náběh a presety jsou nastavené „od stolu“ – poslechem doladit
+  (`out/tape_demo.wav`, `out/tape_synthetic.wav`, `out\win\selftest\*_Tape*.wav`).
+- (2026-12-10) Kradení hlasu při 35 hrajících páscích přepíše hlas bez stažení
+  (možné lupnutí); stejná klávesa se dohrává 20 ms stažením.
+
+## new features
+- (2026-12-10) **Míchání dvou sad** (Mellotron M400 / MkII: přepínač stanic mezi
+  stopami A/B/C mísí sousední stopy) – preset nebo knob „blend“ s druhou sadou
+  (2× paměť).
+- (2026-12-10) Návrat pásku: na originálu se pásek po puštění vrací (~0,3 s), krátce
+  znovu stisknutá klávesa začne uprostřed. Teď vždy od začátku.
+- (2026-12-10) Smyčky: Chamberlin Rhythmate / „Mellotron rhythms“ – smyčkové pásky
+  (bicí, doprovody) by potřebovaly smyčku nebo délku pásku podle souboru.
+- (2026-12-10) Sada jako jeden soubor (např. SFZ z DecenTronu): čtení `.sfz` (regiony
+  s `key` / `pitch_keycenter`) místo pojmenování souborů.
+
+## recommended
+- (2026-12-10) Načítání sady blokuje UI (sekundy na Pi). Případně načítat po
+  souborech na pozadí (sada nastupuje postupně) nebo zobrazit `Loading…`.
+- (2026-12-10) Saturace je na součtu hlasů (levnější); na originálu je v každém
+  pásku zvlášť. Při poslechu porovnat, případně per-voice.
+
+## optimalization
+- (2026-12-10) Vzorky jsou int16 mono 48 kHz bez komprese (~27 MB na sadu). Při
+  nedostatku paměti: uložit při původním kmitočtu (44,1 kHz) a přepočítat poměr.
+
+## deník
+- (2026-12-10) Engine vytvořen: jádro, wrapper, integrace, host test, selftest Windows.

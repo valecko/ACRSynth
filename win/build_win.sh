@@ -68,4 +68,10 @@ if [ -d /src/sdcard/granular ]; then
     mkdir -p $OUT/granular
     cp -rn /src/sdcard/granular/. $OUT/granular/
 fi
+# Tape: the user's Mellotron / Chamberlin sample sets ($OUT/tape/<set>/, never in git;
+# tests/tape/make_tape_samples.py writes synthetic test sets there)
+if [ -d /src/sdcard/tape ]; then
+    mkdir -p $OUT/tape
+    cp -rn /src/sdcard/tape/. $OUT/tape/
+fi
 ls -la $OUT/ACRSynth.exe

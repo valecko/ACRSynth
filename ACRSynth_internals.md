@@ -787,6 +787,35 @@
     chyba v zapojení enginu by se jinak ukázala až při stavbě kernelu).
   - Poučení: newlib nemá ani `std::exp2` / `std::lround` – použít `exp2f`,
     `lroundf` (globální C funkce).
+- **Tape** (2026-12-10): `CTapeSynth` (`src/synth/tapesynth.cpp`) obaluje `CTapeCore`
+  a `CTapeSet` (`src/synth/tape/tapecore.cpp`; vlastní kód bez Circle, host test
+  `tests/tape`). Otevřená emulace Mellotronu / Chamberlinu neexistuje (rešerše F4).
+  - Vzorky: WAV čte `GranularLoadWav` (Granular) s novým parametrem `bNormalize`
+    (výchozí `true`, Tape `false`) – převzorkuje na 48 kHz, Tape smíchá do mono
+    int16. Sada se normalizuje jedním měřítkem (nejhlasitější klávesa −1 dB), aby
+    zůstaly poměry hlasitostí kláves. Nota z názvu souboru (poslední `<A-G>[#|b|s][-]<oktáva>`
+    bez písmene před a písmene / číslice za; samotné číslo = MIDI nota), jinak `smpl`;
+    duplicitní nota se odmítne (první podle abecedy vyhrává, např. `C3 v1`).
+  - Sady = podsložky `[tape] path`, načte se jen vybraná (při přepnutí varianty
+    v UI vlákně, mimo zámek audia; výměna ukazatele pod zámkem, stará sada se smaže
+    po uvolnění zámku). Bez načtené sady `Initialize()` selže (`No tape samples`),
+    `CPanel::NeedFor` = `WAV -> tape/<set>/`.
+  - Hlas: pozice 32.32 (48 kHz), Hermite, poměr = 48000/fs × rychlost × 2^(půltóny/12)
+    × (1 + wow + flutter + podladění náběhu), počítaný po blocích 16 vzorků. Wow =
+    společný capstan (sinus 0,6 Hz + náhodný drift) + 35 % vlastní sinus s fází a
+    rychlostí podle klávesy; flutter = sinus 9,5 Hz + filtrovaný šum (15 Hz), 30 %
+    vlastní šum pásku. Konec pásku: 30 ms před koncem (délka pásku nebo vzorku)
+    rychlé stažení 20 ms → hlas volný.
+  - Výstup: součet × 0,3, šum (bílý přes horní propust 400 Hz, úroveň ∝ √Σ úroveň²
+    hlasů), saturace Padé-tanh (drive 1–5), TPT SVF dolní propust (tón), mono do
+    obou kanálů; soft limiter ve wrapperu.
+  - Číslování: `TSynth::Tape` = 30 (`F0 7D 03 1E F7`). Ve worktree Tape je
+    `TSynth::Faust` = 29 jen místo (prázdný profil v `controllermap.cpp`, `ENUM(Faust,
+    faust)` v `config.h`) – při slučování s větví Faust nahradit jejími řádky.
+  - Poučení: `newlib` printf bez jistoty `%f` – displej píše čas v desetinách přes
+    celá čísla. Selftest Windows prochází varianty → s velkými sadami trvá déle
+    (načítání WAV); syntetické sady jsou ~90 MB v `out\win\tape\`.
+
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

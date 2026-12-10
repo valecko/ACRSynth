@@ -38,7 +38,8 @@ struct TGranularWavInfo
 
 // Frames = prokládané stereo int16 při 48 kHz, nejvýše nMaxFrames vzorků.
 // Při chybě vrací false a krátký anglický důvod v pError.
+// bNormalize = false (engine Tape): bez normalizace špičky, úrovně sady vzorků zůstanou.
 bool GranularLoadWav(CGranularReader& Reader, size_t nMaxFrames, std::vector<int16_t>& Frames, TGranularWavInfo& Info,
-                     const char*& pError);
+                     const char*& pError, bool bNormalize = true);
 
 #endif
