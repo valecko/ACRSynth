@@ -184,11 +184,20 @@ namespace
 		  CC(76, "Feedback"), CC(91, "Reverb")},
 		 {CC(7, "Volume"), CC(77, "Dry/wet"), CC(69, "Freeze"), CC(78, "Attack"), CC(79, "Release"), CC(11, "Expression"),
 		  N, N, N}},
+
+		// 28 Vector (Prophet VS / Wavestation): knoby = joystick X, Y (64 = střed), cutoff,
+		// rezonance, rychlost obálky vektoru a řad vln (64 = jak v presetu), náběh, uvolnění,
+		// rychlost LFO; táhla = hlasitost, expression, obálka filtru, decay, chorus,
+		// LFO na vektor (kruh), vibrato
+		{{CC(16, "Vector X"), CC(17, "Vector Y"), CC(74, "Cutoff"), CC(71, "Resonance"), CC(18, "Vector rate"),
+		  CC(73, "Attack"), CC(72, "Release"), CC(76, "LFO rate")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(79, "Filter env"), CC(75, "Decay"), CC(93, "Chorus"),
+		  CC(19, "LFO vector"), CC(77, "Vibrato"), N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Granular) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Vector) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

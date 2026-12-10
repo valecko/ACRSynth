@@ -388,7 +388,7 @@ zvuky, evoluce).
 
 1. **Granular** na Clouds / Beads (MIT, kód už částečně v projektu) – zdroj WAV ze
    SD a vestavěné vlny Beads.
-2. **Vector** (vlastní, Prophet VS / Wavestation styl) – málo práce, bez ROM.
+2. **Vector** (vlastní, Prophet VS / Wavestation styl) – málo práce, bez ROM. **Realizováno: engine 28 Vector** (2026-12-10, `README_ACRSynth.md` kap. 28).
 3. **Faust** – předgenerované fyzikální modely (housle, flétna, zvony, hrací
    strojek, kytara) jako jeden engine s variantami.
 4. **Tape** (Mellotron / Chamberlin) nad vzorky uživatele.

@@ -758,6 +758,35 @@
     v kontrole aarch64; zaokrouhlovat `std::floor(x + 0.5f)`.
   - Poučení: Python `open(…, 'w')` na Windows píše `\r\n` – soubory s LF se celé
     změní; číst a zapisovat s `newline=''`.
+- **Vector** (2026-12-10): `CVectorSynth` (`src/synth/vectorsynth.cpp`) obaluje
+  `CVectorCore` (`src/synth/vector/vectorcore.cpp`, data `vectordata.cpp`; vlastní
+  kód bez knihoven a bez Circle, host test `tests/vector`).
+  - Otevřená emulace Prophet VS / Wavestation neexistuje (rešerše F2) – vlastní
+    engine. Plaits / Braids nepoužity: vlastní spektra stačí a engine pak nemá
+    závislosti ani příznaky `plaits_prefix.h`.
+  - Vlny: 32 spekter (`VectorWaveSpectrum`: amplituda a fáze 512 harmonických),
+    aditivně do tabulek 1024 vzorků × 10 mipmap (512, 256, … 1 harmonická), 1,3 MB
+    float na haldě, ~30 ms při startu (sinus z celočíselné tabulky). Mipmapa se
+    volí po blocích tak, aby nejvyšší harmonická < 0,45 fs; normalizace podle
+    úrovně 0 (stejná hlasitost všech oktáv). Bez crossfade mezi mipmapami.
+  - Hlas: 4 oscilátory s 32bit fází, lineární interpolace; váhy z X/Y otočením
+    diamantu o 45° na čtverec a bilineárně (součet vah 1), mezi bloky (16 vzorků)
+    lineárně. Řada vln = 2 fáze na oscilátor (aktuální a další krok, crossfade);
+    krok končí na hranici bloku.
+  - Obálka vektoru po blocích: úsek z aktuální polohy do cílového bodu; smyčka
+    `nLoopStart..3` skokem (z bodu 3 do začátku smyčky za čas `Times[loopStart]`,
+    u smyčky od 0 uzavře kruh) nebo tam a zpět; po puštění do bodu 4 za `Times[3]`.
+    Max. 4 úseky za blok (ochrana proti smyčce z nulových časů).
+  - Filtr: ZDF ladder (Zavalishin) 4 póly, koeficienty po blocích, saturace vstupu
+    Padé-tanh se zesílením 0,3 (sinus 0 dB → H3 ≈ −44 dB), kompenzace zisku 1 + k/2.
+  - Výstup: součet hlasů × 0,35 × velocity, chorus (2 odbočky 7 ± 2 ms, LFO 0,45 Hz
+    posunuté o 90° → L/P), v wrapperu soft limiter.
+  - Číslování: `TSynth::Vector` = 28 (`F0 7D 03 1C F7`), za Granular (27).
+  - Pi kernel nestavěn: `tests/vector/check_aarch64.sh` (~28 KB) přeloží i
+    `src/mt32pi.cpp`, `controllermap.cpp` a `config.cpp` (Windows build je nemá,
+    chyba v zapojení enginu by se jinak ukázala až při stavbě kernelu).
+  - Poučení: newlib nemá ani `std::exp2` / `std::lround` – použít `exp2f`,
+    `lroundf` (globální C funkce).
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

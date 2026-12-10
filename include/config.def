@@ -271,6 +271,15 @@ CFG(source,			CString,			GranularSource,				""						)
 CFG(preset,			int,				GranularPreset,				1						)
 END_SECTION
 
+BEGIN_SECTION(vector)
+CFG(gain,			float,				VectorGain,				1.0f						)
+CFG(voices,			int,				VectorVoices,				8						)
+CFG(channel,			int,				VectorChannel,				0						)
+CFG(pitch_bend_range,		int,				VectorPitchBendRange,			2						)
+CFG(mode,			CString,			VectorMode,				"vs"						)
+CFG(preset,			int,				VectorPreset,				1						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

@@ -53,6 +53,7 @@ enum class TSynth
 	AudioPCI, // 25
 	FMChips,  // 26
 	Granular, // 27
+	Vector,   // 28
 };
 
 #endif

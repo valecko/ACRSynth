@@ -23,9 +23,9 @@ int main()
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular"};
+	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Granular); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Vector); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -134,6 +134,16 @@ int main()
 	CHECK(Map.Translate(TSynth::Granular, nMessage) && nMessage == CCMessage(0, 69, 127), "Granular fader 3 -> CC 69 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 76, 50);
 	CHECK(!Map.Translate(TSynth::Granular, nMessage), "Granular fader 7 is dropped");
+
+	// Vector: knob 1 -> CC 16 (joystick X), knob 5 -> CC 18 (rychlost vektoru), táhlo 6 -> CC 19, táhlo 8 nepřiřazené
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Vector, nMessage) && nMessage == CCMessage(0, 16, 30), "Vector knob 1 -> CC 16 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 90);
+	CHECK(Map.Translate(TSynth::Vector, nMessage) && nMessage == CCMessage(0, 18, 90), "Vector knob 5 -> CC 18 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 75, 127);
+	CHECK(Map.Translate(TSynth::Vector, nMessage) && nMessage == CCMessage(0, 19, 127), "Vector fader 6 -> CC 19 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 77, 50);
+	CHECK(!Map.Translate(TSynth::Vector, nMessage), "Vector fader 8 is dropped");
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

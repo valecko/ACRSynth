@@ -63,7 +63,8 @@ public:
 		ENUM(Sampler, sampler)	\
 		ENUM(AudioPCI, audiopci)	\
 		ENUM(FMChips, fmchips)	\
-		ENUM(Granular, granular)
+		ENUM(Granular, granular)	\
+		ENUM(Vector, vector)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

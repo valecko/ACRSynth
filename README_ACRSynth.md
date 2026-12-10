@@ -36,6 +36,7 @@ se přepíná tlačítkem nebo SysExem.
 | 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
 | 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic |
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
+| 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -109,7 +110,7 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -138,7 +139,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -187,6 +188,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
+| Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1547,6 +1549,60 @@ vestavěného zdroje nebo souboru, prázdné = Saw chord), `preset` (1–9).
 > zvuku se 4 znějícími granulátory (odhad Pi 3 25–60 % jádra). **Pi 3 zatím
 > neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při přetížení
 > snížit `voices`.
+
+## 28 · Vector (Prophet VS / Wavestation)
+
+**Co to je:** vektorová syntéza ve stylu **Sequential Prophet VS** (1986) a **Korg
+Wavestation** – vlastní kód bez ROM (otevřená emulace těchto nástrojů neexistuje).
+Každý hlas má **4 oscilátory A–D** s jednocyklovými vlnami a mísí je podle polohy
+**X/Y** v „diamantu“ VS: **A vlevo, B nahoře, C vpravo, D dole**, ve středu všechny
+čtyři stejně. Poloha se skládá z **obálky vektoru** presetu, joysticku (knoby X/Y),
+mod wheelu (posun k C), aftertouche (posun k B) a LFO (krouží kolem středu). Pak
+4pólová rezonanční dolní propust s obálkou (jako VS), VCA s ADSR a stereo chorus.
+
+**Vlny (32, vlastní):** Sine, Triangle, Saw, Square, Pulse 25/10, Organ 1/2,
+Clarinet, Vox A/E/I/O/U (formanty), Glass 1/2, Bell, Digital 1/2, Metal, Brass,
+Strings, Reed, Clav, Bass, Saw octave, Quint, Comb, Air, Pad, Spectral, Grit.
+Generují se aditivně při startu (~30 ms) jako tabulky s **mipmapami po oktávách** –
+bez aliasingu i v nejvyšších polohách.
+
+**Obálka vektoru:** body 0–4 s časy přechodu. Po stisku jde poloha z bodu 0 přes 1
+a 2 do 3, při držení se může **opakovat smyčka** (od bodu 1 nebo 0 do 3, skokem nebo
+tam a zpět), po puštění jde do **bodu 4**. Knob *vector rate* zrychlí / zpomalí
+celou obálku i řady vln (¼× až 4×).
+
+**Varianty (tlačítko 1 → varianta) = režim:**
+
+| Varianta | Presety |
+|---|---|
+| Vector VS | VS Pad, Glass Choir, Evolution, Vox Sweep, Digital Bell, VS Bass, Brass Vector, Strings Vector, Spin Pad (LFO krouží), Organ Morph, Glass Harp, Metal Drift, Pluck Vector, Air Voices |
+| Wave sequence | oscilátory A a C hrají **řady vln** ve stylu Wavestation (krok = vlna, transpozice, délka a crossfade, smyčka): Glass Steps, Vowel Morph, Digi Arp, Organ Pulse, Bass Seq, Spectral Drift, Gamelan, Pulse Rhythm |
+
+**Hra:** 8 hlasů (`voices`, kradení: stejná nota, volný, nejstarší uvolněný,
+nejstarší), velocity = hlasitost a hloubka obálky filtru (podle presetu), CC 64
+sustain, pitch bend ±2 půltóny (`pitch_bend_range`), channel aftertouch = osa Y,
+program change = preset aktuálního režimu. SysEx se ignoruje.
+
+**MIDI CC (absolutně 0–127):** **16** joystick X, **17** joystick Y (64 = střed,
+přičte se k obálce vektoru), **18** rychlost obálky vektoru a řad vln (64 = jak v
+presetu), **74** cutoff, **71** rezonance, **73** náběh, **75** pokles (VCA i
+filtr), **72** uvolnění, **76** rychlost LFO (0,05–20 Hz), **79** obálka filtru
+(0–8 oktáv), **19** LFO na vektor (kruh), **77** vibrato (0–50 centů), **93**
+chorus, 1 mod wheel (X), 7, 11, 64, 120, 121, 123. Knoby přepíšou hodnoty presetu,
+program change je vrátí.
+
+**Displej:** řádek 1 název presetu, řádek 2 režim (`VS` / `WaveSeq`) a poloha
+vektoru naposledy zahrané noty (`X+0 Y-9`, −9 až +9), vpravo úroveň výstupu.
+
+**Nastavení:** `[vector] gain` (1,0), `voices` (1–8, 8), `channel` (0 = všechny),
+`pitch_bend_range` (2), `mode` (`vs` / `wavesequence`), `preset` (po startu, 1–14
+resp. 1–8).
+
+> **Stav (2026-12-10):** host test `tests/vector` (ladění, mipmapy bez aliasu,
+> vektor X/Y, obálka vektoru a smyčka, mod wheel, aftertouch, LFO, řady vln, všech
+> 22 presetů, velocity, sustain, kradení hlasů) a selftest Windows verze. Zátěž
+> na PC ~15–24 ms CPU na 1 s zvuku s 8 znějícími hlasy (odhad Pi 3 10–25 % jádra).
+> **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
 
 ---
 

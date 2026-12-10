@@ -133,6 +133,9 @@ OBJS		:=	src/config.o \
 			src/synth/granular/granularcore.o \
 			src/synth/granular/granularwav.o \
 			src/synth/granularsynth.o \
+			src/synth/vector/vectorcore.o \
+			src/synth/vector/vectordata.o \
+			src/synth/vectorsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -166,6 +169,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/audiopci/*.d src/synth/audiopci/*.o \
 			src/synth/fmchips/*.d src/synth/fmchips/*.o \
 			src/synth/granular/*.d src/synth/granular/*.o \
+			src/synth/vector/*.d src/synth/vector/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

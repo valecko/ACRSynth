@@ -150,7 +150,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pSamplerSynth(nullptr),
 	  m_pAudioPCISynth(nullptr),
 	  m_pFMChipsSynth(nullptr),
-	  m_pGranularSynth(nullptr)
+	  m_pGranularSynth(nullptr),
+	  m_pVectorSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -404,6 +405,9 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init Granular");
 	InitGranularSynth();
 
+	LCDLog(TLCDLogType::Startup, "Init Vector");
+	InitVectorSynth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
@@ -438,6 +442,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::AudioPCI, m_pAudioPCISynth, "AudioPCI");
 	m_Panel.AddEngine(TSynth::FMChips, m_pFMChipsSynth, "FM Chips");
 	m_Panel.AddEngine(TSynth::Granular, m_pGranularSynth, "Granular");
+	m_Panel.AddEngine(TSynth::Vector, m_pVectorSynth, "Vector");
 #ifdef ACRSYNTH_JV880
 	m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
 #else
@@ -503,6 +508,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pFMChipsSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Granular)
 		m_pCurrentSynth = m_pGranularSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Vector)
+		m_pCurrentSynth = m_pVectorSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -567,6 +574,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pFMChipsSynth;
 		else if (m_pGranularSynth)
 			m_pCurrentSynth = m_pGranularSynth;
+		else if (m_pVectorSynth)
+			m_pCurrentSynth = m_pVectorSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1149,6 +1158,25 @@ bool CMT32Pi::InitGranularSynth()
 	return true;
 }
 
+bool CMT32Pi::InitVectorSynth()
+{
+	assert(m_pVectorSynth == nullptr);
+
+	m_pVectorSynth = new CVectorSynth(m_pConfig->AudioSampleRate);
+	if (!m_pVectorSynth->Initialize())
+	{
+		LOGWARN("Vector init failed");
+		m_Panel.SetInitError(TSynth::Vector, m_pVectorSynth->GetInitError());
+		delete m_pVectorSynth;
+		m_pVectorSynth = nullptr;
+		return false;
+	}
+
+	m_pVectorSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1366,6 +1394,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pAudioPCISynth, TSynth::AudioPCI, "AudioPCI"},
 		{m_pFMChipsSynth, TSynth::FMChips, "FM Chips"},
 		{m_pGranularSynth, TSynth::Granular, "Granular"},
+		{m_pVectorSynth, TSynth::Vector, "Vector"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2012,6 +2041,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pFMChipsSynth->AllSoundOff();
 				if (m_pGranularSynth)
 					m_pGranularSynth->AllSoundOff();
+				if (m_pVectorSynth)
+					m_pVectorSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2109,6 +2140,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pFMChipsSynth;
 	else if (NewSynth == TSynth::Granular)
 		pNewSynth = m_pGranularSynth;
+	else if (NewSynth == TSynth::Vector)
+		pNewSynth = m_pVectorSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2160,6 +2193,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::AudioPCI  ? "AudioPCI mode"
 	                    : NewSynth == TSynth::FMChips   ? "FM Chips mode"
 	                    : NewSynth == TSynth::Granular  ? "Granular mode"
+	                    : NewSynth == TSynth::Vector    ? "Vector mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2274,6 +2308,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pFMChipsSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pGranularSynth)
 		m_pGranularSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pVectorSynth)
+		m_pVectorSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);
