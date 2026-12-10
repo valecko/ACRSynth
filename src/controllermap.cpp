@@ -193,11 +193,19 @@ namespace
 		  CC(73, "Attack"), CC(72, "Release"), CC(76, "LFO rate")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(79, "Filter env"), CC(75, "Decay"), CC(93, "Chorus"),
 		  CC(19, "LFO vector"), CC(77, "Vibrato"), N, N}},
+
+		// 29 Faust (fyzikální modely): knoby = tlak smyčce / dechu, místo smyčce / úderu /
+		// drnknutí, jas, charakter (rychlost smyčce, plátek, šum dechu, útlum vyšších módů),
+		// náběh, uvolnění (dusítko), doznění, rychlost vibrata; táhla = hlasitost,
+		// expression, dozvuk, hloubka vibrata / tremola (mod wheel)
+		{{CC(2, "Pressure"), CC(16, "Position"), CC(74, "Brightness"), CC(17, "Character"), CC(73, "Attack"),
+		  CC(72, "Release"), CC(75, "Decay"), CC(76, "Vibrato rate")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(91, "Reverb"), CC(1, "Vibrato"), N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Vector) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Faust) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

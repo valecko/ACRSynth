@@ -54,6 +54,7 @@ enum class TSynth
 	FMChips,  // 26
 	Granular, // 27
 	Vector,   // 28
+	Faust,    // 29
 };
 
 #endif

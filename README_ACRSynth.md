@@ -37,6 +37,7 @@ se přepíná tlačítkem nebo SysExem.
 | 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic |
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
+| 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -110,7 +111,7 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -139,7 +140,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -189,6 +190,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
+| Faust | **tlak** smyčce / dechu, **místo** smyčce / úderu / drnknutí, jas, charakter (rychlost smyčce, plátek, šum dechu, útlum vyšších módů), náběh, uvolnění (dusítko), doznění, rychlost vibrata | F1 hlasitost, F2 expression, F3 dozvuk, F4 hloubka vibrata / tremola |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1603,6 +1605,71 @@ resp. 1–8).
 > 22 presetů, velocity, sustain, kradení hlasů) a selftest Windows verze. Zátěž
 > na PC ~15–24 ms CPU na 1 s zvuku s 8 znějícími hlasy (odhad Pi 3 10–25 % jádra).
 > **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
+## 29 · Faust (fyzikální modely nástrojů)
+
+**Co to je:** nástroje jako **fyzikální modely** – vlnovody strun a trubic, modální
+rezonátory – napsané v jazyce **Faust** (GRAME, Lyon / CCRMA, Stanford). Modely
+pocházejí z knihovny `physmodels.lib` (Romain Michon); pro hrací strojek a paličkové
+nástroje je vlastní modální model. Zdrojové `.dsp` (`src/synth/faust/dsp/`) se
+kompilátorem Faust **předem přeloží do C++** (`tests/faust/generate.sh`) a ten je
+součástí kernelu – v kernelu žádný kompilátor Faustu není. Vše je bez ROM a souborů.
+
+**Varianty (tlačítko 1 → varianta) = nástroj, presety = sady parametrů:**
+
+| Varianta | Model | Presety | Hlasy |
+|---|---|---|---|
+| Strings | smyčcem buzená struna (`pm.violinModel`) s delším vlnovodem (do 38 Hz) | Violin solo, Viola, Cello, Double bass, Fiddle, String ensemble | mono / legato, ensemble 6 |
+| Flute | `pm.fluteModel` + vlastní dmychadlo (šum dechu) | Flute, Flute breathy, Piccolo, Flute mellow, Pan flute | mono / legato |
+| Clarinet | `pm.clarinetModel` (plátek, ozvučník) | Clarinet, Bass clarinet, Soft reed, Hard reed | mono / legato |
+| Brass | `pm.brassModel` (rty, dusítko) | Trumpet, Muted trumpet, Trombone, French horn | mono / legato |
+| Bells | modální model anglického kostelního zvonu (`englishBell`, 50 módů z MKP modelu) laděný na hranou notu | Church bell, Carillon, Handbells, Soft bell | 6 |
+| Music box & mallets | vlastní modální model (6 módů, rezonanční trubice, „hřebínek“, tremolo) | Music box, Music box soft, Celesta, Kalimba, Marimba, Vibraphone, Xylophone, Glockenspiel, Tubular bells | 8 |
+| Guitar & harp | vlnovodové kytary (`pm.nylonGuitarModel`, `pm.guitarModel`), struna Karplus-Strong (`pm.ks`) | Nylon guitar, Steel guitar, Harp, Koto, Banjo | 6 (kytary), 8 |
+
+**Proč tyto nástroje:** smyčce, dechy a žestě jsou to, co jiné enginy ACRSynth
+(samply, FM) hrají nejhůř – fyzikální model reaguje na tlak smyčce / dechu a hraje
+legato. Zvony a hrací strojek / paličky jsou levné modální modely s přesným laděním.
+Kytary jsou v `physmodels.lib` vyladěné do centu. Vynechány: `pm.marimbaModel`
+(v knihovně označený jako nedokončený – nahrazen vlastním modálním modelem),
+`djembe`, `elecGuitar` a hlasové modely (`vocal*`).
+
+**Hra:** smyčce, flétna, klarinet a žestě hrají **mono / legato** (nová nota přes
+drženou jen změní výšku s klouzáním ~20 ms, po puštění se vrátí na drženou); ostatní
+polyfonně (`voices`, kradení: stejná nota, volný, nejstarší uvolněný, nejstarší).
+Velocity = rychlost smyčce / síla úderu / drnknutí (flétna: hlasitost), CC 64
+sustain, pitch bend ±2 (`pitch_bend_range`), **channel aftertouch přidává tlak**
+smyčce / dechu, program change = preset nástroje. Společný stereo **dozvuk**
+(freeverb), polyfonní nástroje jsou rozložené ve stereu podle výšky. SysEx se
+ignoruje.
+
+**MIDI CC (absolutně 0–127, preset nastaví výchozí hodnoty, program change je
+vrátí):** **2** tlak (smyčec, dech; hrací strojek: cvaknutí hřebínku), **16** místo
+(smyčec od kobylky, úder, drnknutí; žestě: dusítko), **74** jas (výstupní propust,
+tvrdost paličky / trsátka), **17** charakter (rychlost smyčce, tuhost plátku, šum
+dechu, útlum vyšších módů zvonu / paliček), **73** náběh, **72** uvolnění / dusítko,
+**75** doznění (zvony, paličky, harfa), **1** hloubka vibrata (vibrafon: tremolo),
+**76** rychlost vibrata, **91** dozvuk, 7, 11, 120, 121, 123. Flétna nepoužívá
+místo (poloha embouchure je pevná kvůli ladění), žestě charakter.
+
+**Displej:** řádek 1 název presetu, řádek 2 nástroj a počet znějících hlasů
+(`Strings 1v`), vpravo úroveň výstupu.
+
+**Nastavení:** `[faust] gain` (1,0), `voices` (1–8, 8; max. hlasů polyfonních
+presetů), `channel` (0 = všechny), `pitch_bend_range` (2), `instrument` (`strings`,
+`flute`, `clarinet`, `brass`, `bells`, `mallets`, `guitar`), `preset` (po startu).
+
+**Rozsahy:** flétna B3–C7 (níž model přeskakuje do vyšších módů), smyčce od
+kontrabasu E1 (41 Hz), kytary od E2, harfa od C1. Žestě mají ve středních polohách
+odchylku až ~20 centů (vlastnost modelu, viz `TODO_FAUST.md`).
+
+> **Stav (2026-12-10):** host test `tests/faust` (ladění A4 a nejnižší noty, všech
+> 37 presetů: zvuk, bez NaN, ticho po uvolnění; legato, pitch bend, velocity,
+> sustain, CC 120) a selftest Windows verze. Zátěž na PC (s dozvukem): 1 hlas smyčce
+> / dechu / žestě 8–23 ms CPU na 1 s zvuku, String ensemble 6 hlasů ~41 ms, zvony
+> 6 hlasů ~63 ms, paličky 8 hlasů ~21 ms, kytary 6 hlasů ~34 ms, harfa 8 hlasů
+> ~37 ms; odhad Pi 3 (5–10× PC): mono nástroje 5–20 %, zvony 30–65 % jádra.
+> **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při
+> přetížení snížit `voices`.
 
 ---
 

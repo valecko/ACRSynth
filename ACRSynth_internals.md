@@ -787,6 +787,62 @@
     chyba v zapojení enginu by se jinak ukázala až při stavbě kernelu).
   - Poučení: newlib nemá ani `std::exp2` / `std::lround` – použít `exp2f`,
     `lroundf` (globální C funkce).
+- **Faust** (2026-12-10): `CFaustSynth` (`src/synth/faustsynth.cpp`) obaluje
+  `CFaustCore` (`src/synth/faust/faustcore.cpp`, presety `faustpresets.cpp`; bez
+  Circle, host test `tests/faust`). Nástroje jsou C++ vygenerované kompilátorem
+  **Faust 2.95.5** z vlastních `.dsp` (`src/synth/faust/dsp/`) do
+  `src/synth/faust/gen/faust_*.cpp` + `include/synth/faust/faustgen.h`
+  (`tests/faust/generate.sh`, kompilátor ze zdrojového tarballu v archivu přeložený
+  v Dockeru `tests/faust/build_faust_compiler.sh` do svazku `mt32pi-work:/work/faust`).
+  Generovaný kód je v gitu; po změně `.dsp` spustit `generate.sh` a host test.
+  - **Licence (ověřeno v hlavičkách tarballu):** `physmodels.lib` a ostatní knihovny
+    GRAME (`basics`, `maths`, `signals`, `delays`, `envelopes`, `noises`,
+    `oscillators`, `routes`, `platform`, `reverbs.lib` / `stereo_freeverb`) jsou
+    LGPL-2.1+ s „EXCEPTION TO THE LGPL LICENSE“ (vygenerovaný kód smí mít libovolnou
+    licenci); `filters.lib` (`lowpass`, `highpass`, `dcblocker`, `tf2`,
+    `allpass_comb`) a `instruments.lib` STK-4.3 (MIT styl); příklady
+    `examples/physicalModeling` MIT. Data módů `englishBell` (LGPL-2.1+ s výjimkou)
+    zkopírována do `bells.dsp`. Kompilátor LGPL-2.1+, do ACRSynth se nešíří.
+    GPL-3.0-only funkce `reverbs.lib` (`vital_rev`, `kb_rom_rev1`) nepoužity. Vše
+    slučitelné s GPL-3; vlastní `.dsp`, architektura a generovaný C++ GPL-3.0-or-later.
+    Podrobně `archive/src/faust/README.md`.
+  - **Architektura:** vlastní `tests/faust/arch_acrsynth.cpp` (třída v namespace
+    `FaustGen`, továrna `CreateFaust<Nástroj>()`), přepínač `-scn CFaustDsp` (základní
+    třída v `include/synth/faust/faustdsp.h`) – žádná architektura Faustu (poly-dsp,
+    MIDI, std::map). Pozor: `-scn` nahradí v architektuře **každé slovo `dsp`** (i
+    v komentářích a cestách `.dsp`) – cesty doplňuje `generate.sh` až po kompilaci.
+    `generate.sh` doplní `(void)inputs;` do `compute()` (nástroje bez vstupu by
+    varovaly `-Wunused-parameter`).
+  - **Parametry:** ploché názvy prvků UI (`freq`, `gate`, `gain`, `pressure`,
+    `position`, `bright`, `character`, `attack`, `release`, `decay`, `vibdepth`,
+    `vibrate`; modální model navíc `r2..r6`, `g2..g6`, `tube`), wrapper je najde přes
+    `CFaustUI::AddZone` a píše před každým blokem (128 vzorků).
+  - **Hlasy:** každý hlas má instanci všech 9 modelů (`Initialize()`, ~0,6 MB na hlas, s 8 hlasy a dozvukem ~6 MB,
+    zpožďovací linky až 8192 floatů); přepnutí presetu = `instanceClear()` modelu.
+    Mono presety: hlas 0 + zásobník držených not, legato jen mění `freq`
+    (`si.polySmooth(gate, 0.999, 1)`: skok při náběhu brány, jinak klouzání).
+    Nový náběh u znějícího hlasu: 1 vzorek s `gate = 0` (`bRetrigger`). Hlas se uvolní
+    po 0,25 s ticha (< 1e-4) po puštění.
+  - **Výkon – poučení:** (1) parametry, které mění koeficienty filtrů (jas,
+    charakter, místo úderu u modálních modelů), **nevyhlazovat `si.smoo`** – Faust
+    pak počítá `pow`/`tan`/`tanh` v každém vzorku (zvony 5× dražší); bez vyhlazení
+    je spočítá jednou za blok. (2) **Denormály**: Faust `-ftz 2` maskuje jen stavy
+    zpětných vazeb, mezivýsledky modálních filtrů zůstaly denormální (x86: zvony
+    4× pomalejší podle délky doznění). `CFaustCore::Render` proto zapne hardwarový
+    flush-to-zero (x86 MXCSR FTZ|DAZ, aarch64 FPCR.FZ bit 24) a po výpočtu vrátí
+    původní stav; generuje se bez `-ftz`.
+  - **Delší vlnovody:** `pm.maxLength` = 3 m nestačí pod ~110 Hz (kytara E2, cello,
+    kontrabas). `common.lib`: `pmx = library("physmodels.lib")[maxLength = 9;];`
+    (Faust „environment modification“) – modely z `pmx` mají linky do 38 Hz.
+  - **Ladění modelů:** `physmodels.lib` 2.95.5 má fity ladění pro výchozí parametry:
+    flétna jen s embouchure 0,5 a tlakem ≥ 0,8 (0,35 = −190 centů, nízký tlak −50 až
+    −90 centů, pod B3 přeskakuje), žestě jen s napětím rtů 0,5 (±0,05 = desítky
+    centů) – proto pevné hodnoty a omezené rozsahy tlaku (`tests/faust/faust_test
+    --sweep`). Zvony: módy `englishBell` × freq / 493,331 (3. mód „prime“ = nota).
+  - Číslování: `TSynth::Faust` = 29 (`F0 7D 03 1D F7`), za Vector (28).
+  - Pi kernel nestavěn: `tests/faust/check_aarch64.sh` (~118 KB textu, vč.
+    `src/mt32pi.cpp`, `controllermap.cpp`, `config.cpp`); nedefinované matematické
+    symboly generovaného kódu (`tanhf`, `powf`, `atan2f`, …) ověřeny v newlib libm.
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

@@ -7,7 +7,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `sid`, `chips`, `theremin`, `sampler`, `audiopci`, `fmchips`, `granular`, `vector`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `sid`, `chips`, `theremin`, `sampler`, `audiopci`, `fmchips`, `granular`, `vector`, `faust`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
@@ -36,13 +36,14 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[fmchips]` | nová sekce: `gain` (1,0), `chip` (`ym2612`, `ym3438`, `ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`) | 2026-12-09 |
 | `[granular]` | nová sekce: `gain` (1,0), `voices` (1–4, 4), `channel` (0), `pitch_bend_range` (2), `path` (`granular`), `source` (prázdné = Saw chord), `preset` (1–9, 1) | 2026-12-10 |
 | `[vector]` | nová sekce: `gain` (1,0), `voices` (1–8, 8), `channel` (0), `pitch_bend_range` (2), `mode` (`vs` / `wavesequence`), `preset` (1–14 resp. 1–8, 1) | 2026-12-10 |
+| `[faust]` | nová sekce: `gain` (1,0), `voices` (1–8, 8), `channel` (0), `pitch_bend_range` (2), `instrument` (`strings`, `flute`, `clarinet`, `brass`, `bells`, `mallets`, `guitar`), `preset` (1, počet podle nástroje) | 2026-12-10 |
 | `[jv880]` | nová sekce: `gain` (1,0); ROM ve složce `jv880/` | 2026-12-07 |
 
 ## SysEx
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin, `18` = Sampler, `19` = AudioPCI, `1A` = FM Chips, `1B` = Granular, `1C` = Vector | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin, `18` = Sampler, `19` = AudioPCI, `1A` = FM Chips, `1B` = Granular, `1C` = Vector, `1D` = Faust | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
@@ -61,7 +62,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI (→ JV-880) | 2026-12-05 / 2026-12-06 |
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1, 3/4 | nedostupný engine se nepřeskakuje: jde vybrat (ticho), OLED ukáže `N/A`, důvod a co je potřeba; totéž po SysEx přepnutí. Na konci seznamu plánované enginy (`Not implemented yet`) | 2026-12-09 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |
 
@@ -267,3 +268,16 @@ pokles, 72 uvolnění, 76 rychlost LFO, 79 obálka filtru, 19 LFO na vektor, 77
 vibrato, 93 chorus. SysEx se ignoruje. Varianta = režim (Vector VS, Wave sequence),
 preset = zvuk. Knoby: CC 16, 17, 74, 71, 18, 73, 72, 76; táhla: 7, 11, 79, 75, 93,
 19, 77. `README_ACRSynth.md`, kapitola 28.
+
+## MIDI v enginu Faust
+
+Fyzikální modely ve Faustu (předgenerované C++). Smyčce, flétna, klarinet a žestě
+mono / legato (String ensemble 6 hlasů), ostatní až `voices` hlasů. Note on/off
+(velocity → rychlost smyčce / síla úderu; flétna hlasitost), program change = preset
+nástroje, pitch bend (±2), channel a poly aftertouch = přídavek tlaku smyčce /
+dechu, CC 7, 11, 64, 91 (dozvuk), 120, 121, 123; absolutně: CC 2 tlak, 16 místo
+(smyčec, úder, drnknutí; žestě dusítko), 74 jas, 17 charakter, 73 náběh, 72
+uvolnění / dusítko, 75 doznění, 1 hloubka vibrata (vibrafon tremolo), 76 rychlost
+vibrata. SysEx se ignoruje. Varianta = nástroj (Strings, Flute, Clarinet, Brass,
+Bells, Music box & mallets, Guitar & harp), preset = sada parametrů. Knoby: CC 2,
+16, 74, 17, 73, 72, 75, 76; táhla: 7, 11, 91, 1. `README_ACRSynth.md`, kapitola 29.

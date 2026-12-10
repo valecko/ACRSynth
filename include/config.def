@@ -280,6 +280,15 @@ CFG(mode,			CString,			VectorMode,				"vs"						)
 CFG(preset,			int,				VectorPreset,				1						)
 END_SECTION
 
+BEGIN_SECTION(faust)
+CFG(gain,			float,				FaustGain,				1.0f						)
+CFG(voices,			int,				FaustVoices,				8						)
+CFG(channel,			int,				FaustChannel,				0						)
+CFG(pitch_bend_range,		int,				FaustPitchBendRange,			2						)
+CFG(instrument,			CString,			FaustInstrument,			"strings"					)
+CFG(preset,			int,				FaustPreset,				1						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

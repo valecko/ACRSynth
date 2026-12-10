@@ -24,6 +24,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `resid/libresidfp-1.3.0/` | git https://github.com/libsidplayfp/libresidfp.git, tag `v1.3.0` – reSIDfp (emulace SID 6581 / 8580), od libsidplayfp 3.0 samostatná knihovna; engine SID, viz `resid/README.md` | `5393471` (2026-11-13) | 2026-12-09 | GPL-2.0-or-later |
 | `sampler/` | git https://github.com/git-moss/ConvertWithMoss.git (LGPL-3.0, formáty Akai S1000/S3000 a E-mu EIII / EOS) a řídký klon MAME (čip Akai L7A1045, `s3000.cpp`, `s1000.cpp`, BSD-3); engine Sampler, viz `sampler/README.md` | ConvertWithMoss `3a90d76`, MAME `1e890da` | 2026-12-09 | LGPL-3.0 / BSD-3-Clause |
 | `ecw2sfz/` | SVN https://svn.code.sf.net/p/ecw2sfz/code/trunk (SourceForge ecw2sfz: specifikace formátu ECW `ecw.txt` J. N. Engelmanna, parser Perl); engine AudioPCI, viz `ecw2sfz/README.md`, datasheety ES1370 / ES1371 v `archive/doc/ecw2sfz/` | r3 | 2026-12-09 | Public Domain |
+| `faust/` | https://github.com/grame-cncm/faust/releases/download/2.95.5/faust-2.95.5.tar.gz (kompilátor + `libraries/`, tarball + výběr rozbalený v `extracted/`); engine Faust, viz `faust/README.md` | 2.95.5 (SHA-256 `0ae56172…b98e`) | 2026-12-10 | kompilátor LGPL-2.1+; knihovny LGPL-2.1+ s výjimkou pro generovaný kód, `filters.lib` / `instruments.lib` STK-4.3 (MIT styl) |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

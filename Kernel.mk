@@ -136,6 +136,19 @@ OBJS		:=	src/config.o \
 			src/synth/vector/vectorcore.o \
 			src/synth/vector/vectordata.o \
 			src/synth/vectorsynth.o \
+			src/synth/faust/faustcore.o \
+			src/synth/faust/faustpresets.o \
+			src/synth/faust/gen/faust_strings.o \
+			src/synth/faust/gen/faust_flute.o \
+			src/synth/faust/gen/faust_clarinet.o \
+			src/synth/faust/gen/faust_brass.o \
+			src/synth/faust/gen/faust_bells.o \
+			src/synth/faust/gen/faust_modal.o \
+			src/synth/faust/gen/faust_guitar.o \
+			src/synth/faust/gen/faust_nylonguitar.o \
+			src/synth/faust/gen/faust_harp.o \
+			src/synth/faust/gen/faust_reverb.o \
+			src/synth/faustsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -170,6 +183,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/fmchips/*.d src/synth/fmchips/*.o \
 			src/synth/granular/*.d src/synth/granular/*.o \
 			src/synth/vector/*.d src/synth/vector/*.o \
+			src/synth/faust/*.d src/synth/faust/*.o \
+			src/synth/faust/gen/*.d src/synth/faust/gen/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

@@ -83,6 +83,7 @@
 #include "synth/fmchipssynth.h"
 #include "synth/granularsynth.h"
 #include "synth/vectorsynth.h"
+#include "synth/faustsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -171,6 +172,7 @@ private:
 	bool InitFMChipsSynth();
 	bool InitGranularSynth();
 	bool InitVectorSynth();
+	bool InitFaustSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -314,6 +316,7 @@ private:
 	CFMChipsSynth* m_pFMChipsSynth;
 	CGranularSynth* m_pGranularSynth;
 	CVectorSynth* m_pVectorSynth;
+	CFaustSynth* m_pFaustSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif
