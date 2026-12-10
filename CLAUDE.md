@@ -162,6 +162,8 @@ Na povel DONE! se dočasně uzavře aktuální session:
 - proveď commit
 - přejmenuj chat tak, aby začínal DONE
 - vyexportuj session/chat (viz dále)
+- dotáhni dostupné archivní materiály, tedy dokumentaci, ROM, obrazy disků, pásků, snapshotů, cartridge, fotek (fotek omezené množství)
+- v případě většího množství se zeptej
 
 ## Export session
 - Celý obsah session vyexportuj do složky `claude_sessions\`.

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rešerše: enginy Korg Kronos, Korg MOSS a Zynthian → co z toho do ACRSynth</title>
+<style>
+body { font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.55; max-width: 1000px; margin: 2rem auto; padding: 0 1.2rem; color: #1d1d1f; }
+h1 { font-size: 1.7rem; border-bottom: 2px solid #ddd; padding-bottom: .3rem; }
+h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 1px solid #eee; padding-bottom: .2rem; }
+h3 { font-size: 1.1rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+th, td { border: 1px solid #d0d0d0; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+th { background: #f3f4f6; }
+tr:nth-child(even) td { background: #fafafa; }
+code { background: #f3f4f6; padding: .1rem .3rem; border-radius: 3px; font-size: .9em; }
+a { color: #0b63c4; }
+@media print { body { margin: 0; max-width: none; } }
+</style>
+</head>
+<body>
+<h1>Rešerše: enginy Korg Kronos, Korg MOSS a Zynthian → co z toho do ACRSynth</h1>
+<p>Stav k 2026-12-07. ACRSynth běží <strong>bez operačního systému</strong> (Circle) na Raspberry Pi 3,
+vždy hraje jeden engine. Přidat se tedy dá jen engine, jehož DSP je čisté C/C++
+bez Linuxu, bez JACK/LV2 hostitele, bez GUI knihoven a s rozumnou pamětí. Licence
+musí být slučitelná s GPL-3 (MIT, BSD, GPL-2+/3).</p>
+<p>Současné enginy: MT-32, SoundFont, Hammond (setBfree), DX7 (Dexed), OPL3, MiniSynth
+(VA), Open303, Plaits, AMY, JV-880 (jen lokálně).</p>
+<h2>1 · Korg Kronos – 9 enginů</h2>
+<table>
+<thead>
+<tr>
+<th>Kronos</th>
+<th>Co to je</th>
+<th>Co máme</th>
+<th>Otevřená náhrada vhodná pro ACRSynth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SGX-2</strong></td>
+<td>vzorkované koncertní křídlo s rezonancí strun</td>
+<td>SoundFont (piano v <code>.sf2</code>)</td>
+<td>nic lepšího: modelované piano (Pianoteq) je proprietární a jen pro Linux; vzorky = SoundFont</td>
+</tr>
+<tr>
+<td><strong>EP-1</strong></td>
+<td>6 modelů elektrického piana (Rhodes, Wurlitzer…)</td>
+<td>DX7 E.Piano, AMY</td>
+<td><strong>mda ePiano</strong> (MIT/GPL, malé vzorky Rhodes v kódu), <strong>STK Rhodey/Wurley</strong> (FM)</td>
+</tr>
+<tr>
+<td><strong>HD-1</strong></td>
+<td>PCM přehrávač vzorků s filtry</td>
+<td>SoundFont, JV-880</td>
+<td>(SFZ přes sfizz – těžké závislosti, nedoporučuji)</td>
+</tr>
+<tr>
+<td><strong>AL-1</strong></td>
+<td>analogový model (VA)</td>
+<td>MiniSynth, Plaits</td>
+<td><strong>mda JX10</strong> (VA, MIT/GPL, velmi malé)</td>
+</tr>
+<tr>
+<td><strong>CX-3</strong></td>
+<td>tónové varhany</td>
+<td>Hammond (setBfree)</td>
+<td>hotovo</td>
+</tr>
+<tr>
+<td><strong>STR-1</strong></td>
+<td>fyzikální model drnkaných/úderových strun</td>
+<td>Plaits (model String)</td>
+<td><strong>Mutable Rings</strong> (MIT), <strong>Mutable Elements</strong> (MIT), STK Plucked/Mandolin/Sitar</td>
+</tr>
+<tr>
+<td><strong>MOD-7</strong></td>
+<td>VPM/FM, import DX7</td>
+<td>DX7 (Dexed)</td>
+<td>hotovo</td>
+</tr>
+<tr>
+<td><strong>PolysixEX</strong></td>
+<td>model Korg Polysix</td>
+<td>MiniSynth</td>
+<td>jen obecně VA (mda JX10, MiniSynth); věrný model Polysix volně neexistuje</td>
+</tr>
+<tr>
+<td><strong>MS-20EX</strong></td>
+<td>model Korg MS-20 (CMT)</td>
+<td>–</td>
+<td>Raffo/Minimoog (LV2, GPL) je jiný nástroj; věrný MS-20 volně neexistuje</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Závěr:</strong> z Kronosu máme pokryté CX-3, MOD-7, částečně AL-1 a HD-1. <strong>Chybí EP-1
+(elektrická piana) a STR-1 (fyzikální struny).</strong> Obojí má dobré otevřené náhrady.</p>
+<h2>2 · Korg MOSS (Prophecy, Z1, Trinity MOSS, EXB-MOSS)</h2>
+<p>MOSS = Multi Oscillator Synthesis System. Z1 / EXB-MOSS: <strong>13 typů oscilátorů</strong>, dva
+naráz + sub-oscilátor a šum. Prophecy (monofonní) měl 9 z nich.</p>
+<table>
+<thead>
+<tr>
+<th>Oscilátor MOSS</th>
+<th>Co máme / co by to pokrylo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard (analog)</td>
+<td>MiniSynth, Plaits (VA)</td>
+</tr>
+<tr>
+<td>Ring / Cross / Sync Modulation</td>
+<td>Plaits (modely VA, waveshaping), Braids</td>
+</tr>
+<tr>
+<td>VPM (Korg FM)</td>
+<td>DX7, Plaits (FM, phase distortion)</td>
+</tr>
+<tr>
+<td>Comb Filter</td>
+<td>Plaits (Particle/String), Elements (rezonátor)</td>
+</tr>
+<tr>
+<td>Resonance</td>
+<td>Plaits (Modal), Rings</td>
+</tr>
+<tr>
+<td>Organ</td>
+<td>Hammond, Plaits (Harmonic)</td>
+</tr>
+<tr>
+<td>Electric Piano</td>
+<td>DX7, <strong>mda ePiano</strong></td>
+</tr>
+<tr>
+<td><strong>Brass</strong></td>
+<td>– → <strong>Elements</strong> (dech + trubice), STK Brass</td>
+</tr>
+<tr>
+<td><strong>Reed</strong></td>
+<td>– → <strong>Elements</strong> (dech), STK Clarinet/Saxofony</td>
+</tr>
+<tr>
+<td><strong>Plucked String</strong></td>
+<td>Plaits (String) → <strong>Rings</strong>, Elements</td>
+</tr>
+<tr>
+<td><strong>Bowed String</strong></td>
+<td>– → <strong>Elements</strong> (smyčec), STK Bowed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Závěr:</strong> MOSS je v jádru „modulární fyzikální modelování + VA/FM“. VA a FM část
+pokrývají Plaits a DX7, <strong>fyzikální modely (smyčec, dech, žestě, struny) chybí</strong> –
+nejbližší otevřený ekvivalent je <strong>Mutable Instruments Elements</strong>: budiče <em>bow</em>
+(smyčec), <em>blow</em> (dech, trubice) a <em>strike</em> (úder) do modálního rezonátoru / struny.</p>
+<h2>3 · Zynthian</h2>
+<p>Zynthian je otevřená platforma na Raspberry Pi s <strong>Linuxem, JACKem a hostitelem LV2</strong>
+(přes 30 až „50“ enginů, stovky efektů). Hlavní enginy: ZynAddSubFX, FluidSynth,
+LinuxSampler/sfizz, setBfree, Aeolus, Pianoteq (proprietární), Pure Data, MOD-UI a
+LV2 pluginy (Dexed, Surge XT, OB-Xd, mda ePiano/Piano/JX10/DX10, Raffo, synthv1,
+padthv1, Helm, Odin2…).</p>
+<table>
+<thead>
+<tr>
+<th>Engine Zynthianu</th>
+<th>V ACRSynth</th>
+<th>Přenositelnost na bare-metal Pi 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FluidSynth</td>
+<td>✔ SoundFont</td>
+<td>hotovo</td>
+</tr>
+<tr>
+<td>setBfree</td>
+<td>✔ Hammond</td>
+<td>hotovo</td>
+</tr>
+<tr>
+<td>Dexed</td>
+<td>✔ DX7</td>
+<td>hotovo</td>
+</tr>
+<tr>
+<td><strong>mda ePiano / Piano / JX10 / DX10</strong></td>
+<td>–</td>
+<td><strong>snadná</strong> – čisté C++ bez závislostí, licence MIT nebo GPL-2+</td>
+</tr>
+<tr>
+<td><strong>Aeolus</strong> (píšťalové varhany)</td>
+<td>–</td>
+<td><strong>střední</strong> – GPL-3, aditivní syntéza; převzít jen moduly <em>addsynth</em> a <em>rankwave</em> (jako VST port Archie3d), bez vláken a ALSA</td>
+</tr>
+<tr>
+<td>OB-Xd (Oberheim OB-X)</td>
+<td>–</td>
+<td>střední – GPL-3, jádro DSP čisté C++, obal JUCE se zahodí</td>
+</tr>
+<tr>
+<td>Raffo (Minimoog)</td>
+<td>–</td>
+<td>snadná až střední – LV2, GPL, malé</td>
+</tr>
+<tr>
+<td>Helm, synthv1, padthv1</td>
+<td>–</td>
+<td>střední – jádro přenositelné, ale Qt/JUCE/FFT závislosti</td>
+</tr>
+<tr>
+<td>ZynAddSubFX</td>
+<td>–</td>
+<td><strong>těžká</strong> – FFTW, vlákna, OSC (liblo), mxml; PADsynth počítá tabulky FFT</td>
+</tr>
+<tr>
+<td>Surge XT</td>
+<td>–</td>
+<td><strong>nereálná</strong> – obrovská, C++17 + mnoho knihoven, desítky MB dat, souborový systém</td>
+</tr>
+<tr>
+<td>Pianoteq</td>
+<td>–</td>
+<td><strong>nelze</strong> – proprietární binárka pro Linux</td>
+</tr>
+<tr>
+<td>LinuxSampler, Pure Data, MOD-UI</td>
+<td>–</td>
+<td>nelze – potřebují OS / hostitele</td>
+</tr>
+</tbody>
+</table>
+<p>Alternativa „udělat z ACRSynth Zynthian“ = přejít na Linux s JACKem a LV2. Získali
+bychom stovky pluginů, ale ztratili okamžitý start, nízkou latenci bez ladění a celé
+dosavadní řešení (Circle, hat, UI). Nedoporučuji – to už existuje (Zynthian).</p>
+<h2>4 · Doporučení – co přidat (podle poměru přínos / práce)</h2>
+<table>
+<thead>
+<tr>
+<th>Pořadí</th>
+<th>Engine</th>
+<th>Kronos/MOSS ekvivalent</th>
+<th>Licence</th>
+<th>Zdroj</th>
+<th>Práce</th>
+<th>Výkon Pi 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>Elements</strong> (Mutable Instruments)</td>
+<td>MOSS Brass/Reed/Bowed/Plucked, STR-1</td>
+<td>MIT</td>
+<td>už naklonované (<code>eurorack</code>, stejný stmlib jako Plaits)</td>
+<td>malá–střední: obal jako Plaits, vzorkovací kmitočet 32 kHz → převzorkovat na 48 kHz, <code>resources.cc</code> 1,6 MB</td>
+<td>modul Elements je monofonní a vytíží STM32F4 168 MHz; na A53 odhad 4–6 hlasů (neměřeno)</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>Rings</strong></td>
+<td>STR-1, MOSS Resonance/Plucked</td>
+<td>MIT</td>
+<td>už naklonované</td>
+<td>malá: 48 kHz nativně, vlastní polyfonie 1–4 „strun“, <code>resources.cc</code> 110 kB</td>
+<td>nízká</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>mda ePiano</strong> (+ mda Piano)</td>
+<td>EP-1 (Rhodes), částečně SGX-2</td>
+<td>MIT / GPL-2+</td>
+<td>SourceForge <code>mda-vst</code></td>
+<td>malá: jedna třída, vzorky v poli</td>
+<td>velmi nízká</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>STK</strong> (Synthesis ToolKit)</td>
+<td>MOSS Brass/Reed/Bowed/Plucked, EP-1 (Rhodey/Wurley)</td>
+<td>volná licence (Cook &amp; Scavone, permisivní)</td>
+<td>GitHub <code>thestk/stk</code></td>
+<td>střední: vybrat třídy nástrojů, vložit soubory <code>rawwaves</code> do kódu, mapovat na program change</td>
+<td>nízká</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Aeolus</strong></td>
+<td>(Kronos nemá) – píšťalové varhany</td>
+<td>GPL-3</td>
+<td><code>kokkinizita</code> / fork Archie3d</td>
+<td>střední: jen generátor tabulek + přehrávač, rejstříky z tlačítka/CC</td>
+<td>střední (tabulky v RAM)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>mda JX10</strong></td>
+<td>AL-1 / PolysixEX (VA)</td>
+<td>MIT / GPL-2+</td>
+<td><code>mda-vst</code></td>
+<td>malá</td>
+<td>nízká</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>OB-Xd</strong></td>
+<td>AL-1 / Oberheim</td>
+<td>GPL-3</td>
+<td>GitHub <code>reales/OB-Xd</code></td>
+<td>střední (vyjmout DSP z JUCE)</td>
+<td>střední</td>
+</tr>
+</tbody>
+</table>
+<h3>Návrh prvního kroku</h3>
+<p><strong>Engine „Physical“ = Elements + Rings</strong> (případně dva enginy). Důvody:
+- pokryje přesně to, co z Kronosu (STR-1) a MOSS (Brass, Reed, Bowed, Plucked) chybí,
+- zdroj už v projektu je (repozitář <code>eurorack</code>, <code>stmlib</code> přeložený pro Plaits),
+  licence MIT, stejný postup obalu jako u Plaits (polyfonie z více instancí),
+- tlačítko 2 = přepínání modelu (smyčec / dech / úder / struna / modální…),
+  CC = parametry budiče a rezonátoru (geometrie, jas, tlumení, poloha).</p>
+<p>Potom <strong>mda ePiano</strong> jako rychlá náhrada EP-1 (malá práce, velký přínos pro hraní).</p>
+<h2>5 · Rizika a poznámky</h2>
+<ul>
+<li><strong>Výkon Elements:</strong> modul je monofonní a jeden hlas je výpočetně náročný; na Pi 3 je
+  potřeba změřit (host test jako u Plaits, <code>tests/plaits</code>) a podle toho určit
+  polyfonii. Elements interně pracuje na 32 kHz – převzorkování jako u JV-880.</li>
+<li><strong>Velikost kernelu:</strong> <code>resources.cc</code> Elements 1,6 MB (tabulky, vzorky pro budič
+  úderu) – kernel už má <code>KERNEL_MAX_SIZE</code> 8 MB, vejde se.</li>
+<li><strong>Ochranná známka:</strong> název „Mutable Instruments“ se v odvozených dílech nemá
+  používat → engine pojmenovat neutrálně (např. „Physical“, „Strings“).</li>
+<li><strong>STK:</strong> některé fyzikální modely byly kryté patenty Stanford/Yamaha
+  (waveguide) – ty už vypršely, ale před šířením ověřit.</li>
+<li><strong>Věrné modely Korgu</strong> (MS-20, Polysix, EP-1, SGX-2, CX-3 „Korg“) volně
+  neexistují; otevřené enginy jsou náhrady stejného typu syntézy, ne kopie.</li>
+</ul>
+<h2>Zdroje</h2>
+<ul>
+<li>Korg Kronos – nine engines: <a href="https://www.korg.com/us/products/synthesizers/kronos3/nine_engines.php">https://www.korg.com/us/products/synthesizers/kronos3/nine_engines.php</a></li>
+<li>Korg EXB-MOSS: <a href="https://www.zzounds.com/item--KOREXBMOSS">https://www.zzounds.com/item--KOREXBMOSS</a>, manuál <a href="https://www.manualslib.com/manual/523484/Korg-Exb-Moss.html?page=5">https://www.manualslib.com/manual/523484/Korg-Exb-Moss.html?page=5</a></li>
+<li>Korg Z1 (MOSS, 13 oscilátorů): <a href="https://www.wikiwand.com/en/articles/Korg_Z1">https://www.wikiwand.com/en/articles/Korg_Z1</a>, Sound On Sound <a href="https://www.soundonsound.com/reviews/korg-trinity-v3-drs">https://www.soundonsound.com/reviews/korg-trinity-v3-drs</a></li>
+<li>Zynthian engines: <a href="https://wiki.zynthian.org/index.php/Engines">https://wiki.zynthian.org/index.php/Engines</a>, LV2 pluginy <a href="https://wiki.zynthian.org/index.php/LV2_plugins">https://wiki.zynthian.org/index.php/LV2_plugins</a>,
+  mda ePiano <a href="https://zynthian.org/engines/_engine-list/engine-epiano">https://zynthian.org/engines/_engine-list/engine-epiano</a>, JX10 <a href="https://www.zynthian.org/engines/_engine-list/engine-jx10">https://www.zynthian.org/engines/_engine-list/engine-jx10</a></li>
+<li>mda (MIT/GPL): <a href="https://sourceforge.net/p/mda-vst/code">https://sourceforge.net/p/mda-vst/code</a>, <a href="https://www.kvraudio.com/forum/viewtopic.php?p=3109032">https://www.kvraudio.com/forum/viewtopic.php?p=3109032</a>, <a href="https://elephly.net/lv2/mdaepiano">https://elephly.net/lv2/mdaepiano</a></li>
+<li>Mutable Instruments Rings (MIT): <a href="https://pichenette.readthedocs.io/en/latest/modules/rings/open_source/;">https://pichenette.readthedocs.io/en/latest/modules/rings/open_source/;</a> Elements/Rings/Braids –
+  hlavičky MIT ověřené v <code>/work/hammond/external/eurorack</code> (commit <code>f4cfa76</code>)</li>
+<li>Aeolus: <a href="https://github.com/Organnery/aeolus">https://github.com/Organnery/aeolus</a>, <a href="https://metadata.ftp-master.debian.org/changelogs/main/a/aeolus/stable_copyright">https://metadata.ftp-master.debian.org/changelogs/main/a/aeolus/stable_copyright</a></li>
+<li>STK: <a href="https://ccrma.stanford.edu/software/stk">https://ccrma.stanford.edu/software/stk</a>, <a href="https://en.wikipedia.org/wiki/Synthesis_Toolkit">https://en.wikipedia.org/wiki/Synthesis_Toolkit</a></li>
+</ul>
+</body>
+</html>
