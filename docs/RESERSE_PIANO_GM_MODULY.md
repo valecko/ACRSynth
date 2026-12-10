@@ -391,7 +391,7 @@ zvuky, evoluce).
 2. **Vector** (vlastní, Prophet VS / Wavestation styl) – málo práce, bez ROM. **Realizováno: engine 28 Vector** (2026-12-10, `README_ACRSynth.md` kap. 28).
 3. **Faust** – předgenerované fyzikální modely (housle, flétna, zvony, hrací
    strojek, kytara) jako jeden engine s variantami. **Realizováno: engine 29 Faust** (2026-12-10, `README_ACRSynth.md` kap. 29).
-4. **Tape** (Mellotron / Chamberlin) nad vzorky uživatele.
+4. **Tape** (Mellotron / Chamberlin) nad vzorky uživatele. **Realizováno: engine 30 Tape** (2026-12-10, `README_ACRSynth.md` kap. 30, `README_TAPE.md`).
 5. **Csound** – orchestry `.csd` ze SD karty; velký, ale jedinečný.
 6. **Bristol** – vybrané analogové modely.
 

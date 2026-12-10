@@ -33,6 +33,10 @@ sdcard/audiopci/*
 !sdcard/granular/
 sdcard/granular/*
 !sdcard/granular/README.txt
+# Mellotron / Chamberlin sample sets (Tape engine) are never committed
+!sdcard/tape/
+sdcard/tape/*
+!sdcard/tape/README.txt
 
 # Kernel files
 *.elf

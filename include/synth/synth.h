@@ -55,6 +55,7 @@ enum class TSynth
 	Granular, // 27
 	Vector,   // 28
 	Faust,    // 29
+	Tape,     // 30
 };
 
 #endif

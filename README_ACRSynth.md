@@ -38,6 +38,7 @@ se přepíná tlačítkem nebo SysExem.
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
+| 30 | **Tape** (`tape`) | klávesy s pásky ve stylu **Mellotronu / Chamberlinu** (vlastní kód) nad sadami vzorků uživatele (jeden WAV na klávesu): délka pásku 8 s, náběh hlavy, wow & flutter, nestejné ladění kláves, saturace, šum, tón, rychlost motoru; sada = varianta, charakter pásku = preset | 35 | sady WAV na SD (nepřibalují se) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -111,7 +112,7 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -140,7 +141,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -191,6 +192,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
 | Faust | **tlak** smyčce / dechu, **místo** smyčce / úderu / drnknutí, jas, charakter (rychlost smyčce, plátek, šum dechu, útlum vyšších módů), náběh, uvolnění (dusítko), doznění, rychlost vibrata | F1 hlasitost, F2 expression, F3 dozvuk, F4 hloubka vibrata / tremola |
+| Tape | **wow**, **flutter**, délka pásku, náběh hlavy, tón, saturace, šum, rychlost motoru (střed = jmenovitá) | F1 hlasitost, F2 expression, F3 uvolnění, F4 nestejné ladění kláves |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1670,6 +1672,61 @@ odchylku až ~20 centů (vlastnost modelu, viz `TODO_FAUST.md`).
 > ~37 ms; odhad Pi 3 (5–10× PC): mono nástroje 5–20 %, zvony 30–65 % jádra.
 > **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při
 > přetížení snížit `voices`.
+
+## 30 · Tape (Mellotron / Chamberlin)
+
+**Co to je:** klávesy s pásky ve stylu **Mellotronu** a **Chamberlinu** – vlastní
+kód, otevřená emulace neexistuje. Každá klávesa má svůj „pásek“ = soubor WAV ze
+sady vzorků uživatele a přes něj **simulaci pásku**: omezená délka pásku (Mellotron
+8 s, pak nota utichne i s drženou klávesou), náběh hlavy (rampa a krátké podladění,
+než se pásek po přitlačení rozjede), **wow** (pomalé kolísání rychlosti – společný
+capstan + vlastní pásek každé klávesy), **flutter** (rychlé kolísání), nestejné
+ladění kláves (stálé pro klávesu), mírná saturace, šum pásku (roste s počtem
+hrajících pásků), tón (dolní propust hlavy) a rychlost motoru (±1 půltón).
+Vzorky se **nepřibalují** (nahrávky pásků Mellotronu jsou chráněné) – bez sady je
+engine v menu jako nedostupný (`No tape samples`, `WAV -> tape/<set>/`).
+Podrobnosti o sadách a modelu pásku: `README_TAPE.md`.
+
+**Varianty (tlačítko 1 → varianta) = sady pásků:** podsložky `tape/` na SD kartě
+(Windows `out\win\tape\`), např. `tape/M400 Strings/`, `tape/MkII Flute/`; název
+složky je název varianty. V sadě jeden WAV na klávesu, **nota z názvu souboru**
+(poslední název noty: `C3`, `F#4`, `Bb2`, `Fs3`, `Flute G2`, `fl_g2`, nebo číslo
+MIDI `043`), jinak z bloku `smpl`. Klávesa bez vzorku hraje nejbližší vzorek
+transponovaný. PCM 8–32 bitů / float, mono / stereo (smíchá se do mono), libovolný
+kmitočet (převzorkuje se na 48 kHz), nejvýš 12 s na soubor; sada se normalizuje
+společně (poměry hlasitostí kláves zůstanou). Přepnutí sady ji načte z karty
+(sekundy; 35 kláves × 8 s ≈ 27 MB RAM).
+
+**Presety (charakter pásku):** M400 Classic, MkII Vintage, Clean Tape, Worn Tapes,
+Seasick (silné wow), Short Tape (4 s), Chamberlin, Slow Motor, Fast Motor, Long
+Tape (12 s), Lo-Fi, Soft Attack. Preset nastaví všechny parametry, knoby je pak
+přepíšou absolutně, program change je vrátí.
+
+**Hra:** 35 hlasů (`voices`, jako 35 kláves M400), znovu stisknutá klávesa svůj
+pásek rychle dohraje a spustí od začátku, kradení nejstaršího (přednost mají
+doznívající). Velocity jen mírně (Mellotron dynamiku nemá: 75–100 %), CC 64 sustain
+(pásek stejně skončí), pitch bend ±2 půltóny (`pitch_bend_range`). SysEx se
+ignoruje.
+
+**MIDI CC (absolutně 0–127):** **16** wow (0–1 %), **17** flutter (0–0,3 %), **18**
+délka pásku (1–12 s, 81 ≈ 8 s), **73** náběh hlavy (1–150 ms), **74** tón
+(1,2–20 kHz, 127 = bez filtru), **19** saturace, **80** šum, **81** rychlost motoru
+(64 = jmenovitá, ±1 půltón), **72** uvolnění (10–600 ms), **82** nestejné ladění
+kláves (0–±25 centů), 7, 11, 64, 120, 121, 123; program change = preset.
+
+**Displej:** řádek 1 název presetu, řádek 2 sada a zbývající pásek nejdéle držené
+klávesy (při hře) nebo délka pásku (`Test Flute  8.0s`), vpravo úroveň výstupu.
+
+**Nastavení:** `[tape] gain` (1,0), `voices` (1–35, 35), `channel` (0 = všechny),
+`pitch_bend_range` (2), `path` (`tape`), `set` (sada po startu, prázdné = první),
+`preset` (1–12), `middle_c_octave` (4 = `C4` je nota 60, 3 = `C3` je nota 60).
+
+> **Stav (2026-12-10):** host test `tests/tape` (názvy not, loader, ladění, délka
+> pásku, wow / flutter, náběh, uvolnění, sustain, šum, saturace, tón, 12 presetů,
+> 35 hlasů) a selftest Windows verze se syntetickými sadami
+> (`tests/tape/make_tape_samples.py`) i bez sad (N/A). Zátěž na PC ~19 ms CPU na
+> 1 s zvuku s 35 znějícími pásky. **Pi 3 zatím neověřeno**, skutečné vzorky
+> Mellotronu nevyzkoušeny; engine každých 10 s hry zapíše zátěž do logu.
 
 ---
 

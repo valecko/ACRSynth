@@ -201,11 +201,18 @@ namespace
 		{{CC(2, "Pressure"), CC(16, "Position"), CC(74, "Brightness"), CC(17, "Character"), CC(73, "Attack"),
 		  CC(72, "Release"), CC(75, "Decay"), CC(76, "Vibrato rate")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(91, "Reverb"), CC(1, "Vibrato"), N, N, N, N, N}},
+
+		// 30 Tape (Mellotron / Chamberlin): knoby = wow, flutter, délka pásku, náběh hlavy,
+		// tón, saturace, šum, rychlost motoru (64 = jmenovitá); táhla = hlasitost,
+		// expression, uvolnění, nestejné ladění kláves
+		{{CC(16, "Wow"), CC(17, "Flutter"), CC(18, "Tape length"), CC(73, "Attack"), CC(74, "Tone"),
+		  CC(19, "Saturation"), CC(80, "Noise"), CC(81, "Speed")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(72, "Release"), CC(82, "Key detune"), N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Faust) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Tape) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

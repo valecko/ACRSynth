@@ -149,6 +149,8 @@ OBJS		:=	src/config.o \
 			src/synth/faust/gen/faust_harp.o \
 			src/synth/faust/gen/faust_reverb.o \
 			src/synth/faustsynth.o \
+			src/synth/tape/tapecore.o \
+			src/synth/tapesynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -185,6 +187,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/vector/*.d src/synth/vector/*.o \
 			src/synth/faust/*.d src/synth/faust/*.o \
 			src/synth/faust/gen/*.d src/synth/faust/gen/*.o \
+			src/synth/tape/*.d src/synth/tape/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #

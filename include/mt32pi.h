@@ -84,6 +84,7 @@
 #include "synth/granularsynth.h"
 #include "synth/vectorsynth.h"
 #include "synth/faustsynth.h"
+#include "synth/tapesynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -173,6 +174,7 @@ private:
 	bool InitGranularSynth();
 	bool InitVectorSynth();
 	bool InitFaustSynth();
+	bool InitTapeSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -317,6 +319,7 @@ private:
 	CGranularSynth* m_pGranularSynth;
 	CVectorSynth* m_pVectorSynth;
 	CFaustSynth* m_pFaustSynth;
+	CTapeSynth* m_pTapeSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

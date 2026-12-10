@@ -289,6 +289,17 @@ CFG(instrument,			CString,			FaustInstrument,			"strings"					)
 CFG(preset,			int,				FaustPreset,				1						)
 END_SECTION
 
+BEGIN_SECTION(tape)
+CFG(gain,			float,				TapeGain,				1.0f						)
+CFG(voices,			int,				TapeVoices,				35						)
+CFG(channel,			int,				TapeChannel,				0						)
+CFG(pitch_bend_range,		int,				TapePitchBendRange,			2						)
+CFG(path,			CString,			TapePath,				"tape"						)
+CFG(set,			CString,			TapeSet,				""						)
+CFG(preset,			int,				TapePreset,				1						)
+CFG(middle_c_octave,		int,				TapeMiddleCOctave,			4						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

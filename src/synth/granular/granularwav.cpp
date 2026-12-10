@@ -59,7 +59,7 @@ namespace
 }
 
 bool GranularLoadWav(CGranularReader& Reader, size_t nMaxFrames, std::vector<int16_t>& Frames, TGranularWavInfo& Info,
-                     const char*& pError)
+                     const char*& pError, bool bNormalize)
 {
 	Frames.clear();
 	Info = TGranularWavInfo{0, 0, 0, 60, false};
@@ -189,7 +189,7 @@ bool GranularLoadWav(CGranularReader& Reader, size_t nMaxFrames, std::vector<int
 		Out[i * 2 + 1] = Hermite(At(R, n - 1), At(R, n), At(R, n + 1), At(R, n + 2), t);
 		nPeak = std::max(nPeak, std::max(std::fabs(Out[i * 2]), std::fabs(Out[i * 2 + 1])));
 	}
-	const float nScale = nPeak > 1.0e-5f ? 0.89f / nPeak : 1.0f;
+	const float nScale = bNormalize && nPeak > 1.0e-5f ? 0.89f / nPeak : 1.0f;
 	Frames.resize(nOutput * 2);
 	for (size_t i = 0; i < Out.size(); ++i)
 		Frames[i] = static_cast<int16_t>(std::floor(std::max(-1.0f, std::min(Out[i] * nScale, 1.0f)) * 32767.0f + 0.5f));
