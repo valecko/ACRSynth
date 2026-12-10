@@ -39,6 +39,7 @@ se přepíná tlačítkem nebo SysExem.
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
 | 30 | **Tape** (`tape`) | klávesy s pásky ve stylu **Mellotronu / Chamberlinu** (vlastní kód) nad sadami vzorků uživatele (jeden WAV na klávesu): délka pásku 8 s, náběh hlavy, wow & flutter, nestejné ladění kláves, saturace, šum, tón, rychlost motoru; sada = varianta, charakter pásku = preset | 35 | sady WAV na SD (nepřibalují se) |
+| 31 | **Bristol** (`bristol`) | emulace klasických analogových syntezátorů z projektu **Bristol** (Nick Copeland, GPLv3+): **Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60, ARP Odyssey** – převzaté jádro syntézy a GUI emulací (bez oken) převádějící panel a paměti; nástroj = varianta, paměť Bristolu = preset (165) | 8 (poly) / 1 (mono) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -112,7 +113,7 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -141,7 +142,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -193,6 +194,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
 | Faust | **tlak** smyčce / dechu, **místo** smyčce / úderu / drnknutí, jas, charakter (rychlost smyčce, plátek, šum dechu, útlum vyšších módů), náběh, uvolnění (dusítko), doznění, rychlost vibrata | F1 hlasitost, F2 expression, F3 dozvuk, F4 hloubka vibrata / tremola |
 | Tape | **wow**, **flutter**, délka pásku, náběh hlavy, tón, saturace, šum, rychlost motoru (střed = jmenovitá) | F1 hlasitost, F2 expression, F3 uvolnění, F4 nestejné ladění kláves |
+| Bristol | ovladače panelu emulace: cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění (VCA; Minimoog nemá), rychlost LFO (Minimoog: ladění osc. 3), glide | F1 hlasitost, F2 expression, F3 mod wheel, F4 ladění oscilátoru 2 (Juno nemá) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1727,6 +1729,61 @@ klávesy (při hře) nebo délka pásku (`Test Flute  8.0s`), vpravo úroveň v�
 > (`tests/tape/make_tape_samples.py`) i bez sad (N/A). Zátěž na PC ~19 ms CPU na
 > 1 s zvuku s 35 znějícími pásky. **Pi 3 zatím neověřeno**, skutečné vzorky
 > Mellotronu nevyzkoušeny; engine každých 10 s hry zapíše zátěž do logu.
+
+## 31 · Bristol (Minimoog, Prophet-5, OB-X, Juno-60, Odyssey…)
+
+**Co to je:** emulace klasických analogových syntezátorů z projektu **Bristol**
+(Nick Copeland, 1996–2012, GPLv3+, https://bristol.sourceforge.net, vydání 0.60.11).
+Bristol je linuxový program (JACK/ALSA, X11 GUI „brighton“, vlákna); převzaté je
+jen **jádro syntézy** – operátory (oscilátory, filtry Huovilainen / Chamberlin,
+obálky, LFO, šum, chorus) a algoritmy jednotlivých nástrojů – a **originální GUI
+soubory emulací bez oken**: panel každého nástroje převádí polohy ovladačů a
+**paměti** na parametry enginu přesně jako v Bristolu.
+
+**Varianty (tlačítko 1 → varianta) = emulovaný nástroj:**
+
+| Varianta | Originál | Hlasy | Presety |
+|---|---|---|---|
+| Minimoog | Moog Minimoog Model D | mono (vyšší nota má přednost) | 60 (`Mini 0`–`Mini 99`) |
+| Moog Voyager | Moog Voyager Electric Blue (Bristol „Explorer“) | mono | 1 (`Voyager 0`) |
+| Prophet-5 | Sequential Circuits Prophet-5 | `voices` (8) | 66 (`Prophet 11`–`Prophet 223`) |
+| OB-X | Oberheim OB-X | `voices` (8) | 21 (`OB-X 0`–`OB-X 41`) |
+| Juno-60 | Roland Juno-6 / Juno-60 (s chorusem) | `voices` (8) | 9 (`Juno 0`–`Juno 100`) |
+| ARP Odyssey | ARP Odyssey | mono | 8 (`Odyssey 1`–`Odyssey 88`) |
+
+**Presety** jsou paměti z distribuce Bristolu (`memory/<nástroj>/`) – bez jmen,
+proto `<nástroj> <číslo paměti>`. Některé jsou perkusivní nebo jen šum (OB-X 0, 13–15
+nemají v mixu oscilátor); výchozí preset varianty je znějící (Mini 1, OB-X 5,
+Juno 1, Odyssey 11). Prázdné paměti (Mini 3, 12) jsou vynechané.
+
+**Hra:** velocity (křivka Bristolu, kvadratická), CC 1 mod wheel (podle nástroje
+vibrato / modulace), CC 64 sustain, channel aftertouch, pitch bend ±2 půltóny
+(`pitch_bend_range`), program change = preset aktuální varianty. Mono nástroje
+hrají s prioritou vyšší noty a novým spuštěním obálek (jako Bristol s jedním
+hlasem: `-hnp -retrig -lvel`). Každá nota má malý náhodný
+**drift** ladění (`detune`, Bristol „-detune“; 25 = ±2,6 centu, 0 = přesně).
+SysEx se ignoruje.
+
+**MIDI CC (absolutně 0–127) = pohyb ovladače panelu:** **74** cutoff, **71**
+rezonance, **79** obálka filtru (contour / env amount), **73 / 75 / 72** náběh /
+pokles / uvolnění VCA (Minimoog: uvolnění je jen přepínač, CC 72 nic nedělá),
+**76** rychlost LFO (Minimoog: ladění oscilátoru 3), **5** glide, **94** ladění
+oscilátoru 2 (Juno nemá), 1, 7, 11, 64, 120, 121, 123. Knoby přepíšou hodnotu z
+paměti, další program change ji vrátí.
+
+**Displej:** řádek 1 preset (`Prophet 11`), řádek 2 nástroj a znějící hlasy /
+polyfonie (`Prophet-5  3/8`), vpravo úroveň výstupu.
+
+**Nastavení:** `[bristol] gain` (1,0), `voices` (1–16, 8; jen Prophet-5, OB-X,
+Juno-60), `channel` (0 = všechny), `pitch_bend_range` (2), `detune` (0–1000, 25),
+`variant` (`minimoog`, `voyager`, `prophet5`, `obx`, `juno60`, `odyssey`),
+`preset` (0 = výchozí preset varianty, jinak pořadí 1–66).
+
+> **Stav (2026-12-10):** host test `tests/bristol` (všech 165 presetů 6 nástrojů
+> zní, ladění A4, pitch bend, knoby, přepínání za hry, po startu žádná alokace) a
+> Windows build. Zátěž na PC ~4,7 ms CPU na 1 s zvuku na polyfonní hlas, mono
+> 7–16 ms (odhad Pi 3 ~5 % jádra na hlas, 8 hlasů ~40 %). **Pi 3 zatím
+> neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
 
 ---
 

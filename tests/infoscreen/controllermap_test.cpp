@@ -23,9 +23,10 @@ int main()
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector", "Faust", "Tape"};
+	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
+	                               "Faust", "Tape", "Bristol"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Tape); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Bristol); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -163,6 +164,17 @@ int main()
 	CHECK(Map.Translate(TSynth::Tape, nMessage) && nMessage == CCMessage(0, 82, 100), "Tape fader 4 -> CC 82 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 74, 50);
 	CHECK(!Map.Translate(TSynth::Tape, nMessage), "Tape fader 5 is dropped");
+	// Bristol: knob 1 -> CC 74 (cutoff), knob 8 -> CC 5 (glide), táhlo 3 -> CC 1, táhlo 4 -> CC 94, táhlo 5 nepřiřazené
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Bristol, nMessage) && nMessage == CCMessage(0, 74, 30), "Bristol knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 90);
+	CHECK(Map.Translate(TSynth::Bristol, nMessage) && nMessage == CCMessage(0, 5, 90), "Bristol knob 8 -> CC 5 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 127);
+	CHECK(Map.Translate(TSynth::Bristol, nMessage) && nMessage == CCMessage(0, 1, 127), "Bristol fader 3 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 73, 64);
+	CHECK(Map.Translate(TSynth::Bristol, nMessage) && nMessage == CCMessage(0, 94, 64), "Bristol fader 4 -> CC 94 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 74, 50);
+	CHECK(!Map.Translate(TSynth::Bristol, nMessage), "Bristol fader 5 is dropped");
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

@@ -151,6 +151,11 @@ OBJS		:=	src/config.o \
 			src/synth/faustsynth.o \
 			src/synth/tape/tapecore.o \
 			src/synth/tapesynth.o \
+			src/synth/bristol/bristolcore.o \
+			src/synth/bristol/bristolgui.o \
+			src/synth/bristol/bristolhost.o \
+			src/synth/bristol/bristolmemories.o \
+			src/synth/bristolsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -188,6 +193,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/faust/*.d src/synth/faust/*.o \
 			src/synth/faust/gen/*.d src/synth/faust/gen/*.o \
 			src/synth/tape/*.d src/synth/tape/*.o \
+			src/synth/bristol/*.d src/synth/bristol/*.o \
+			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -318,6 +325,15 @@ AEOLUS_OBJS	:=	$(addprefix $(AEOLUSHOME)/source/,$(addsuffix .o,$(AEOLUS_SRCS)))
 OBJS		+=	$(AEOLUS_OBJS)
 EXTRACLEAN	+=	$(AEOLUS_OBJS) $(AEOLUS_OBJS:.o=.d)
 
+#
+# Bristol (Nick Copeland, bristol-0.60.11, GPLv3+): copy of the engine operators,
+# emulation algorithms and brighton GUI files of six emulations in
+# src/synth/bristol/upstream (small patches marked "ACRSynth:"); threads, drivers,
+# sockets and files are replaced by src/synth/bristol/bristolhost.c / bristolgui.c.
+#
+BRISTOL_UPSTREAM_OBJS	:=	$(patsubst %.c,%.o,$(wildcard src/synth/bristol/upstream/*.c))
+OBJS		+=	$(BRISTOL_UPSTREAM_OBJS)
+
 # Roland JV-880 objects (optional, see the JV880 block below Rules.mk for the licence note)
 ifeq ($(strip $(JV880)),1)
 JV880_EMU_OBJS	:=	$(addprefix $(MINIJV880HOME)/src/emulator/,mcu.o mcu_opcodes.o pcm.o lcd.o)
@@ -410,6 +426,9 @@ $(BEADS_OBJS) $(BEADS_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/pla
 GRANULAR_CORE	:=	src/synth/granular/granularcore.o src/synth/granular/granularcore.d
 $(GRANULAR_CORE): CFLAGS += $(PLAITS_FLAGS)
 $(GRANULAR_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+# Bristol: third-party sources without warnings; their headers contain tentative
+# definitions shared between files (-fcommon, GCC >= 10 defaults to -fno-common)
+$(BRISTOL_UPSTREAM_OBJS) $(BRISTOL_UPSTREAM_OBJS:.o=.d): CFLAGS += -w -fcommon
 # mda ePiano sample data (mda-lv2/src/mdaEPianoData.h, only included by epianocore.cpp)
 src/synth/epiano/epianocore.o src/synth/epiano/epianocore.d: CFLAGS += -iquote $(MDALV2HOME)/src
 # STK: third-party sources without warnings; our STK files see the STK headers

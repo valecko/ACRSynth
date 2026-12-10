@@ -25,6 +25,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `sampler/` | git https://github.com/git-moss/ConvertWithMoss.git (LGPL-3.0, formáty Akai S1000/S3000 a E-mu EIII / EOS) a řídký klon MAME (čip Akai L7A1045, `s3000.cpp`, `s1000.cpp`, BSD-3); engine Sampler, viz `sampler/README.md` | ConvertWithMoss `3a90d76`, MAME `1e890da` | 2026-12-09 | LGPL-3.0 / BSD-3-Clause |
 | `ecw2sfz/` | SVN https://svn.code.sf.net/p/ecw2sfz/code/trunk (SourceForge ecw2sfz: specifikace formátu ECW `ecw.txt` J. N. Engelmanna, parser Perl); engine AudioPCI, viz `ecw2sfz/README.md`, datasheety ES1370 / ES1371 v `archive/doc/ecw2sfz/` | r3 | 2026-12-09 | Public Domain |
 | `faust/` | https://github.com/grame-cncm/faust/releases/download/2.95.5/faust-2.95.5.tar.gz (kompilátor + `libraries/`, tarball + výběr rozbalený v `extracted/`); engine Faust, viz `faust/README.md` | 2.95.5 (SHA-256 `0ae56172…b98e`) | 2026-12-10 | kompilátor LGPL-2.1+; knihovny LGPL-2.1+ s výjimkou pro generovaný kód, `filters.lib` / `instruments.lib` STK-4.3 (MIT styl) |
+| `bristol/` | https://sourceforge.net/projects/bristol/files/bristol/0.60/ – `bristol-0.60.11.tar.gz` (SHA-256 `7d1f0bbd…22ba`), tarball + rozbaleno; engine Bristol (kopie jádra a GUI 6 emulací v `src/synth/bristol/upstream`), viz `bristol/README.md` | 0.60.11 (2013-01-24) | 2026-12-10 | GPLv3+ |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

@@ -85,6 +85,7 @@
 #include "synth/vectorsynth.h"
 #include "synth/faustsynth.h"
 #include "synth/tapesynth.h"
+#include "synth/bristolsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -175,6 +176,7 @@ private:
 	bool InitVectorSynth();
 	bool InitFaustSynth();
 	bool InitTapeSynth();
+	bool InitBristolSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -320,6 +322,7 @@ private:
 	CVectorSynth* m_pVectorSynth;
 	CFaustSynth* m_pFaustSynth;
 	CTapeSynth* m_pTapeSynth;
+	CBristolSynth* m_pBristolSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

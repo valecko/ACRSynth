@@ -66,7 +66,8 @@ public:
 		ENUM(Granular, granular)	\
 		ENUM(Vector, vector)	\
 		ENUM(Faust, faust)	\
-		ENUM(Tape, tape)
+		ENUM(Tape, tape)	\
+		ENUM(Bristol, bristol)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

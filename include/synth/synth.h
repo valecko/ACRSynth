@@ -56,6 +56,7 @@ enum class TSynth
 	Vector,   // 28
 	Faust,    // 29
 	Tape,     // 30
+	Bristol,  // 31
 };
 
 #endif
