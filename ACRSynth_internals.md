@@ -708,6 +708,56 @@
   - Poučení: v heredocu Git Bash (`<<'EOF'`) se `\` na konci řádku uvnitř
     Python skriptu spojí s dalším řádkem – úpravy Makefile s pokračováním řádku
     dělat nástrojem Edit, ne skriptem z heredocu.
+- **Granular** (2026-12-10): `CGranularSynth` (`src/synth/granularsynth.cpp`) obaluje
+  `CGranularCore` (`src/synth/granular/granularcore.cpp`, bez Circle, host test
+  `tests/granular`) a loader `GranularLoadWav` (`granularwav.cpp`, čtení přes
+  rozhraní `CGranularReader` – wrapper FatFs, test paměť).
+  - **Clouds, nebo Beads – rozhodnutí: Beads** (oba MIT, `external/eurorack`
+    `f4cfa76`, Beads je v submodulu, nic se nestahovalo):
+    - Clouds `GranularProcessor` je jeden monolitický granulátor (jedna výška, jeden
+      buffer 118 KB + 64 KB) s pevným kmitočtem **32 kHz** (bloky 32, SRC jen 2:1
+      pro low-fi) – pro 48 kHz by byl potřeba převzorkovač 3:2 a polyfonie = N celých
+      procesorů s vlastním bufferem.
+    - Beads běží nativně na 48 kHz (režim Digital), jeho bloky jsou šablony
+      oddělené od bufferu: `DelayGranularPlayer::Render(&linka, …)` bere linku
+      ukazatelem → **jedna společná linka pro všechny hlasy**, každý hlas jen
+      vlastní generátor spouštění a 32 zrn. Má i vestavěné vlny (hraní bez vstupu),
+      plynulou hustotu (pravidelně / náhodně), reverb a limitery.
+    - Měření (`tests/granular`, PC v Dockeru, 1 s zvuku): Clouds 1 granulátor
+      32 kHz ~8 ms; Beads 4 granulátory 48 kHz ~40–65 ms (≈ 10–16 ms na hlas,
+      přepočteno na 48 kHz srovnatelné s Clouds ~12 ms). Zátěž rozhodnutí nemění,
+      rozhoduje 48 kHz a sdílený buffer. Režimy Clouds (stretch, looping delay,
+      spektrální) jsou v `TODO_GRANULAR.md` jako možná další varianta.
+  - Překládají se jen `beads/dsp/trigger_generator.cc`, `mu_law.cc` a
+    `beads/resources.cc` (vlny 100 KB); zbytek Beads je v hlavičkách. Příznaky jako
+    Plaits (`-DTEST`, `plaits_prefix.h`, `-iquote`); `granularcore.cpp` obaluje
+    hlavičky Beads `#pragma GCC diagnostic` (šablony fx_engine.h a další mají nepoužité
+    parametry, s `-Wextra -Werror` chyba). stmlib `units`/`random` sdílí s Plaits.
+  - Zdroj (buffer): smyčka zdroje se po vzorcích zapisuje do `beads::DelayLine`
+    (16 bitů stereo, 10 s = 480 000 vzorků, 2 banky po 1 MB); při načtení se linka
+    vyplní přesně zdrojem (`Trim()` + zápis) → s freeze pozice 0..1 = celý zdroj.
+    Zpětná vazba a vstupní limiter jako `GranularProcessor` Beads (16 bitů).
+    **Zápis do linky a čtení zrn musí být prokládané po vzorcích** – zrno počítá
+    zpoždění relativně k zapisovací hlavě; po blocích by pozice skákala o délku bloku.
+  - Vlny Beads: vlastní `CGranularWavePlayer` = `WavetableGranularPlayer::Render`
+    bez ladicího `printf` (s `-DTEST` ho Beads tiskne při každém kradení zrna),
+    suchá cesta `WavetableVoice`, banka = knob feedback (`HysteresisQuantizer2` jako Beads).
+  - Hlas: `TriggerGenerator` s polem gate (první vzorek LOW při nové notě na znějícím
+    hlase → nové zrno hned), hustota Beads pod 0,48 pravidelně / nad 0,52 náhodně,
+    obálka lineární náběh / exponenciální uvolnění; zrna vznikají i během uvolnění.
+    Suchá cesta buffer = zdroj s výškou noty (lineární interpolace) × 0,5 jako Beads.
+  - `beads::DelayLine::Init` má assert na velikost bank + konec pro freeze, i když
+    konec ukládá do poslední banky → alokace o 2 KB větší.
+  - Výstup: součet hlasů × 0,4, limiter před reverbem, reverb Beads, výstupní
+    limiter (náběh → překmit do ~1,05 u sinu), v wrapperu soft limiter. FTZ na
+    jádru renderu (zpětná vazba, reverb).
+  - Číslování: `TSynth::Granular` = 27 (`F0 7D 03 1B F7`), za FM Chips (26).
+  - Pi kernel nestavěn: `tests/granular/check_aarch64.sh` (~155 KB kódu a dat).
+  - Poučení: newlib s `-std=c++14` nemá v `std::` C99 funkce (`std::lrint`,
+    `std::round`, `std::isfinite`) – host g++ a MinGW je mají, chyba se ukáže až
+    v kontrole aarch64; zaokrouhlovat `std::floor(x + 0.5f)`.
+  - Poučení: Python `open(…, 'w')` na Windows píše `\r\n` – soubory s LF se celé
+    změní; číst a zapisovat s `newline=''`.
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

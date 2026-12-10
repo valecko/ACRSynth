@@ -29,6 +29,10 @@ sdcard/sampler/*
 # Ensoniq / Creative ECW banks (AudioPCI driver) are never committed
 sdcard/audiopci/*
 !sdcard/audiopci/README.txt
+# The user's WAV files (Granular sources) are never committed
+!sdcard/granular/
+sdcard/granular/*
+!sdcard/granular/README.txt
 
 # Kernel files
 *.elf

@@ -52,6 +52,7 @@ enum class TSynth
 	Sampler,  // 24
 	AudioPCI, // 25
 	FMChips,  // 26
+	Granular, // 27
 };
 
 #endif

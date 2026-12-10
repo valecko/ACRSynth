@@ -130,6 +130,9 @@ OBJS		:=	src/config.o \
 			src/synth/fmchips/fmchipscore.o \
 			src/synth/fmchips/fmchipspatches.o \
 			src/synth/fmchipssynth.o \
+			src/synth/granular/granularcore.o \
+			src/synth/granular/granularwav.o \
+			src/synth/granularsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -162,6 +165,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sampler/*.d src/synth/sampler/*.o \
 			src/synth/audiopci/*.d src/synth/audiopci/*.o \
 			src/synth/fmchips/*.d src/synth/fmchips/*.o \
+			src/synth/granular/*.d src/synth/granular/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
 #
@@ -240,6 +244,13 @@ PHYSICAL_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/elements/dsp/*.c
 			$(EURORACKHOME)/elements/resources.o $(EURORACKHOME)/rings/resources.o
 OBJS		+=	$(PHYSICAL_OBJS)
 EXTRACLEAN	+=	$(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d)
+
+# Beads (Mutable Instruments) for the Granular engine: only the DSP blocks the engine
+# uses (the rest of beads/dsp is header-only), same stmlib objects and flags as Plaits
+BEADS_OBJS	:=	$(EURORACKHOME)/beads/dsp/trigger_generator.o $(EURORACKHOME)/beads/dsp/mu_law.o \
+			$(EURORACKHOME)/beads/resources.o
+OBJS		+=	$(BEADS_OBJS)
+EXTRACLEAN	+=	$(BEADS_OBJS) $(BEADS_OBJS:.o=.d)
 
 # Plaits / stmlib use the .cc extension, for which Circle's Rules.mk has no rule
 # (make would fall back to its built-in rule and the host compiler); same as %.cpp
@@ -372,6 +383,11 @@ PHYSICAL_CORE	:=	src/synth/physical/physicalcore.o src/synth/physical/physicalco
 			src/synth/physical/ringspart.o src/synth/physical/ringspart.d
 $(PHYSICAL_CORE): CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
 $(PHYSICAL_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+$(BEADS_OBJS) $(BEADS_OBJS:.o=.d): CFLAGS += -w $(PLAITS_FLAGS)
+$(BEADS_OBJS) $(BEADS_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+GRANULAR_CORE	:=	src/synth/granular/granularcore.o src/synth/granular/granularcore.d
+$(GRANULAR_CORE): CFLAGS += $(PLAITS_FLAGS)
+$(GRANULAR_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
 # mda ePiano sample data (mda-lv2/src/mdaEPianoData.h, only included by epianocore.cpp)
 src/synth/epiano/epianocore.o src/synth/epiano/epianocore.d: CFLAGS += -iquote $(MDALV2HOME)/src
 # STK: third-party sources without warnings; our STK files see the STK headers

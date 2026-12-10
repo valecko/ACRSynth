@@ -176,11 +176,19 @@ namespace
 		{{CC(74, "Mod index"), CC(71, "Feedback"), CC(70, "Algorithm"), CC(73, "Attack"), CC(75, "Decay"),
 		  CC(72, "Release"), CC(1, "Vibrato"), CC(76, "Vibrato rate")},
 		 GM_MIXER_FADERS},
+
+		// 27 Granular (Beads): knoby = pozice, velikost, hustota, textura, výška zrn
+		// (64 = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads volba banky), reverb;
+		// táhla = hlasitost, dry/wet, freeze (nad polovinou zapnuto), náběh, uvolnění, expression
+		{{CC(70, "Position"), CC(71, "Size"), CC(72, "Density"), CC(73, "Texture"), CC(74, "Pitch"), CC(75, "Spread"),
+		  CC(76, "Feedback"), CC(91, "Reverb")},
+		 {CC(7, "Volume"), CC(77, "Dry/wet"), CC(69, "Freeze"), CC(78, "Attack"), CC(79, "Release"), CC(11, "Expression"),
+		  N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::FMChips) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Granular) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

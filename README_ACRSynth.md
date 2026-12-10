@@ -35,6 +35,7 @@ se přepíná tlačítkem nebo SysExem.
 | 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
 | 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
 | 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic |
+| 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -108,7 +109,7 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -137,7 +138,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -185,6 +186,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Sampler | cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění, rychlost LFO, hloubka LFO (vše relativně k programu, střed = beze změny) | hlasitost, expression, mod wheel, panorama |
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1485,6 +1487,66 @@ ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
 > velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
 > na PC 7–28 ms CPU na 1 s zvuku (všechny kanály; nejvíc YM2608, nejméně Y8950).
 > **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
+
+## 27 · Granular (Mutable Instruments Beads)
+
+**Co to je:** granulární syntéza – zvuk se skládá z mnoha krátkých „zrn“ vybraných
+ze zdrojového zvuku. Bloky DSP jsou beze změny z modulu **Mutable Instruments
+Beads** (nástupce Clouds, kód MIT, `external/eurorack/beads`): zpožďovací linka se
+zdrojem, přehrávače zrn (32 zrn na granulátor, obálka zrna podle textury,
+pozpátku, náhodnost), generátor spouštění zrn (pravidelně / náhodně), reverb a
+limitery. Vlastní je hra z klávesnice: **každá nota je granulátor** s výškou zrn
+podle noty, obálkou (náběh / uvolnění) a suchou cestou. Hat nemá audio vstup –
+zdrojem je zvuk ze SD karty nebo vestavěný zdroj, engine hraje i bez souborů.
+
+**Varianty (tlačítko 1 → varianta) = zdroj zrn:**
+
+| Varianta | Zdroj | Kořenová nota |
+|---|---|---|
+| Saw chord | generovaný akord Cmaj9 z rozladěných pil s pomalu se otevírajícím filtrem (4 s, smyčka) | C3 (48) |
+| Vowels | generovaný hlas – samohlásky a-e-i-o-u (pulzy hlasivek + formanty, 4 s) | C3 (48) |
+| Noise wind | generovaný vítr – šum přes bloudící rezonanční filtry, L a P jinak (4 s) | C4 (60) |
+| Beads waves | vestavěné vlny Beads (12 bank po 16 vlnách, zrna přímo z tabulek); **banku vybírá knob feedback**, pozice = vlna v bance | C3 (48) |
+| *soubory WAV* | `granular/*.wav` na SD kartě (Windows `out\win\granular\`) podle abecedy: PCM 8/16/24/32 bitů nebo float, mono / stereo, libovolný kmitočet (převzorkuje se na 48 kHz), nejvýš 10 s (delší = začátek), normalizace na -1 dB | blok `smpl` souboru, jinak C4 (60) |
+
+Zdroj (kromě vln Beads) se hraje jako smyčka do zpožďovací linky (10 s, 16 bitů
+stereo) – jako živý vstup Beads; **freeze** zápis zastaví a zrna pak čtou celý
+uložený zdroj (pozice 0 = začátek souboru). Bez freeze je pozice zpoždění za
+zapisovací hlavou a zpětná vazba vrací výstup zrn do linky.
+
+**Presety (sada nastavení):** Cloud pad, Shimmer (zrna o oktávu výš, zpětná vazba,
+velký reverb), Glitch (krátká pravidelná zrna, skoky výšky), Freeze, Texture
+(nejhustší náhodná zrna, velký rozptyl), Reverse (zrna pozpátku), Stutter
+(pravidelné opakování), Drone (dlouhá zrna o oktávu níž), Dry source (jen zdroj
+s výškou noty – kontrola zdroje). Preset nastaví všechny parametry; knoby je pak
+přepíšou absolutně.
+
+**Hra:** nota = výška zrn proti kořenové notě zdroje (kořen = původní výška),
+velocity = hlasitost a hustota zrn, CC 64 sustain, pitch bend ±2 půltóny
+(`pitch_bend_range`), 4 granulátory (`voices`, kradení nejtiššího uvolněného /
+nejstaršího). Suchá cesta (dry/wet) = zdroj přehrávaný s výškou noty (u vln Beads
+oscilátor Beads).
+
+**MIDI CC (absolutně 0–127):** **70** pozice, **71** velikost zrn (~8 ms až 4 s),
+**72** hustota, **73** textura (tvar obálky zrna), **74** výška zrn (64 = 0, ±24
+půltónů po půltónech), **75** rozptyl (náhodnost pozice a velikosti, šíře sterea),
+**76** zpětná vazba (vlny Beads: banka), **91** reverb, **77** dry/wet, **78** náběh
+(2 ms–4 s), **79** uvolnění (20 ms–8 s), **69** freeze (≥ 64 zapnuto), 7, 11, 120,
+121, 123; program change = preset. SysEx se ignoruje.
+
+**Displej:** řádek 1 název presetu a `FRZ` při freeze, řádek 2 zdroj (nebo chyba
+načtení WAV) a počet znějících zrn, vpravo úroveň výstupu.
+
+**Nastavení:** `[granular] gain` (1,0), `voices` (1–4, 4), `channel` (0 = všechny),
+`pitch_bend_range` (2), `path` (`granular`), `source` (zdroj po startu – název
+vestavěného zdroje nebo souboru, prázdné = Saw chord), `preset` (1–9).
+
+> **Stav (2026-12-10):** host test `tests/granular` (loader WAV, všechny zdroje ×
+> presety, ladění suché cesty i zrn, pitch bend, velocity, sustain, freeze,
+> kradení hlasů) a selftest Windows verze. Zátěž na PC ~43–65 ms CPU na 1 s
+> zvuku se 4 znějícími granulátory (odhad Pi 3 25–60 % jádra). **Pi 3 zatím
+> neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při přetížení
+> snížit `voices`.
 
 ---
 

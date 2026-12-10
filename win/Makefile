@@ -62,7 +62,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/samplersynth.cpp src/synth/sampler/samplercore.cpp src/synth/sampler/samplerlibrary.cpp \
 		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp \
 		   src/synth/audiopcisynth.cpp src/synth/audiopci/audiopcicore.cpp src/synth/audiopci/ecwbank.cpp	\
-		   src/synth/fmchipssynth.cpp src/synth/fmchips/fmchipscore.cpp src/synth/fmchips/fmchipspatches.cpp
+		   src/synth/fmchipssynth.cpp src/synth/fmchips/fmchipscore.cpp src/synth/fmchips/fmchipspatches.cpp	\
+		   src/synth/granularsynth.cpp src/synth/granular/granularcore.cpp src/synth/granular/granularwav.cpp
 ifeq ($(JV880),1)
 CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
@@ -80,6 +81,7 @@ PL_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/plaits/dsp/*.cc $(E
 		   eurorack/plaits/resources.cc stmlib/dsp/units.cc stmlib/utils/random.cc
 PH_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/elements/dsp/*.cc $(EXT)/eurorack/rings/dsp/*.cc)) \
 		   eurorack/elements/resources.cc eurorack/rings/resources.cc
+BE_SRCS		:= eurorack/beads/dsp/trigger_generator.cc eurorack/beads/dsp/mu_law.cc eurorack/beads/resources.cc
 AMY_SRCS	:= algorithms amy envelope examples parse filters oscillators pcm interp_partials custom delay \
 		   log2_exp2 patches transfer sequencer instrument amy_midi api midi_mappings cv_trigger note_output
 JV_SRCS		:= mcu mcu_opcodes pcm lcd
@@ -96,6 +98,7 @@ LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 		   $(addprefix $(OBJ)/open303/,$(O3_SRCS:.cpp=.o)) $(OBJ)/open303/fft4g.o \
 		   $(addprefix $(OBJ)/plaits/,$(PL_SRCS:.cc=.o)) \
 		   $(addprefix $(OBJ)/plaits/,$(PH_SRCS:.cc=.o)) \
+		   $(addprefix $(OBJ)/plaits/,$(BE_SRCS:.cc=.o)) \
 		   $(addprefix $(OBJ)/amy/,$(addsuffix .o,$(AMY_SRCS))) \
 		   $(addprefix $(OBJ)/stk/,$(addsuffix .o,$(STK_SRCS))) \
 		   $(addprefix $(OBJ)/aeolus/,$(addsuffix .o,$(AEOLUS_SRCS)))
@@ -153,6 +156,7 @@ $(OBJ)/core/src/synth/soundscape/sscapecore.o: XFLAGS := $(SSCAPE_FLAGS)
 $(OBJ)/core/src/synth/opl4/opl4core.o $(OBJ)/core/src/synth/opl4synth.o: XFLAGS := $(YM_FLAGS) $(OPL4_FLAGS)
 $(OBJ)/core/src/synth/sid/sidcore.o $(addprefix $(OBJ)/core/,$(RESIDFP:.cpp=.o)): XFLAGS := $(SID_FLAGS)
 $(OBJ)/core/src/synth/fmchips/fmchipscore.o: XFLAGS := $(YM_FLAGS)
+$(OBJ)/core/src/synth/granular/granularcore.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

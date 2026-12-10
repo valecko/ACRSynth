@@ -261,6 +261,16 @@ CFG(gain,			float,				FMChipsGain,				1.0f						)
 CFG(chip,			CString,			FMChipsChip,				"ym2612"					)
 END_SECTION
 
+BEGIN_SECTION(granular)
+CFG(gain,			float,				GranularGain,				1.0f						)
+CFG(voices,			int,				GranularVoices,				4						)
+CFG(channel,			int,				GranularChannel,			0						)
+CFG(pitch_bend_range,		int,				GranularPitchBendRange,			2						)
+CFG(path,			CString,			GranularPath,				"granular"					)
+CFG(source,			CString,			GranularSource,				""						)
+CFG(preset,			int,				GranularPreset,				1						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

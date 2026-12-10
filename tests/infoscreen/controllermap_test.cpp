@@ -23,9 +23,9 @@ int main()
 	CControllerMap Map;
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips"};
+	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::FMChips); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Granular); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -124,6 +124,16 @@ int main()
 	CHECK(Map.Translate(TSynth::FMChips, nMessage) && nMessage == CCMessage(0, 76, 90), "FM Chips knob 8 -> CC 76 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::FMChips, nMessage) && nMessage == CCMessage(9, 7, 100), "FM Chips fader 9 -> drums volume (got %08X)", nMessage);
+
+	// Granular: knob 1 -> CC 70 (pozice), knob 8 -> CC 91 (reverb), táhlo 3 -> CC 69 (freeze), táhlo 7 nepřiřazené
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Granular, nMessage) && nMessage == CCMessage(0, 70, 30), "Granular knob 1 -> CC 70 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 90);
+	CHECK(Map.Translate(TSynth::Granular, nMessage) && nMessage == CCMessage(0, 91, 90), "Granular knob 8 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 127);
+	CHECK(Map.Translate(TSynth::Granular, nMessage) && nMessage == CCMessage(0, 69, 127), "Granular fader 3 -> CC 69 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 76, 50);
+	CHECK(!Map.Translate(TSynth::Granular, nMessage), "Granular fader 7 is dropped");
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);
