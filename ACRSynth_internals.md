@@ -885,7 +885,7 @@
     `u_char`/`u_int64_t` pro MinGW, `bzero`/`bcopy` jako `memset`/`memmove`,
     `printf`, `sleep`, `usleep` prázdná makra, `BRISTOL_RAMP_RATE` 10), `brighton.h`
     (totéž pro GUI), `bristolmidi.h` (prototyp s `pthread_t`), `bristolodyssey.c`
-    (chyba PPC, viz níže). Ostatní beze změny (ověřeno `cmp` s tarballem).
+    (chyba PPC, viz níže), `midinote.c` (`RAND_MAX`, viz níže). Ostatní beze změny (ověřeno `cmp` s tarballem).
   - **Hostitel** `src/synth/bristol/bristolhost.c` nahrazuje démon Bristolu
     (`audiothread.c`, `midithread.c`, `midihandlers.c`, `bristolsystem.c`,
     `bristol.c`, `libbristol` malloc): paleta 14 operátorů, tabulky frekvencí (A3 =
@@ -921,6 +921,12 @@
     knobu 0–1 se středem 0,5 (`ivalue * 2 - 1`) – puštěný pad = o půltón níž,
     Sharp z paměti o půltón výš. Opraveno na `ivalue` (−1 / 0 / +1) a pady se po
     načtení paměti pustí (paměti je obsahují, komentář GUI „should not save“).
+  - **Chyba Bristolu – drift ladění ve Windows (pád):** `doMidiNoteOn` (`midinote.c`)
+    bere náhodné číslo z vlastního 32bitového šumového generátoru (`nx1/nx2`), ale dělí
+    ho `RAND_MAX`. glibc a newlib mají 2³¹−1, MinGW jen 32767 → `dTune` až ±detune·65536,
+    obří / záporná frekvence a `junodco.c` četl vlnovou tabulku mimo rozsah (pád selftestu
+    při zahřátí Juna, c0000005). Opraveno: dělí se 2³¹−1 (`BRISTOL_NOISE_MAX`).
+    Pi (newlib) nebyl postižen. Host test v Linuxu to neodhalí – ve Windows spustit selftest.
   - **Žádná alokace za běhu:** `bristolmalloc` počítá bajty (2,4 MB při startu).
     Algoritmy Prophet / OB-X alokují buffery při prvním hlasu a `prophetdco.c`
     tabulky vln při prvním použití každého hlasu (`local->wave0`) → při startu

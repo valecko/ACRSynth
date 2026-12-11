@@ -19,3 +19,14 @@ g++ -O2 -std=c++14 $I -Wall -Wextra -Werror -c /src/src/synth/bristol/bristolcor
 g++ -O2 -std=c++14 $I -Wall -Wextra -c /src/tests/bristol/bristol_test.cpp -o $B/bristol_test.o
 g++ $B/*.o -lm -o $B/bristol_test
 $B/bristol_test $O "$@"
+
+# Druhý běh jako MinGW: RAND_MAX = 32767 (glibc / newlib 2^31 - 1). Kopie Bristolu
+# nesmí na RAND_MAX záviset (drift ladění v midinote.c ve Windows padal, 2026-12-11).
+echo "== again with RAND_MAX 32767 (MinGW)"
+M=$B/mingw
+mkdir -p $M
+for f in /src/src/synth/bristol/upstream/*.c; do
+    gcc -O2 -w -fcommon -include /src/tests/bristol/compat/randmax_mingw.h -c $f -o $M/u_$(basename $f .c).o
+done
+g++ $M/u_*.o $(ls $B/*.o | grep -v "/u_") -lm -o $M/bristol_test
+$M/bristol_test /tmp "$@" | grep -E "FAIL|ALL OK"

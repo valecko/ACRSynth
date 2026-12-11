@@ -25,6 +25,9 @@
 #include <math.h>
 #include "bristol.h"
 
+/* ACRSynth: range of the detune noise generator, 32 bit int (see doMidiNoteOn) */
+#define BRISTOL_NOISE_MAX 0x7fffffff
+
 extern bristolMidiHandler bristolMidiRoutines;
 
 int rbMidiNoteOn(audioMain *, bristolMidiMsg *);
@@ -605,13 +608,19 @@ doMidiNoteOn(audioMain *audiomain, bristolMidiMsg *msg, Baudio *baudio, int key)
 		arbitrary += nx2;
 		nx2 += nx1;
 
-		if (arbitrary > (RAND_MAX>>1))
+		/*
+		 * ACRSynth: the noise generator gives full 32 bit ints, scale them by
+		 * 2^31 - 1 instead of RAND_MAX: RAND_MAX is 2^31 - 1 in glibc and
+		 * newlib but only 32767 in MinGW, where dTune reached +-detune * 65536
+		 * (negative or huge frequencies, wavetable reads out of range).
+		 */
+		if (arbitrary > (BRISTOL_NOISE_MAX>>1))
 		{
 			dTune = 1.0 + baudio->detune
-				* ((float) arbitrary) / ((float) RAND_MAX);
+				* ((float) arbitrary) / ((float) BRISTOL_NOISE_MAX);
 		} else {
 			dTune = 1.0 - baudio->detune
-				* ((float) arbitrary) / ((float) RAND_MAX);
+				* ((float) arbitrary) / ((float) BRISTOL_NOISE_MAX);
 		}
 
 		dFreq *= dTune;

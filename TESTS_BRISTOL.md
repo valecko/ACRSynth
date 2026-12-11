@@ -30,7 +30,11 @@ Kontroly a výsledky (PC, 48 kHz, 8 hlasů):
 - ladění (glide 0, detune 0, YIN po 0,5 s, vůči A v libovolné oktávě): nejlepší
   preset Minimoog 0,1, Voyager 3,4, Prophet 0,0, OB-X 0,0, Juno 0,5, Odyssey
   4,5 centu; medián 4,1 / 3,4 / 7,1 / 0,9 / 4,1 / 33,5 centu (Odyssey: knoby VCO
-  v pamětech nejsou na středu)
+  v pamětech nejsou na středu, S/H modulace výšky – medián kolísá 33–88 centů,
+  limit mediánu proto 100 centů od 2026-12-11)
+- druhý běh s `RAND_MAX = 32767` jako MinGW (`tests/bristol/compat/randmax_mingw.h`
+  vynucený do kopie Bristolu, od 2026-12-11): ALL OK; původní `midinote.c` v tomto
+  režimu padal (Segmentation fault) stejně jako Windows selftest
 - pitch bend max (Mini 1) +205,6 centu (±15 od +200), knob cutoff CC 74 10 → 120
   +2 dB, CC 7 = 32 o 10 dB tišší
 - přepínání variant za hry bez NaN, po `Initialize` žádná alokace (počet bajtů
@@ -70,6 +74,17 @@ snprintf sqrt sqrtf strcmp tan tanhf` (`printf` jen `blo.c` při startu).
 bez kolizí symbolů s ostatními enginy. První běh odhalil chybějící BSD typy
 `u_char` / `u_int64_t` a `pthread_t` v MinGW (opraveno v `bristol.h`, `brighton.h`,
 `bristolmidi.h`). Selftest se nespouštěl (dělá hlavní session po vývoji).
+
+## 2026-12-11 09-00-00 pád selftestu Windows při startu Bristolu – diagnostika
+- Stav: **DIAGNOSTIKA** · Opakovat: ne · Prostředí: Win + Docker · Klíče: BRISTOL, WINDOWS, SELFTEST, JUNO, RAND_MAX
+
+Po sloučení do main (`cb8b755`) `ACRSynth.exe --selftest` padal (c0000005, offset
+`0x10fd54`) hned po „Tape init failed“. Postup: nestripovaný build (kopie
+`win/Makefile` bez `strip`), offset z protokolu událostí Windows (událost 1000) +
+`x86_64-w64-mingw32-objdump` / `addr2line` → `junodco.c operate()`, čtení `wt[(int) wtp]`
+mimo tabulku při zahřátí Juna. Příčina: drift ladění v `midinote.c` dělený `RAND_MAX`
+(MinGW 32767). Ověřeno: hypotéza zásobníku (host test s `ulimit -s 256`) a kolize
+symbolů (`nm`, `-fcommon`) vyloučeny. Po opravě Windows selftest projde startem.
 
 ## 2026-12-10 22-45-00 gen_memories.py – paměti Bristolu do C tabulky
 - Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: BRISTOL, PRESETY, PAMĚTI, GENERÁTOR
