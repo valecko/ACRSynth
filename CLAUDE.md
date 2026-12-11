@@ -64,6 +64,9 @@
   stejně jako CI mt32-pi), pracovní data jsou ve svazku `mt32pi-work`.
 - Stav implementace a postup jsou v `docs\NAVRH_MT32PI_SETBFREE.md` (sekce „Stav
   implementace“).
+- **Buildy se archivují:** každý úspěšný Windows build (`out\win\ACRSynth.exe`)
+  zkopíruj do `out\builds\` jako `ACRSynth YYYY-MM-dd HH-mm.exe` (čas překladu,
+  např. `ACRSynth 2026-12-11 11-16.exe`). Archiv se nenahrává na GitHub (`out\`).
 
 ## Jazyk
 - **Kód je jen anglicky:** identifikátory (proměnné, funkce, třídy, soubory,
@@ -99,6 +102,12 @@
   si nekradli focus. Okna pouštěj na druhé obrazovce.
 - Pokud udělím povolení ke spouštění bez ptaní, platí jen pro danou session a do
   konce dne.
+- **Selftest (`ACRSynth.exe --selftest`, všechny enginy) se spouští jen na
+  výslovný pokyn uživatele**, a to až po ukončení veškerého vývoje (nepracuje
+  žádná podsession, vše je sloučené), jednou v hlavní session. Podsessiony
+  enginů ho nespouštějí; svůj engine ověří rychlými testy (host testy,
+  `wintest`/`tests\<engine>\`, WAV). Pokud selftest běží bez pokynu uživatele
+  (spustila ho kterákoli session), hned ho ukonči.
 
 ## Projekty a dokumentace
 - `%projekt%` je název projektu nebo enginu pro soubory README, TODO a TESTS:
@@ -186,6 +195,12 @@ Systém ukládání (`%projekt%` = název převzatého projektu, např. `mt32-pi
 - `archive\banks\%engine%\` – banky a patche enginů (DX7 `.syx`, OPL banky,
   setBfree `.pgm` apod.)
 - `archive\tunes\` – MIDI soubory pro testy
+
+Ukládej **původní stažený soubor tak, jak přišel**, včetně zazipovaných
+archivů (`.zip`, `.7z`, `.tar.gz` apod.): neukládej jen rozbalený obsah ani
+přebalený archiv. Rozbalení pro práci patří vedle, do nové složky, a originál
+zůstává nezměněný. U git klonu ulož archiv snapshotu (např. `git archive` nebo
+ZIP z GitHubu pro daný commit) a v README uveď commit.
 
 Ke každé složce v archivu patří krátké `README.md`: odkud a kdy byl soubor stažen,
 licence, verze nebo commit. Pokud není jasné, kam soubor uložit, zeptej se.
