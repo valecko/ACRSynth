@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol"};
+	                               "Faust", "Tape", "Bristol", "TX81Z"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Bristol); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::TX81Z); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -175,6 +175,18 @@ int main()
 	CHECK(Map.Translate(TSynth::Bristol, nMessage) && nMessage == CCMessage(0, 94, 64), "Bristol fader 4 -> CC 94 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 74, 50);
 	CHECK(!Map.Translate(TSynth::Bristol, nMessage), "Bristol fader 5 is dropped");
+	// TX81Z: knob 1 -> CC 70 (algoritmus), knob 3 -> CC 74 (úroveň modulátorů), knob 8 -> CC 77 (hloubka LFO),
+	// táhlo 3 -> CC 1, táhlo 4 nepřiřazené
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::TX81Z, nMessage) && nMessage == CCMessage(0, 70, 30), "TX81Z knob 1 -> CC 70 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 22, 100);
+	CHECK(Map.Translate(TSynth::TX81Z, nMessage) && nMessage == CCMessage(0, 74, 100), "TX81Z knob 3 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 90);
+	CHECK(Map.Translate(TSynth::TX81Z, nMessage) && nMessage == CCMessage(0, 77, 90), "TX81Z knob 8 -> CC 77 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 127);
+	CHECK(Map.Translate(TSynth::TX81Z, nMessage) && nMessage == CCMessage(0, 1, 127), "TX81Z fader 3 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 73, 64);
+	CHECK(!Map.Translate(TSynth::TX81Z, nMessage), "TX81Z fader 4 is dropped");
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

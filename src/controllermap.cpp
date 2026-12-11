@@ -215,11 +215,19 @@ namespace
 		{{CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
 		  CC(72, "Release"), CC(76, "LFO rate"), CC(5, "Glide")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(94, "Osc2 detune"), N, N, N, N, N}},
+
+		// 32 TX81Z (4-operátorová FM Yamaha, TX81Z / DX11 / FB-01): knoby relativně k hlasu
+		// (64 = hodnota hlasu) – algoritmus, feedback, úroveň modulátorů (jas), obálka všech
+		// operátorů (náběh, pokles, uvolnění), rychlost a hloubka LFO; táhla = hlasitost,
+		// expression, mod wheel (LFO podle hlasu)
+		{{CC(70, "Algorithm"), CC(71, "Feedback"), CC(74, "Mod level"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(76, "LFO rate"), CC(77, "LFO depth")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Bristol) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::TX81Z) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -204,6 +204,11 @@ Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidS
 3. **DB50XG / MU10** (MAME): XG.
 4. **Casio CZ-101** (MAME).
 5. **TX81Z** (MAME / ymfm).
+   ✅ **Hotovo 2026-12-11:** engine **32 · TX81Z** (SysEx `F0 7D 03 20 F7`) – bez
+   firmwaru MAME: vlastní MIDI vrstva nad ymfm YM2414 (TX81Z / DX11) a YM2164
+   (FB-01, tím i bod 1 „FB-01“), banky SysEx VMEM / VCED + ACED / FB-01 ze SD karty
+   nebo SysExem, vestavěné vlastní hlasy (`README_ACRSynth.md`, kapitola 32,
+   `TESTS_TX81Z.md`). Bez multitimbrálních performance TX81Z / konfigurací FB-01.
 6. **Casio GZ-70SP** (MAME).
 7. **SID** (reSIDfp).
    ✅ **Hotovo 2026-12-09:** engine **21 · SID** (SysEx `F0 7D 03 15 F7`) –

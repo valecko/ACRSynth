@@ -70,7 +70,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/vectorsynth.cpp src/synth/vector/vectorcore.cpp src/synth/vector/vectordata.cpp	\
 		   src/synth/faustsynth.cpp src/synth/faust/faustcore.cpp src/synth/faust/faustpresets.cpp $(FAUSTGEN)	\
 		   src/synth/tapesynth.cpp src/synth/tape/tapecore.cpp	\
-		   src/synth/bristolsynth.cpp src/synth/bristol/bristolcore.cpp
+		   src/synth/bristolsynth.cpp src/synth/bristol/bristolcore.cpp	\
+		   src/synth/tx81zsynth.cpp src/synth/tx81z/tx81zcore.cpp src/synth/tx81z/tx81zvoice.cpp \
+		   src/synth/tx81z/tx81zymfm.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -167,6 +169,7 @@ $(OBJ)/core/src/synth/soundscape/sscapecore.o: XFLAGS := $(SSCAPE_FLAGS)
 $(OBJ)/core/src/synth/opl4/opl4core.o $(OBJ)/core/src/synth/opl4synth.o: XFLAGS := $(YM_FLAGS) $(OPL4_FLAGS)
 $(OBJ)/core/src/synth/sid/sidcore.o $(addprefix $(OBJ)/core/,$(RESIDFP:.cpp=.o)): XFLAGS := $(SID_FLAGS)
 $(OBJ)/core/src/synth/fmchips/fmchipscore.o: XFLAGS := $(YM_FLAGS)
+$(OBJ)/core/src/synth/tx81z/tx81zcore.o $(OBJ)/core/src/synth/tx81z/tx81zymfm.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/granular/granularcore.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
 
