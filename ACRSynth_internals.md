@@ -1067,6 +1067,54 @@
     testovat i model s jiným taktem CPU.
   - Poučení: v testu panoramy a doznění vypnout dozvuk / chorus (CC 91 / 93 = 0),
     jinak efekt v pravém kanálu a v ocasu zkreslí výsledek.
+- **TG100** (2026-12-11): `CTG100Synth` (`src/synth/tg100synth.cpp`) obaluje
+  `CTG100Core` (`src/synth/tg100/tg100core.cpp`, bez Circle, host test
+  `tests/tg100`) nad portem z MAME (BSD-3, ovladač `tg100` je IMPERFECT_SOUND).
+  Podrobně `README_TG100.md`. Části portu:
+  - `h8500.cpp`: jádro H8/500, **vlastní**, nesdílí `src/synth/h8/`. Jde o jinou
+    rodinu CPU. Dekodér `h8500.hxx` generuje `h8500make.py` přes
+    `tests/tg100/gen_hxx.sh`.
+  - `tg100cpu.cpp`: periferie H8/520 (INTC, FRT, 8bit časovač, SCI, ADC), EEPROM
+    93C46 na portu 5 a zapojení stroje.
+  - `tg100sound.cpp`: GEW8 + MultiPCM + YM3413 v `namespace TG100Emu`.
+
+  Zapojení do ACRSynth:
+  - TSynth 36 (`F0 7D 03 24 F7`), za XG (35). Z `CPanel::AddPlannedEngines`
+    odebrán TG100 (zbývá SC-88Pro). `NeedFor` = `TG100 ROMs -> tg100/`.
+  - Varianty nejsou, preset = program kanálu 1. Knoby jsou jen CC, které
+    firmware zpracuje (měřeno testem): 1, 10, 11, 64, 91.
+  - `tg100sound.cpp` je strojový port (`tests/tg100/port_sound.py`).
+    `m_stream->update()` nahradila líná synchronizace podle cyklů CPU.
+  - V `Kernel.mk` má `-Wno-sign-compare` jen `h8500.o` (generovaný dekodér).
+  - Pi kernel nestavěn: `tests/tg100/check_aarch64.sh` (~193 KB kódu, společné
+    soubory čisté s -Werror).
+
+  Opravy MAME kódu:
+  - **Sloty GEW8 7/15/23/31.** Firmware je vybírá, `VALUE_TO_CHANNEL` pro ně
+    vrací -1 a MAME zapisuje do `m_slots[-1]`. V portu to byl segfault. Zápis se
+    proto zahodí (guard v `port_sound.py`).
+  - **Registr WCR (0xfff8)** je v MAME nenamapovaný (`#if 0` v `h8520.cpp`).
+    Port to zachovává: při startu na něj připadne jeden přístup.
+
+  Poučení:
+  - **Vyřazení LOG řádků z MAME nesmí měnit tok programu.** V `ym3413::cd_w` je
+    `if (neznámá hlavička) LOGMASKED(...);` a hned za ním `command(...)`. Smazání
+    LOG přesunulo `command()` pod `if`, takže efektový DSP nedostal program a
+    dozvuk mlčel. Přitom žádný test zvuku nepadl. Generátor teď LOG nahrazuje
+    prázdným blokem `{ }`. U strojových portů kontroluj `if` / `else` bez
+    složených závorek kolem odstraněných řádků. Diagnostika, která chybu
+    odhalila: špička sendu do DSP > 0, výstup DSP = 0, počet přijatých příkazů.
+  - **Test CC nesmí porovnávat průběhy.** Dva záznamy téže noty se liší fází,
+    LFO a zpožděním zpracování MIDI ve firmwaru. Kontrolní kanál pak vycházel
+    „jiný“ víc než kterýkoli CC. Fungují fázově necitlivé příznaky po oknech
+    20 ms:
+    - obálka RMS, vyvážení L/(L+P), kolísání kmitočtu z průchodů nulou;
+    - zarovnání na nástup noty;
+    - první nota po program change se zahraje navíc (zahřátí);
+    - vibrato se počítá jen z ustálené části (obálka nad 10 % maxima). Square
+      Lead po náběhu klesne na čtvrtinu, práh 50 % vibrato vyřadil.
+  - V kontejneru `mt32pi-build` není gdb. Pád v emulaci najde
+    `-fsanitize=address,undefined` (zásobník i index mimo pole).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

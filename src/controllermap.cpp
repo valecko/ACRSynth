@@ -244,11 +244,18 @@ namespace
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb"), CC(93, "Chorus"), CC(74, "Brightness"),
 		  CC(71, "Resonance"), CC(73, "Attack"), CC(72, "Release")},
 		 GM_MIXER_FADERS},
+
+		// 36 TG100 (GM modul Yamaha, GEW8 + YM3413): táhla = mixpult GM (kanály 1-8,
+		// bicí 10); knoby = CC na kanálu klávesnice, které firmware TG100 zpracuje
+		// (ověřeno host testem tests/tg100: CC 1, 7, 10, 11, 64, 91; CC 71-74 a 93
+		// firmware ignoruje)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Reverb"), N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::XG) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::TG100) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -71,7 +71,8 @@ public:
 		ENUM(TX81Z, tx81z)	\
 		ENUM(CZ101, cz101)	\
 		ENUM(GZ70SP, gz70sp)	\
-		ENUM(XG, xg)
+		ENUM(XG, xg)	\
+		ENUM(TG100, tg100)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

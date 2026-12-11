@@ -44,6 +44,7 @@ se přepíná tlačítkem nebo SysExem.
 | 33 | **CZ-101** (`cz101`) | **fázové zkreslení Casio CZ-101 / CZ-1000 / CZ-230S**: port čipu **NEC/Casio uPD933** z MAME (Devin Acker, BSD-3) s vlastní MIDI vrstvou místo firmwaru, bez ROM; tóny CZ (DCO/DCW/DCA obálky po 8 krocích, 2 linky, ring / noise modulace) ze SysEx bank na SD kartě nebo ze SysExu, vestavěné vlastní tóny; banka = varianta, tón = preset | 8 (linka 1+2' 4) | nic (banky `.syx` volitelně) |
 | 34 | **GZ-70SP** (`gz70sp`) | **GM modul Casio GZ-70SP** (1996): emulace celého stroje z MAME (BSD-3) – CPU **Casio GT913** (jádro H8/300, 15 MHz) s původním firmwarem a 24hlasý zvuk DPCM; General MIDI, 16 kanálů, bicí na kanálu 10, bez efektů | 24 | ROM `romsxgm.bin` (softsynth Casio SW-10) na SD |
 | 35 | **XG** (`xg`) | **XG moduly Yamaha DB50XG, MU10 a MU50** (1995): emulace celého stroje z MAME (BSD-3) – CPU **H8/300H** (H83002 / H83003) s původním firmwarem a zvukový čip **SWP00** (AWM2, 32 hlasů, dozvuk, chorus, variační efekt); XG a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta | 32 | firmware a vlnová ROM na SD |
+| 36 | **TG100** (`tg100`) | **GM modul Yamaha TG100** (1991): emulace celého stroje z MAME (BSD-3, v MAME „imperfect sound“) – CPU **H8/520** (H8/500) s původním firmwarem, zvukový čip **GEW8 / YMW258-F** (AWM, 28 hlasů) a efektový DSP **YM3413** (dozvuk); General MIDI, 16 kanálů, bicí na kanálu 10 | 28 | firmware a vzorky na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -123,13 +124,13 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
-Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za XG následují **plánované
-enginy** z rešerše (TG100, SC-88Pro)
+Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za TG100 následují **plánované
+enginy** z rešerše (SC-88Pro)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55, SID, XG) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
@@ -152,7 +153,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -209,6 +210,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | CZ-101 | hloubka DCW (jas), rychlost obálky DCW, náběh, uvolnění (DCA), rozladění linky 2, rychlost vibrata, hloubka vibrata (vše relativně k tónu, střed = beze změny), K8 citlivost na velocity (absolutně, 0 = bez, jako CZ-101) | F1 hlasitost, F2 expression, F3 mod wheel (vibrato) |
 | GZ-70SP | modulace, panorama, expression, sustain (GT913 nemá dozvuk ani chorus) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | XG | modulace, panorama, dozvuk, chorus, jas, rezonance, náběh, uvolnění (CC GM/XG na kanálu klávesnice, zpracuje je firmware) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| TG100 | modulace, panorama, expression, sustain, dozvuk (jen CC, které firmware TG100 zpracuje; CC 71–74 a chorus ignoruje) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2026,6 +2028,62 @@ znějících hlasů čipu, vpravo úroveň výstupu.
 > a Windows build. Zátěž na PC ~90 ms CPU na 1 s zvuku bez not, ~135–160 ms se 16
 > notami. **Pi 3 neověřen** (viz `TODO_XG.md`). Engine každých 10 s zapíše zátěž
 > do logu. Podrobnosti: `README_XG.md`.
+
+---
+
+## 36 · TG100 (Yamaha TG100, GM modul)
+
+**Co to je:** General MIDI modul Yamaha z roku 1991. Má 28 hlasů AWM, 16 kanálů,
+bicí na kanálu 10 a efektový procesor s dozvukem.
+
+Emuluje se **celý stroj** podle MAME (`src/mame/yamaha/tg100.cpp`, BSD-3-Clause)
+s **původním firmwarem**:
+- CPU **Hitachi H8/520** (H8/500 na 10 MHz – R. Belmont, AJR, Olivier Galibert);
+- zvukový čip **GEW8 / YMW258-F** (MultiPCM, 28 hlasů, 12bitové vzorky, 41,96 kHz);
+- efektový DSP **YM3413** (superctr);
+- EEPROM 93C46.
+
+MIDI jde jako u originálu do sériového vstupu a GM zprávy zpracuje firmware sám.
+Výstup se převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
+
+MAME vede TG100 jako „imperfect sound“: zvuk nemusí přesně odpovídat originálu.
+
+**Potřebuje:** ve složce `tg100/` na SD kartě (`[tg100] rom_path`) dva soubory s
+názvy jako v MAME (`tg100/README.txt`):
+- `xk731c0.ic4` – firmware, 131 072 B, CRC32 `8fb6139c`;
+- `xk992a0.ic6` – vzorky, 2 097 152 B, CRC32 `01dc6954`.
+
+ROM se nepřibalují (autorská práva). Bez nich zůstane engine v menu jako
+`Missing TG100 ROMs` (`TG100 ROMs -> tg100/`). Soubor se špatnou velikostí
+odmítne s hláškou `Wrong TG100 ROM size`. Soubor se správnou velikostí, ale
+jiným CRC zkusí a do logu zapíše varování.
+
+**Preset** = GM program na kanálu 1 (128 názvů GM). Program change z MIDI se
+sleduje. Varianty nejsou.
+
+**Knoby / táhla:** K1 modulace, K2 panorama, K3 expression, K4 sustain, K5
+dozvuk; K6–K8 nic.
+- Na knobech jsou jen CC, které firmware podle testu zpracuje.
+- CC 71–74 (filtr, obálka) a CC 93 (chorus) TG100 ignoruje.
+- Táhla = hlasitost kanálů 1–8, F9 bicí (kanál 10).
+
+**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 `TG100` a počet
+znějících hlasů čipu, vpravo úroveň výstupu.
+
+**Nastavení:** `[tg100] gain` (2,0), `rom_path` (`tg100`).
+
+**Výběr enginu SysExem:** `F0 7D 03 24 F7`.
+
+> **Stav (2026-12-11):** ověřeno host testem `tests/tg100`:
+> - náběh firmwaru (1,95 s emulovaného času, ~0,25 s na PC) a ticho;
+> - A4 = 440 Hz, program change, bicí na kanálu 10;
+> - pan s vypnutým dozvukem, 16 hlasů a doznění;
+> - zpracování CC a test bez ROM.
+>
+> Hotová je i kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
+> ~110 ms CPU na 1 s zvuku bez not a ~120 ms se 16 notami. **Pi 3 neověřen**
+> (viz `TODO_TG100.md`). Engine každých 10 s zapíše zátěž do logu.
+> Podrobnosti: `README_TG100.md`.
 
 ---
 

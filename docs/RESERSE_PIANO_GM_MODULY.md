@@ -85,7 +85,7 @@ GPL-2+ je slučitelná s GPL-3, takže **kernel s jádrem Nuked-SC55 z nové ver
 | **Ensoniq SoundScape** (S-2000, OTTO ES5506) | **86Box** `snd_sscape.c` + `snd_es5506.c` + Musashi 68000 (GPL-2+) | žádný | čisté C; 68000 ~15 MHz + 32 hlasů OTTO, odhad 1 jádro A53. Potřeba ROM 2 MB (`ensoniq.2m`) + firmware `.COD` z ovladače (dodá uživatel) | **s úsilím** – nejlepší kandidát mimo Roland |
 | Korg 01R/W | žádná (MAME má jen kostru M1 bez zvuku) | žádný věrohodný | – | **neproveditelné** |
 | Kawai G-Mega | žádná | žádný | – | **neproveditelné** |
-| **Yamaha TG100** | MAME `tg100.cpp` (BSD-3, IMPERFECT_SOUND; H8 + YMW258-F/MultiPCM + YM3413) | žádný | nízká zátěž, ale nutné vytáhnout z MAME | s úsilím, po MU50 (sdílí H8) |
+| **Yamaha TG100** | MAME `tg100.cpp` (BSD-3, IMPERFECT_SOUND; H8 + YMW258-F/MultiPCM + YM3413) | žádný | nízká zátěž, ale nutné vytáhnout z MAME | ✅ **Hotovo 2026-12-11** – engine 36 · TG100 |
 | **Yamaha XG – MU50 / DB50XG** | MAME `ymmu50.cpp` (BSD-3, funguje; SWP00; ROM stejné jako DB50XG) | DB50XG SF2 (jen GM), OmegaGMGS2 | vytáhnout H8/300H + SWP00; zátěž odhadem 1 jádro | **s úsilím** |
 | Yamaha MU80 / MU100 / SW1000XG / S-YXG50 | MAME not working / nic / proprietární | – | – | neproveditelné nyní |
 | **E-mu Proteus 1/2/3** | MAME `emu68k.cpp` + `proteus_snd.cpp` (BSD-3, velmi nové, NOT_WORKING, zvuk jen XR) | **Proteus 1 Presets/Instruments SF2** (~4,3 MB, E-mu Sound Central, uvést autora), Proteus 2/3 | emulace nezralá | **SF2 hned**, emulace ne |
@@ -149,7 +149,13 @@ emulaci.
    „1 jádro“ se nepotvrdil). Pi 3 neověřen (`README_ACRSynth.md`, kapitola 35,
    `README_XG.md`, `TESTS_XG.md`).
 5. **Později:**
-   - TG100 z MAME;
+   - TG100 z MAME.
+     ✅ **Hotovo 2026-12-11:** engine **36 · TG100** (SysEx `F0 7D 03 24 F7`) – port
+     z MAME (BSD-3, IMPERFECT_SOUND): vlastní jádro H8/500 (H8/520 se s H8/300H
+     nesdílí, jde o jinou rodinu CPU), GEW8 / MultiPCM a efektový DSP YM3413.
+     Ověřeno host testem (ladění, bicí, pan, 16 hlasů, CC), zátěž na PC
+     ~110 / ~120 ms bez not / se 16 notami. Pi 3 neověřen (`README_ACRSynth.md`,
+     kapitola 36, `README_TG100.md`, `TESTS_TG100.md`).
    - SC-88Pro (MAME nebo Nuked, až přidá SC-88).
 6. **Vynechat:**
    - Korg 01R/W, Kawai G-Mega;

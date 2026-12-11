@@ -93,6 +93,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::Tape: return "WAV -> tape/<set>/";
 		case TSynth::GZ70SP: return "romsxgm.bin -> gz70sp/";
 		case TSynth::XG: return "XG ROMs -> xg/";
+		case TSynth::TG100: return "TG100 ROMs -> tg100/";
 		default: return "See log for details";
 	}
 }
@@ -125,7 +126,6 @@ void CPanel::AddPlannedEngines()
 		const char* pName;
 		const char* pNeed;
 	} Planned[] = {
-		{"TG100", "MAME port + TG100 ROM"},
 		{"SC-88Pro", "Nuked/MAME + 88 ROMs"},
 	};
 

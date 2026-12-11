@@ -53,6 +53,11 @@ if [ -d /src/sdcard/xg ]; then
     mkdir -p $OUT/xg
     cp -rn /src/sdcard/xg/. $OUT/xg/
 fi
+# TG100: the same for the user's TG100 ROMs ($OUT/tg100)
+if [ -d /src/sdcard/tg100 ]; then
+    mkdir -p $OUT/tg100
+    cp -rn /src/sdcard/tg100/. $OUT/tg100/
+fi
 # SoundScape: the same for the user's sample ROM and firmware ($OUT/soundscape)
 if [ -d /src/sdcard/soundscape ]; then
     mkdir -p $OUT/soundscape
