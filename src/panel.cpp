@@ -219,15 +219,22 @@ void CPanel::Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent)
 	switch (nIndex)
 	{
 		case 0:
+		case 4:
 		{
-			// Co se vybírá: engine -> varianta -> preset (bez těch, které engine nemá)
+			// Co se vybírá: engine -> varianta -> preset (bez těch, které engine nemá);
+			// 4 = opačným směrem (jen Windows, šipka vlevo)
 			if (bRepeat)
 				return;
 			for (int i = 0; i < 3; ++i)
 			{
-				m_SelectMode = m_SelectMode == TSelectMode::Engine    ? TSelectMode::Variant
-				               : m_SelectMode == TSelectMode::Variant ? TSelectMode::Preset
-				                                                      : TSelectMode::Engine;
+				if (nIndex == 0)
+					m_SelectMode = m_SelectMode == TSelectMode::Engine    ? TSelectMode::Variant
+					               : m_SelectMode == TSelectMode::Variant ? TSelectMode::Preset
+					                                                      : TSelectMode::Engine;
+				else
+					m_SelectMode = m_SelectMode == TSelectMode::Engine    ? TSelectMode::Preset
+					               : m_SelectMode == TSelectMode::Preset  ? TSelectMode::Variant
+					                                                      : TSelectMode::Engine;
 				if (m_SelectMode == TSelectMode::Engine ||
 				    (m_SelectMode == TSelectMode::Variant && pCurrent->GetVariantCount() > 1) ||
 				    (m_SelectMode == TSelectMode::Preset && pCurrent->GetPresetCount() > 0))

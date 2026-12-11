@@ -1089,6 +1089,20 @@
 - **Nový engine:** při selhání nastavit `m_pInitError` a s ROM doplnit řádek do
   `CPanel::NeedFor`; když byl v plánovaných, odebrat ho z `AddPlannedEngines`.
 
+## Jednotné ovládání presetů (2026-12-11)
+
+- Program change v enginech už nevolá `ReportStatus()` (přechodná hláška přes
+  `CUserInterface::ShowSystemMessage`); OLED ukazuje preset z `GetPresetIndex()`.
+  `ReportStatus()` zůstává u tlačítek a SysEx.
+- Enginy, které program change nad počtem presetů ignorovaly (Bristol, CZ-101,
+  Faust, Granular, Tape, TX81Z, Vector), ho berou modulo počet.
+- `CMT32Synth`: preset = patch části 1 (`getPatchName(0)`), `SetPreset` pošle
+  program change na kanál části 1 (paměť 0x4000D) přes `HandleMIDIShortMessage`,
+  index = poslední program change na tom kanálu (Munt aktuální program části
+  nevrací).
+- `CPanel::Button(4)` = tlačítko 1 opačně; Windows (`win/main_win.cpp`) šipky,
+  `Hat::Button(4)` → `CHat::ButtonBack`.
+
 ## Skupiny SoundFontů jako enginy (2026-12-11)
 
 - `CSoundFontManager` prohledá kromě `soundfonts/` i podsložky o jednu úroveň

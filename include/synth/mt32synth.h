@@ -70,6 +70,12 @@ public:
 	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
 	virtual bool SetVariant(size_t nIndex) override;
 
+	// ACRSynth: preset = patch (program 1-128) of part 1
+	virtual size_t GetPresetCount() const override { return 128; }
+	virtual size_t GetPresetIndex() const override { return m_nPart1Program; }
+	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetPreset(size_t nIndex) override;
+
 	void SetMIDIChannels(TMIDIChannels Channels);
 	void SetReversedStereo(bool bEnabled) { m_pSynth->setReversedStereoEnabled(bEnabled); }
 	bool SwitchROMSet(TMT32ROMSet ROMSet);
@@ -112,6 +118,10 @@ private:
 
 	// LCD state
 	char m_LCDTextBuffer[LCDTextBufferSize];
+
+	// ACRSynth: last program change received on part 1's MIDI channel
+	volatile u8 m_nPart1Program;
+	u8 GetPart1Channel() const;
 };
 
 #endif

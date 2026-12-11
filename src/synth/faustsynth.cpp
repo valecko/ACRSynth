@@ -121,11 +121,9 @@ void CFaustSynth::HandleMIDIShortMessage(u32 nMessage)
 	if ((nStatus & 0xF0) == 0xC0)
 	{
 		const size_t nProgram = (nMessage >> 8) & 0x7F;
-		if (nProgram < GetPresetCount())
-		{
-			SetPreset(nProgram);
-			ReportStatus();
-		}
+		// Program change vždy změní preset (nad počtem presetů dokola)
+		if (GetPresetCount() > 0)
+			SetPreset(nProgram % GetPresetCount());
 		return;
 	}
 

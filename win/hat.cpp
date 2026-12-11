@@ -123,6 +123,8 @@ namespace
 	public:
 		bool Initialize();
 		void Button(TButton Button, bool bRepeat);
+		// Tlačítko 1 opačným směrem (šipka vlevo), hat ho nemá
+		void ButtonBack() { m_Panel.Button(4, false, m_pCurrentSynth); }
 		void Render(float* pOutBuffer, size_t nFrames);
 		void UpdateLCD();
 		void UpdateInfoScreen(u16* pPixels);
@@ -672,11 +674,11 @@ void Hat::ParseMIDIBytes(const uint8_t* pData, size_t nSize)
 void Hat::Button(unsigned nIndex, bool bRepeat)
 {
 	static const TButton Buttons[] = {TButton::Button1, TButton::Button2, TButton::Button3, TButton::Button4};
+	std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
 	if (nIndex < 4)
-	{
-		std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
 		pHat->Button(Buttons[nIndex], bRepeat);
-	}
+	else if (nIndex == 4)
+		pHat->ButtonBack();
 }
 
 void Hat::Render(float* pOutBuffer, size_t nFrames)

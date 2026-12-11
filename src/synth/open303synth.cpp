@@ -116,9 +116,6 @@ void COpen303Synth::HandleMIDIShortMessage(u32 nMessage)
 	m_pCore->ShortMessage(nMessage);
 	m_Lock.Release();
 
-	if ((nStatus & 0xF0) == 0xC0)
-		ReportStatus();
-
 	CSynthBase::HandleMIDIShortMessage(nMessage);
 }
 

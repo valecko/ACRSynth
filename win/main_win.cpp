@@ -4,7 +4,8 @@
 // buttons; MIDI comes from every MIDI input of Windows (like the hat's MIDI IN),
 // audio goes to the default output device (waveOut, 16 bit stereo).
 //
-// Keys: 1-4 = hat buttons (3/4 repeat while held), A W S E D F T G Y H U J K =
+// Keys: 1-4 = hat buttons (3/4 repeat while held), arrows: Right = button 1, Left =
+// button 1 backwards (not on the hat), Down / Up = buttons 3 / 4, A W S E D F T G Y H U J K =
 // one octave from C4 on the PC keyboard (Z / X = octave down / up), Esc = all notes off.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
@@ -374,7 +375,7 @@ namespace
 		std::string Inputs;
 		for (const TMIDIInput* p : MIDIInputs)
 			Inputs += (Inputs.empty() ? "" : ", ") + p->Name;
-		snprintf(Text, sizeof(Text), "%s  |  MIDI IN: %s  |  %u Hz  |  klavesy 1-4 / num 1-4 tlacitka, A-K noty (oktava %d, Z/X)",
+		snprintf(Text, sizeof(Text), "%s  |  MIDI IN: %s  |  %u Hz  |  klavesy 1-4 / num 1-4 / sipky tlacitka, A-K noty (oktava %d, Z/X)",
 		         Hat::GetEngineName(), Inputs.empty() ? "zadny" : Inputs.c_str(), Hat::GetSampleRate(), nOctave);
 		StatusText = Text;
 
@@ -457,6 +458,14 @@ namespace
 					if (!bRepeat)
 						PressButton(static_cast<int>(wParam >= VK_NUMPAD1 ? wParam - VK_NUMPAD1 : wParam - '1'));
 				}
+				else if (wParam == VK_RIGHT || wParam == VK_DOWN || wParam == VK_UP)
+				{
+					// Šipky: vpravo = tlačítko 1, dolů / nahoru = tlačítka 3 / 4
+					if (!bRepeat)
+						PressButton(wParam == VK_RIGHT ? 0 : wParam == VK_DOWN ? 2 : 3);
+				}
+				else if (wParam == VK_LEFT && !bRepeat)
+					Hat::Button(4, false); // tlačítko 1 opačným směrem
 				else if (wParam == 'Z' && !bRepeat)
 					nOctave = nOctave > 0 ? nOctave - 1 : 0;
 				else if (wParam == 'X' && !bRepeat)
@@ -482,7 +491,8 @@ namespace
 			}
 
 			case WM_KEYUP:
-				if ((wParam >= '1' && wParam <= '4') || (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD4))
+				if ((wParam >= '1' && wParam <= '4') || (wParam >= VK_NUMPAD1 && wParam <= VK_NUMPAD4) || wParam == VK_RIGHT ||
+				    wParam == VK_DOWN || wParam == VK_UP)
 					ReleaseButton();
 				else if (wParam < 256 && KeyDown[wParam])
 				{

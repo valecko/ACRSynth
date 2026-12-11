@@ -170,9 +170,6 @@ void CAeolusSynth::HandleMIDIShortMessage(u32 nMessage)
 	m_pCore->ShortMessage(nMessage, Keyboard);
 	m_Lock.Release();
 
-	if ((nStatus & 0xF0) == 0xC0)
-		ReportStatus();
-
 	CSynthBase::HandleMIDIShortMessage(nMessage);
 }
 

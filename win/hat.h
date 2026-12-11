@@ -27,7 +27,7 @@ namespace Hat
 	// Raw MIDI bytes (any mix of short messages and SysEx), as from the MIDI IN socket
 	void ParseMIDIBytes(const uint8_t* pData, size_t nSize);
 
-	// Front panel buttons 1-4 (index 0-3); bRepeat = auto-repeat while held
+	// Front panel buttons 1-4 (index 0-3); bRepeat = auto-repeat while held; 4 = button 1 backwards (left arrow, Windows only)
 	void Button(unsigned nIndex, bool bRepeat);
 
 	// Interleaved stereo float samples of the current engine, with master volume

@@ -43,6 +43,13 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## bugs
 
+- **Jednotné presety ověřit na Pi** (2026-12-11): program change bez přechodné
+  hlášky ve všech enginech, MT-32 presety (patch části 1, tlačítka 3/4,
+  program change na kanál 2), Windows šipky ověřit v aplikaci (build
+  `ACRSynth 2026-12-11 16-53.exe` nespuštěn). Číslo presetu MT-32 po resetu
+  nebo SysExu hry neodpovídá (Munt program části nevrací) – případně číst
+  z paměti patch temp.
+
 - **GitHub Actions** (zjištěno 2026-12-06, běh #1 `dae5c87`): joby `build-*`
   GitHub automaticky shodil kvůli vypnutému `actions/upload-artifact@v3`.
   `lint` spadl na shellcheck SC2337 v `scripts/mt32pi_installer.sh` (grep -q v

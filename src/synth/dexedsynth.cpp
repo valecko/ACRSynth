@@ -331,8 +331,6 @@ void CDexedSynth::HandleMIDIShortMessage(u32 nMessage)
 	if (nChannel >= 1 && nChannel <= 16 && (nStatus & 0x0F) != nChannel - 1)
 		return;
 
-	bool bReportStatus = false;
-
 	m_Lock.Acquire();
 	switch (nStatus & 0xF0)
 	{
@@ -431,7 +429,6 @@ void CDexedSynth::HandleMIDIShortMessage(u32 nMessage)
 			m_Lock.Release();
 			SelectVoice(nBank, nData1 % VoicesPerBank);
 			m_Lock.Acquire();
-			bReportStatus = true;
 			break;
 		}
 
@@ -448,9 +445,6 @@ void CDexedSynth::HandleMIDIShortMessage(u32 nMessage)
 			break;
 	}
 	m_Lock.Release();
-
-	if (bReportStatus)
-		ReportStatus();
 
 	CSynthBase::HandleMIDIShortMessage(nMessage);
 }

@@ -84,7 +84,8 @@ public:
 	// Důvod a co je potřeba, když je pCurrent zástupce nedostupného enginu
 	bool GetUnavailable(const CSynthBase* pCurrent, const char*& pReason, const char*& pNeed) const;
 
-	// Tlačítko 0-3 (stisk / automatické opakování při držení)
+	// Tlačítko 0-3 (stisk / automatické opakování při držení);
+	// 4 = tlačítko 1 opačným směrem (jen Windows: šipka vlevo)
 	void Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent);
 
 	// Všechny příchozí MIDI zprávy (aktivita kanálů na stránce Channels)

@@ -129,8 +129,6 @@ void CMiniSynthSynth::HandleMIDIShortMessage(u32 nMessage)
 	if (nChannel >= 1 && nChannel <= 16 && (nStatus & 0x0F) != nChannel - 1)
 		return;
 
-	bool bReportStatus = false;
-
 	m_Lock.Acquire();
 	switch (nStatus & 0xF0)
 	{
@@ -148,16 +146,12 @@ void CMiniSynthSynth::HandleMIDIShortMessage(u32 nMessage)
 
 		case 0xC0:
 			m_pCore->ProgramChange(nData1);
-			bReportStatus = true;
 			break;
 
 		default:
 			break;
 	}
 	m_Lock.Release();
-
-	if (bReportStatus)
-		ReportStatus();
 
 	CSynthBase::HandleMIDIShortMessage(nMessage);
 }

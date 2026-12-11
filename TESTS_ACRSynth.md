@@ -3,6 +3,19 @@
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`, `TESTS_CHIPS.md`, `TESTS_FMCHIPS.md`, `TESTS_GRANULAR.md`, `TESTS_VECTOR.md`, `TESTS_FAUST.md`, `TESTS_TAPE.md`, `TESTS_BRISTOL.md`, `TESTS_TX81Z.md`.
 
+## 2026-12-11 16-55-00 presety – program change, MT-32 presety, šipky Windows
+- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: PANEL, PRESET, MT32, MIDI
+
+Po sjednocení presetů: Windows build (`out\builds\ACRSynth 2026-12-11 16-53.exe`)
+bez chyb, `tests\soundfont\build_soundfont_test.sh` (panelgroups OK),
+`tests\infoscreen` OK, `tests\soundfont\cc_check_aarch64.sh` se seznamem 25
+změněných souborů (panel, mt32synth a 23 enginů) bez chyb. Neověřeno: aplikace ve
+Windows (šipky, MT-32 presety) a Pi.
+
+```
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh -c "sh /src/tests/soundfont/cc_check_aarch64.sh src/panel.o src/synth/mt32synth.o"
+```
+
 ## 2026-12-11 17-00-00 soundfont_groups – skupiny SoundFontů a položky menu
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SOUNDFONT, SKUPINY, PANEL, MENU
 

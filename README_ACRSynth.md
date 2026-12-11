@@ -74,7 +74,9 @@ jehož výstup na I2C se zobrazí v okně), **4 tlačítka hatu** se stejnými f
 Windows.
 
 - **Ovládání:** tlačítka v okně myší nebo klávesy **1–4** (3 a 4 se při držení
-  opakují jako na hatu). Bez MIDI klávesnice lze hrát z klávesnice PC: řada
+  opakují jako na hatu). Navíc šipky (hat je nemá): **→** = tlačítko 1,
+  **←** = tlačítko 1 opačným směrem (preset → varianta → engine), **↓ / ↑** =
+  tlačítka 3 / 4. Bez MIDI klávesnice lze hrát z klávesnice PC: řada
   **A W S E D F T G Y H U J K** je oktáva od C4, **Z / X** oktáva dolů / nahoru,
   **Esc** zastaví všechny noty.
 - **„SD karta“ = složka s EXE:** `mt32-pi.cfg`, `hammond/`, `dexed/`, `opl3/`,
@@ -110,6 +112,13 @@ Windows.
 | 1 | co se vybírá: **engine → varianta → preset** → engine (varianta / preset se přeskočí, když je engine nemá) |
 | 2 | stránka OLED: **engine + preset** / **MIDI kanály** |
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
+
+**Program change** (MIDI) ve všech enginech jen změní preset: OLED ukáže nový
+preset stejně jako po tlačítkách 3/4, bez přechodné hlášky. Číslo nad počtem
+presetů enginu se bere dokola (např. 12 presetů: PC 12 = preset 1).
+Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset program
+kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
+s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
@@ -227,7 +236,11 @@ CC 1 modulace, 7 hlasitost, 10 panorama, 11 expression, 64 sustain, RPN 0
 (rozsah pitch bendu), 121 reset ovladačů, 123 all notes off. Zvuky, dozvuk a
 další nastavení se řídí SysExem Roland – ten posílá hra nebo MIDI soubor.
 
-**Tlačítka 3/4** (dříve tlačítko 2): další sada ROM (MT-32 old → MT-32 new → CM-32L).
+**Varianta** = sada ROM (MT-32 old → MT-32 new → CM-32L), **preset** = patch
+části 1 (128 patchů, název z paměti MT-32). Tlačítka 3/4 posílají program change
+na kanál části 1 (výchozí rozložení kanál 2, alternativní kanál 1); číslo presetu
+sleduje program change na tomto kanálu (po resetu nebo SysExu hry ukazuje název
+správně, číslo až po dalším program change).
 
 **Nastavení:** sekce `[mt32emu]` v `mt32-pi.cfg` (sada ROM, zesílení, převzorkování…).
 

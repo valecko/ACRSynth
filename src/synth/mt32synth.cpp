@@ -57,7 +57,8 @@ CMT32Synth::CMT32Synth(unsigned nSampleRate, float nGain, float nReverbGain, TRe
 	  m_pControlROMImage(nullptr),
 	  m_pPCMROMImage(nullptr),
 
-	  m_LCDTextBuffer{'\0'}
+	  m_LCDTextBuffer{'\0'},
+	  m_nPart1Program(0)
 {
 }
 
@@ -127,6 +128,10 @@ bool CMT32Synth::Initialize()
 
 void CMT32Synth::HandleMIDIShortMessage(u32 nMessage)
 {
+	// ACRSynth: track part 1's program (preset shown on the OLED)
+	if ((nMessage & 0xF0) == 0xC0 && (nMessage & 0x0F) == GetPart1Channel())
+		m_nPart1Program = (nMessage >> 8) & 0x7F;
+
 	m_pSynth->playMsg(nMessage);
 
 	// Update MIDI monitor
@@ -289,7 +294,7 @@ bool CMT32Synth::NextROMSet()
 }
 
 // ACRSynth: variant = ROM set, only those available in the ROM manager
-// (in the order MT-32 old, MT-32 new, CM-32L); no presets
+// (in the order MT-32 old, MT-32 new, CM-32L); preset = patch of part 1
 namespace
 {
 	const TMT32ROMSet SelectableROMSets[] = { TMT32ROMSet::MT32Old, TMT32ROMSet::MT32New, TMT32ROMSet::CM32L };
@@ -381,6 +386,33 @@ u8 CMT32Synth::GetMasterVolume() const
 	u8 nVolume;
 	m_pSynth->readMemory(MemoryAddressMasterVolume, 1, &nVolume);
 	return nVolume;
+}
+
+u8 CMT32Synth::GetPart1Channel() const
+{
+	// MIDI channel of part 1 (0-15, 16 = part disabled)
+	u8 nChannel;
+	m_pSynth->readMemory(MemoryAddressMIDIChannels, 1, &nChannel);
+	return nChannel;
+}
+
+void CMT32Synth::GetPresetName(char* pBuffer, size_t nSize) const
+{
+	if (!nSize)
+		return;
+	const char* pName = m_pSynth->getPatchName(0);
+	snprintf(pBuffer, nSize, "%s", pName ? pName : "");
+}
+
+bool CMT32Synth::SetPreset(size_t nIndex)
+{
+	const u8 nChannel = GetPart1Channel();
+	if (nIndex >= 128 || nChannel > 15)
+		return false;
+
+	// Same path as a program change from MIDI IN
+	HandleMIDIShortMessage(0xC0 | nChannel | static_cast<u32>(nIndex) << 8);
+	return true;
 }
 
 void CMT32Synth::GetPartLevels(unsigned int nTicks, float PartLevels[9], float PartPeaks[9])

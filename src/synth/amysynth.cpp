@@ -185,9 +185,6 @@ void CAmySynth::HandleMIDIShortMessage(u32 nMessage)
 
 	TrackChannel1Message(nMessage);
 
-	if ((nStatus & 0xF0) == 0xC0)
-		ReportStatus();
-
 	CSynthBase::HandleMIDIShortMessage(nMessage);
 }
 

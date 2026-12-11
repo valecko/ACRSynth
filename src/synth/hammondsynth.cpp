@@ -338,7 +338,6 @@ void CHammondSynth::HandleMIDIShortMessage(u32 nMessage)
 			if ((nStatus & 0xF0) == 0xC0)
 			{
 				m_nProgram = nData1;
-				ReportStatus();
 			}
 			break;
 
