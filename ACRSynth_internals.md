@@ -953,7 +953,7 @@
   `src/synth/tx81z/tx81zvoice.cpp` (VMEM, VCED + ACED, FB-01; offsety podle Edisyn).
   Podrobně `README_TX81Z.md`.
   - TSynth 32 (`F0 7D 03 20 F7`), za Bristol (31). Z `CPanel::AddPlannedEngines`
-    odebrány FB-01 a TX81Z (zbývá XG MU50, TG100, SC-88Pro, CZ-101, GZ-70SP).
+    odebrány FB-01 a TX81Z (tehdy zbývalo XG MU50, TG100, SC-88Pro, CZ-101, GZ-70SP).
   - **ymfm OPZ (81aec25) má chybu v pevné frekvenci** (`compute_phase_step`:
     krok `(75·f) >> 12` bez posunu o 10 desetinných bitů fáze → 1024× nižší tón).
     Oprava bez změny submodulu: `src/synth/tx81z/tx81zymfm.cpp` vloží
@@ -977,6 +977,34 @@
   - Poučení: v testech nevolat funkci se stavem v argumentech `printf`/`Check`
     spolu s jinými voláními téhož objektu (pořadí vyhodnocení argumentů je
     nespecifikované – „nativní kmitočet 0 Hz“, zdánlivý návrat zvuku).
+
+- **CZ-101** (2026-12-11): `CCZ101Synth` (`src/synth/cz101synth.cpp`) obaluje
+  `CCZ101Core` (`src/synth/cz101/cz101core.cpp`, bez Circle, host test `tests/cz101`)
+  nad portem čipu **uPD933 z MAME** (`src/synth/cz101/upd933.cpp`, BSD-3, bez
+  `device_t`; úpravy s komentářem `ACRSynth:`). Čtení / zápis tónů SysEx
+  `src/synth/cz101/cz101voice.cpp` (formát podle Edisyn `CasioCZ.java`).
+  Podrobně `README_CZ101.md`.
+  - TSynth 33 (`F0 7D 03 21 F7`), za TX81Z (32). Z `CPanel::AddPlannedEngines`
+    odebrán CZ-101 (zbývá XG MU50, TG100, SC-88Pro, GZ-70SP).
+  - **Bez firmwaru a ROM:** firmware CZ (uPD7810) řídí obálky přes IRQ čipu. Port
+    místo IRQ nabízí `env_done()` (cíl dosažen, krok bez sustainu) a
+    `env_current()` (aktuální hodnota pro bit směru dalšího kroku); osmikrokové
+    obálky, sustain / end / uvolnění, vibrato a key follow dělá `CCZ101Core` v
+    řídicím taktu po 32 vzorcích čipu. Vibrato, key follow a velocity jsou odhady
+    (`TODO_CZ101.md`).
+  - Čip ladí notu 62 na 442 Hz (takt CZ-101): korekce −40 v jednotkách 1/512
+    půltónu, A4 v testu 440,00 Hz.
+  - Párování hlasů 1+2' podle zapojení modulace v čipu: bity modulace v sudém
+    registru 0x68+v platí pro hlas (v+6)&7, proto dvojice 5→0, 7→2, 1→4, 3→6.
+  - MAME `upd933.cpp` používá C++20 (`std::numbers::pi`) a `machine().rand()`:
+    náhrada konstantou a LCG, jinak výpočet beze změny (Pi: -std=c++14).
+  - Převzorkování 40 kHz → výstup: stejný windowed-sinc jako TX81Z (mono).
+  - Pi kernel nestavěn: `tests/cz101/check_aarch64.sh` (svazek `mt32pi-work`, ~28 KB
+    kódu enginu, společné soubory se zapojením čisté s -Werror).
+  - `docker/build_hammond.sh` beze změny: kopíruje celé `src/` a `include/`, engine
+    nemá externí knihovnu.
+  - Poučení: tóny s pomalým náběhem (Sweep Pad) neprojdou testem „tón zní“ v krátkém
+    okně – vestavěné tóny ladit tak, aby zněly do ~1 s.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

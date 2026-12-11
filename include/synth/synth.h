@@ -58,6 +58,7 @@ enum class TSynth
 	Tape,     // 30
 	Bristol,  // 31
 	TX81Z,    // 32
+	CZ101,    // 33
 };
 
 #endif

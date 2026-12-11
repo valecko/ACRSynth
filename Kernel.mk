@@ -160,6 +160,10 @@ OBJS		:=	src/config.o \
 			src/synth/tx81z/tx81zvoice.o \
 			src/synth/tx81z/tx81zymfm.o \
 			src/synth/tx81zsynth.o \
+			src/synth/cz101/cz101core.o \
+			src/synth/cz101/cz101voice.o \
+			src/synth/cz101/upd933.o \
+			src/synth/cz101synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -199,6 +203,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/tape/*.d src/synth/tape/*.o \
 			src/synth/bristol/*.d src/synth/bristol/*.o \
 			src/synth/tx81z/*.d src/synth/tx81z/*.o \
+			src/synth/cz101/*.d src/synth/cz101/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

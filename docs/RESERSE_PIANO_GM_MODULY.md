@@ -203,6 +203,12 @@ Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidS
 2. **OPL4 GM** (86Box + ymfm): levné GM, ROM 2 MB.
 3. **DB50XG / MU10** (MAME): XG.
 4. **Casio CZ-101** (MAME).
+   ✅ **Hotovo 2026-12-11:** engine **33 · CZ-101** (SysEx `F0 7D 03 21 F7`) – bez
+   firmwaru a ROM: port čipu uPD933 z MAME (BSD-3) s vlastní MIDI vrstvou (obálky,
+   vibrato, key follow, 8 hlasů / 4 u tónů 1+2'), tóny SysEx CZ-101 / CZ-1000 /
+   CZ-1 ze SD karty nebo SysExem, vestavěné vlastní tóny (`README_ACRSynth.md`,
+   kapitola 33, `README_CZ101.md`, `TESTS_CZ101.md`). Vibrato a key follow odhadem,
+   bez nahrávky originálu.
 5. **TX81Z** (MAME / ymfm).
    ✅ **Hotovo 2026-12-11:** engine **32 · TX81Z** (SysEx `F0 7D 03 20 F7`) – bez
    firmwaru MAME: vlastní MIDI vrstva nad ymfm YM2414 (TX81Z / DX11) a YM2164

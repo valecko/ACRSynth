@@ -87,6 +87,7 @@
 #include "synth/tapesynth.h"
 #include "synth/bristolsynth.h"
 #include "synth/tx81zsynth.h"
+#include "synth/cz101synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -179,6 +180,7 @@ private:
 	bool InitTapeSynth();
 	bool InitBristolSynth();
 	bool InitTX81ZSynth();
+	bool InitCZ101Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -326,6 +328,7 @@ private:
 	CTapeSynth* m_pTapeSynth;
 	CBristolSynth* m_pBristolSynth;
 	CTX81ZSynth* m_pTX81ZSynth;
+	CCZ101Synth* m_pCZ101Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

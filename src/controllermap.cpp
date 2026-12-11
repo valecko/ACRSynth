@@ -223,11 +223,19 @@ namespace
 		{{CC(70, "Algorithm"), CC(71, "Feedback"), CC(74, "Mod level"), CC(73, "Attack"), CC(75, "Decay"),
 		  CC(72, "Release"), CC(76, "LFO rate"), CC(77, "LFO depth")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), N, N, N, N, N, N}},
+
+		// 33 CZ-101 (fázové zkreslení Casio): knoby relativně k tónu (64 = hodnota tónu) –
+		// hloubka a rychlost obálky DCW (jas), náběh a uvolnění DCA, rozladění linky 2,
+		// rychlost a hloubka vibrata; citlivost na velocity absolutně (0 = jako CZ-101);
+		// táhla = hlasitost, expression, mod wheel (vibrato)
+		{{CC(74, "DCW amount"), CC(71, "DCW rate"), CC(73, "Attack"), CC(72, "Release"), CC(94, "Detune"),
+		  CC(76, "Vib rate"), CC(77, "Vib depth"), CC(70, "Velocity")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::TX81Z) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::CZ101) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

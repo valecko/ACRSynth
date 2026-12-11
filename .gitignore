@@ -41,6 +41,10 @@ sdcard/tape/*
 !sdcard/tx81z/
 sdcard/tx81z/*
 !sdcard/tx81z/README.txt
+# cz101: only the README; tone banks (*.syx) are the user's
+!sdcard/cz101/
+sdcard/cz101/*
+!sdcard/cz101/README.txt
 
 # Kernel files
 *.elf

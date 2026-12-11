@@ -41,6 +41,7 @@ se přepíná tlačítkem nebo SysExem.
 | 30 | **Tape** (`tape`) | klávesy s pásky ve stylu **Mellotronu / Chamberlinu** (vlastní kód) nad sadami vzorků uživatele (jeden WAV na klávesu): délka pásku 8 s, náběh hlavy, wow & flutter, nestejné ladění kláves, saturace, šum, tón, rychlost motoru; sada = varianta, charakter pásku = preset | 35 | sady WAV na SD (nepřibalují se) |
 | 31 | **Bristol** (`bristol`) | emulace klasických analogových syntezátorů z projektu **Bristol** (Nick Copeland, GPLv3+): **Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60, ARP Odyssey** – převzaté jádro syntézy a GUI emulací (bez oken) převádějící panel a paměti; nástroj = varianta, paměť Bristolu = preset (165) | 8 (poly) / 1 (mono) | nic |
 | 32 | **TX81Z** (`tx81z`) | 4-operátorová FM **Yamaha TX81Z / DX11** (čip YM2414 OPZ: 8 vln, pevné frekvence, jemné poměry) a **FB-01** (YM2164 OPP), emulace čipů **ymfm** (BSD-3) s MIDI vrstvou; banky SysEx TX81Z / DX21 / DX27 / DX100 (VMEM 32 hlasů) a FB-01 (48 hlasů) ze SD karty nebo ze SysExu, vestavěné vlastní hlasy; banka = varianta, hlas = preset | 8 | nic (banky `.syx` volitelně) |
+| 33 | **CZ-101** (`cz101`) | **fázové zkreslení Casio CZ-101 / CZ-1000 / CZ-230S**: port čipu **NEC/Casio uPD933** z MAME (Devin Acker, BSD-3) s vlastní MIDI vrstvou místo firmwaru, bez ROM; tóny CZ (DCO/DCW/DCA obálky po 8 krocích, 2 linky, ring / noise modulace) ze SysEx bank na SD kartě nebo ze SysExu, vestavěné vlastní tóny; banka = varianta, tón = preset | 8 (linka 1+2' 4) | nic (banky `.syx` volitelně) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -111,13 +112,13 @@ Windows.
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → JV-880.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
 Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za JV-880 následují **plánované
-enginy** z rešerše (XG MU50, TG100, SC-88Pro, CZ-101, GZ-70SP)
+enginy** z rešerše (XG MU50, TG100, SC-88Pro, GZ-70SP)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55, SID) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
@@ -140,7 +141,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -194,6 +195,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Tape | **wow**, **flutter**, délka pásku, náběh hlavy, tón, saturace, šum, rychlost motoru (střed = jmenovitá) | F1 hlasitost, F2 expression, F3 uvolnění, F4 nestejné ladění kláves |
 | Bristol | ovladače panelu emulace: cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění (VCA; Minimoog nemá), rychlost LFO (Minimoog: ladění osc. 3), glide | F1 hlasitost, F2 expression, F3 mod wheel, F4 ladění oscilátoru 2 (Juno nemá) |
 | TX81Z | algoritmus, feedback, úroveň modulátorů (jas), náběh, pokles, uvolnění (všech operátorů), rychlost LFO, hloubka LFO (vše relativně k hlasu, střed = beze změny) | F1 hlasitost, F2 expression, F3 mod wheel (LFO podle hlasu) |
+| CZ-101 | hloubka DCW (jas), rychlost obálky DCW, náběh, uvolnění (DCA), rozladění linky 2, rychlost vibrata, hloubka vibrata (vše relativně k tónu, střed = beze změny), K8 citlivost na velocity (absolutně, 0 = bez, jako CZ-101) | F1 hlasitost, F2 expression, F3 mod wheel (vibrato) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1855,6 +1857,66 @@ noty (`TX81Z built-in  3/8`), vpravo úroveň výstupu.
 > Zátěž na PC ~25 ms CPU na 1 s zvuku s 8 notami, bez not ~8–9 ms (čip běží
 > pořád; odhad Pi 3 ~25–30 % jádra). **Pi 3 zatím neověřeno**; engine každých 10 s
 > zapíše zátěž do logu.
+
+---
+
+## 33 · CZ-101 (Casio CZ-101 / CZ-1000 / CZ-230S)
+
+**Co to je:** syntéza fázovým zkreslením (Phase Distortion) Casio z let 1984–85.
+Zvukový čip **NEC/Casio uPD933** je portovaný z MAME (`src/devices/sound/upd933.cpp`,
+Devin Acker, BSD-3-Clause) bez rozhraní MAME: 8 hlasů, nativní kmitočet 40 kHz,
+8 vln (pila, čtverec, puls, dvojitá sinusovka, „saw-pulse“ a 3 rezonanční s okny),
+obálky DCO / DCW / DCA v čipu, ring modulace a šumová modulace mezi hlasy.
+Firmware CZ (procesor uPD7810) se **neemuluje a ROM se nepoužívá**: převod tónu na
+registry čipu, osmikrokové obálky (sustain, end, uvolnění), vibrato, key follow,
+alokaci hlasů a MIDI dělá vlastní vrstva (`src/synth/cz101/cz101core.cpp`). Výstup
+čipu se převzorkuje na výstup polyfázovým filtrem windowed-sinc (jako TX81Z).
+
+**Varianty (tlačítko 1) = banky tónů:**
+
+| Varianta | Tóny |
+|---|---|
+| `CZ built-in` | 16 vlastních tónů (Brass, Strings, E.Piano, Synth Bass, Organ, Bell, Reso Lead, Clav, Sweep Pad, Noise Hit, Harpsichord, Flute, Choir, Sync Lead, Vibes, Pluck Bass) |
+| soubory `SD:cz101/*.syx` (podle názvu, max. 32) | až 64 tónů na soubor (libovolný počet zpráv za sebou) |
+| `SysEx tones` | tóny přijaté SysExem (na číslo podle `pp`, díry doplní výchozí tón) |
+
+Tovární tóny Casio se nepřibalují (autorská práva); vlastní banky se kopírují do
+`cz101/` na SD kartě (`cz101/README.txt`).
+
+**Formát SysEx:** tón CZ-101 / CZ-1000 / CZ-3000 / CZ-5000 `F0 44 00 00 7n 20 pp`
++ 256 nibblů + `F7` (264 B) nebo odpověď na „send“ `F0 44 00 00 7n 30` (263 B);
+tón **CZ-1** (`… 7n 21 pp` / `30`, 295–296 B) navíc s názvem 16 znaků a citlivostí
+na velocity. Tóny bez názvu dostanou `Tone 01`… (soubor) nebo `SysEx 01`… (SysEx).
+Rozložení dat a převodní tabulky (rate, level, vibrato) podle editoru Edisyn
+(Sean Luke, Apache-2.0). Kodér zpět do SysExu je jen pro test.
+
+**Hra:** monotimbrálně (jeden tón pro všechny noty, `channel` 0 = všechny kanály).
+Tón s výběrem linek **1, 2 nebo 1+1'** hraje 8 not (jeden hlas čipu na notu), tón
+**1+2'** 4 noty (dva hlasy na notu, linka 2 s rozladěním). Krade se nejdříve
+uvolněná, pak nejstarší nota. Pitch bend (`pitch_bend_range`), **mod wheel** přidá
+hloubku vibrata, CC 64 sustain, CC 7 / 11, program change = tón banky. Velocity
+CZ-101 neměl: citlivost zapne až knob K8 (CC 70) nebo tón CZ-1.
+
+**MIDI CC (relativně k tónu, 64 = hodnota tónu):** **74** hloubka DCW (jas),
+**71** rychlost obálky DCW, **73 / 72** náběh / uvolnění DCA, **94** rozladění
+linky 2 (±½ půltónu), **76 / 77** rychlost / hloubka vibrata; **70** citlivost na
+velocity (absolutně, 0 = bez); 1, 7, 11, 64, 120, 121, 123.
+
+**Displej:** řádek 1 číslo a název tónu (`01 Brass`), řádek 2 banka a znějící
+hlasy čipu (`CZ built-in  3/8`), vpravo úroveň výstupu.
+
+**Nastavení:** `[cz101] gain` (1,0), `channel` (0 = všechny), `bank` (`builtin`
+nebo název souboru banky bez `.syx`), `preset` (1–64), `pitch_bend_range` (2).
+
+**Výběr enginu SysExem:** `F0 7D 03 21 F7`.
+
+> **Stav (2026-12-11):** host test `tests/cz101` (SysEx všech formátů vč. CZ-1 a
+> zkrácené zprávy, ladění A4 = 440,00 Hz, pitch bend, všech 16 vestavěných tónů
+> zní a po uvolnění utichne, polyfonie 8 / 4, kradení, sustain, velocity) a Windows
+> build. Zátěž na PC ~13 ms CPU na 1 s zvuku s 8 hlasy, bez not ~8 ms. **Pi 3 ani
+> zvuk proti originálu zatím neověřeny**; obálky, vibrato a key follow mimo čip
+> jsou odhadem (viz `TODO_CZ101.md`). Engine každých 10 s zapíše zátěž do logu.
+> Podrobnosti: `README_CZ101.md`.
 
 ---
 
