@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><title>SoundFonty z archive.org – původ, autoři, licence</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1100px;margin:2em auto;padding:0 1em;line-height:1.5;color:#222}
+table{border-collapse:collapse;margin:1em 0;font-size:.92em}th,td{border:1px solid #bbb;padding:.35em .6em;vertical-align:top}
+th{background:#eef2f7}tr:nth-child(even) td{background:#fafafa}code{background:#f2f2f2;padding:0 .25em;border-radius:3px}
+h1{border-bottom:2px solid #446}h2{border-bottom:1px solid #ccd;margin-top:1.8em}a{color:#2556a8;word-break:break-all}</style></head><body>
+<h1>SoundFonty z archive.org – původ, autoři, licence</h1>
+<p>Rešerše 90 SoundFontů (<code>.sf2</code>) ze sbírky
+<a href="https://archive.org/details/free-soundfonts-sf2-2019-04">free-soundfonts-sf2-2019-04</a>,
+které má uživatel v <code>out\win\soundfonts\</code>. Sepsáno 2026-12-11 jako podklad pro
+rozdělení SoundFontů do skupin (enginů) v ACRSynth, viz <code>TODO_ACRSynth.md</code>.</p>
+<h2>Jak rešerše vznikla</h2>
+<ul>
+<li><strong>Hlavičky souborů:</strong> každý SF2 má blok INFO (název, autor, datum, copyright,
+  komentář, editor). Vypsal je nástroj <code>tests\soundfont\sf2_info.py</code> (deník
+  <code>TESTS_ACRSynth.md</code>). Je to nejspolehlivější zdroj, protože to napsal autor
+  sám. Hlavičky ale nejsou neomylné: datum bývá prázdné nebo nesmyslné (např.
+  <code>15 8 95</code> u banky z roku 2001) a copyright si někdy píše ten, kdo soubor jen
+  převedl.</li>
+<li><strong>Web:</strong> stránky autorů, Polyphone, FluidSynth wiki, MuseScore, Debian/Arch
+  balíčky, fóra (VOGONS, Doomworld, ScummVM, KVR), seznam
+  <a href="http://gmsynths.blogspot.com/2014/05/list-of-some-gm-soundfonts-and-vsts.html">gmsynths.blogspot.com</a>
+  a index archivu Hammersound. Fóra VOGONS a musical-artifacts nešla stáhnout
+  přímo. Údaje odtud jsou z výtahů vyhledávače a jsou označené <em>(nejisté)</em>.</li>
+<li>„Neznámé“ znamená, že ani hlavička, ani web nic neřekly.</li>
+</ul>
+<h2>Sbírka jako celek</h2>
+<ul>
+<li><strong>Kdo a kdy:</strong> nahrál ji 14. 4. 2019 anonymní účet <code>world-data</code> (jednorázový
+  e-mail) do sekce Community Audio. Má asi 6,4 GB a 90 souborů <code>.sf2</code>.</li>
+<li><strong>Popis:</strong> celý popis zní „Soundfonts of Internet / Free use / GM Compatible /
+  Most of them with 128 instruments“. Licence ani zdroje jednotlivých souborů
+  uvedené nejsou.</li>
+<li><strong>Co to je:</strong> posbíraná směs volně kolujících SoundFontů z let 1993–2019.
+  „Free use“ je tvrzení toho, kdo sbírku nahrál, ne licence od autorů. Řada
+  souborů je komerčních, pochází z ovladačů zvukových karet nebo obsahuje
+  ripnuté samply.</li>
+<li><code>GeneralUser GS v1.511.cfg</code> ve sbírce <strong>není</strong> (archive.org ho nemá v
+  seznamu souborů). Do složky se dostal odjinud a jeho původ je neznámý.</li>
+</ul>
+<h2>Historický kontext</h2>
+<ul>
+<li><strong>Formát SoundFont:</strong> vytvořila ho firma E-mu Systems pro Creative Labs.</li>
+<li>1994: karta Sound Blaster AWE32, formát SBK/SF1.</li>
+<li>1996: SF2.</li>
+<li>1998: SF2.01.</li>
+<li><strong>Velikost bank:</strong> karty AWE32/AWE64/SB Live!/Audigy nahrávaly banky do RAM
+  karty. Proto mají banky z té doby velikosti 1, 2, 4, 8, 32 nebo 64 MB a
+  názvy jako „8MBGM“ nebo „32MbGM“.</li>
+<li><strong>Odkud banky pocházely:</strong> kolem roku 2000 je sdílela komunita přes weby
+  Hammersound, SoundFont Central nebo rkhive. Často je skládala z cizích bank
+  (Chaos, Fanta GM, Cadenza, Roland a další). Licence se tehdy obvykle
+  neřešily.</li>
+<li><strong>Novější banky:</strong> po roce 2010 vznikají hlavně pro emulátory DOS her
+  (DOSBox, ScummVM), pro MuseScore a pro hraní MIDI v softwarových syntezátorech
+  (FluidSynth, VirtualMIDISynth). Editorem je typicky Polyphone.</li>
+</ul>
+<h2>Přehled podle skupin</h2>
+<p>Sloupce:
+- <strong>Hlavička:</strong> název (INAM) a autor (IENG) z bloku INFO.
+- <strong>Rok:</strong> podle hlavičky nebo webu.
+- <strong>Licence:</strong> podle autora (hlavička nebo jeho stránka).</p>
+<h3>GM / GS – obecné banky</h3>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Autor, rok</th>
+<th>Původ a účel</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GeneralUser GS v1.471</td>
+<td>30</td>
+<td>S. Christian Collins (USA), v1.0 1997, v1.471 2017</td>
+<td>Ručně programovaná GM/GS banka z mnoha zdrojů, malá a vyvážená. <strong>Výchozí SoundFont mt32-pi.</strong> Nástupce 2.0 (2024) je na GitHubu.</td>
+<td>Volná i pro komerční hudbu, smí se šířit (License v2.0)</td>
+</tr>
+<tr>
+<td>GeneralUser_GS_SoftSynth v1.44</td>
+<td>30</td>
+<td>S. Christian Collins, 2012</td>
+<td>Starší verze pro softwarové syntezátory</td>
+<td>Jako výše</td>
+</tr>
+<tr>
+<td>FluidR3_GM2-2</td>
+<td>142</td>
+<td>Frank Wen, 2000–2002 (R3 vydán 25. 12. 2001)</td>
+<td>Nejrozšířenější volná GM banka (Debian <code>fluid-soundfont-gm</code>), základ MuseScore General</td>
+<td>Debian: MIT; v hlavičce ale stojí „DO NOT REDISTRIBUTE ANY OF THESE SAMPLES“, rozpor <em>(nejisté)</em></td>
+</tr>
+<tr>
+<td>MuseScore_General v0.1.3</td>
+<td>208</td>
+<td>S. Christian Collins 2018 (z FluidR3Mono od M. Cowgilla a z FluidR3)</td>
+<td>Výchozí zvuky notačního programu MuseScore 2.2–3; piano ze „Splendid Grand“ (AKAI, public domain), smyčce z VSCO 2. Hlavička uvádí v0.1.1.</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>SGM-V2.01</td>
+<td>236</td>
+<td>„Shan“ (David Shan), 2002–2007</td>
+<td>Velká GM/GS kompilace; autor přiznal, že obsahuje několik komerčních samplů (Spectrasonics, Synthogy), a verzi 2.01 později odvolal</td>
+<td>Sporná</td>
+</tr>
+<tr>
+<td>SGM-v2.01-NicePianosGuitarsBass-V1.2</td>
+<td>310</td>
+<td>Úprava „J.N.“ (soundfonts4u), 2018</td>
+<td>SGM s vyměněným pianem (Salamander Grand), kytarou (Keith Smith) a basami (Turtle Sounds, Karoryfer)</td>
+<td>Sporná (základ SGM)</td>
+</tr>
+<tr>
+<td>Arachno 1.0</td>
+<td>148</td>
+<td>Maxime Abbey (Arachnosoft, Francie), 2003–2010</td>
+<td>Vznikla z MagicSF; zvuky z Roland D-50/Sound Canvas, Korg, Yamaha, E-mu…; pro hudbu starých her (DOOM, Duke 3D)</td>
+<td>Zdarma ke stažení, „all rights reserved“, jen osobní použití</td>
+</tr>
+<tr>
+<td>Timbres Of Heaven 3.4 Final</td>
+<td>377</td>
+<td>Don Allen (midkar.com), 2016–2017</td>
+<td>Velká GM/GS/XG + SFX kompilace, oblíbená pro hry</td>
+<td><strong>Jen osobní použití, šíření jen s písemným svolením</strong></td>
+</tr>
+<tr>
+<td>Musica Theoria v2</td>
+<td>29</td>
+<td>„JeffD“</td>
+<td>Kompilace z Chaos12m, Advance GM, rocknroll GM, JNS-GM</td>
+<td>Prohlášená za public domain (Polyphone)</td>
+</tr>
+<tr>
+<td>ChoriumRevA</td>
+<td>28</td>
+<td>„openwrld“ (OpenWorld), 2003</td>
+<td>Ladění parametrů Chorium (samply beze změny); dodává se s VirtualMIDISynth</td>
+<td>„All rights reserved to the author“</td>
+</tr>
+<tr>
+<td>Florestan Basic GM GS</td>
+<td>3</td>
+<td>Nando Florestan</td>
+<td>Malá GM/GS sada; původ samplů je nejasný (Sound Canvas nebo starší Fluid)</td>
+<td>Public domain</td>
+</tr>
+<tr>
+<td>TimGM6mb</td>
+<td>6</td>
+<td>Tim Brechbill, 2004</td>
+<td>Malá GM banka, výchozí v MuseScore 1.x; část samplů nahrál sám</td>
+<td>GPL-2</td>
+</tr>
+<tr>
+<td>Jnsgm (JNS-GM v2.0)</td>
+<td>32</td>
+<td>Jordi Navarro Subirana (Barcelona), 1999</td>
+<td>32MB GM banka pro SB Live!; samply převzaly další banky</td>
+<td>Public domain (Polyphone)</td>
+</tr>
+<tr>
+<td>WeedsGM3</td>
+<td>52</td>
+<td>Rich „Weeds“ Nagel, 2006–2010</td>
+<td>GM banka z komerčních, vlastních a volných samplů pro EMU8000/10K; oblíbená v komunitě Doom</td>
+<td>„Some rights reserved“</td>
+</tr>
+<tr>
+<td>ph-gm2</td>
+<td>38</td>
+<td>Hlavička: „User Bank“, editor Vienna, 1998</td>
+<td>Neznámý původ</td>
+<td>Neznámá</td>
+</tr>
+<tr>
+<td>PC51d (PersonalCopy)</td>
+<td>56</td>
+<td>Jim Roe (PersonalCopy.com), 2001–2008</td>
+<td>Volná GM/GS kompilace</td>
+<td>Zdarma, formální licence neznámá</td>
+</tr>
+<tr>
+<td>Unison</td>
+<td>28</td>
+<td>Peter Jevnisek („Aweman“)</td>
+<td>Úsporná GM/GS banka: 128 GM, 30 GS variací, 10 bicích (i CM-64/32L)</td>
+<td>Public domain (Polyphone)</td>
+</tr>
+<tr>
+<td>UHD3 (Unison HD 3.31)</td>
+<td>64</td>
+<td>Peter Jevnisek a Chris Wadge, 2018</td>
+<td>Rozšířený Unison pro hry (DOSBox, ScummVM)</td>
+<td>„Not for commercial distribution“</td>
+</tr>
+<tr>
+<td>FatBoy v0.786</td>
+<td>315</td>
+<td>Chris Wadge („cwadge“, fatboy.site), 2018</td>
+<td>„Když na velikosti nezáleží“: 128 GM, 129 GS variací, 23 bicích; pro klasické hry</td>
+<td>Volné použití, nesmí se prodávat, úpravy přejmenovat</td>
+</tr>
+<tr>
+<td>DSoundFont V4 (beta)</td>
+<td>553</td>
+<td>Strix SoundFont Team, 2019</td>
+<td>Kompilace z public domain zdrojů (i z PD verze Airfont), nesvobodné samply prý odstraněny; GM/SC-55</td>
+<td>CC0 (v hlavičce)</td>
+</tr>
+<tr>
+<td>The Fairy Tale Bank v1.21</td>
+<td>200</td>
+<td>„Elf of Happy and Love“, 2019</td>
+<td>Roland GS banka pro hudbu „Fairy Tale / Flower Angel“; z Airfont 380, Fanta GM, Realfont, Cadenza, E-mu, Chorium, SGM, Roland…</td>
+<td>CC BY-NC-SA 4.0 (ale obsahuje cizí samply)</td>
+</tr>
+<tr>
+<td>The Xioad Bank</td>
+<td>62</td>
+<td>Chris Huitron, ~2000</td>
+<td>64MB banka pro SB Live! z PersonalCopy, Unison, Taiji Generation, Chaos 12MB</td>
+<td>„Free use“</td>
+</tr>
+<tr>
+<td>RealFont 2.1</td>
+<td>101</td>
+<td>„Milo and friends“ (Kickme.to/realfont)</td>
+<td>GM/GS kompilace</td>
+<td>Public domain (v hlavičce)</td>
+</tr>
+<tr>
+<td>Reality GM GS</td>
+<td>31</td>
+<td>Neznámý</td>
+<td>GM/GS banka, použitá v dalších kompilacích</td>
+<td>Public domain (v hlavičce)</td>
+</tr>
+<tr>
+<td>Jurgen GM GS Bank</td>
+<td>61</td>
+<td>„Jurgen“ (Univerzita Trier)</td>
+<td>GM/GS kompilace („Enjoy and Improve!!“)</td>
+<td>Public domain (v hlavičce)</td>
+</tr>
+<tr>
+<td>MagicSF 2.0</td>
+<td>68</td>
+<td>Dennis „Magic“ Deutschmann, 1999</td>
+<td>Vyvážená GM sada (hlasitost, dozvuk); základ Arachno</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>Ultimate GM/GS v0.9</td>
+<td>8</td>
+<td>Frank Wen, 1998</td>
+<td>Raná práce autora FluidR3</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>GMExtBank</td>
+<td>127</td>
+<td>hdinomgg@hotmail.com, 2012 („Ibiza 2012“)</td>
+<td>Rozšířená GM banka</td>
+<td>Public domain (v hlavičce)</td>
+</tr>
+<tr>
+<td>32MbGMStereo (NTONYX)</td>
+<td>31</td>
+<td>Yuri Smolyakov / NTONYX, 2000–2001</td>
+<td>Volná 32MB GM banka pro karty AWE/Live; doporučená na wiki mt32-pi</td>
+<td>Freeware</td>
+</tr>
+<tr>
+<td>Aspirin 160 GMGS 2015</td>
+<td>16</td>
+<td>Lee Kwon-hyung (Korea, podle hlavičky JClive)</td>
+<td>GM/GS banka, „Update 2015“</td>
+<td>Hlavička: public domain; synthfont.com: nesmí se nahrávat jinam bez svolení</td>
+</tr>
+<tr>
+<td>bennetng AnotherGS v2.1</td>
+<td>33</td>
+<td>Bennet Ng (Hongkong)</td>
+<td>Vyvážená kompilace z Akai, Cadenza, Chaos12MB, E-mu, FantaGM, Fluid2, Roland…; hlavička říká „AnotherXG v2.1“</td>
+<td>Neuvedená, obsahuje komerční samply</td>
+</tr>
+<tr>
+<td>JClive 2.1</td>
+<td>50</td>
+<td>Pak Tae-seong (Korea)</td>
+<td>Část dat z Aspirin, FantaGM32 a E-mu (podle korejského komentáře)</td>
+<td>Zákaz komerčního použití</td>
+</tr>
+<tr>
+<td>16.5mg GM/GS/MT32 v2.51</td>
+<td>16</td>
+<td>„LuckyMax“, 1998–2001</td>
+<td>GM/GS banka s mapou MT-32 (416 presetů); MT-32 jen přibližně</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>24.1mg Mega Sound v2.0</td>
+<td>24</td>
+<td>Kim Jung-Hoon a RiceBug, Sound Ring Team (Korea), 1997</td>
+<td>Banka pro SB Live!</td>
+<td>Zákaz komerčního použití bez svolení</td>
+</tr>
+<tr>
+<td>27.3mg Symphony Hall</td>
+<td>27</td>
+<td>Neznámý</td>
+<td>Orchestrální GM banka</td>
+<td>Public domain (v hlavičce)</td>
+</tr>
+<tr>
+<td>41.8mg Saphyr 2000</td>
+<td>41</td>
+<td>Saphyr 2000 enr. (Kanada)</td>
+<td>GM/GS s mnoha variacemi v bank select</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>cadenza-lp</td>
+<td>44</td>
+<td>Hlavička: „Cadenza Bank + Merlin twist“, GoNet</td>
+<td>Cadenza (Joe Gunawan, orchestr a dechy) upravená týmem Merlin; část samplů z CD Creative „Musician's Treat“</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>Acapella GM</td>
+<td>20</td>
+<td>„Stain“, 2019</td>
+<td>Hlasová banka: „Stain sings everything“ (všechny nástroje zpívané)</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>Soundfont SOMSAK 2016 V2.8</td>
+<td>171</td>
+<td>„SOMSAK2009“ (Thajsko, zone-it.com), 2009–2015</td>
+<td>Neznámý původ, pravděpodobně kompilace</td>
+<td>Neuvedená</td>
+</tr>
+</tbody>
+</table>
+<h3>Roland – Sound Canvas, SCC-1, MT-32</h3>
+<p><strong>Hlavní zjištění:</strong> čtyři soubory s „SC-55“ nebo „SCC-1“ v názvu mají v
+hlavičce <code>Copyright 1996 Roland Corporation U.S.</code> a <code>960920 ver. 1.00.16</code>. To
+je <strong>Roland GS Sound Set z Windows</strong> (<code>gm.dls</code>, Microsoft GS Wavetable SW Synth).
+Microsoft si ho od Rolandu licencoval v roce 1996. Nejde tedy o samply ze
+skutečného SC-55, ale o jeho zmenšenou softwarovou verzi (asi 3 MB samplů).
+Skutečné ROM SC-55 používá engine SC-55 v ACRSynth.</p>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Hlavička / autor</th>
+<th>Původ</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microsoft_gm</td>
+<td>3</td>
+<td>„gm.sf2“, Roland Corporation, 1996</td>
+<td>Převod <code>gm.dls</code> z Windows do SF2</td>
+<td>Roland/Microsoft, šířit nelze</td>
+</tr>
+<tr>
+<td>Roland_SCC-1_scc1t2</td>
+<td>3</td>
+<td>„GS sound set (16 bit)“, Roland 1996</td>
+<td><code>gm.dls</code>, známý jako SCC1T2; oblíbený pro Doom</td>
+<td>Roland, šířit nelze</td>
+</tr>
+<tr>
+<td>Roland_SC-55</td>
+<td>25</td>
+<td>Roland 1996, <code>960920</code></td>
+<td><code>gm.dls</code> (rozšířený)</td>
+<td>Roland</td>
+</tr>
+<tr>
+<td>Roland_SC-55_by_StrikingUAC</td>
+<td>54</td>
+<td>Roland 1996, <code>960920</code></td>
+<td>StrikingUAC (Duke4.net, 2013); podle hlavičky založené na <code>gm.dls</code> <em>(nejisté, zda doplněné o samply ze SC-55 MkII)</em></td>
+<td>Roland</td>
+</tr>
+<tr>
+<td>Roland_SC-55_v1.1 full pack</td>
+<td>9</td>
+<td>„GS sound set (16 bit)“, „Tuned, Articulated and Optimizated by Dj Tony 2007“</td>
+<td><code>gm.dls</code> doladěné DJ Tonym</td>
+<td>Roland</td>
+</tr>
+<tr>
+<td>Roland_SC-55_v2.2_by_Patch93_and_xan1242</td>
+<td>45</td>
+<td>„SC-55.sf2“</td>
+<td>Fanouškovská banka Patch93 (~2014) s opravami od xan1242; známá nevyvážeností (bicí jsou moc hlasité)</td>
+<td>Neuvedená, samply Roland</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td>131</td>
+<td>„SC-55.sf2“</td>
+<td>Neznámý autor, možná Patch93 v2.0 <em>(nejisté)</em></td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>Roland SOUNDCanvas SC-55 Up</td>
+<td>177</td>
+<td>Bez autora</td>
+<td>Neznámý</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>Roland_SC-88</td>
+<td>22</td>
+<td>„Roland SC-88“, 116 presetů</td>
+<td>Pravděpodobně z dema Roland Sound Canvas VA (autor „Mr Sanic“) <em>(nejisté)</em></td>
+<td>Roland</td>
+</tr>
+<tr>
+<td>MT32</td>
+<td>7</td>
+<td>„Roland MT32 Soundfont“, Zandro, 21. 1. 2006, „Very early release“</td>
+<td>Raná sada Zandra Reveilla s mapou nástrojů MT-32 (nejde o syntézu LA)</td>
+<td>Neuvedená</td>
+</tr>
+</tbody>
+</table>
+<h3>Zvukové karty a čipy</h3>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Hlavička / autor</th>
+<th>Původ a účel</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creative_1mgm</td>
+<td>1</td>
+<td>„General MIDI“, E-mu 1993</td>
+<td>Banka 1 MB ROM karty AWE32 (CT1MGM)</td>
+<td>Proprietární (Creative/E-mu)</td>
+</tr>
+<tr>
+<td>CT2MGM</td>
+<td>2</td>
+<td>„2GMGSMT Rev N++“, E-mu Sound Central 1995–1998</td>
+<td>Výchozí 2MB banka ovladačů SB Live!/Audigy</td>
+<td>Proprietární</td>
+</tr>
+<tr>
+<td>Creative Labs 2M GM (2gmgsmt)</td>
+<td>2</td>
+<td>„2GMGS E-mu Rev N“</td>
+<td>2MB GM s variacemi GS a mapou MT-32</td>
+<td>Proprietární</td>
+</tr>
+<tr>
+<td>Creative Labs 4M GM (4gmgsmt)</td>
+<td>4</td>
+<td>„4MB GMGSMT“, Tim Swartz, Mike Struble, Ed Dickie, E-mu 1996</td>
+<td>4MB GM s variacemi GS a MT-32</td>
+<td>Proprietární</td>
+</tr>
+<tr>
+<td>CREATIVE_8MBGM</td>
+<td>7</td>
+<td>„8MBGM E-mu Rev B“</td>
+<td>Standardní 8MB banka E-mu (CD SB Live!)</td>
+<td>Proprietární</td>
+</tr>
+<tr>
+<td>CT8MGM / Creative (emu10k1) 8MBGMSFX</td>
+<td>7</td>
+<td>„8MBGSFX E-mu Rev B“, E-mu 1997</td>
+<td>Stejná 8MB banka s GS SFX (dva skoro stejné soubory)</td>
+<td>Proprietární</td>
+</tr>
+<tr>
+<td>CREATIVE_28MBGM</td>
+<td>28</td>
+<td>„28MB General MIDI“, Seok-Kwee Chew, Tim Swartz, Janis Chaffin, Creative 2006</td>
+<td>Banka z CD ovladačů Sound Blaster X-Fi</td>
+<td>Proprietární</td>
+</tr>
+<tr>
+<td>Gus1live_v12</td>
+<td>16</td>
+<td>„UltraSound.ini banks“, © 1992–1993 EYE&amp;I Productions a Advanced Gravis</td>
+<td>Patche karty Gravis UltraSound převedené do SF2</td>
+<td>Gravis, šířit nelze</td>
+</tr>
+<tr>
+<td>OPL-3_FM_128M (Sound Blaster 16)</td>
+<td>129</td>
+<td>Zandro Reveille, 24. 3. 2009</td>
+<td>Navzorkovaný FM čip Yamaha YMF262 (OPL3) ze Sound Blasteru 16; v Debianu jako <code>opl3-soundfont</code></td>
+<td>CC BY-SA 4.0 (Debian)</td>
+</tr>
+<tr>
+<td>FMSynthesis 1.40</td>
+<td>124</td>
+<td>Bez autora, 2018-06-22</td>
+<td>Neznámý, zřejmě napodobení FM syntézy</td>
+<td>Neznámá</td>
+</tr>
+<tr>
+<td>Yamaha_XG_Sound_Set</td>
+<td>4</td>
+<td>„XG Sound Set (Re-Map)“, K.C. Miyaoku, Yamaha 1998</td>
+<td>Sada softwarového syntezátoru Yamaha (S-YXG), přemapovaná na XG/GS Zandrem Reveillem (ZSF)</td>
+<td>Yamaha, šířit nelze</td>
+</tr>
+<tr>
+<td>synergi-8mb</td>
+<td>8</td>
+<td>„sYnerGi v1“, Darrell Marjoram, 1999</td>
+<td>Banka ze samplů Roland SC-88, Akai, Kurzweil a vlastních nahrávek; později komerční</td>
+<td>Sporná</td>
+</tr>
+</tbody>
+</table>
+<h3>Merlin (GoNet)</h3>
+<p>Banky „Merlin“ vydával brazilský web GoNet (<code>soundfonts.gonet.biz</code>, e-mail
+<code>merlin-3@ig.com.br</code>) v letech 1998–2003. Jde o ručně sestavené GM sady
+vyvážené podle Roland Sound Canvas. Některé byly zdarma (GM, Creative, Silver),
+jiné placené („Pro“ za kredity). Hlavičky jsou ve všech stejné: „You may use
+this bank as desired for your personal non commercial purpose“.</p>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Název v hlavičce, rok</th>
+<th>Poznámka</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>merlin_audigy v1.14</td>
+<td>37</td>
+<td>MERLIN Audigy 1.14</td>
+<td>Velikost pro RAM karty Audigy</td>
+</tr>
+<tr>
+<td>merlin_creative v4.15</td>
+<td>23</td>
+<td>MERLIN Creative 4.15</td>
+<td>Pro karty Creative, zdarma</td>
+</tr>
+<tr>
+<td>merlin_GMpro v3.15</td>
+<td>47</td>
+<td>Merlin GM Pro 3.15, 2000</td>
+<td>Placená</td>
+</tr>
+<tr>
+<td>merlin_gmv32 v3.2</td>
+<td>34</td>
+<td><strong>Merlin GM Elite 5.10</strong>, 2000</td>
+<td>Název souboru neodpovídá obsahu</td>
+</tr>
+<tr>
+<td>merlin_gold v4.10</td>
+<td>37</td>
+<td>MERLIN GOLD Plus 4.10</td>
+<td></td>
+</tr>
+<tr>
+<td>merlin_grand v5.37</td>
+<td>59</td>
+<td>Merlin Grand 5.37, 2003</td>
+<td>Zaměřená na piano</td>
+</tr>
+<tr>
+<td>merlin_orchestra v1.40</td>
+<td>68</td>
+<td>Merlin Orchestra 1.40, 2003</td>
+<td>Orchestrální</td>
+</tr>
+<tr>
+<td>merlin_silver v4.10</td>
+<td>11</td>
+<td><strong>Merlin Silver 2.30</strong></td>
+<td>Nejmenší, zdarma; název souboru neodpovídá</td>
+</tr>
+<tr>
+<td>merlin_special v2.05</td>
+<td>55</td>
+<td>Merlin Special 2.05, 1998</td>
+<td>composition-contest.com</td>
+</tr>
+<tr>
+<td>merlin_symphony v1.21</td>
+<td>163</td>
+<td>Merlin Symphony 1.21, 1998</td>
+<td>Smyčcový kvartet a orchestr, bicí GS</td>
+</tr>
+<tr>
+<td>merlin_vienna v3.20</td>
+<td>86</td>
+<td>Merlin Vienna 3.20, 1998</td>
+<td>Kvalitní, placená</td>
+</tr>
+</tbody>
+</table>
+<p>Licence: všechny jen pro osobní a nekomerční použití, placené banky
+pravděpodobně nebyly k volnému šíření určené.</p>
+<h3>Retro – herní konzole a 8bit</h3>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Hlavička / autor, rok</th>
+<th>Původ</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8bitsf</td>
+<td>6</td>
+<td>„The NES Soundfont“, The Eighth Bit, 2009</td>
+<td>Napodobení zvukového čipu NES (2A03)</td>
+<td>© The Eighth Bit</td>
+</tr>
+<tr>
+<td>GXSCC_gm_033</td>
+<td>0,1</td>
+<td>„GXSCC-FM GM 0.33“, Zandro Reveille, 2006</td>
+<td>Napodobení japonského přehrávače GXSCC (GASHISOFT), který hraje MIDI jako chiptune</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>Nintendo_64 ver 2.0</td>
+<td>12</td>
+<td>IkaMusumeYiyaRoxie, 2018</td>
+<td>Samply z her N64, inspirováno SNES bankou od Dotsarecool</td>
+<td>Samply Nintendo</td>
+</tr>
+<tr>
+<td>Super_Nintendo Unofficial update</td>
+<td>2</td>
+<td>„SNES v0.2“, Alex Losego (Dotsarecool) 2014, neoficiální úprava Roxie 2018</td>
+<td>Každý sampl z nějaké SNES hry</td>
+<td>Samply Nintendo, Rare, Capcom…</td>
+</tr>
+<tr>
+<td>The Ultimate Megadrive Soundfont v1.5</td>
+<td>60</td>
+<td>The Eighth Bit, 2009</td>
+<td>Napodobení Sega Mega Drive / Genesis (YM2612 + PSG)</td>
+<td>„All Rights Reserved“</td>
+</tr>
+<tr>
+<td>The Ultimate Wii Soundfont V1</td>
+<td>17</td>
+<td>„Mr.Sanic“ (GlitchKill), 2017</td>
+<td>Samply z her pro Wii</td>
+<td>Samply Nintendo, SEGA</td>
+</tr>
+</tbody>
+</table>
+<h3>Nokia – zvuky mobilních telefonů</h3>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Hlavička / autor, rok</th>
+<th>Původ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nokia_30</td>
+<td>2</td>
+<td>Bryan Bilocura (digital-chaos.net), 2003</td>
+<td>Zvuky telefonů Nokia 3510, 3595, 5100, 6100, 6220, 6610, 6800, 7210, 7250</td>
+</tr>
+<tr>
+<td>Nokia_S30</td>
+<td>6</td>
+<td>„Symbian S30 Sound Canvas“, SynthFont Viena</td>
+<td>Neznámý autor</td>
+</tr>
+<tr>
+<td>Nokia_3220 (RH-37)</td>
+<td>3</td>
+<td>MIDAPMI, 31 nástrojů</td>
+<td>Nokia 3220 (2004)</td>
+</tr>
+<tr>
+<td>Nokia_6230i (RM-72)</td>
+<td>0,2</td>
+<td>MIDAPMI, © 2003–2004 Nokia, 41 nástrojů</td>
+<td>Nokia 6230i (2005)</td>
+</tr>
+<tr>
+<td>Nokia Series 40 5th edition FP1</td>
+<td>8</td>
+<td>MIDAPMI, © Nokia</td>
+<td>Wavetable Series 40 ze SDK (Nokia Audio Suite 2, Mobile DLS / Beatnik)</td>
+</tr>
+</tbody>
+</table>
+<p>Licence: samply patří Nokii, šířit nelze.</p>
+<h3>Velké banky z komerčních nástrojů</h3>
+<table>
+<thead>
+<tr>
+<th>Soubor</th>
+<th>MB</th>
+<th>Hlavička / autor, rok</th>
+<th>Původ</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>airfont_320_neo</td>
+<td>19</td>
+<td>Milton Paredes, MPJ Factory Studios (Quito, Ekvádor), 2018</td>
+<td>Aktualizace Airfont 320</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>airfont_340</td>
+<td>77</td>
+<td>Milton Paredes, 2004</td>
+<td>GM/GS banka střední velikosti</td>
+<td>Neuvedená</td>
+</tr>
+<tr>
+<td>airfont_380_final</td>
+<td>263</td>
+<td>Milton Paredes, 2007</td>
+<td>„Definitivní verze“; podle MIDI.org public domain, původ samplů nejasný (asi i komerční ROM)</td>
+<td>Sporná</td>
+</tr>
+<tr>
+<td>yamaha tyros 4_just_t4_fixed</td>
+<td>502</td>
+<td>Milton Paredes, 2018 („Just t4“)</td>
+<td>Samply z keyboardu <strong>Yamaha Tyros 4</strong> (2010)</td>
+<td><strong>Ripnuté komerční samply, šířit nelze</strong></td>
+</tr>
+<tr>
+<td>SONiVOX_GS250</td>
+<td>251</td>
+<td>SONiVOX, 2006</td>
+<td><strong>Komerční produkt</strong> (99,95 USD), z knihovny Complete Symphonic Collection; dnes se už neprodává</td>
+<td><strong>Komerční, šířit nelze</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>Licence – co smí na SD kartu</h2>
+<p>Pravidlo projektu: ROM ani nesvobodná data nesmí do commitu ani do
+<code>out\sdcard\</code>. SoundFonty si uživatel nahrává na kartu sám. Přehled tu je pro
+případ, že by ACRSynth některé SoundFonty dodával sám:</p>
+<ul>
+<li><strong>Volně šiřitelné (lze dodat):</strong> GeneralUser GS, MuseScore General (MIT),
+  TimGM6mb (GPL-2), OPL-3 FM (CC BY-SA 4.0), DSoundFont (CC0), Unison, JNS-GM,
+  Musica Theoria, Florestan, RealFont, Reality, Jurgen, GMExtBank, Symphony Hall
+  (public domain podle hlavičky nebo Polyphone). FluidR3 je v Debianu pod MIT,
+  ale hlavička šíření zakazuje.</li>
+<li><strong>Volné jen nekomerčně nebo s podmínkami:</strong> FatBoy, UHD3, Fairy Tale
+  (CC BY-NC-SA, ale cizí samply), Merlin, Mega Sound, JClive, NTONYX, PC51d.</li>
+<li><strong>Nešířit:</strong> všechny banky Creative/E-mu, Gravis, Roland (<code>gm.dls</code> a odvozené
+  SC-55/SCC-1/SC-88), Yamaha XG, Tyros 4, SONiVOX, Nokia, konzolové rippy,
+  Timbres of Heaven (výslovně jen se svolením), Arachno a Chorium (all rights
+  reserved), Aspirin, SGM a AnotherGS (komerční samply).</li>
+</ul>
+<h2>Poznámky pro ACRSynth</h2>
+<ul>
+<li><strong>Paměť Pi 3:</strong> FluidSynth načítá celý soubor do RAM a Pi 3 má 1 GB. Nejvíc
+  riskantní jsou DSoundFont V4 (553 MB) a Tyros 4 (502 MB). Nad 300 MB jsou
+  ještě Timbres of Heaven, FatBoy a SGM NicePianos. Je potřeba ověřit na desce,
+  zda se do RAM vejdou.</li>
+<li><strong>Názvy souborů vs. obsah:</strong> u některých souborů hlavička uvádí jinou verzi
+  nebo jiný název (Merlin gmv32 = GM Elite 5.10, Merlin Silver 4.10 = 2.30,
+  AnotherGS = AnotherXG, MuseScore 0.1.3 = 0.1.1). Pro menu je lepší název
+  souboru.</li>
+</ul>
+<h2>Návrh skupin (enginů)</h2>
+<p>Každá skupina je podsložka <code>soundfonts/&lt;skupina&gt;/</code> a v menu vlastní engine
+(„SF <skupina>“). Uvnitř je varianta = SoundFont a preset = program. Soubory
+ležící přímo v <code>soundfonts/</code> zůstávají pod enginem „SoundFont“. Rozdělení je jen
+přesun souborů na kartě, takže jde kdykoli změnit bez zásahu do kódu.</p>
+<table>
+<thead>
+<tr>
+<th>Engine (složka)</th>
+<th>Počet</th>
+<th>Co v něm je</th>
+<th>Soubory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SF GM</strong> (<code>GM</code>)</td>
+<td>13</td>
+<td>Moderní a ověřené GM/GS banky, první volba pro MIDI soubory</td>
+<td>GeneralUser GS 1.471, GeneralUser SoftSynth 1.44, FluidR3, MuseScore General, Arachno, Chorium, Unison, UHD3, NTONYX 32Mb, PC51d, WeedsGM3, TimGM6mb, Florestan</td>
+</tr>
+<tr>
+<td><strong>SF Classic</strong> (<code>Classic</code>)</td>
+<td>19</td>
+<td>Komunitní banky z doby SB Live! (1997–2003), často kompilace</td>
+<td>JNS-GM, Musica Theoria, MagicSF, Ultimate (Frank Wen), Xioad, RealFont, Reality, Jurgen, GMExtBank, AnotherGS, JClive, Aspirin, 16.5mg LuckyMax, 24.1mg Mega Sound, 27.3mg Symphony Hall, 41.8mg Saphyr, cadenza-lp, ph-gm2, tgk3</td>
+</tr>
+<tr>
+<td><strong>SF Roland</strong> (<code>Roland</code>)</td>
+<td>10</td>
+<td>Roland GS sada z Windows (<code>gm.dls</code>) a odvozené „SC-55“, SC-88, mapa MT-32</td>
+<td>Microsoft_gm, SCC-1, Roland_SC-55, SC-55 by StrikingUAC, SC-55 v1.1, SC-55 v2.2 Patch93, SC-55, SC-55 Up, SC-88, MT32</td>
+</tr>
+<tr>
+<td><strong>SF Cards</strong> (<code>Cards</code>)</td>
+<td>13</td>
+<td>Banky zvukových karet a napodobení čipů</td>
+<td>Creative 1MB, 2MB (×2), 4MB, 8MB (×3), 28MB, Gravis UltraSound, OPL-3 FM, FMSynthesis, Yamaha XG, sYnerGi</td>
+</tr>
+<tr>
+<td><strong>SF Merlin</strong> (<code>Merlin</code>)</td>
+<td>11</td>
+<td>Rodina bank Merlin (GoNet, 1998–2003)</td>
+<td>Audigy, Creative, GM Pro, GM Elite (gmv32), Gold, Grand, Orchestra, Silver, Special, Symphony, Vienna</td>
+</tr>
+<tr>
+<td><strong>SF Retro</strong> (<code>Retro</code>)</td>
+<td>12</td>
+<td>Herní konzole, 8bit, mobilní telefony a kuriozity</td>
+<td>NES (8bitsf), GXSCC, N64, SNES, Megadrive, Wii, Nokia 30, S30, 3220, 6230i, S40, Acapella</td>
+</tr>
+<tr>
+<td><strong>SF Large</strong> (<code>Large</code>)</td>
+<td>12</td>
+<td>Velké banky (150–553 MB), riziko pro RAM Pi 3</td>
+<td>airfont 320 neo, 340, 380, Tyros 4, SGM, SGM NicePianos, Timbres of Heaven, FatBoy, Fairy Tale, SONiVOX GS250, SOMSAK, DSoundFont V4</td>
+</tr>
+</tbody>
+</table>
+<p>Celkem 90 souborů v 7 skupinách. Poznámky k rozdělení:
+- <strong>Velikost vs. rodina:</strong> airfont 320/340 jsou malé, ale patří k rodině
+  airfont, proto jsou v Large. MuseScore General (208 MB) a Merlin Symphony
+  (163 MB) zůstávají ve své rodině, do RAM se vejdou.
+- <strong>16.5mg LuckyMax</strong> má mapu MT-32, ale jde o komunitní kompilaci, proto
+  Classic. Skutečný MT-32 je engine MT-32 (Munt).
+- <strong>Počet enginů v menu:</strong> přibude 7 položek. Pokud je to moc, lze sloučit
+  Merlin do Classic a Cards s Roland (zbude 5).</p>
+</body></html>

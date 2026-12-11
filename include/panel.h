@@ -51,8 +51,9 @@ public:
 		virtual void PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth) = 0;
 	};
 
-	// Rezerva nad počtem TSynth (hodnoty TSynth slouží i jako index)
-	static constexpr unsigned MaxEngines = 48;
+	// Rezerva nad počtem TSynth (hodnoty TSynth slouží i jako index) a pro
+	// položky skupin (skupiny SoundFontů)
+	static constexpr unsigned MaxEngines = 64;
 
 	CPanel();
 	~CPanel();
@@ -67,7 +68,9 @@ public:
 	// Enginy v pořadí výběru. nullptr = nedostupný: panel místo něj vytvoří
 	// tichý zástupný engine, který jde vybrat a OLED u něj ukáže důvod
 	// (SetInitError, jinak „Not in this build“) a co je potřeba.
-	void AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName);
+	// nGroup >= 0: položka je skupina enginu (CSynthBase::SetGroup), víc položek
+	// pak sdílí jeden pSynth a liší se skupinou (skupiny SoundFontů).
+	void AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName, int nGroup = -1);
 
 	// Plánované enginy z rešerše (docs/RESERSE_PIANO_GM_MODULY.md) na konec
 	// seznamu jako nedostupné: „Not implemented yet“ a co je potřeba. Nemají
@@ -110,6 +113,7 @@ private:
 		bool bPlaceholder;   // pSynth patří panelu (nedostupný engine)
 		const char* pReason; // jen u zástupce
 		const char* pNeed;
+		int nGroup; // -1 = engine bez skupin
 	};
 
 	static const char* NeedFor(TSynth Synth);

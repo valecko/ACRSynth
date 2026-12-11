@@ -4,6 +4,27 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## new features
 
+- **Skupiny SoundFontů jako samostatné enginy** (navrženo 2026-12-11, zadání
+  uživatele): ~90 SoundFontů z archive.org (`free-soundfonts-sf2-2019-04`, rešerše
+  v `docs\SOUNDFONTY.md`) rozdělit do podsložek `soundfonts/<skupina>/` (např.
+  `Roland`, `GM`, `Cards`, `Merlin`, `Retro`, `Large`). Každá skupina je v menu
+  **vlastní engine** (např. „SF Roland“), uvnitř zůstává varianta = SoundFont a
+  preset = program jako dnes. Návrh: jedna instance `CSoundFontSynth` (jeden
+  FluidSynth, RAM Pi 3) s filtrem skupiny, položky menu se vytvoří při startu podle
+  podsložek; soubory přímo v `soundfonts/` = skupina „SoundFont“ (zpětná
+  kompatibilita). Upřesnit: SysEx výběru skupiny, `default_synth`, profil knobů.
+  Ověřit lze jen na Pi (FluidSynth ve Windows verzi není, buildy pro Pi zakázané).
+  Soubory nad ~600 MB se do RAM Pi 3 nevejdou (DSoundFontV4, Tyros 4).
+  2026-12-11: rozdělení do 7 skupin schváleno, `out\win\soundfonts` přerovnáno
+  nástrojem `tests\soundfont\sort_soundfonts.py`. Dokud engine neumí podsložky,
+  SoundFont engine na Pi ze skupin nic nenajde – kartu přerovnat až s novým kernelem.
+  2026-12-11: **zrealizováno v kódu** (podsložky = skupiny, položky menu
+  `SF <skupina>`, sdílený `CSoundFontSynth`), host testy OK, překlad změněných
+  souborů pro aarch64 bez chyb. **Neověřeno na Pi** (build zatím zakázán): OLED
+  s názvy skupin, přepínání skupin tlačítky 1 a 3/4, SysEx `F0 7D 02 xx`,
+  `soundfont =` s novým pořadím, načtení velkých SoundFontů (DSoundFont 553 MB,
+  Tyros 502 MB). Zbývá rozhodnout: SysEx výběru skupiny, `default_synth`.
+
 - **Výběr enginu z menu** (navrženo 2026-12-06). Dnes tlačítko 1 enginy jen
   cyklicky přepíná (MT-32 → SoundFont → Hammond). Má to být výběr z menu, kde se
   vybraný engine celý inicializuje a ostatní uvolní. Přepnutí není časově
@@ -50,6 +71,14 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   - Běh #5 (`b90644d`, DX7 se submodulem z codeberg.org) prošel celý.
 
 ## recommended
+
+- **Složka ROM MT-32 `roms/` → `mt32/` ověřit** (navrženo 2026-12-11): změna v
+  `src/rommanager.cpp` zatím nepřeložena (Windows ani Pi). Po buildu ověřit, že MT-32
+  ve Windows najde ROM v `out\win\mt32\`; na SD kartě uživatele přejmenovat `roms/`
+  na `mt32/` (jinak MT-32 hlásí `ROMs -> mt32/`).
+- **MT-32 new chybí** (2026-12-11): uživatel nemá řídicí ROM v2.0x; Blue Ridge
+  (`MT32_CONTROL.1988-09-30.vX.XX-patched.ROM`) mt32-pi řadí mezi „old“. Dvojice
+  `a__m-9` / `b__m-9` v ZIPu v `archive\roms\mt32\` není identifikovaná.
 
 - **Nedostupné a plánované enginy v menu ověřit na Pi** (navrženo 2026-12-09):
   kernel se kvůli zákazu buildů nepřekládal. Až to půjde: přeložit, na desce

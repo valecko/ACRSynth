@@ -430,7 +430,15 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	// ACRSynth: pořadí výběru enginu tlačítky 3/4 a hlavní stránka OLED (CPanel)
 	m_Panel.SetHost(this);
 	m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
-	m_Panel.AddEngine(TSynth::SoundFont, m_pSoundFontSynth, "SoundFont");
+	if (m_pSoundFontSynth)
+	{
+		// ACRSynth: každá skupina SoundFontů (podsložka soundfonts/) je samostatná položka menu
+		CSoundFontManager& SoundFontManager = m_pSoundFontSynth->GetSoundFontManager();
+		for (size_t i = 0; i < SoundFontManager.GetGroupCount(); ++i)
+			m_Panel.AddEngine(TSynth::SoundFont, m_pSoundFontSynth, SoundFontManager.GetGroupName(i), static_cast<int>(i));
+	}
+	else
+		m_Panel.AddEngine(TSynth::SoundFont, nullptr, "SoundFont");
 	m_Panel.AddEngine(TSynth::Hammond, m_pHammondSynth, "Hammond");
 	m_Panel.AddEngine(TSynth::Dexed, m_pDexedSynth, "DX7");
 	m_Panel.AddEngine(TSynth::OPL3, m_pOPL3Synth, "OPL3");
@@ -1486,7 +1494,8 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		TSynth Synth;
 		const char* pName;
 	} Engines[] = {
-		{m_pMT32Synth, TSynth::MT32, "MT-32"}, {m_pSoundFontSynth, TSynth::SoundFont, "SoundFont"},
+		// SoundFont tu schválně není: název je položka aktuální skupiny (CPanel níže)
+		{m_pMT32Synth, TSynth::MT32, "MT-32"},
 		{m_pHammondSynth, TSynth::Hammond, "Hammond"}, {m_pDexedSynth, TSynth::Dexed, "DX7"},
 		{m_pOPL3Synth, TSynth::OPL3, "OPL3"}, {m_pMiniSynthSynth, TSynth::MiniSynth, "MiniSynth"},
 		{m_pOpen303Synth, TSynth::Open303, "Open303"}, {m_pPlaitsSynth, TSynth::Plaits, "Plaits"},

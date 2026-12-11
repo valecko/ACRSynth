@@ -617,7 +617,7 @@ read -r -d '' MSG_COMPLETE <<EOF
 It's now safe to remove the SD card from your card reader and insert it into your Raspberry Pi.
 
 \Z1\ZuNOTE:\Zn
-MT-32 mode will be unavailable until you add MT-32 ROM files to the \Zb\Z4roms\Zn directory on the SD card.
+MT-32 mode will be unavailable until you add MT-32 ROM files to the \Zb\Z4mt32\Zn directory on the SD card.
 
              Thankyou for using mt32-pi! \Z5<3\Zn
 

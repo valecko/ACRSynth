@@ -1029,6 +1029,30 @@
 - **Nový engine:** při selhání nastavit `m_pInitError` a s ROM doplnit řádek do
   `CPanel::NeedFor`; když byl v plánovaných, odebrat ho z `AddPlannedEngines`.
 
+## Skupiny SoundFontů jako enginy (2026-12-11)
+
+- `CSoundFontManager` prohledá kromě `soundfonts/` i podsložky o jednu úroveň
+  (`ScanDirectory`, `FindOrAddGroup`, `SortGroups`): každá složka je skupina
+  (stejný název na SD a USB = jedna skupina, max. `MaxGroups` = 16, složky
+  s tečkou / skryté se přeskakují). Prázdné skupiny se zahodí, pořadí kořen
+  („SoundFont“) a pak A–Z („SF <složka>“). Seznam se řadí podle (skupina, cesta),
+  takže skupina je souvislý úsek: `GetGroupFirstSoundFont/Count`,
+  `GetSoundFontGroup`. Názvy skupin jsou v pevných polích manažera, ukazatele
+  platí i po novém prohledání (drží je menu).
+- `CSynthBase::GetGroupIndex()` (-1 = bez skupin) a `SetGroup(n)`;
+  `CSoundFontSynth` drží `m_nGroup`, varianty (`GetVariantCount/Index`,
+  `SetVariant`) jsou jen ze skupiny, `SetGroup` ponechá aktuální SoundFont,
+  pokud do skupiny patří, jinak načte první.
+- `CPanel::AddEngine(…, nGroup)`: víc položek menu sdílí jeden engine
+  (`m_pSoundFontSynth`). `FindEngine` vybere položku podle ukazatele a
+  `GetGroupIndex()`, `StepEngine` volá `PanelSwitchSynth` jen při změně enginu,
+  jinak jen `SetGroup`. `MaxEngines` zvětšen na 64.
+- `CMT32Pi`: položky skupin vytvoří při startu podle manažera; název enginu
+  SoundFont bere z panelu (aktuální skupina). Windows (bez FluidSynth) má jen
+  zástupce `SoundFont`.
+- Host test `tests\soundfont\build_soundfont_test.sh` (FatFs nad POSIX ve
+  `tests\soundfont\shim`).
+
 ## Verze pro Windows (2026-12-07)
 
 - `win/`: stejné třídy enginů, `CConfig`, `CMIDIParser`, `CUserInterface` a driver
@@ -1058,6 +1082,9 @@
 ## Úpravy upstream kódu
 
 - `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7) → 6400 (banka FB-01, TX81Z).
+- `src/rommanager.cpp`: `ROMDirectory` `roms` → `mt32` (2026-12-11); s ním
+  `sdcard/mt32/`, `win/build_win.sh`, `CPanel::NeedFor`, `ignore_list` updateru a
+  text instalátoru v `scripts/`.
 - `Makefile`: `KERNEL_MAX_SIZE=0x800000` v konfiguraci Circle (viz výše).
 - `Kernel.mk`: volitelný blok `JV880=1` (`-D ACRSYNTH_JV880`); `docker/build_hammond.sh`
   ho zapíná (`JV880=${JV880:-1}`).

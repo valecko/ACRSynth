@@ -82,7 +82,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 {
 	switch (Synth)
 	{
-		case TSynth::MT32: return "ROMs -> roms/";
+		case TSynth::MT32: return "ROMs -> mt32/";
 		case TSynth::SoundFont: return ".sf2 -> soundfonts/";
 		case TSynth::JV880: return "ROMs -> jv880/";
 		case TSynth::SC55: return "ROMs -> sc55/";
@@ -95,12 +95,12 @@ const char* CPanel::NeedFor(TSynth Synth)
 	}
 }
 
-void CPanel::AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName)
+void CPanel::AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName, int nGroup)
 {
 	if (m_nEngines >= MaxEngines)
 		return;
 
-	TEngine Engine = {Synth, pSynth, pName, false, nullptr, nullptr};
+	TEngine Engine = {Synth, pSynth, pName, false, nullptr, nullptr, pSynth ? nGroup : -1};
 	if (!pSynth)
 	{
 		const unsigned nIndex = static_cast<unsigned>(Synth);
@@ -134,7 +134,7 @@ void CPanel::AddPlannedEngines()
 	{
 		if (m_nEngines >= MaxEngines)
 			return;
-		m_Engines[m_nEngines++] = {PlannedSynth, new CUnavailableSynth(), Engine.pName, true, "Not implemented yet", Engine.pNeed};
+		m_Engines[m_nEngines++] = {PlannedSynth, new CUnavailableSynth(), Engine.pName, true, "Not implemented yet", Engine.pNeed, -1};
 	}
 }
 
@@ -158,10 +158,17 @@ bool CPanel::GetUnavailable(const CSynthBase* pCurrent, const char*& pReason, co
 
 int CPanel::FindEngine(const CSynthBase* pCurrent) const
 {
+	// Engine se skupinami: položka aktuální skupiny, jinak první položka enginu
+	int nFirst = -1;
 	for (unsigned i = 0; i < m_nEngines; ++i)
 		if (m_Engines[i].pSynth && m_Engines[i].pSynth == pCurrent)
-			return static_cast<int>(i);
-	return -1;
+		{
+			if (m_Engines[i].nGroup < 0 || m_Engines[i].nGroup == pCurrent->GetGroupIndex())
+				return static_cast<int>(i);
+			if (nFirst < 0)
+				nFirst = static_cast<int>(i);
+		}
+	return nFirst;
 }
 
 const char* CPanel::GetEngineName(const CSynthBase* pCurrent) const
@@ -195,7 +202,11 @@ void CPanel::StepEngine(int nDelta, CSynthBase* pCurrent)
 		                  static_cast<int>(m_nEngines);
 		if (m_Engines[nNext].pSynth)
 		{
-			m_pHost->PanelSwitchSynth(m_Engines[nNext].Synth, m_Engines[nNext].pSynth);
+			// Jiná skupina téhož enginu se jen přepne, engine zůstává
+			if (m_Engines[nNext].pSynth != pCurrent)
+				m_pHost->PanelSwitchSynth(m_Engines[nNext].Synth, m_Engines[nNext].pSynth);
+			if (m_Engines[nNext].nGroup >= 0)
+				m_Engines[nNext].pSynth->SetGroup(static_cast<size_t>(m_Engines[nNext].nGroup));
 			return;
 		}
 	}
@@ -351,12 +362,13 @@ void CPanel::DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent)
 	if (m_SelectMode == TSelectMode::Engine)
 	{
 		pLabel = "Engine";
+		const int nCurrent = FindEngine(pCurrent);
 		unsigned nAvailable = 0, nPosition = 0;
 		for (unsigned i = 0; i < m_nEngines; ++i)
 			if (m_Engines[i].pSynth)
 			{
 				++nAvailable;
-				if (m_Engines[i].pSynth == pCurrent)
+				if (static_cast<int>(i) == nCurrent)
 					nPosition = nAvailable;
 			}
 		nIndex = nPosition ? nPosition - 1 : 0;

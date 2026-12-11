@@ -24,6 +24,8 @@
 #include <circle/util.h>
 #include <fatfs/ff.h>
 
+#include <stdio.h>
+
 #include <ini.h>
 
 #include "config.h"
@@ -54,7 +56,12 @@ struct TSoundFontChunk
 PACKED;
 
 CSoundFontManager::CSoundFontManager()
-	: m_nSoundFonts(0)
+	: m_nSoundFonts(0),
+	  m_nGroups(0),
+	  m_GroupFolders{},
+	  m_GroupNames{},
+	  m_GroupFirst{},
+	  m_GroupCount{}
 {
 }
 
@@ -65,6 +72,7 @@ bool CSoundFontManager::ScanSoundFonts()
 		m_SoundFontList[i] = TSoundFontListEntry();
 
 	m_nSoundFonts = 0;
+	m_nGroups = 0;
 
 	DIR Dir;
 	FILINFO FileInfo;
@@ -75,38 +83,166 @@ bool CSoundFontManager::ScanSoundFonts()
 	for (auto pDisk : Disks)
 	{
 		DirectoryPath.Format("%s:%s", pDisk, SoundFontDirectory);
+
+		// ACRSynth: files directly in soundfonts/ form the group "SoundFont"
+		ScanDirectory(DirectoryPath, FindOrAddGroup(""));
+
+		// ACRSynth: one level of subfolders, one group per folder
 		Result = f_findfirst(&Dir, &FileInfo, DirectoryPath, "*");
-
-		// Loop over each file in the directory
-		while (Result == FR_OK && *FileInfo.fname && m_nSoundFonts < MaxSoundFonts)
+		const bool bOpened = Result == FR_OK;
+		while (Result == FR_OK && *FileInfo.fname)
 		{
-			// Ensure not directory, hidden, or system file
-			if (!(FileInfo.fattrib & (AM_DIR | AM_HID | AM_SYS)))
+			if ((FileInfo.fattrib & AM_DIR) && !(FileInfo.fattrib & (AM_HID | AM_SYS)) && FileInfo.fname[0] != '.')
 			{
-				// Assemble path
-				CString SoundFontPath;
-				SoundFontPath.Format("%s/%s", static_cast<const char*>(DirectoryPath), FileInfo.fname);
-
-				CheckSoundFont(SoundFontPath, FileInfo.fname);
+				const size_t nGroup = FindOrAddGroup(FileInfo.fname);
+				if (nGroup < MaxGroups)
+				{
+					CString FolderPath;
+					FolderPath.Format("%s/%s", static_cast<const char*>(DirectoryPath), FileInfo.fname);
+					ScanDirectory(FolderPath, nGroup);
+				}
+				else
+					LOGWARN("Too many SoundFont folders; skipping \"%s\"", FileInfo.fname);
 			}
 
 			Result = f_findnext(&Dir, &FileInfo);
 		}
+		if (bOpened)
+			f_closedir(&Dir);
 	}
 
 	if (m_nSoundFonts > 0)
 	{
-		// Sort into lexicographical order
+		// ACRSynth: drop empty groups, order them (root first, then A-Z) and sort
+		// the SoundFonts by group and path, so each group is contiguous
+		SortGroups();
 		Utility::QSort(m_SoundFontList, SoundFontListComparator, 0, m_nSoundFonts - 1);
 
-		LOGNOTE("%d SoundFonts found:", m_nSoundFonts);
+		for (size_t i = 0; i < m_nGroups; ++i)
+			m_GroupCount[i] = 0;
+		for (size_t i = m_nSoundFonts; i-- > 0;)
+		{
+			const size_t nGroup = m_SoundFontList[i].nGroup;
+			m_GroupFirst[nGroup] = i;
+			++m_GroupCount[nGroup];
+		}
+
+		LOGNOTE("%d SoundFonts found in %d groups:", m_nSoundFonts, m_nGroups);
 		for (size_t i = 0; i < m_nSoundFonts; ++i)
-			LOGNOTE("%d: %s (%s)", i, static_cast<const char*>(m_SoundFontList[i].Path), static_cast<const char*>(m_SoundFontList[i].Name));
+			LOGNOTE("%d: [%s] %s (%s)", i, m_GroupNames[m_SoundFontList[i].nGroup], static_cast<const char*>(m_SoundFontList[i].Path), static_cast<const char*>(m_SoundFontList[i].Name));
 
 		return true;
 	}
 
+	m_nGroups = 0;
 	return false;
+}
+
+void CSoundFontManager::ScanDirectory(const char* pDirectoryPath, size_t nGroup)
+{
+	DIR Dir;
+	FILINFO FileInfo;
+	FRESULT Result = f_findfirst(&Dir, &FileInfo, pDirectoryPath, "*");
+	const bool bOpened = Result == FR_OK;
+
+	// Loop over each file in the directory
+	while (Result == FR_OK && *FileInfo.fname && m_nSoundFonts < MaxSoundFonts)
+	{
+		// Ensure not directory, hidden, or system file
+		if (!(FileInfo.fattrib & (AM_DIR | AM_HID | AM_SYS)))
+		{
+			// Assemble path
+			CString SoundFontPath;
+			SoundFontPath.Format("%s/%s", pDirectoryPath, FileInfo.fname);
+
+			CheckSoundFont(SoundFontPath, FileInfo.fname, nGroup);
+		}
+
+		Result = f_findnext(&Dir, &FileInfo);
+	}
+
+	if (bOpened)
+		f_closedir(&Dir);
+}
+
+size_t CSoundFontManager::FindOrAddGroup(const char* pFolderName)
+{
+	// The same folder on SD and USB is one group
+	char Folder[MaxFolderNameLength];
+	snprintf(Folder, sizeof(Folder), "%s", pFolderName);
+
+	for (size_t i = 0; i < m_nGroups; ++i)
+		if (strcasecmp(m_GroupFolders[i], Folder) == 0)
+			return i;
+
+	if (m_nGroups >= MaxGroups)
+		return MaxGroups;
+
+	strcpy(m_GroupFolders[m_nGroups], Folder);
+	return m_nGroups++;
+}
+
+void CSoundFontManager::SortGroups()
+{
+	// Groups that contain SoundFonts, in display order: root ("") first, then A-Z
+	size_t Counts[MaxGroups] = {};
+	for (size_t i = 0; i < m_nSoundFonts; ++i)
+		++Counts[m_SoundFontList[i].nGroup];
+
+	size_t Order[MaxGroups];
+	size_t nOrdered = 0;
+	for (size_t i = 0; i < m_nGroups; ++i)
+	{
+		if (!Counts[i])
+			continue;
+
+		// Insertion sort ("" sorts before any name)
+		size_t j = nOrdered++;
+		for (; j > 0 && strcasecmp(m_GroupFolders[Order[j - 1]], m_GroupFolders[i]) > 0; --j)
+			Order[j] = Order[j - 1];
+		Order[j] = i;
+	}
+
+	size_t NewIndex[MaxGroups];
+	char Folders[MaxGroups][MaxFolderNameLength];
+	for (size_t i = 0; i < nOrdered; ++i)
+	{
+		NewIndex[Order[i]] = i;
+		strcpy(Folders[i], m_GroupFolders[Order[i]]);
+	}
+
+	m_nGroups = nOrdered;
+	for (size_t i = 0; i < m_nGroups; ++i)
+	{
+		strcpy(m_GroupFolders[i], Folders[i]);
+		if (m_GroupFolders[i][0])
+			snprintf(m_GroupNames[i], MaxGroupNameLength, "SF %s", m_GroupFolders[i]);
+		else
+			snprintf(m_GroupNames[i], MaxGroupNameLength, "SoundFont");
+	}
+
+	for (size_t i = 0; i < m_nSoundFonts; ++i)
+		m_SoundFontList[i].nGroup = NewIndex[m_SoundFontList[i].nGroup];
+}
+
+const char* CSoundFontManager::GetGroupName(size_t nGroup) const
+{
+	return nGroup < m_nGroups ? m_GroupNames[nGroup] : nullptr;
+}
+
+size_t CSoundFontManager::GetGroupFirstSoundFont(size_t nGroup) const
+{
+	return nGroup < m_nGroups ? m_GroupFirst[nGroup] : 0;
+}
+
+size_t CSoundFontManager::GetGroupSoundFontCount(size_t nGroup) const
+{
+	return nGroup < m_nGroups ? m_GroupCount[nGroup] : 0;
+}
+
+size_t CSoundFontManager::GetSoundFontGroup(size_t nIndex) const
+{
+	return nIndex < m_nSoundFonts ? m_SoundFontList[nIndex].nGroup : 0;
 }
 
 const char* CSoundFontManager::GetSoundFontPath(size_t nIndex) const
@@ -180,7 +316,7 @@ const char* CSoundFontManager::GetFirstValidSoundFontPath() const
 	return m_nSoundFonts > 0 ? static_cast<const char*>(m_SoundFontList[0].Path) : nullptr;
 }
 
-void CSoundFontManager::CheckSoundFont(const char* pFullPath, const char* pFileName)
+void CSoundFontManager::CheckSoundFont(const char* pFullPath, const char* pFileName, size_t nGroup)
 {
 	FIL File;
 	UINT nBytesRead;
@@ -247,6 +383,7 @@ void CSoundFontManager::CheckSoundFont(const char* pFullPath, const char* pFileN
 
 	TSoundFontListEntry& Entry = m_SoundFontList[m_nSoundFonts++];
 	Entry.Path = pFullPath;
+	Entry.nGroup = nGroup;
 
 	// If we got a name, use it, otherwise fall back on filename
 	if (Name[0] != '\0')
@@ -257,6 +394,10 @@ void CSoundFontManager::CheckSoundFont(const char* pFullPath, const char* pFileN
 
 inline bool CSoundFontManager::SoundFontListComparator(const TSoundFontListEntry& EntryA, const TSoundFontListEntry& EntryB)
 {
+	// ACRSynth: by group first, so each group's SoundFonts are contiguous
+	if (EntryA.nGroup != EntryB.nGroup)
+		return EntryA.nGroup < EntryB.nGroup;
+
 	return strcasecmp(EntryA.Path, EntryB.Path) < 0;
 }
 

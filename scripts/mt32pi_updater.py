@@ -112,7 +112,7 @@ DEFAULT_CONFIG = {
         K_SELF_UPDATE: True,
         K_FORCE_UPDATE: False,
         K_SHOW_RELEASE_NOTES: True,
-        K_IGNORE_LIST: "roms/, soundfonts/",
+        K_IGNORE_LIST: "mt32/, soundfonts/",
     }
 }
 

@@ -27,7 +27,9 @@
 
 LOGMODULE("rommanager");
 const char* const Disks[] = { "SD", "USB" };
-const char ROMDirectory[] = "roms";
+// ACRSynth: MT-32 / CM-32L ROMs live in mt32/ like the other engines' data folders
+// (upstream: roms/)
+const char ROMDirectory[] = "mt32";
 
 // Custom File class for mt32emu
 class CROMFile : public MT32Emu::AbstractFile

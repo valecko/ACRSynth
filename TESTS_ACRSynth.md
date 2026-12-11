@@ -3,6 +3,51 @@
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`, `TESTS_CHIPS.md`, `TESTS_FMCHIPS.md`, `TESTS_GRANULAR.md`, `TESTS_VECTOR.md`, `TESTS_FAUST.md`, `TESTS_TAPE.md`, `TESTS_BRISTOL.md`, `TESTS_TX81Z.md`.
 
+## 2026-12-11 17-00-00 soundfont_groups – skupiny SoundFontů a položky menu
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SOUNDFONT, SKUPINY, PANEL, MENU
+
+Host testy (nativní g++ v `mt32pi-build`, FatFs nahrazen POSIX shimem
+v `tests\soundfont\shim`):
+- `soundfontmanager_test.cpp` – `CSoundFontManager` s podsložkami: kořen +
+  `GM` + `retro`, prázdná a skrytá složka, soubory, které nejsou SF2, stejná
+  složka na USB; pořadí skupin a SoundFontů, první/počet, stálé ukazatele názvů
+  po novém prohledání, karta bez kořene, jen kořen (dnešní stav), prázdná karta.
+- `panelgroups_test.cpp` – `CPanel` se třemi položkami jednoho enginu: tlačítka
+  3/2 přepínají skupiny bez `PanelSwitchSynth`, název sleduje skupinu i při
+  změně mimo panel, zástupce bez enginu.
+
+Výsledek 2026-12-11: `soundfontmanager_test: OK`, `panelgroups_test: OK`.
+`tests\soundfont\cc_check_aarch64.sh` (`-fsyntax-only` pro aarch64 nad
+`/work/hammond`, bez buildu kernelu): soundfontmanager, soundfontsynth, panel,
+mt32pi bez chyb.
+
+```
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/soundfont/build_soundfont_test.sh
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\tests\soundfont:/s:ro" mt32pi-build sh /s/cc_check_aarch64.sh
+```
+
+## 2026-12-11 15-00-00 sort_soundfonts – rozdělení SoundFontů do skupin
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: SOUNDFONT, SF2, SKUPINY
+
+`tests\soundfont\sort_soundfonts.py <složka> [--do]` přesune 90 SoundFontů ze
+sbírky archive.org do podsložek GM, Classic, Roland, Cards, Merlin, Retro, Large
+(návrh v `docs\SOUNDFONTY.md`). Bez `--do` jen vypíše plán. Použito 2026-12-11 na
+`out\win\soundfonts` (všech 90 přesunuto, v kořeni zůstaly jen `.cfg`, `.ps1`,
+`.txt`). Na SD kartě uživatele lze pustit stejně.
+
+## 2026-12-11 14-00-00 sf2_info – metadata SoundFontů (blok INFO)
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: SOUNDFONT, SF2, METADATA, LICENCE
+
+`tests\soundfont\sf2_info.py <složka> [výstup.json]` přečte z každého `.sf2`
+blok INFO (název, autor, datum, copyright, komentář, software), počet presetů,
+banky a bicí sady. Použilo se pro rešerši 90 SoundFontů z archive.org
+(`docs\SOUNDFONTY.md`): hlavičky opravily část údajů z webu (např. několik
+„SC-55“ souborů je ve skutečnosti Roland GS sada z Windows `gm.dls`).
+
+```
+C:\ProgramData\anaconda3\python.exe -I tests\soundfont\sf2_info.py out\win\soundfonts sf2_info.json
+```
+
 ## 2026-12-09 17-30-00 selftest – presety v každé variantě (≤ 16 presetů)
 - Stav: **OK** · Opakovat: ano · Prostředí: Win · Klíče: SELFTEST, PRESET, PANEL, CHIPS
 

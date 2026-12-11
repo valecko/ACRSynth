@@ -72,6 +72,11 @@ public:
 	virtual void GetPresetName(char* pBuffer, size_t nSize) const { if (nSize) pBuffer[0] = '\0'; }
 	virtual bool SetPreset(size_t nIndex) { (void)nIndex; return false; }
 
+	// ACRSynth: skupiny enginu jsou v menu samostatné položky (SoundFont:
+	// podsložky soundfonts/), varianty jsou jen ze zvolené skupiny; -1 = bez skupin
+	virtual int GetGroupIndex() const { return -1; }
+	virtual bool SetGroup(size_t nGroup) { (void)nGroup; return false; }
+
 	// ACRSynth: short reason (string literal, max. 21 chars for the OLED) why
 	// Initialize() failed, e.g. "Missing yrw801.rom"; nullptr = unknown. Read by
 	// the host before deleting the engine (CPanel::SetInitError).

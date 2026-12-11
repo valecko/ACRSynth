@@ -76,8 +76,8 @@ Windows.
   **A W S E D F T G Y H U J K** je oktáva od C4, **Z / X** oktáva dolů / nahoru,
   **Esc** zastaví všechny noty.
 - **„SD karta“ = složka s EXE:** `mt32-pi.cfg`, `hammond/`, `dexed/`, `opl3/`,
-  `minisynth/`, `jv880/`, `roms/` (build je tam zkopíruje). ROM (MT-32, JV-880) si
-  do složek `roms/` a `jv880/` zkopíruj sám, stejně jako na SD kartu.
+  `minisynth/`, `jv880/`, `mt32/` (build je tam zkopíruje). ROM (MT-32, JV-880) si
+  do složek `mt32/` a `jv880/` zkopíruj sám, stejně jako na SD kartu.
 - **Log:** `ACRSynth.log` vedle EXE. **Test bez okna:** `ACRSynth.exe --selftest`
   (projde všechny enginy, uloží WAV a snímky displeje do `selftest/`).
 - **Chybí:** engine SoundFont (FluidSynth potřebuje knihovnu glib, kterou pro
@@ -92,7 +92,7 @@ Windows.
 1. SD karta s jedním oddílem FAT32.
 2. Zkopírovat obsah `out/sdcard/` (kernel, boot soubory, `mt32-pi.cfg`, složky
    `hammond/`, `dexed/`, `opl3/`, `minisynth/`).
-3. Pro MT-32 přidat ROM do `roms/`, pro SoundFont soubor `.sf2` do `soundfonts/`.
+3. Pro MT-32 přidat ROM do `mt32/`, pro SoundFont soubor `.sf2` do `soundfonts/`.
    Banky DX7 a OPL stažené z internetu (viz níže) se do `out/sdcard` a `out/win`
    dostanou příkazem `python tools/install_banks.py`.
 4. V `mt32-pi.cfg` nastavit `default_synth` (engine po zapnutí) a výstup zvuku
@@ -109,12 +109,9 @@ Windows.
 | 2 | stránka OLED: **engine + preset** / **MIDI kanály** |
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
-Pořadí enginů: MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → JV-880.
+Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -218,7 +215,7 @@ Zapíná se `info_screen = on` (výchozí vypnuto).
 **Co to je:** emulace zvukových modulů Roland MT-32 a CM-32L, které používala
 většina DOSových her. Původní engine mt32-pi.
 
-**Potřebuje:** soubory ROM (control + PCM) MT-32 nebo CM-32L ve složce `roms/`.
+**Potřebuje:** soubory ROM (control + PCM) MT-32 nebo CM-32L ve složce `mt32/` (v mt32-pi to byla složka `roms/`).
 ROM nejsou volně šiřitelné, musíte je mít vlastní.
 
 **MIDI:** kanály 2–10 (výchozí rozložení MT-32), program change, pitch bend,
@@ -237,12 +234,24 @@ další nastavení se řídí SysExem Roland – ten posílá hra nebo MIDI soub
 **Potřebuje:** aspoň jeden `.sf2` ve složce `soundfonts/` (SD nebo USB). Balíček SD
 karty z GitHub Actions obsahuje GeneralUser GS v2.0.3.
 
+**Skupiny SoundFontů:** SoundFonty lze rozdělit do podsložek `soundfonts/<skupina>/`
+(jedna úroveň). Každá skupina je v menu **samostatný engine** `SF <skupina>`
+(např. `SF GM`, `SF Roland`), soubory přímo v `soundfonts/` jsou engine `SoundFont`.
+Varianta (tlačítko 1, 3/4) je SoundFont ze skupiny, preset program kanálu 1. Skupiny
+sdílejí jeden FluidSynth, přepnutí skupiny načte její první SoundFont. Stejná
+složka na SD a USB je jedna skupina; nejvýš 16 skupin, prázdné složky a složky
+začínající tečkou se přeskakují. Skupiny se zjistí při startu (nové složky až po
+restartu). Číslo SoundFontu (`soundfont =` v `mt32-pi.cfg`, SysEx `F0 7D 02 xx F7`)
+se počítá přes všechny skupiny: nejdřív kořen, pak složky A–Z, uvnitř podle názvu
+souboru. Rešerše a návrh skupin pro sbírku z archive.org jsou v
+`docs/SOUNDFONTY.md`, přerovnání souborů `tests/soundfont/sort_soundfonts.py`.
+
 **MIDI:** 16 kanálů, kanál 10 bicí. Program change, bank select (CC 0/32), pitch
 bend, CC 1 modulace, 7 hlasitost, 10 panorama, 11 expression, 64 sustain,
 91 dozvuk, 93 chorus, RPN (rozsah pitch bendu, ladění), GM/GS reset. Další CC podle
 modulátorů v SoundFontu.
 
-**Tlačítka 3/4** (dříve tlačítko 2): další SoundFont.
+**Tlačítka 3/4** (dříve tlačítko 2): další SoundFont ve skupině.
 
 **Nastavení:** sekce `[fluidsynth]` (zesílení, polyfonie, dozvuk, chorus).
 

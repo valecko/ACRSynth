@@ -142,6 +142,7 @@ CSoundFontSynth::CSoundFontSynth(unsigned nSampleRate)
 
 	  m_nPercussionMask(1 << 9),
 	  m_nCurrentSoundFontIndex(0),
+	  m_nGroup(0),
 
 	  m_nChannel1Program(0),
 	  m_Channel1PresetName{'\0'}
@@ -185,6 +186,8 @@ bool CSoundFontSynth::Initialize()
 	// Give up
 	if (!pSoundFontPath)
 		return false;
+
+	m_nGroup = m_SoundFontManager.GetSoundFontGroup(m_nCurrentSoundFontIndex);
 
 	m_pInitError = "SoundFont load failed";
 	TFXProfile FXProfile = m_SoundFontManager.GetSoundFontFXProfile(m_nCurrentSoundFontIndex);
@@ -389,6 +392,7 @@ bool CSoundFontSynth::DoSwitchSoundFont(size_t nIndex, bool bShowMessages)
 	}
 
 	m_nCurrentSoundFontIndex = nIndex;
+	m_nGroup = m_SoundFontManager.GetSoundFontGroup(nIndex);
 
 	LOGNOTE("Loaded \"%s\"", m_SoundFontManager.GetSoundFontName(nIndex));
 	if (pUI)
@@ -442,14 +446,17 @@ void CSoundFontSynth::UpdateChannel1Preset()
 
 size_t CSoundFontSynth::GetVariantCount() const
 {
-	return m_SoundFontManager.GetSoundFontCount();
+	// Variants are the SoundFonts of the current group
+	return m_SoundFontManager.GetGroupSoundFontCount(m_nGroup);
 }
 
 size_t CSoundFontSynth::GetVariantIndex() const
 {
-	// The current SoundFont may have been on a USB stick that has since been removed
+	// The current SoundFont may have been on a USB stick that has since been removed,
+	// or may belong to another group if loading the group's SoundFont failed
 	const size_t nIndex = m_nCurrentSoundFontIndex;
-	return nIndex < m_SoundFontManager.GetSoundFontCount() ? nIndex : 0;
+	const size_t nFirst = m_SoundFontManager.GetGroupFirstSoundFont(m_nGroup);
+	return nIndex >= nFirst && nIndex - nFirst < GetVariantCount() ? nIndex - nFirst : 0;
 }
 
 void CSoundFontSynth::GetVariantName(char* pBuffer, size_t nSize) const
@@ -459,8 +466,10 @@ void CSoundFontSynth::GetVariantName(char* pBuffer, size_t nSize) const
 
 bool CSoundFontSynth::SetVariant(size_t nIndex)
 {
-	if (nIndex >= m_SoundFontManager.GetSoundFontCount())
+	if (nIndex >= GetVariantCount())
 		return false;
+
+	nIndex += m_SoundFontManager.GetGroupFirstSoundFont(m_nGroup);
 
 	// Already active: do not reload
 	if (nIndex == m_nCurrentSoundFontIndex)
@@ -468,6 +477,21 @@ bool CSoundFontSynth::SetVariant(size_t nIndex)
 
 	// Loading may take several seconds; no LCD messages (the caller shows the state)
 	return DoSwitchSoundFont(nIndex, false);
+}
+
+bool CSoundFontSynth::SetGroup(size_t nGroup)
+{
+	if (nGroup >= m_SoundFontManager.GetGroupCount())
+		return false;
+
+	m_nGroup = nGroup;
+
+	// Keep the current SoundFont if it is in the group, otherwise load the group's first one
+	if (m_SoundFontManager.GetSoundFontGroup(m_nCurrentSoundFontIndex) == nGroup &&
+	    m_nCurrentSoundFontIndex < m_SoundFontManager.GetSoundFontCount())
+		return true;
+
+	return SetVariant(0);
 }
 
 size_t CSoundFontSynth::GetPresetCount() const

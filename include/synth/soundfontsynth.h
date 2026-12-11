@@ -58,6 +58,9 @@ public:
 	virtual size_t GetPresetIndex() const override;
 	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
 	virtual bool SetPreset(size_t nIndex) override;
+	// ACRSynth: SoundFont group = engine entry in the menu; variants are its SoundFonts
+	virtual int GetGroupIndex() const override { return static_cast<int>(m_nGroup); }
+	virtual bool SetGroup(size_t nGroup) override;
 
 	bool SwitchSoundFont(size_t nIndex);
 	size_t GetSoundFontIndex() const { return m_nCurrentSoundFontIndex; }
@@ -85,6 +88,7 @@ private:
 
 	u16 m_nPercussionMask;
 	size_t m_nCurrentSoundFontIndex;
+	size_t m_nGroup;
 
 	CSoundFontManager m_SoundFontManager;
 

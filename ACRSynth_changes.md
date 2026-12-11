@@ -3,6 +3,13 @@
 Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstreamu
 (dwhinham/mt32-pi `075b528`). Podrobnosti v komentářích `sdcard/mt32-pi.cfg`.
 
+## Složky na SD kartě
+
+| Složka | Změna | Od |
+|---|---|---|
+| `soundfonts/<skupina>/` | Podsložky `soundfonts/` jsou skupiny SoundFontů; každá je v menu samostatný engine `SF <skupina>`, soubory přímo v `soundfonts/` zůstávají engine `SoundFont` (upstream prohledává jen `soundfonts/`) | 2026-12-11 |
+| `mt32/` | ROM MT-32 / CM-32L (control + PCM) jsou ve složce `mt32/` místo upstreamové `roms/` (stejně jako data ostatních enginů: `jv880/`, `sc55/` …); `roms/` se už neprohledává | 2026-12-11 |
+
 ## mt32-pi.cfg
 
 | Sekce / klíč | Změna | Od |
@@ -66,6 +73,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1, 3/4 | každá skupina SoundFontů (`soundfonts/<skupina>/`) je v menu samostatný engine `SF <skupina>` hned za `SoundFont`; varianta = SoundFont ze skupiny. Číslo SoundFontu (`soundfont =`, SysEx `F0 7D 02 xx`) se počítá přes všechny skupiny: kořen, pak složky A–Z | 2026-12-11 |
 | 1, 3/4 | nedostupný engine se nepřeskakuje: jde vybrat (ticho), OLED ukáže `N/A`, důvod a co je potřeba; totéž po SysEx přepnutí. Na konci seznamu plánované enginy (`Not implemented yet`) | 2026-12-09 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |
 
