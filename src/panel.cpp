@@ -126,9 +126,7 @@ void CPanel::AddPlannedEngines()
 		{"XG MU50", "MAME port + MU50 ROMs"},
 		{"TG100", "MAME port + TG100 ROM"},
 		{"SC-88Pro", "Nuked/MAME + 88 ROMs"},
-		{"FB-01", "MAME port + FB-01 ROM"},
 		{"CZ-101", "MAME port + CZ ROM"},
-		{"TX81Z", "MAME port + TX81Z ROM"},
 		{"GZ-70SP", "MAME port + GZ ROM"},
 	};
 

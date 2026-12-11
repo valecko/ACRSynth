@@ -86,6 +86,7 @@
 #include "synth/faustsynth.h"
 #include "synth/tapesynth.h"
 #include "synth/bristolsynth.h"
+#include "synth/tx81zsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -177,6 +178,7 @@ private:
 	bool InitFaustSynth();
 	bool InitTapeSynth();
 	bool InitBristolSynth();
+	bool InitTX81ZSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -323,6 +325,7 @@ private:
 	CFaustSynth* m_pFaustSynth;
 	CTapeSynth* m_pTapeSynth;
 	CBristolSynth* m_pBristolSynth;
+	CTX81ZSynth* m_pTX81ZSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

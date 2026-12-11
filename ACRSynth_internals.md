@@ -947,6 +947,37 @@
   - Poučení: `printf`/`sleep` v převzatém C kódu potlačit makrem v jeho společné
     hlavičce až za `#include <stdio.h>` (deklarace se makrem nerozbije).
 
+- **TX81Z** (2026-12-11): `CTX81ZSynth` (`src/synth/tx81zsynth.cpp`) obaluje
+  `CTX81ZCore` (`src/synth/tx81z/tx81zcore.cpp`, bez Circle, host test `tests/tx81z`)
+  nad ymfm YM2414 (OPZ, TX81Z / DX11) a YM2164 (OPP, FB-01); čtení bank SysEx
+  `src/synth/tx81z/tx81zvoice.cpp` (VMEM, VCED + ACED, FB-01; offsety podle Edisyn).
+  Podrobně `README_TX81Z.md`.
+  - TSynth 32 (`F0 7D 03 20 F7`), za Bristol (31). Z `CPanel::AddPlannedEngines`
+    odebrány FB-01 a TX81Z (zbývá XG MU50, TG100, SC-88Pro, CZ-101, GZ-70SP).
+  - **ymfm OPZ (81aec25) má chybu v pevné frekvenci** (`compute_phase_step`:
+    krok `(75·f) >> 12` bez posunu o 10 desetinných bitů fáze → 1024× nižší tón).
+    Oprava bez změny submodulu: `src/synth/tx81z/tx81zymfm.cpp` vloží
+    `ymfm_opz.cpp` s makrem `#define op_fix_range(o) op_fix_range(o) + 10` (hlavička
+    vložená předem, makro mění jen tělo .cpp). `ymfm_opz.cpp` proto **není** v
+    `YMFM_SRCS` (Kernel.mk) ani `YM_SRCS` (win/Makefile) – jinak duplicitní symboly.
+  - **OPZ v ymfm:** klíč 0x20+k jen pro kanál v registru 0x08; zápis 0x08 obnoví
+    SL/RR (0xE0) a EG shift (0xC0 alt) z „presetové“ paměti čipu, která se plní
+    jen po alternativním zápisu 0x40 (bit 7). SL/RR se proto vždy píše trojicí
+    0x40 alt → 0xC0 alt → 0xE0, jinak by každý úhoz přepsal SL/RR nulou.
+    Výstup L+P: 0x30 bit 0 a 0x20 bit 7 (0x30 nese i KF – psát s bitem 0).
+  - OPP na 4 MHz (FB-01) hraje o 1,92 půltónu výš než tabulka kódů not OPM
+    (3,579545 MHz) – korekce v ladění.
+  - Převzorkování 55,9 / 62,5 kHz → výstup: vlastní polyfázový windowed-sinc
+    (32 odboček, Kaiser β 7, 128 fází); FMChips průměruje bloky (horší alias).
+  - `include/midiparser.h`: `SysExBufferSize` 4104 → 6400 (banka FB-01 6363 B).
+  - Docker ve worktree: svazek `mt32pi-work-tx81z` (kopie `hammond/external`,
+    `hammond/build-munt`, `hammond/build-fluidsynth` a `win/build-munt` ze
+    `mt32pi-work`); `build-fluidsynth` je potřeba pro `check_aarch64.sh`
+    (mt32pi.cpp vkládá `fluidsynth.h`).
+  - Poučení: v testech nevolat funkci se stavem v argumentech `printf`/`Check`
+    spolu s jinými voláními téhož objektu (pořadí vyhodnocení argumentů je
+    nespecifikované – „nativní kmitočet 0 Hz“, zdánlivý návrat zvuku).
+
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na
@@ -1026,7 +1057,7 @@
 
 ## Úpravy upstream kódu
 
-- `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7).
+- `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7) → 6400 (banka FB-01, TX81Z).
 - `Makefile`: `KERNEL_MAX_SIZE=0x800000` v konfiguraci Circle (viz výše).
 - `Kernel.mk`: volitelný blok `JV880=1` (`-D ACRSYNTH_JV880`); `docker/build_hammond.sh`
   ho zapíná (`JV880=${JV880:-1}`).

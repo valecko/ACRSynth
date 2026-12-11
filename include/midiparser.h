@@ -47,9 +47,10 @@ private:
 		SysExByte
 	};
 
-	// ACRSynth: large enough for a DX7 32-voice bulk dump (4104 bytes, Dexed engine);
-	// upstream used 1000 bytes to match mt32emu's SysEx buffer size
-	static constexpr size_t SysExBufferSize = 4104;
+	// ACRSynth: large enough for a DX7 32-voice bulk dump (4104 bytes, Dexed engine)
+	// and a Yamaha FB-01 voice bank (6363 bytes, TX81Z engine); upstream used 1000
+	// bytes to match mt32emu's SysEx buffer size
+	static constexpr size_t SysExBufferSize = 6400;
 
 	void ParseStatusByte(u8 nByte);
 	bool CheckCompleteShortMessage(bool bIgnoreNoteOns = false);

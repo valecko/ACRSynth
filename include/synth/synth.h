@@ -57,6 +57,7 @@ enum class TSynth
 	Faust,    // 29
 	Tape,     // 30
 	Bristol,  // 31
+	TX81Z,    // 32
 };
 
 #endif

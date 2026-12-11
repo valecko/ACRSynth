@@ -40,6 +40,7 @@ se přepíná tlačítkem nebo SysExem.
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
 | 30 | **Tape** (`tape`) | klávesy s pásky ve stylu **Mellotronu / Chamberlinu** (vlastní kód) nad sadami vzorků uživatele (jeden WAV na klávesu): délka pásku 8 s, náběh hlavy, wow & flutter, nestejné ladění kláves, saturace, šum, tón, rychlost motoru; sada = varianta, charakter pásku = preset | 35 | sady WAV na SD (nepřibalují se) |
 | 31 | **Bristol** (`bristol`) | emulace klasických analogových syntezátorů z projektu **Bristol** (Nick Copeland, GPLv3+): **Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60, ARP Odyssey** – převzaté jádro syntézy a GUI emulací (bez oken) převádějící panel a paměti; nástroj = varianta, paměť Bristolu = preset (165) | 8 (poly) / 1 (mono) | nic |
+| 32 | **TX81Z** (`tx81z`) | 4-operátorová FM **Yamaha TX81Z / DX11** (čip YM2414 OPZ: 8 vln, pevné frekvence, jemné poměry) a **FB-01** (YM2164 OPP), emulace čipů **ymfm** (BSD-3) s MIDI vrstvou; banky SysEx TX81Z / DX21 / DX27 / DX100 (VMEM 32 hlasů) a FB-01 (48 hlasů) ze SD karty nebo ze SysExu, vestavěné vlastní hlasy; banka = varianta, hlas = preset | 8 | nic (banky `.syx` volitelně) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -113,13 +114,13 @@ Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin → JV-880.
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI → JV-880.
-Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → JV-880.
+Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
 Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za JV-880 následují **plánované
-enginy** z rešerše (XG MU50, TG100, SC-88Pro, FB-01, CZ-101, TX81Z, GZ-70SP)
+enginy** z rešerše (XG MU50, TG100, SC-88Pro, CZ-101, GZ-70SP)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55, SID) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
@@ -142,7 +143,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -195,6 +196,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Faust | **tlak** smyčce / dechu, **místo** smyčce / úderu / drnknutí, jas, charakter (rychlost smyčce, plátek, šum dechu, útlum vyšších módů), náběh, uvolnění (dusítko), doznění, rychlost vibrata | F1 hlasitost, F2 expression, F3 dozvuk, F4 hloubka vibrata / tremola |
 | Tape | **wow**, **flutter**, délka pásku, náběh hlavy, tón, saturace, šum, rychlost motoru (střed = jmenovitá) | F1 hlasitost, F2 expression, F3 uvolnění, F4 nestejné ladění kláves |
 | Bristol | ovladače panelu emulace: cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění (VCA; Minimoog nemá), rychlost LFO (Minimoog: ladění osc. 3), glide | F1 hlasitost, F2 expression, F3 mod wheel, F4 ladění oscilátoru 2 (Juno nemá) |
+| TX81Z | algoritmus, feedback, úroveň modulátorů (jas), náběh, pokles, uvolnění (všech operátorů), rychlost LFO, hloubka LFO (vše relativně k hlasu, střed = beze změny) | F1 hlasitost, F2 expression, F3 mod wheel (LFO podle hlasu) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1784,6 +1786,66 @@ Juno-60), `channel` (0 = všechny), `pitch_bend_range` (2), `detune` (0–1000, 
 > Windows build. Zátěž na PC ~4,7 ms CPU na 1 s zvuku na polyfonní hlas, mono
 > 7–16 ms (odhad Pi 3 ~5 % jádra na hlas, 8 hlasů ~40 %). **Pi 3 zatím
 > neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
+
+## 32 · TX81Z (Yamaha TX81Z / DX11, FB-01)
+
+**Co to je:** 4-operátorové FM syntezátory Yamaha konce 80. let. Zvukový čip
+emuluje knihovna **ymfm** (Aaron Giles, BSD-3, stejná kopie jako engine OPL3 /
+FM Chips): **YM2414 (OPZ)** z TX81Z a DX11 – 8 kanálů, 8 vln operátoru (W1–W8),
+pevná frekvence operátoru, jemné poměry (FINE), EG shift a „reverb rate“ – a
+**YM2164 (OPP)** z FB-01 (funkčně YM2151). Firmware originálů se neemuluje:
+převod hlasů na registry, alokaci not a ovladače dělá vlastní MIDI vrstva.
+Nativní kmitočet čipu (55,93 kHz OPZ při 3,579545 MHz, 62,5 kHz OPP při 4 MHz)
+se převzorkuje na výstup polyfázovým filtrem windowed-sinc (32 odboček, Kaiser).
+
+**Varianty (tlačítko 1) = banky hlasů**, čip podle banky:
+
+| Varianta | Čip | Hlasy |
+|---|---|---|
+| `TX81Z built-in` | OPZ | 10 vlastních hlasů (E.Piano, Wave Bass, Brass, Strings, Organ, Bell, Clav, Marimba, Sync Lead, Fix Tom) |
+| `FB-01 built-in` | OPP | stejné hlasy bez Fix Tom (OPP nemá pevnou frekvenci; vlny se ignorují) |
+| soubory `SD:tx81z/*.syx` (podle názvu, max. 32) | TX81Z / DX → OPZ, FB-01 → OPP | 32 (VMEM) / 48 (FB-01) |
+| `SysEx bank` / `SysEx voice` | podle zprávy | poslední banka nebo hlas přijatý SysExem |
+
+Tovární banky Yamaha (např. TX81Z ROM) se nepřibalují (autorská práva); vlastní
+banky se kopírují do `tx81z/` na SD kartě (`tx81z/README.txt`).
+
+**Banky SysEx:** TX81Z / DX11 / DX21 / DX27 / DX100 32hlasý bulk dump **VMEM**
+(`F0 43 0n 04 20 00`, 4104 B, kontrolní součet se ověřuje) – rozšíření TX81Z
+(**ACED**: vlna, pevná frekvence a rozsah, FINE, EG shift, reverb) je v bajtech
+73–81 každého hlasu, u bank DX21/27/100 nulové = sinus a výchozí hodnoty;
+**FB-01** banka 48 hlasů (`F0 43 75 0n 00 00 0m`, 6363 B, nebo forma bez `75`,
+6360 B; nibbly). Přes MIDI navíc jeden hlas **VCED** (101 B) s předcházejícím
+**ACED** (41 B, „LM  8976AE“) a jeden hlas FB-01 (139 B). Rozložení dat podle
+editoru Edisyn (Sean Luke, Apache-2.0).
+
+**Hra:** monotimbrálně (jeden hlas pro všechny noty, `channel` 0 = všechny
+kanály), 8 not = 8 kanálů čipu (krade se nejdříve uvolněná, pak nejstarší nota);
+velocity podle citlivosti operátorů (KVS), level scaling, transpozice a rozsah
+pitch bendu podle hlasu, **mod wheel** přidá hloubku LFO podle hlasu (MW PITCH /
+MW AMPLI; FB-01 jen vibrato), CC 64 sustain, CC 7 / 11, program change = hlas
+banky. Mono hlasy (příznak MONO) hrají poslední notu, po uvolnění se legato
+vrátí na drženou.
+
+**MIDI CC (relativně k hlasu, 64 = hodnota hlasu):** **70** algoritmus (±4),
+**71** feedback, **74** úroveň modulátorů (jas), **73 / 75 / 72** náběh / pokles
+(D1R i D2R) / uvolnění všech operátorů, **76** rychlost LFO, **77** hloubka LFO
+(PMD); 1, 7, 11, 64, 120, 121, 123.
+
+**Displej:** řádek 1 číslo a název hlasu (`01 E.Piano`), řádek 2 banka a znějící
+noty (`TX81Z built-in  3/8`), vpravo úroveň výstupu.
+
+**Nastavení:** `[tx81z] gain` (1,0), `channel` (0 = všechny), `bank` (`tx81z`,
+`fb01` nebo název souboru banky bez `.syx`), `preset` (1–48).
+
+**Výběr enginu SysExem:** `F0 7D 03 20 F7`.
+
+> **Stav (2026-12-11):** host test `tests/tx81z` (banky VMEM / VCED + ACED / FB-01,
+> ladění A4 obou čipů ±0,3 %, pevná frekvence, čistota převzorkování, všechny
+> vestavěné hlasy, velocity, pitch bend, knoby, polyfonie, mono) a Windows build.
+> Zátěž na PC ~25 ms CPU na 1 s zvuku s 8 notami, bez not ~8–9 ms (čip běží
+> pořád; odhad Pi 3 ~25–30 % jádra). **Pi 3 zatím neověřeno**; engine každých 10 s
+> zapíše zátěž do logu.
 
 ---
 

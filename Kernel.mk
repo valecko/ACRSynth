@@ -156,6 +156,10 @@ OBJS		:=	src/config.o \
 			src/synth/bristol/bristolhost.o \
 			src/synth/bristol/bristolmemories.o \
 			src/synth/bristolsynth.o \
+			src/synth/tx81z/tx81zcore.o \
+			src/synth/tx81z/tx81zvoice.o \
+			src/synth/tx81z/tx81zymfm.o \
+			src/synth/tx81zsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -194,6 +198,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/faust/gen/*.d src/synth/faust/gen/*.o \
 			src/synth/tape/*.d src/synth/tape/*.o \
 			src/synth/bristol/*.d src/synth/bristol/*.o \
+			src/synth/tx81z/*.d src/synth/tx81z/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -223,7 +228,9 @@ EXTRACLEAN	+=	$(DEXEDHOME)/src/*.d $(DEXEDHOME)/src/*.o
 # ymfm (Yamaha FM chip emulation): the OPL family for the OPL3 engine (ymfm_opl.cpp
 # also contains the Y8950/YMF278B, which pull in the ADPCM/PCM units), the OPM
 # family (YM2164) for the IMFC engine and the OPN family with its SSG (YM2612,
-# YM2203, YM2608) for the FM Chips engine.
+# YM2203, YM2608) for the FM Chips engine and the YM2164 (OPP) for the TX81Z engine.
+# The YM2414 (OPZ) of the TX81Z engine is compiled by src/synth/tx81z/tx81zymfm.cpp
+# (includes ymfm_opz.cpp with a fixed-frequency fix), not here.
 #
 YMFM_SRCS	:=	ymfm_opl.cpp ymfm_adpcm.cpp ymfm_pcm.cpp ymfm_opm.cpp ymfm_opn.cpp ymfm_ssg.cpp
 YMFM_OBJS	:=	$(addprefix $(YMFMHOME)/src/,$(YMFM_SRCS:.cpp=.o))
@@ -401,6 +408,7 @@ endif
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w
 $(YMFM_OBJS): CFLAGS += -w
+src/synth/tx81z/tx81zymfm.o src/synth/tx81z/tx81zymfm.d: CFLAGS += -w
 $(MINISYNTH_OBJS) $(PROPERTIES_OBJS): CFLAGS += -w
 src/synth/minisynth/minisynthcore.o src/synth/minisynth/minisynthcore.d: CFLAGS += -iquote $(MINISYNTHHOME)/src
 # Open303 was written for MSVC: force-include <cstring>/<climits> for its C++ sources.

@@ -310,6 +310,13 @@ CFG(variant,			CString,			BristolVariant,				"minimoog"					)
 CFG(preset,			int,				BristolPreset,				0						)
 END_SECTION
 
+BEGIN_SECTION(tx81z)
+CFG(gain,			float,				TX81ZGain,				1.0f						)
+CFG(channel,			int,				TX81ZChannel,				0						)
+CFG(bank,			CString,			TX81ZBankName,				"tx81z"						)
+CFG(preset,			int,				TX81ZPreset,				1						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

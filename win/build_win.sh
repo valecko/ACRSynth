@@ -33,7 +33,7 @@ tail -2 $OUT/build_win.log
 
 # SD card contents next to the EXE (no ROMs: the user copies them, see README_ACRSynth.md)
 cp /src/sdcard/mt32-pi.cfg $OUT/
-for d in hammond dexed opl3 minisynth jv880 roms soundfonts; do
+for d in hammond dexed opl3 minisynth tx81z jv880 roms soundfonts; do
     mkdir -p $OUT/$d
     cp -r /src/sdcard/$d/. $OUT/$d/ 2>/dev/null || true
 done
