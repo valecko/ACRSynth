@@ -59,6 +59,7 @@ enum class TSynth
 	Bristol,  // 31
 	TX81Z,    // 32
 	CZ101,    // 33
+	GZ70SP,   // 34
 };
 
 #endif

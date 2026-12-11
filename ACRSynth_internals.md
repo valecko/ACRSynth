@@ -1005,6 +1005,38 @@
     nemá externí knihovnu.
   - Poučení: tóny s pomalým náběhem (Sweep Pad) neprojdou testem „tón zní“ v krátkém
     okně – vestavěné tóny ladit tak, aby zněly do ~1 s.
+- **GZ-70SP** (2026-12-11): `CGZ70SPSynth` (`src/synth/gz70spsynth.cpp`) obaluje
+  `CGZ70SPCore` (`src/synth/gz70sp/gz70spcore.cpp`, bez Circle, host test
+  `tests/gz70sp`) nad portem **GT913 z MAME** (BSD-3): `h8.cpp` (jádro H8/300,
+  ALU beze změny), `gt913.cpp` (intc, časovače, SCI, mapa paměti a I/O),
+  `gt913_sound.cpp` (24 hlasů DPCM), vše v `namespace GT913Emu`
+  (`include/synth/gz70sp/gt913emu.h`), bez `device_t`, plánovače a debuggeru;
+  úpravy s komentářem `ACRSynth:`. Podrobně `README_GZ70SP.md`.
+  - TSynth 34 (`F0 7D 03 22 F7`), za CZ-101 (33). Z `CPanel::AddPlannedEngines`
+    odebrán GZ-70SP (zbývá XG MU50, TG100, SC-88Pro), `NeedFor` =
+    `romsxgm.bin -> gz70sp/`.
+  - Dekodéry instrukcí `h8.hxx` / `gt913.hxx` generuje MAME `h8make.py`
+    (`tests/gz70sp/gen_hxx.sh`, typ `o` = H8/300, `g` = GT913). Python na Windows
+    píše CRLF – skript je proto pouští v Dockeru a odstraní `\r`.
+  - Jedno vlákno: `run_until()` pouští CPU po vzorcích zvuku (104 cyklů CPU =
+    1 vzorek 144 230,77 Hz), události časovačů a SCI přes `internal_update` jako v
+    MAME. **SCI zjednodušené na bajty:** MIDI bajty čekají ve frontě (8 KB) a do RDR
+    se doručí po ≥ 4 800 cyklech (320 µs = rychlost MIDI), jen když firmware zapnul
+    příjem (RE); bitové časování z BRR se neemuluje. Start čeká na RE (~0,5 s
+    emulovaného času, ~30 ms na PC).
+  - **Rychlá cesta fetch:** profil (gprof) ukázal `program_read16` (virtuální
+    přístup přes mapu) jako nejdražší funkci; `read16i` čte instrukce z ROM přímo
+    (`m_fetch_rom`), zátěž klesla ze ~177 na ~120 ms / 1 s.
+  - ROM `romsxgm.bin` (SW-10): vzorky jsou little-endian, při načtení se prohodí
+    bajty v rozsahu vzorků (jako `ctk551.cpp` u gz70sp).
+  - ROM z instalátoru InstallShield 3 (`LANA3.Z`): 7-Zip ho neotevře, rozbalí ho
+    `tests/gz70sp/extract_is3.py` (PKWARE DCL „blast“ podle zlib `contrib/blast`).
+  - Pi kernel nestavěn: `tests/gz70sp/check_aarch64.sh` (~183 KB kódu enginu,
+    společné soubory čisté s -Werror). `docker/build_hammond.sh` jen zapisuje
+    `MAME_SHA` (port je v `src/`, nic se neklonuje).
+  - Poučení: MAME generovaný kód s `[[fallthrough]]` jde přeložit s -std=c++14
+    bez varování; emulace CPU s firmwarem se vyplatí profilovat hned po prvním
+    zvuku (levné zrychlení fetch).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

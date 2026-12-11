@@ -42,6 +42,7 @@ se přepíná tlačítkem nebo SysExem.
 | 31 | **Bristol** (`bristol`) | emulace klasických analogových syntezátorů z projektu **Bristol** (Nick Copeland, GPLv3+): **Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60, ARP Odyssey** – převzaté jádro syntézy a GUI emulací (bez oken) převádějící panel a paměti; nástroj = varianta, paměť Bristolu = preset (165) | 8 (poly) / 1 (mono) | nic |
 | 32 | **TX81Z** (`tx81z`) | 4-operátorová FM **Yamaha TX81Z / DX11** (čip YM2414 OPZ: 8 vln, pevné frekvence, jemné poměry) a **FB-01** (YM2164 OPP), emulace čipů **ymfm** (BSD-3) s MIDI vrstvou; banky SysEx TX81Z / DX21 / DX27 / DX100 (VMEM 32 hlasů) a FB-01 (48 hlasů) ze SD karty nebo ze SysExu, vestavěné vlastní hlasy; banka = varianta, hlas = preset | 8 | nic (banky `.syx` volitelně) |
 | 33 | **CZ-101** (`cz101`) | **fázové zkreslení Casio CZ-101 / CZ-1000 / CZ-230S**: port čipu **NEC/Casio uPD933** z MAME (Devin Acker, BSD-3) s vlastní MIDI vrstvou místo firmwaru, bez ROM; tóny CZ (DCO/DCW/DCA obálky po 8 krocích, 2 linky, ring / noise modulace) ze SysEx bank na SD kartě nebo ze SysExu, vestavěné vlastní tóny; banka = varianta, tón = preset | 8 (linka 1+2' 4) | nic (banky `.syx` volitelně) |
+| 34 | **GZ-70SP** (`gz70sp`) | **GM modul Casio GZ-70SP** (1996): emulace celého stroje z MAME (BSD-3) – CPU **Casio GT913** (jádro H8/300, 15 MHz) s původním firmwarem a 24hlasý zvuk DPCM; General MIDI, 16 kanálů, bicí na kanálu 10, bez efektů | 24 | ROM `romsxgm.bin` (softsynth Casio SW-10) na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -112,13 +113,13 @@ Windows.
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → JV-880.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → JV-880.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
 Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za JV-880 následují **plánované
-enginy** z rešerše (XG MU50, TG100, SC-88Pro, GZ-70SP)
+enginy** z rešerše (XG MU50, TG100, SC-88Pro)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55, SID) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
@@ -141,7 +142,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -196,6 +197,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Bristol | ovladače panelu emulace: cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění (VCA; Minimoog nemá), rychlost LFO (Minimoog: ladění osc. 3), glide | F1 hlasitost, F2 expression, F3 mod wheel, F4 ladění oscilátoru 2 (Juno nemá) |
 | TX81Z | algoritmus, feedback, úroveň modulátorů (jas), náběh, pokles, uvolnění (všech operátorů), rychlost LFO, hloubka LFO (vše relativně k hlasu, střed = beze změny) | F1 hlasitost, F2 expression, F3 mod wheel (LFO podle hlasu) |
 | CZ-101 | hloubka DCW (jas), rychlost obálky DCW, náběh, uvolnění (DCA), rozladění linky 2, rychlost vibrata, hloubka vibrata (vše relativně k tónu, střed = beze změny), K8 citlivost na velocity (absolutně, 0 = bez, jako CZ-101) | F1 hlasitost, F2 expression, F3 mod wheel (vibrato) |
+| GZ-70SP | modulace, panorama, expression, sustain (GT913 nemá dozvuk ani chorus) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1917,6 +1919,47 @@ nebo název souboru banky bez `.syx`), `preset` (1–64), `pitch_bend_range` (2)
 > zvuk proti originálu zatím neověřeny**; obálky, vibrato a key follow mimo čip
 > jsou odhadem (viz `TODO_CZ101.md`). Engine každých 10 s zapíše zátěž do logu.
 > Podrobnosti: `README_CZ101.md`.
+
+---
+
+## 34 · GZ-70SP (Casio GZ-70SP, GM modul)
+
+**Co to je:** levný General MIDI modul Casio z roku 1996 (24 hlasů, 16 kanálů,
+bicí na kanálu 10, bez efektů). Emuluje se **celý stroj** podle MAME
+(`src/mame/casio/ctk551.cpp`, stroj `gz70sp`, BSD-3-Clause): CPU **Casio GT913**
+(jádro Hitachi H8/300 na 15 MHz, časovače, sériový port – Olivier Galibert, Devin
+Acker) s **původním firmwarem** a zvukovou částí GT913 (24 hlasů DPCM, 144,2 kHz
+stereo). MIDI jde jako u originálu do sériového vstupu, GM zprávy (noty, program
+change, kontrolery, pitch bend, GM reset) zpracuje firmware sám. Výstup se
+převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
+
+**Potřebuje:** soubor `romsxgm.bin` ve složce `gz70sp/` na SD kartě
+(`[gz70sp] rom_path`): 2 097 152 B, CRC32 `c392cf89` – ROM ze softwarového
+syntezátoru **Casio SW-10** (karaoke LANA Lite, 1997), v níž je firmware GZ-70SP i
+všechny vzorky; MAME ji používá pro `gz70sp`. ROM se nepřibaluje (autorská práva,
+`gz70sp/README.txt`). Bez ní zůstane engine v menu jako `Missing gz70sp rom`
+(`romsxgm.bin -> gz70sp/`); jiný soubor správné velikosti s jiným CRC se zkusí
+(varování v logu).
+
+**Preset** = GM program na kanálu 1 (128 názvů GM), program change z MIDI se
+sleduje. Varianty nejsou.
+
+**Knoby / táhla:** K1 modulace, K2 panorama, K3 expression, K4 sustain; táhla =
+hlasitost kanálů 1–8, F9 bicí (kanál 10).
+
+**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 `GZ-70SP` a počet
+znějících hlasů čipu, vpravo úroveň výstupu.
+
+**Nastavení:** `[gz70sp] gain` (2,0), `rom_path` (`gz70sp`).
+
+**Výběr enginu SysExem:** `F0 7D 03 22 F7`.
+
+> **Stav (2026-12-11):** host test `tests/gz70sp` (náběh firmwaru 0,5 s
+> emulovaného času, ticho, A4 = 440 Hz, program change, bicí na kanálu 10, pan,
+> 16 hlasů a dozvuk, test bez ROM) a Windows build. Zátěž na PC ~110–125 ms CPU na
+> 1 s zvuku (asi třetina SC-55 mk2, emulace běží i v tichu). **Pi 3 neověřen** –
+> interpretovaný H8 na 15 MHz může být na hraně výkonu (viz `TODO_GZ70SP.md`).
+> Engine každých 10 s zapíše zátěž do logu. Podrobnosti: `README_GZ70SP.md`.
 
 ---
 

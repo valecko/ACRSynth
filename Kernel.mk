@@ -164,6 +164,11 @@ OBJS		:=	src/config.o \
 			src/synth/cz101/cz101voice.o \
 			src/synth/cz101/upd933.o \
 			src/synth/cz101synth.o \
+			src/synth/gz70sp/h8.o \
+			src/synth/gz70sp/gt913.o \
+			src/synth/gz70sp/gt913_sound.o \
+			src/synth/gz70sp/gz70spcore.o \
+			src/synth/gz70spsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -204,6 +209,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/bristol/*.d src/synth/bristol/*.o \
 			src/synth/tx81z/*.d src/synth/tx81z/*.o \
 			src/synth/cz101/*.d src/synth/cz101/*.o \
+			src/synth/gz70sp/*.d src/synth/gz70sp/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

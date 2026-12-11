@@ -45,6 +45,10 @@ sdcard/tx81z/*
 !sdcard/cz101/
 sdcard/cz101/*
 !sdcard/cz101/README.txt
+# gz70sp: Casio ROM (romsxgm.bin from the SW-10 softsynth) is never committed
+!sdcard/gz70sp/
+sdcard/gz70sp/*
+!sdcard/gz70sp/README.txt
 
 # Kernel files
 *.elf

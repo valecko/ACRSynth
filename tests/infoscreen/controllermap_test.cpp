@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::CZ101); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::GZ70SP); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -199,6 +199,13 @@ int main()
 	CHECK(Map.Translate(TSynth::CZ101, nMessage) && nMessage == CCMessage(0, 1, 127), "CZ-101 fader 3 -> CC 1 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 73, 64);
 	CHECK(!Map.Translate(TSynth::CZ101, nMessage), "CZ-101 fader 4 is dropped");
+	// GZ-70SP: knob 2 -> CC 10 (pan), knob 5 nepřiřazený, táhlo 9 -> hlasitost bicích (kanál 10)
+	nMessage = CCMessage(0, 21, 20);
+	CHECK(Map.Translate(TSynth::GZ70SP, nMessage) && nMessage == CCMessage(0, 10, 20), "GZ-70SP knob 2 -> CC 10 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 64);
+	CHECK(!Map.Translate(TSynth::GZ70SP, nMessage), "GZ-70SP knob 5 is dropped");
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::GZ70SP, nMessage) && nMessage == CCMessage(9, 7, 100), "GZ-70SP fader 9 -> drums volume (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

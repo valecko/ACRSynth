@@ -231,11 +231,17 @@ namespace
 		{{CC(74, "DCW amount"), CC(71, "DCW rate"), CC(73, "Attack"), CC(72, "Release"), CC(94, "Detune"),
 		  CC(76, "Vib rate"), CC(77, "Vib depth"), CC(70, "Velocity")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), N, N, N, N, N, N}},
+
+		// 34 GZ-70SP (GM modul Casio, GT913): táhla = mixpult GM (kanály 1-8, bicí 10);
+		// knoby = CC GM úrovně 1 na kanálu klávesnice (firmware je zpracuje sám; GT913
+		// nemá efekty, CC 91 / 93 se proto nepřiřazují)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::CZ101) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::GZ70SP) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

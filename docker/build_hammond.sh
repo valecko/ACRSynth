@@ -20,6 +20,8 @@ STOPS_SHA256=0e79a0b8e006cb0f67bfcf1e9097db0b4e10c1bb30e6d5c401a29e882411fcb0
 OBXD_SHA=f1fcdd51eabcb7855cdd90818611cd7e357c359c
 DOSBOX_SHA=ff10a11461bbfb9ddbf7f8eb989804694d31768e
 NUKEDSC55_SHA=0410d61474da6c013761625e2e27e4cf7643d2e0
+# MAME (not cloned): CZ-101 and GZ-70SP are ports kept in src/, originals in archive/src/mame
+MAME_SHA=148ff819fe7d13dde7a208f65566f4e747b5f3c5
 
 cd /work
 if [ ! -d hammond ]; then

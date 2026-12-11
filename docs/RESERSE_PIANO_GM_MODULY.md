@@ -216,6 +216,12 @@ Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidS
    nebo SysExem, vestavěné vlastní hlasy (`README_ACRSynth.md`, kapitola 32,
    `TESTS_TX81Z.md`). Bez multitimbrálních performance TX81Z / konfigurací FB-01.
 6. **Casio GZ-70SP** (MAME).
+   ✅ **Hotovo 2026-12-11:** engine **34 · GZ-70SP** (SysEx `F0 7D 03 22 F7`) –
+   emulace celého stroje z MAME (BSD-3): CPU GT913 (H8/300, 15 MHz) s původním
+   firmwarem a 24hlasý zvuk DPCM, ROM `romsxgm.bin` ze softsyntu Casio SW-10 na SD
+   kartě (`README_ACRSynth.md`, kapitola 34, `README_GZ70SP.md`, `TESTS_GZ70SP.md`).
+   Zátěž na PC ~120 ms CPU / 1 s (odhad 30–60 % z tabulky výše na Pi 3 zatím
+   neověřen).
 7. **SID** (reSIDfp).
    ✅ **Hotovo 2026-12-09:** engine **21 · SID** (SysEx `F0 7D 03 15 F7`) –
    reSIDfp z libresidfp 1.3.0 (od libsidplayfp 3.0 samostatná knihovna), 6581 /

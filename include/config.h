@@ -69,7 +69,8 @@ public:
 		ENUM(Tape, tape)	\
 		ENUM(Bristol, bristol)	\
 		ENUM(TX81Z, tx81z)	\
-		ENUM(CZ101, cz101)
+		ENUM(CZ101, cz101)	\
+		ENUM(GZ70SP, gz70sp)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

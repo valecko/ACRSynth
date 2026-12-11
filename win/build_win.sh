@@ -43,6 +43,11 @@ if [ -d /src/sdcard/sc55 ]; then
     mkdir -p $OUT/sc55
     cp -rn /src/sdcard/sc55/. $OUT/sc55/
 fi
+# GZ-70SP: the same for the user's romsxgm.bin ($OUT/gz70sp)
+if [ -d /src/sdcard/gz70sp ]; then
+    mkdir -p $OUT/gz70sp
+    cp -rn /src/sdcard/gz70sp/. $OUT/gz70sp/
+fi
 # SoundScape: the same for the user's sample ROM and firmware ($OUT/soundscape)
 if [ -d /src/sdcard/soundscape ]; then
     mkdir -p $OUT/soundscape

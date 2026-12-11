@@ -91,6 +91,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::Sampler: return ".iso -> sampler/";
 		case TSynth::AudioPCI: return ".ecw -> audiopci/";
 		case TSynth::Tape: return "WAV -> tape/<set>/";
+		case TSynth::GZ70SP: return "romsxgm.bin -> gz70sp/";
 		default: return "See log for details";
 	}
 }
@@ -126,7 +127,6 @@ void CPanel::AddPlannedEngines()
 		{"XG MU50", "MAME port + MU50 ROMs"},
 		{"TG100", "MAME port + TG100 ROM"},
 		{"SC-88Pro", "Nuked/MAME + 88 ROMs"},
-		{"GZ-70SP", "MAME port + GZ ROM"},
 	};
 
 	for (const auto& Engine : Planned)
