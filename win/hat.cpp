@@ -324,6 +324,13 @@ namespace
 		m_Panel.AddEngine(TSynth::Open303, m_pOpen303Synth, "Open303");
 		m_Panel.AddEngine(TSynth::Plaits, m_pPlaitsSynth, "Plaits");
 		m_Panel.AddEngine(TSynth::Amy, m_pAmySynth, "AMY");
+		// JV-880 má číslo 9: v menu mezi AMY (8) a Physical (10)
+#ifdef ACRSYNTH_JV880
+		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
+#else
+		m_Panel.SetInitError(TSynth::JV880, "Not in this build", "Build with JV880=1");
+		m_Panel.AddEngine(TSynth::JV880, nullptr, "JV-880");
+#endif
 		m_Panel.AddEngine(TSynth::Physical, m_pPhysicalSynth, "Physical");
 		m_Panel.AddEngine(TSynth::EPiano, m_pEPianoSynth, "ePiano");
 		m_Panel.AddEngine(TSynth::Stk, m_pStkSynth, "STK");
@@ -349,12 +356,6 @@ namespace
 		m_Panel.AddEngine(TSynth::TX81Z, m_pTX81ZSynth, "TX81Z");
 		m_Panel.AddEngine(TSynth::CZ101, m_pCZ101Synth, "CZ-101");
 		m_Panel.AddEngine(TSynth::GZ70SP, m_pGZ70SPSynth, "GZ-70SP");
-#ifdef ACRSYNTH_JV880
-		m_Panel.AddEngine(TSynth::JV880, m_pJV880Synth, "JV-880");
-#else
-		m_Panel.SetInitError(TSynth::JV880, "Not in this build", "Build with JV880=1");
-		m_Panel.AddEngine(TSynth::JV880, nullptr, "JV-880");
-#endif
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
