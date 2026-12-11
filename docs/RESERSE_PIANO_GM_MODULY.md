@@ -142,6 +142,12 @@ emulaci.
      `ensoniq.2m` a Pi 3 neověřeny (`README_ACRSynth.md`, kapitola 19,
      `TESTS_SOUNDSCAPE.md`).
 4. **Další:** **Yamaha MU50 / DB50XG** z MAME (BSD-3).
+   ✅ **Hotovo 2026-12-11:** engine **35 · XG** (SysEx `F0 7D 03 23 F7`) – DB50XG,
+   MU10 a MU50 z MAME (BSD-3): sdílené jádro H8 (H8/300H), periferie H83002 / H83003,
+   SWP00 s opravou souběhu obálky; model = varianta podle ROM na SD. Host test všech
+   tří modelů OK, zátěž na PC ~90 ms bez not / ~135–160 ms se 16 notami (odhad
+   „1 jádro“ se nepotvrdil). Pi 3 neověřen (`README_ACRSynth.md`, kapitola 35,
+   `README_XG.md`, `TESTS_XG.md`).
 5. **Později:**
    - TG100 z MAME;
    - SC-88Pro (MAME nebo Nuked, až přidá SC-88).
@@ -202,6 +208,12 @@ Gravis Ultrasound v DOSBoxu a 86Boxu je bez ovladače jen slabší obdoba FluidS
    kapitola 17, `TESTS_IMFC.md`). FB-01 z MAME zatím ne.
 2. **OPL4 GM** (86Box + ymfm): levné GM, ROM 2 MB.
 3. **DB50XG / MU10** (MAME): XG.
+   ✅ **Hotovo 2026-12-11:** engine **35 · XG** (SysEx `F0 7D 03 23 F7`) – DB50XG,
+   MU10 a MU50 z MAME (BSD-3): sdílené jádro H8 (H8/300H), periferie H83002 / H83003,
+   SWP00 s opravou souběhu obálky; model = varianta podle ROM na SD. Host test všech
+   tří modelů OK, zátěž na PC ~90 ms bez not / ~135–160 ms se 16 notami (odhad
+   „1 jádro“ se nepotvrdil). Pi 3 neověřen (`README_ACRSynth.md`, kapitola 35,
+   `README_XG.md`, `TESTS_XG.md`).
 4. **Casio CZ-101** (MAME).
    ✅ **Hotovo 2026-12-11:** engine **33 · CZ-101** (SysEx `F0 7D 03 21 F7`) – bez
    firmwaru a ROM: port čipu uPD933 z MAME (BSD-3) s vlastní MIDI vrstvou (obálky,

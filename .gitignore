@@ -49,6 +49,10 @@ sdcard/cz101/*
 !sdcard/gz70sp/
 sdcard/gz70sp/*
 !sdcard/gz70sp/README.txt
+# xg: Yamaha firmware and wave ROMs are never committed
+!sdcard/xg/
+sdcard/xg/*
+!sdcard/xg/README.txt
 
 # Kernel files
 *.elf

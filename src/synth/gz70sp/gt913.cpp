@@ -391,7 +391,10 @@ gt913_device::gt913_device(const u8 *rom) :
 	m_sci1(this, &m_intc, 11, 12, 13)
 {
 	m_has_hc = false;
-	m_fetch_rom = rom;
+	// ACRSynth: fast instruction fetches from the internal ROM areas
+	// (0x0000-0x7fff, 0xc000-0xf7ff), everything else through the memory map
+	map_fetch(0x0000, 0x8000, rom);
+	map_fetch(0xc000, 0xf800, rom + 0xc000);
 	m_sound.set_rom(rom, ROM_SIZE - 1);
 	reset();
 }

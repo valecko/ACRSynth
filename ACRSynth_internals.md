@@ -1037,6 +1037,36 @@
   - Poučení: MAME generovaný kód s `[[fallthrough]]` jde přeložit s -std=c++14
     bez varování; emulace CPU s firmwarem se vyplatí profilovat hned po prvním
     zvuku (levné zrychlení fetch).
+- **XG** (2026-12-11): `CXGSynth` (`src/synth/xgsynth.cpp`) obaluje `CXGCore`
+  (`src/synth/xg/xgcore.cpp`, bez Circle, host test `tests/xg`) nad portem z MAME
+  (BSD-3): **sdílené jádro H8** (`src/synth/h8/h8.cpp` + `include/synth/h8/h8core.h`,
+  přesunuté z `gz70sp/`; GZ-70SP ho používá dál), `h8h.cpp` (H8/300H, dekodér
+  `h8h.hxx`), `xgcpu.cpp` (periferie H83002 / H83003: intc, timer16, SCI, ADC,
+  watchdog, refresh; porty a ADC strojů DB50XG / MU10 / MU50), `swp00.cpp`
+  (zvukový čip, `namespace XGEmu`). Podrobně `README_XG.md`.
+  - TSynth 35 (`F0 7D 03 23 F7`), za GZ-70SP (34). Z `CPanel::AddPlannedEngines`
+    odebrán XG MU50 (zbývá TG100, SC-88Pro), `NeedFor` = `XG ROMs -> xg/`.
+  - Varianta = model s firmwarem na SD (jako SC-55), vlnová ROM se hledá ve
+    třech sadách názvů (obsah je stejný). `[xg] model` = model po startu.
+  - `swp00.cpp` je strojový port (`tests/xg/port_swp00.py`): `m_stream->update()`
+    → líný `sync()` podle cyklů CPU, `run_samples(n)` dojede CPU přesně na n
+    vzorků 44,1 kHz. V `Kernel.mk` má `-Wno-sign-compare` (MAME kód).
+  - `h8h.hxx` generuje `tests/xg/gen_hxx.sh` (typ `h`), stejně jako u GZ-70SP v
+    Dockeru kvůli LF.
+  - Watchdog firmwaru (reset) se provádí mezi dávkami (`request_reset`), DMA se
+    neemuluje (jen počítadlo zápisů), LCD MU50 = pahýl HD44780.
+  - Pi kernel nestavěn: `tests/xg/check_aarch64.sh` (~326 KB kódu, společné
+    soubory čisté s -Werror).
+  - **Oprava SWP00 (souběh obálky)**: firmware při uvolnění zapíše rychlost
+    poklesu a ~16 cyklů po ní cíl 0xff; krok vzorku mezi zápisy ukončil pokles na
+    starém cíli 0 (`DECAY_DONE`) a hlas zněl dál (MU50 na 10 MHz, slabě i
+    DB50XG). `decay_level_w` pokles znovu spustí. Chyba je i v MAME.
+  - Poučení: emulace s líně synchronizovaným zvukovým čipem je citlivá na pořadí
+    zápisů registrů vůči krokům vzorku – „zaseknuté“ noty hledat výpisem stavu
+    obálek (režim, úroveň, cíl) zaseknutých kanálů, ne v MIDI vrstvě; a pokaždé
+    testovat i model s jiným taktem CPU.
+  - Poučení: v testu panoramy a doznění vypnout dozvuk / chorus (CC 91 / 93 = 0),
+    jinak efekt v pravém kanálu a v ocasu zkreslí výsledek.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

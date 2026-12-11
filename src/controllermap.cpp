@@ -237,11 +237,18 @@ namespace
 		// nemá efekty, CC 91 / 93 se proto nepřiřazují)
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), N, N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 35 XG (DB50XG / MU10 / MU50, SWP00): táhla = mixpult GM (kanály 1-8, bicí 10);
+		// knoby = CC GM/XG na kanálu klávesnice, které firmware zpracuje sám (dozvuk,
+		// chorus, jas a rezonance filtru, obálka)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb"), CC(93, "Chorus"), CC(74, "Brightness"),
+		  CC(71, "Resonance"), CC(73, "Attack"), CC(72, "Release")},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::GZ70SP) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::XG) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -7,18 +7,18 @@
     H8-300 base cpu emulation
 
     ACRSynth: standalone port of MAME src/devices/cpu/h8/h8.cpp (mamedev/mame
-    commit 148ff819fe7d, see include/synth/gz70sp/gt913emu.h). The ALU
+    commit 148ff819fe7d, see include/synth/h8/h8core.h). The ALU
     helpers (do_addx8() .. set_nz32()) and the generated h8.hxx are
     unchanged; execute_run(), recompute_bcount(), the memory accessors and
     the prefetch / interrupt helpers keep the MAME logic without the device
     framework, debugger, DTC, trace and requested states (not used by the
-    GT913).
+    GT913 and the H8/300H). Shared by the engines GZ-70SP and XG.
 
 ***************************************************************************/
 
-#include "synth/gz70sp/gt913emu.h"
+#include "synth/h8/h8core.h"
 
-namespace GT913Emu {
+namespace H8Emu {
 
 h8_device::h8_device() :
 	m_dma_device(nullptr), m_current_dma(-1),
@@ -27,7 +27,7 @@ h8_device::h8_device() :
 	m_has_mac(false), m_mode_advanced(false), m_has_hc(true),
 	m_inst_state(STATE_RESET), m_inst_substate(0), m_icount(0), m_bcount(0), m_count_before_instruction_step(0),
 	m_irq_vector(0), m_taken_irq_vector(0), m_irq_level(-1), m_taken_irq_level(-1), m_irq_nmi(false),
-	m_standby_pending(false), m_standby_time(0), m_fetch_rom(nullptr),
+	m_standby_pending(false), m_standby_time(0), m_addr_mask(0xffff),
 	m_total_base(0), m_slice(0), m_suspended(false), m_illegal(false)
 {
 	for(int i = 0; i != 5; i++)
@@ -36,6 +36,30 @@ h8_device::h8_device() :
 		m_R[i] = 0;
 	for(int i = 0; i != 8; i++)
 		m_dma_channel[i] = nullptr;
+	for(unsigned i = 0; i != PAGE_COUNT; i++) {
+		m_fetch_page[i] = nullptr;
+		m_read_page[i] = nullptr;
+		m_write_page[i] = nullptr;
+	}
+}
+
+// ACRSynth: fast path pages, p[adr] addresses mem[adr - start]
+void h8_device::map_fetch(u32 start, u32 end, const u8 *mem)
+{
+	for(u32 a = start; a < end; a += 1u << PAGE_SHIFT)
+		m_fetch_page[a >> PAGE_SHIFT] = mem - start;
+}
+
+void h8_device::map_read(u32 start, u32 end, const u8 *mem)
+{
+	for(u32 a = start; a < end; a += 1u << PAGE_SHIFT)
+		m_read_page[a >> PAGE_SHIFT] = mem - start;
+}
+
+void h8_device::map_write(u32 start, u32 end, u8 *mem)
+{
+	for(u32 a = start; a < end; a += 1u << PAGE_SHIFT)
+		m_write_page[a >> PAGE_SHIFT] = mem - start;
 }
 
 // ACRSynth: device_start() + device_reset()
@@ -126,40 +150,60 @@ void h8_device::add_event(u64 &event_time, u64 new_event)
 
 // FIXME: one-state bus cycles are only provided for on-chip ROM & RAM in H8S/2000 and H8S/2600.
 // All other accesses take *at least* two states each, and additional wait states are often programmed for external memory!
-// ACRSynth: the GT913 has no EXR, every access takes two states
+// ACRSynth: the GT913 and the H8/300H have no EXR, every access takes two
+// states. Accesses go through the fast path pages when mapped, everything
+// else through the memory map of the CPU.
 
 u16 h8_device::read16i(u32 adr)
 {
 	m_icount -= 2;
-	// ACRSynth: fast path for instruction fetches from the internal ROM areas
-	// (0x0000-0x7fff, 0xc000-0xf7ff), everything else through the memory map
-	adr &= 0xfffe;
-	if(m_fetch_rom && (adr < 0x8000 || (adr >= 0xc000 && adr < 0xf800)))
-		return u16((m_fetch_rom[adr] << 8) | m_fetch_rom[adr + 1]);
+	adr &= m_addr_mask & ~1u;
+	const u8 *p = m_fetch_page[adr >> PAGE_SHIFT];
+	if(p)
+		return u16((p[adr] << 8) | p[adr + 1]);
 	return program_read16(adr);
 }
 
 u8 h8_device::read8(u32 adr)
 {
 	m_icount -= 2;
+	const u8 *p = m_read_page[(adr & m_addr_mask) >> PAGE_SHIFT];
+	if(p)
+		return p[adr & m_addr_mask];
 	return program_read8(adr);
 }
 
 void h8_device::write8(u32 adr, u8 data)
 {
 	m_icount -= 2;
+	u8 *p = m_write_page[(adr & m_addr_mask) >> PAGE_SHIFT];
+	if(p) {
+		p[adr & m_addr_mask] = data;
+		return;
+	}
 	program_write8(adr, data);
 }
 
 u16 h8_device::read16(u32 adr)
 {
 	m_icount -= 2;
+	u32 a = adr & m_addr_mask & ~1u;
+	const u8 *p = m_read_page[a >> PAGE_SHIFT];
+	if(p)
+		return u16((p[a] << 8) | p[a + 1]);
 	return program_read16(adr & ~1);
 }
 
 void h8_device::write16(u32 adr, u16 data)
 {
 	m_icount -= 2;
+	u32 a = adr & m_addr_mask & ~1u;
+	u8 *p = m_write_page[a >> PAGE_SHIFT];
+	if(p) {
+		p[a] = u8(data >> 8);
+		p[a + 1] = u8(data);
+		return;
+	}
 	program_write16(adr & ~1, data);
 }
 
@@ -1170,4 +1214,4 @@ void h8_device::set_nz32(u32 v)
 
 #include "h8.hxx"
 
-} // namespace GT913Emu
+} // namespace H8Emu

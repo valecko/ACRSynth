@@ -60,6 +60,7 @@
 #include "synth/tx81zsynth.h"
 #include "synth/cz101synth.h"
 #include "synth/gz70spsynth.h"
+#include "synth/xgsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -199,6 +200,7 @@ namespace
 		CTX81ZSynth* m_pTX81ZSynth = nullptr;
 		CCZ101Synth* m_pCZ101Synth = nullptr;
 		CGZ70SPSynth* m_pGZ70SPSynth = nullptr;
+		CXGSynth* m_pXGSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -292,6 +294,7 @@ namespace
 		m_pTX81ZSynth = InitEngine(TSynth::TX81Z, new CTX81ZSynth(nRate), "TX81Z");
 		m_pCZ101Synth = InitEngine(TSynth::CZ101, new CCZ101Synth(nRate), "CZ-101");
 		m_pGZ70SPSynth = InitEngine(TSynth::GZ70SP, new CGZ70SPSynth(nRate), "GZ-70SP");
+		m_pXGSynth = InitEngine(TSynth::XG, new CXGSynth(nRate), "XG");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -299,7 +302,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Faust, TSynth::Tape, TSynth::Bristol, TSynth::TX81Z, TSynth::CZ101, TSynth::GZ70SP, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Faust, TSynth::Tape, TSynth::Bristol, TSynth::TX81Z, TSynth::CZ101, TSynth::GZ70SP, TSynth::XG, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -356,6 +359,7 @@ namespace
 		m_Panel.AddEngine(TSynth::TX81Z, m_pTX81ZSynth, "TX81Z");
 		m_Panel.AddEngine(TSynth::CZ101, m_pCZ101Synth, "CZ-101");
 		m_Panel.AddEngine(TSynth::GZ70SP, m_pGZ70SPSynth, "GZ-70SP");
+		m_Panel.AddEngine(TSynth::XG, m_pXGSynth, "XG");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -400,6 +404,7 @@ namespace
 			case TSynth::TX81Z: return m_pTX81ZSynth;
 			case TSynth::CZ101: return m_pCZ101Synth;
 			case TSynth::GZ70SP: return m_pGZ70SPSynth;
+			case TSynth::XG: return m_pXGSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -443,6 +448,7 @@ namespace
 		if (p == m_pTX81ZSynth) return "TX81Z";
 		if (p == m_pCZ101Synth) return "CZ-101";
 		if (p == m_pGZ70SPSynth) return "GZ-70SP";
+		if (p == m_pXGSynth) return "XG";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -491,7 +497,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -585,7 +591,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::GZ70SP); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::XG); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return m_Panel.GetEngineID(m_pCurrentSynth);

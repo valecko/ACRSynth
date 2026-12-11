@@ -330,6 +330,12 @@ CFG(gain,			float,				GZ70SPGain,				2.0f						)
 CFG(rom_path,			CString,			GZ70SPRomPath,				"gz70sp"					)
 END_SECTION
 
+BEGIN_SECTION(xg)
+CFG(gain,			float,				XGGain,					4.0f						)
+CFG(model,			CString,			XGModel,				"auto"						)
+CFG(rom_path,			CString,			XGRomPath,				"xg"						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

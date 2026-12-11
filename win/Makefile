@@ -75,8 +75,10 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/tx81z/tx81zymfm.cpp \
 		   src/synth/cz101synth.cpp src/synth/cz101/cz101core.cpp src/synth/cz101/cz101voice.cpp \
 		   src/synth/cz101/upd933.cpp \
-		   src/synth/gz70spsynth.cpp src/synth/gz70sp/gz70spcore.cpp src/synth/gz70sp/h8.cpp \
-		   src/synth/gz70sp/gt913.cpp src/synth/gz70sp/gt913_sound.cpp
+		   src/synth/gz70spsynth.cpp src/synth/gz70sp/gz70spcore.cpp src/synth/h8/h8.cpp \
+		   src/synth/gz70sp/gt913.cpp src/synth/gz70sp/gt913_sound.cpp \
+		   src/synth/xgsynth.cpp src/synth/xg/xgcore.cpp src/synth/xg/xgcpu.cpp src/synth/xg/swp00.cpp \
+		   src/synth/h8/h8h.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))

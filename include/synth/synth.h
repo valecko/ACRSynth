@@ -60,6 +60,7 @@ enum class TSynth
 	TX81Z,    // 32
 	CZ101,    // 33
 	GZ70SP,   // 34
+	XG,       // 35
 };
 
 #endif

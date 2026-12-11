@@ -89,6 +89,7 @@
 #include "synth/tx81zsynth.h"
 #include "synth/cz101synth.h"
 #include "synth/gz70spsynth.h"
+#include "synth/xgsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -183,6 +184,7 @@ private:
 	bool InitTX81ZSynth();
 	bool InitCZ101Synth();
 	bool InitGZ70SPSynth();
+	bool InitXGSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -332,6 +334,7 @@ private:
 	CTX81ZSynth* m_pTX81ZSynth;
 	CCZ101Synth* m_pCZ101Synth;
 	CGZ70SPSynth* m_pGZ70SPSynth;
+	CXGSynth* m_pXGSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

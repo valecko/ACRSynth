@@ -43,6 +43,7 @@ se přepíná tlačítkem nebo SysExem.
 | 32 | **TX81Z** (`tx81z`) | 4-operátorová FM **Yamaha TX81Z / DX11** (čip YM2414 OPZ: 8 vln, pevné frekvence, jemné poměry) a **FB-01** (YM2164 OPP), emulace čipů **ymfm** (BSD-3) s MIDI vrstvou; banky SysEx TX81Z / DX21 / DX27 / DX100 (VMEM 32 hlasů) a FB-01 (48 hlasů) ze SD karty nebo ze SysExu, vestavěné vlastní hlasy; banka = varianta, hlas = preset | 8 | nic (banky `.syx` volitelně) |
 | 33 | **CZ-101** (`cz101`) | **fázové zkreslení Casio CZ-101 / CZ-1000 / CZ-230S**: port čipu **NEC/Casio uPD933** z MAME (Devin Acker, BSD-3) s vlastní MIDI vrstvou místo firmwaru, bez ROM; tóny CZ (DCO/DCW/DCA obálky po 8 krocích, 2 linky, ring / noise modulace) ze SysEx bank na SD kartě nebo ze SysExu, vestavěné vlastní tóny; banka = varianta, tón = preset | 8 (linka 1+2' 4) | nic (banky `.syx` volitelně) |
 | 34 | **GZ-70SP** (`gz70sp`) | **GM modul Casio GZ-70SP** (1996): emulace celého stroje z MAME (BSD-3) – CPU **Casio GT913** (jádro H8/300, 15 MHz) s původním firmwarem a 24hlasý zvuk DPCM; General MIDI, 16 kanálů, bicí na kanálu 10, bez efektů | 24 | ROM `romsxgm.bin` (softsynth Casio SW-10) na SD |
+| 35 | **XG** (`xg`) | **XG moduly Yamaha DB50XG, MU10 a MU50** (1995): emulace celého stroje z MAME (BSD-3) – CPU **H8/300H** (H83002 / H83003) s původním firmwarem a zvukový čip **SWP00** (AWM2, 32 hlasů, dozvuk, chorus, variační efekt); XG a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta | 32 | firmware a vlnová ROM na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -122,15 +123,15 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
-Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za GZ-70SP následují **plánované
-enginy** z rešerše (XG MU50, TG100, SC-88Pro)
+Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za XG následují **plánované
+enginy** z rešerše (TG100, SC-88Pro)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
-OPL3, IMFC), model (SC-55, SID) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
+OPL3, IMFC), model (SC-55, SID, XG) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
 jinak CC 7 / táhlo F1).
 
@@ -151,7 +152,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -207,6 +208,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | TX81Z | algoritmus, feedback, úroveň modulátorů (jas), náběh, pokles, uvolnění (všech operátorů), rychlost LFO, hloubka LFO (vše relativně k hlasu, střed = beze změny) | F1 hlasitost, F2 expression, F3 mod wheel (LFO podle hlasu) |
 | CZ-101 | hloubka DCW (jas), rychlost obálky DCW, náběh, uvolnění (DCA), rozladění linky 2, rychlost vibrata, hloubka vibrata (vše relativně k tónu, střed = beze změny), K8 citlivost na velocity (absolutně, 0 = bez, jako CZ-101) | F1 hlasitost, F2 expression, F3 mod wheel (vibrato) |
 | GZ-70SP | modulace, panorama, expression, sustain (GT913 nemá dozvuk ani chorus) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| XG | modulace, panorama, dozvuk, chorus, jas, rezonance, náběh, uvolnění (CC GM/XG na kanálu klávesnice, zpracuje je firmware) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -1973,6 +1975,57 @@ znějících hlasů čipu, vpravo úroveň výstupu.
 > 1 s zvuku (asi třetina SC-55 mk2, emulace běží i v tichu). **Pi 3 neověřen** –
 > interpretovaný H8 na 15 MHz může být na hraně výkonu (viz `TODO_GZ70SP.md`).
 > Engine každých 10 s zapíše zátěž do logu. Podrobnosti: `README_GZ70SP.md`.
+
+---
+
+## 35 · XG (Yamaha DB50XG / MU10 / MU50)
+
+**Co to je:** XG moduly Yamaha z roku 1995 – zvuková karta **DB50XG** (dceřiná
+deska pro wavetable konektor) a stolní moduly **MU10** a **MU50**. Všechny mají
+stejný zvukový čip **SWP00** (AWM2, 32 hlasů, filtr, dozvuk, chorus a variační
+efekt) a stejnou 4MB vlnovou ROM, liší se firmwarem a ovládáním. Emuluje se
+**celý stroj** podle MAME (`src/mame/yamaha/ymmu10.cpp`, `ymmu50.cpp`,
+`src/devices/sound/swp00.cpp`, BSD-3-Clause): CPU **Hitachi H8/300H** (H83002 na
+12 MHz, MU50 H83003 na 10 MHz – Olivier Galibert) s **původním firmwarem**. MIDI
+jde jako u originálu do sériového vstupu, XG / GM zprávy a SysEx (XG System On,
+GM reset, parametry XG) zpracuje firmware sám. Výstup čipu (44,1 kHz) se
+převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
+
+**Potřebuje:** ve složce `xg/` na SD kartě (`[xg] rom_path`) firmware aspoň
+jednoho modelu a vlnovou ROM (názvy souborů jako v MAME, `xg/README.txt`):
+
+| Model | Firmware (512 KB) | Vlnová ROM (4 MB, obsah stejný) |
+|---|---|---|
+| DB50XG | `xr253a0.ic7` (CRC32 `6c2a2c49`) | `xq730b0.ic9` + `xq731b0.ic10` |
+| MU10 | `xs289a0.ic07` (`6438c5a7`) | `xr709a0.ic11` |
+| MU50 | `xr174c0.ic7` (`902520a4`) | `xq057c0.ic18` + `xq058c0.ic19` |
+
+Stačí jedna sada vlnové ROM pro všechny modely. ROM se nepřibalují (autorská
+práva). Bez nich zůstane engine v menu jako `Missing XG ROMs` (`XG ROMs -> xg/`).
+
+**Varianta** = model, pro který je na SD firmware (tlačítko 1; přepnutí znamená
+nové načtení ROM a náběh firmwaru: DB50XG a MU10 ~0,1 s, **MU50 ~7 s emulovaného
+času** – firmware MU50 při startu dlouho čeká). **Preset** = GM program na kanálu
+1 (128 názvů GM), program change z MIDI se sleduje.
+
+**Knoby / táhla:** K1 modulace, K2 panorama, K3 dozvuk, K4 chorus, K5 jas, K6
+rezonance, K7 náběh, K8 uvolnění (CC GM / XG, zpracuje je firmware); táhla =
+hlasitost kanálů 1–8, F9 bicí (kanál 10).
+
+**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 model a počet
+znějících hlasů čipu, vpravo úroveň výstupu.
+
+**Nastavení:** `[xg] gain` (4,0 – čip je tichý, jedna nota má špičku ~0,03),
+`model` (`auto` = první model s ROM, `db50xg`, `mu10`, `mu50`), `rom_path` (`xg`).
+
+**Výběr enginu SysExem:** `F0 7D 03 23 F7`.
+
+> **Stav (2026-12-11):** host test `tests/xg` pro všechny tři modely (náběh
+> firmwaru, ticho, XG System On, A4 = 440 Hz ± 1,5 Hz, program change, bicí na
+> kanálu 10, pan, 16 hlasů a doznění, test bez ROM), kontrola překladu pro aarch64
+> a Windows build. Zátěž na PC ~90 ms CPU na 1 s zvuku bez not, ~135–160 ms se 16
+> notami. **Pi 3 neověřen** (viz `TODO_XG.md`). Engine každých 10 s zapíše zátěž
+> do logu. Podrobnosti: `README_XG.md`.
 
 ---
 

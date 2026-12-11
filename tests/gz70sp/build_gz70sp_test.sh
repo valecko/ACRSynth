@@ -8,8 +8,8 @@
 set -e
 B=/tmp/gz70sptest
 mkdir -p $B
-for f in h8 gt913 gt913_sound gz70spcore; do
-    g++ -O2 -std=c++14 -I /src/include -Wall -Wextra -Werror -c /src/src/synth/gz70sp/$f.cpp -o $B/$f.o
+for f in h8/h8 gz70sp/gt913 gz70sp/gt913_sound gz70sp/gz70spcore; do
+    g++ -O2 -std=c++14 -I /src/include -Wall -Wextra -Werror -c /src/src/synth/$f.cpp -o $B/$(basename $f).o
 done
 g++ -O2 -std=c++14 -I /src/include -Wall -Wextra -c /src/tests/gz70sp/gz70sp_test.cpp -o $B/gz70sp_test.o
 g++ $B/*.o -lm -o $B/gz70sp_test

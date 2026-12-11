@@ -70,7 +70,8 @@ public:
 		ENUM(Bristol, bristol)	\
 		ENUM(TX81Z, tx81z)	\
 		ENUM(CZ101, cz101)	\
-		ENUM(GZ70SP, gz70sp)
+		ENUM(GZ70SP, gz70sp)	\
+		ENUM(XG, xg)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \
