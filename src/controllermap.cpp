@@ -251,11 +251,18 @@ namespace
 		// firmware ignoruje)
 		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Reverb"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 37 Pd (patche Pure Data): knoby a táhla F1-F8 projdou do patche beze změny
+		// (CC 20-27 a 70-77 přes [ctlin], význam určuje patch); F9 = hlasitost enginu (CC 7)
+		{{CC(20, "Pd CC 20"), CC(21, "Pd CC 21"), CC(22, "Pd CC 22"), CC(23, "Pd CC 23"), CC(24, "Pd CC 24"),
+		  CC(25, "Pd CC 25"), CC(26, "Pd CC 26"), CC(27, "Pd CC 27")},
+		 {CC(70, "Pd CC 70"), CC(71, "Pd CC 71"), CC(72, "Pd CC 72"), CC(73, "Pd CC 73"), CC(74, "Pd CC 74"),
+		  CC(75, "Pd CC 75"), CC(76, "Pd CC 76"), CC(77, "Pd CC 77"), CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::TG100) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Pd) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

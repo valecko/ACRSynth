@@ -1115,6 +1115,41 @@
       Lead po náběhu klesne na čtvrtinu, práh 50 % vibrato vyřadil.
   - V kontejneru `mt32pi-build` není gdb. Pád v emulaci najde
     `-fsanitize=address,undefined` (zásobník i index mimo pole).
+- **Pd** (2026-12-11): `CPdSynth` (`src/synth/pdsynth.cpp`) obaluje `CPdCore`
+  (`src/synth/pd/pdcore.cpp`, bez Circle, host test `tests/pd`) nad libpd 0.16.1
+  a pure-data 0.56-5 (BSD-3). Podrobně `README_PD.md`.
+  - Zdroje: `docker/fetch_libpd.sh` stáhne libpd a pure-data podle commitu do
+    `external/libpd` ve svazku (nejsou submodul repozitáře). Seznam souborů jádra
+    je v `libpd.mk` (`LIBPD_SRCS`, `LIBPD_DEFS`), sdílí ho `Kernel.mk`,
+    `win/Makefile` a skripty testů.
+  - TSynth 37 (`F0 7D 03 25 F7`), za TG100. Varianta = podsložka `pd/`, preset =
+    patch. Program change přepíná patch (do Pd nejde). Profil knobů CC 20–27 a
+    táhel CC 70–77 beze změny, F9 = CC 7.
+  - **Pd jádro se překládá beze změny.** Newlib z circle-stdlib nemá sockety,
+    vlákna (`_POSIX_THREADS`), `glob`, `nftw`, `mman.h` aj.:
+    - hlavičky `include/pdcompat/` (sys/socket.h, netinet/*, arpa/inet.h, netdb.h,
+      sys/ioctl.h, sys/mman.h, ftw.h a `pthread.h` přes `#include_next`);
+    - funkce `src/synth/pd/pdcompat.c` (jen Circle): sockety a `pthread_create`
+      vrací chybu, mutexy nic nedělají, `glob` vrací `GLOB_ABEND` (newlib nemá
+      `GLOB_NOMATCH`), `lstat` = `stat`.
+  - **`-I include/pdcompat` musí být před cestami newlib.** Pravidlo C v Circle
+    `Rules.mk` dává `CFLAGS` před vlastní přepínače a target-specific `+=` přidá
+    na konec. Objekty libpd a `pdcompat.o` proto mají vlastní statické pravidlo v
+    `Kernel.mk`. `pthread.h` se v Pd vkládá jako `<pthread.h>` i `"pthread.h"`.
+  - `PDTHREADS=0` v upstreamu nejde přeložit (`m_sched.c`), zůstává výchozí
+    hodnota a mutexy jsou prázdné. Engine volá Pd vždy pod svým zámkem.
+  - **Soubory:** Pd čte patche přes `open()`. Na Pi ho newlib převede na FatFs
+    `f_open` s cestou beze změny, proto cesty `SD:pd/<banka>` (FatFs svazek „SD:“,
+    relativní cesty `FF_FS_RPATH`). Ve Windows převede `ACR_MapPath` a `\` → `/`.
+  - `libpd_init` jen jednou za běh (statický příznak), při přepnutí enginu se
+    patch zavře, ne jádro. Výstup Pd je prokládaný, render přes FIFO bloků 64
+    vzorků. Pd počítá DSP stále (i bez not), zátěž se měří vždy.
+  - Ve Windows je v hlavičkách Pd `EXTERN` = `__declspec(dllimport)` bez
+    `PD_INTERNAL`: `pdcore.cpp` se proto překládá s `-DPD_INTERNAL`. Link
+    potřebuje `-lws2_32`.
+  - Pi kernel nestavěn: `tests/pd/check_aarch64.sh` (jádro Pd ~764 KB kódu, z
+    Circle potřebuje jen malloc / mem*, vlastní a společné soubory čisté s
+    -Werror).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

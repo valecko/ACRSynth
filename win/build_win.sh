@@ -14,6 +14,8 @@ mkdir -p $W $OUT
 
 # 86Box sources of the SoundScape and OPL4 engines (also fetched by docker/build_hammond.sh)
 sh /src/docker/fetch_86box.sh $EXT
+# libpd + pure-data of the Pd engine (also fetched by docker/build_hammond.sh)
+sh /src/docker/fetch_libpd.sh $EXT
 
 # Munt (mt32emu) as a static MinGW library
 if [ ! -f $MUNT/libmt32emu.a ]; then
@@ -33,7 +35,7 @@ tail -2 $OUT/build_win.log
 
 # SD card contents next to the EXE (no ROMs: the user copies them, see README_ACRSynth.md)
 cp /src/sdcard/mt32-pi.cfg $OUT/
-for d in hammond dexed opl3 minisynth tx81z cz101 jv880 mt32 soundfonts; do
+for d in hammond dexed opl3 minisynth tx81z cz101 jv880 mt32 soundfonts pd; do
     mkdir -p $OUT/$d
     cp -r /src/sdcard/$d/. $OUT/$d/ 2>/dev/null || true
 done

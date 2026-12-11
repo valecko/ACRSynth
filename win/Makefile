@@ -80,7 +80,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/xgsynth.cpp src/synth/xg/xgcore.cpp src/synth/xg/xgcpu.cpp src/synth/xg/swp00.cpp \
 		   src/synth/h8/h8h.cpp \
 		   src/synth/tg100synth.cpp src/synth/tg100/tg100core.cpp src/synth/tg100/tg100cpu.cpp \
-		   src/synth/tg100/tg100sound.cpp src/synth/tg100/h8500.cpp
+		   src/synth/tg100/tg100sound.cpp src/synth/tg100/h8500.cpp \
+		   src/synth/pdsynth.cpp src/synth/pd/pdcore.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -126,6 +127,10 @@ LIB_OBJS	:= $(addprefix $(OBJ)/setbfree/,$(SB_SRCS:.c=.o)) \
 ifeq ($(JV880),1)
 LIB_OBJS	+= $(addprefix $(OBJ)/jv880/,$(addsuffix .o,$(JV_SRCS)))
 endif
+# Pd: libpd + pure-data (LIBPD_SRCS, LIBPD_DEFS), Windows flags as in the libpd Makefile
+include $(SRC)/libpd.mk
+LIB_OBJS	+= $(addprefix $(OBJ)/libpd/,$(LIBPD_SRCS:.c=.o))
+PD_FLAGS	:= -DPD_INTERNAL -isystem $(EXT)/libpd/pure-data/src -isystem $(EXT)/libpd/libpd_wrapper
 
 # Per-engine flags (as in Kernel.mk and the host tests)
 SB_FLAGS	:= -DNDEBUG -DSHAREDIR=\".\" -isystem $(EXT)/setBfree/src -isystem $(EXT)/setBfree/b_overdrive \
@@ -151,7 +156,7 @@ all: $(OUT)/ACRSynth.exe
 $(OUT)/ACRSynth.exe: $(CORE_OBJS) $(LIB_OBJS) $(MUNT)/libmt32emu.a
 	@mkdir -p $(dir $@)
 	@echo "  LINK  $@"
-	@$(CXX) -static -mwindows -o $@ $^ -lwinmm -lgdi32
+	@$(CXX) -static -mwindows -o $@ $^ -lwinmm -lgdi32 -lws2_32
 	@x86_64-w64-mingw32-strip $@
 
 # mt32-pi / ACRSynth code (engine wrappers get their engine's include paths)
@@ -180,6 +185,7 @@ $(OBJ)/core/src/synth/fmchips/fmchipscore.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/tx81z/tx81zcore.o $(OBJ)/core/src/synth/tx81z/tx81zymfm.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/granular/granularcore.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
+$(OBJ)/core/src/synth/pd/pdcore.o: XFLAGS := $(PD_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)
@@ -206,6 +212,11 @@ $(OBJ)/core/src/synth/amy/amyglue.o: $(SRC)/src/synth/amy/amyglue.c
 	@mkdir -p $(dir $@)
 	@echo "  CC    amyglue"
 	@$(CC) $(CFLAGS) $(AMY_FLAGS) -c -o $@ $<
+
+$(OBJ)/libpd/%.o: $(EXT)/libpd/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    libpd/$*"
+	@$(CC) $(CFLAGS) $(LIBPD_DEFS) -DWINVER=0x502 -DWIN32 -D_WIN32 $(PD_FLAGS) -c -o $@ $<
 
 $(OBJ)/inih/ini.o: $(EXT)/inih/ini.c
 	@mkdir -p $(dir $@)

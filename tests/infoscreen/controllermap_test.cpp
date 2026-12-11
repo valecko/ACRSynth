@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::TG100); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Pd); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -223,6 +223,16 @@ int main()
 	CHECK(!Map.Translate(TSynth::TG100, nMessage), "TG100 knob 6 is dropped");
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::TG100, nMessage) && nMessage == CCMessage(9, 7, 100), "TG100 fader 9 -> drums volume (got %08X)", nMessage);
+
+	// Pd: knoby a táhla 1-8 projdou beze změny (patch je čte přes [ctlin]), táhlo 9 -> CC 7
+	nMessage = CCMessage(2, 20, 64);
+	CHECK(Map.Translate(TSynth::Pd, nMessage) && nMessage == CCMessage(2, 20, 64), "Pd knob 1 -> CC 20 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 5);
+	CHECK(Map.Translate(TSynth::Pd, nMessage) && nMessage == CCMessage(0, 27, 5), "Pd knob 8 -> CC 27 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 77, 99);
+	CHECK(Map.Translate(TSynth::Pd, nMessage) && nMessage == CCMessage(0, 77, 99), "Pd fader 8 -> CC 77 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::Pd, nMessage) && nMessage == CCMessage(0, 7, 100), "Pd fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

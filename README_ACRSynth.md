@@ -45,6 +45,7 @@ se přepíná tlačítkem nebo SysExem.
 | 34 | **GZ-70SP** (`gz70sp`) | **GM modul Casio GZ-70SP** (1996): emulace celého stroje z MAME (BSD-3) – CPU **Casio GT913** (jádro H8/300, 15 MHz) s původním firmwarem a 24hlasý zvuk DPCM; General MIDI, 16 kanálů, bicí na kanálu 10, bez efektů | 24 | ROM `romsxgm.bin` (softsynth Casio SW-10) na SD |
 | 35 | **XG** (`xg`) | **XG moduly Yamaha DB50XG, MU10 a MU50** (1995): emulace celého stroje z MAME (BSD-3) – CPU **H8/300H** (H83002 / H83003) s původním firmwarem a zvukový čip **SWP00** (AWM2, 32 hlasů, dozvuk, chorus, variační efekt); XG a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta | 32 | firmware a vlnová ROM na SD |
 | 36 | **TG100** (`tg100`) | **GM modul Yamaha TG100** (1991): emulace celého stroje z MAME (BSD-3, v MAME „imperfect sound“) – CPU **H8/520** (H8/500) s původním firmwarem, zvukový čip **GEW8 / YMW258-F** (AWM, 28 hlasů) a efektový DSP **YM3413** (dozvuk); General MIDI, 16 kanálů, bicí na kanálu 10 | 28 | firmware a vzorky na SD |
+| 37 | **Pd** (`pd`) | **Pure Data** (libpd 0.16.1, pure-data 0.56-5, BSD-3): hraje **vlastní patche** `.pd` ze SD karty (jen vanilla objekty, bez externals a GUI); MIDI do patche přes `[notein]`, `[ctlin]`, `[bendin]`…, výstup `[dac~]`; podsložka = varianta (banka), patch = preset; 4 demo patche (subtraktivní, FM, pad s dozvukem `rev3~`, bicí) | podle patche (demo 8) | patche na SD (demo přibalené) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -124,12 +125,12 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
-Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za TG100 následují **plánované
+Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za Pd následují **plánované
 enginy** z rešerše (SC-88Pro)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55, SID, XG) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
@@ -153,7 +154,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -211,6 +212,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | GZ-70SP | modulace, panorama, expression, sustain (GT913 nemá dozvuk ani chorus) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | XG | modulace, panorama, dozvuk, chorus, jas, rezonance, náběh, uvolnění (CC GM/XG na kanálu klávesnice, zpracuje je firmware) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | TG100 | modulace, panorama, expression, sustain, dozvuk (jen CC, které firmware TG100 zpracuje; CC 71–74 a chorus ignoruje) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Pd | **beze změny CC 20–27** – význam určí patch (`[ctlin]`); demo: cutoff, rezonance, náběh, uvolnění, rozladění, dozvuk… | F1–F8 beze změny CC 70–77 (pro patch), **F9 hlasitost** (CC 7) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2084,6 +2086,50 @@ znějících hlasů čipu, vpravo úroveň výstupu.
 > ~110 ms CPU na 1 s zvuku bez not a ~120 ms se 16 notami. **Pi 3 neověřen**
 > (viz `TODO_TG100.md`). Engine každých 10 s zapíše zátěž do logu.
 > Podrobnosti: `README_TG100.md`.
+
+## 37 · Pd (Pure Data, libpd)
+
+**Co to je:** Pure Data (Miller Puckette) je vizuální jazyk pro syntézu zvuku.
+Engine hraje **vlastní patche** `.pd` ze SD karty přes **libpd** 0.16.1 s jádrem
+**pure-data 0.56-5** (obojí BSD-3-Clause). Jádro Pd je přeložené beze změny, bez
+GUI a bez externals: patch smí používat jen **vanilla objekty**. Patch lze
+připravit a vyzkoušet v desktopovém Pure Data a zkopírovat na SD kartu.
+
+**Složky:** `pd/<banka>/<patch>.pd` (`[pd] path`). Podsložka = **varianta**
+(banka), soubor = **preset** (patch). Soubory začínající `_` jsou abstrakce (ne
+presety), `pd/lib/` jsou sdílené abstrakce (např. dozvuk `rev3~`). Přibalená
+dema: `synth/poly_saw` (subtraktivní, 8 hlasů), `synth/fm_bell` (FM),
+`synth/pad_reverb` (pad + `rev3~`), `drums/drums` (bicí na notách 35–46).
+
+**MIDI:** všechny zprávy jdou do patche (`[notein]`, `[ctlin]`, `[bendin]`
+0–16383, `[touchin]`, `[polytouchin]`, `[midiin]`, `[sysexin]`). **Program
+change** přepne patch v bance (dokola) a do patche nejde. CC 120 / 123 uvolní
+držené noty. Bez patche je engine `No Pd patches` (`.pd patches -> pd/<bank>/`).
+
+**Knoby / táhla:** K1–K8 posílají CC 20–27 a F1–F8 CC 70–77 beze změny, význam
+určí patch přes `[ctlin]`. **F9 = CC 7** = hlasitost enginu. Knoby dem viz
+`README_PD.md`.
+
+**Displej:** řádek 1 název patche, řádek 2 banka (a `E<n>`, když n objektů
+patche nešlo vytvořit), vpravo úroveň výstupu.
+
+**Nastavení:** `[pd] gain` (1,0), `path` (`pd`), `bank`, `patch` (výchozí banka a
+patch, prázdné = první).
+
+**Výběr enginu SysExem:** `F0 7D 03 25 F7`.
+
+**Nefunguje:** externals, `[readsf~]` / `[writesf~]` (vlákna), síť, `[adc~]`,
+výstup MIDI, GUI okna (GUI objekty fungují jako ovladače bez okna).
+
+> **Stav (2026-12-11):** ověřeno host testem `tests/pd`:
+> - A4 = 440 Hz (poly_saw, fm_bell), pitch bend +2 = 493,9 Hz;
+> - CC 20 mění jas, CC 123 a přepnutí patche uvolní noty, ticho po uvolnění;
+> - dozvuk doznívá, bicí hrají, bez ořezu; chyby (chybí soubor, není patch,
+>   neznámý objekt).
+>
+> Hotová je kontrola překladu pro aarch64 (jádro Pd ~764 KB kódu) a Windows build.
+> Zátěž na PC 2–13 ms CPU na 1 s zvuku podle patche. **Pi 3 ani Windows exe
+> neověřeny** (viz `TODO_PD.md`). Podrobnosti: `README_PD.md`.
 
 ---
 

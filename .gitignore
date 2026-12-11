@@ -14,6 +14,7 @@ sdcard/*
 !sdcard/opl4/
 !sdcard/sampler/
 !sdcard/audiopci/
+!sdcard/pd/
 # Roland ROMs / NVRAM are never committed
 sdcard/jv880/*.bin
 sdcard/sc55/*.bin

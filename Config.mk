@@ -134,6 +134,9 @@ NUKEDSC55HOME=$(realpath external/Nuked-SC55)
 # (docker/fetch_86box.sh, sparse checkout)
 B86HOME=$(realpath external/86Box)
 
+# libpd + pure-data (BSD-3-Clause), engine 37 Pd (docker/fetch_libpd.sh)
+LIBPDHOME=$(realpath external/libpd)
+
 # OB-Xd 2.10 (Oberheim OB-X polysynth): header-only engine in Source/Engine
 OBXDHOME=$(realpath external/obxd)
 

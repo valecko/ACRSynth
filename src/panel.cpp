@@ -94,6 +94,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::GZ70SP: return "romsxgm.bin -> gz70sp/";
 		case TSynth::XG: return "XG ROMs -> xg/";
 		case TSynth::TG100: return "TG100 ROMs -> tg100/";
+		case TSynth::Pd: return ".pd patches -> pd/<bank>/";
 		default: return "See log for details";
 	}
 }

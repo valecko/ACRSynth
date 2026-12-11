@@ -341,6 +341,13 @@ CFG(gain,			float,				TG100Gain,				2.0f						)
 CFG(rom_path,			CString,			TG100RomPath,				"tg100"						)
 END_SECTION
 
+BEGIN_SECTION(pd)
+CFG(gain,			float,				PdGain,					1.0f						)
+CFG(path,			CString,			PdPath,					"pd"						)
+CFG(bank,			CString,			PdBank,					""						)
+CFG(patch,			CString,			PdPatch,				""						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

@@ -281,6 +281,14 @@ Test `hammond_wav_test.exe` posílá MIDI přes `parse_raw_midi_data()` a uklád
 - Test na PC OK (`TESTS_JV880.md`). **Hlavní riziko: výkon na Pi 3** – emulace
   stojí na PC 0,23 s CPU na 1 s zvuku; Mini-JV880 rozkládá MCU a PCM na dvě jádra.
 
+## Stav – engine Pd (libpd, 2026-12-11)
+
+- Engine 37 `pd`: Pure Data přes libpd 0.16.1 (pure-data 0.56-5, BSD-3), hraje
+  patche `.pd` ze SD (`pd/<banka>/`). Jádro Pd beze změny, chybějící POSIX
+  funkce newlib doplňují `include/pdcompat` a `src/synth/pd/pdcompat.c`.
+- Ověřeno: host test `tests/pd`, kontrola překladu aarch64, Windows build.
+  **Pi 3 neověřen**, viz `TODO_PD.md`.
+
 ## Kandidáti na další enginy (průzkum 2026-12-06)
 
 Enginy **neběží souběžně**. Engine se vybírá tlačítkem z menu a teprve pak se

@@ -28,6 +28,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `bristol/` | https://sourceforge.net/projects/bristol/files/bristol/0.60/ – `bristol-0.60.11.tar.gz` (SHA-256 `7d1f0bbd…22ba`), tarball + rozbaleno; engine Bristol (kopie jádra a GUI 6 emulací v `src/synth/bristol/upstream`), viz `bristol/README.md` | 0.60.11 (2013-01-24) | 2026-12-10 | GPLv3+ |
 | `mame/` | https://github.com/mamedev/mame – jednotlivé soubory `src/devices/sound/upd933.cpp/.h`, `src/mame/casio/cz101.cpp`, `cz230s.cpp`, `COPYING`; engine CZ-101 (port čipu uPD933); `src/devices/cpu/h8/` (H8/300, GT913), `sound/gt913`, `casio/ctk551.cpp` – engine GZ-70SP, viz `mame/README.md` | `148ff81` | 2026-12-11 | BSD-3-Clause |
 | `edisyn/` | https://github.com/eclab/edisyn – `CasioCZ.java` (formát tónových SysEx Casio CZ); engine CZ-101, viz `edisyn/README.md` | `d17e899` | 2026-12-11 | Apache-2.0 |
+| `libpd/` | git https://github.com/libpd/libpd.git (tag 0.16.1) se submodulem https://github.com/pure-data/pure-data.git, snapshoty `git archive` (tar.gz + rozbaleno v `extracted/`); engine Pd, viz `libpd/README.md` | libpd `ba0dc63`, pure-data `f009fd8` (0.56-5) | 2026-12-11 | BSD-3-Clause |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

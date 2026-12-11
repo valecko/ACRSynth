@@ -14,7 +14,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Sekce / klíč | Změna | Od |
 |---|---|---|
-| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `sid`, `chips`, `theremin`, `sampler`, `audiopci`, `fmchips`, `granular`, `vector`, `faust`, `tape`, `bristol`, `tx81z`, `cz101`, `gz70sp`, `xg`, `tg100`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
+| `[system] default_synth` | nové hodnoty `hammond`, `dexed`, `opl3`, `minisynth`, `open303`, `plaits`, `amy`, `physical`, `epiano`, `stk`, `aeolus`, `jx10`, `obxd`, `piano`, `imfc`, `sc55`, `soundscape`, `opl4`, `sid`, `chips`, `theremin`, `sampler`, `audiopci`, `fmchips`, `granular`, `vector`, `faust`, `tape`, `bristol`, `tx81z`, `cz101`, `gz70sp`, `xg`, `tg100`, `pd`, `jv880` (jen build `JV880=1`) | 2026-12-05 / 2026-12-06 |
 | `[hammond]` | nová sekce: `gain`, `upper_channel`, `lower_channel`, `pedal_channel`, `split_pedals`, `split_lower`, `config_file`, `program_file` | 2026-12-05 |
 | `[dexed]` | nová sekce: `gain` (0,5), `channel` (0 = omni), `polyphony` (16), `engine` (0 MSFA, 1 MkI, 2 OPL), `pitch_bend_range` (2) | 2026-12-06 |
 | `[opl3]` | nová sekce: `gain` (1,0), `bank_file` (`opl3/GENMIDI.op2`, jinak vestavěná DMXOPL3), `pitch_bend_range` (2) | 2026-12-06 |
@@ -51,13 +51,14 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[gz70sp]` | nová sekce: `gain` (2,0), `rom_path` (`gz70sp`, složka s `romsxgm.bin`) | 2026-12-11 |
 | `[xg]` | nová sekce: `gain` (4,0), `model` (`auto`, `db50xg`, `mu10`, `mu50`), `rom_path` (`xg`, složka s firmwarem a vlnovou ROM) | 2026-12-11 |
 | `[tg100]` | nová sekce: `gain` (2,0), `rom_path` (`tg100`, složka s `xk731c0.ic4` a `xk992a0.ic6`) | 2026-12-11 |
+| `[pd]` | nová sekce: `gain` (1,0), `path` (`pd`, složka s bankami patchů), `bank`, `patch` (výchozí banka / patch, prázdné = první) | 2026-12-11 |
 | `[jv880]` | nová sekce: `gain` (1,0); ROM ve složce `jv880/` | 2026-12-07 |
 
 ## SysEx
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin, `18` = Sampler, `19` = AudioPCI, `1A` = FM Chips, `1B` = Granular, `1C` = Vector, `1D` = Faust, `1E` = Tape, `1F` = Bristol, `20` = TX81Z, `21` = CZ-101, `22` = GZ-70SP, `23` = XG, `24` = TG100 | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin, `18` = Sampler, `19` = AudioPCI, `1A` = FM Chips, `1B` = Granular, `1C` = Vector, `1D` = Faust, `1E` = Tape, `1F` = Bristol, `20` = TX81Z, `21` = CZ-101, `22` = GZ-70SP, `23` = XG, `24` = TG100, `25` = Pd | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
@@ -76,7 +77,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI (→ JV-880) | 2026-12-05 / 2026-12-06 |
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1, 3/4 | každá skupina SoundFontů (`soundfonts/<skupina>/`) je v menu samostatný engine `SF <skupina>` hned za `SoundFont`; varianta = SoundFont ze skupiny. Číslo SoundFontu (`soundfont =`, SysEx `F0 7D 02 xx`) se počítá přes všechny skupiny: kořen, pak složky A–Z | 2026-12-11 |
 | 1, 3/4 | JV-880 (engine 9) je v menu mezi AMY a Physical podle čísla, ne na konci za GZ-70SP | 2026-12-11 |
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
@@ -374,3 +375,12 @@ beze změny do sériového vstupu emulovaného firmwaru (GM, 16 kanálů, bicí 
 Preset = program change na kanálu 1. Knoby: CC 1, 10, 11, 64, 91; táhla: hlasitost
 kanálů 1–8 a 10. ROM ve složce `tg100/` (`tg100/README.txt`). `README_ACRSynth.md`,
 kapitola 36.
+
+## MIDI v enginu Pd
+
+Pure Data přes libpd: všechny MIDI zprávy jdou do patche (`[notein]`, `[ctlin]`,
+`[bendin]`, `[touchin]`, `[polytouchin]`, `[midiin]`, `[sysexin]`) kromě
+**program change**, který přepne patch v bance (dokola). CC 7 nastaví hlasitost
+enginu a jde i do patche. CC 120 / 123 pošlou note off všem drženým notám. Knoby
+CC 20–27 a táhla CC 70–77 projdou beze změny, F9 = CC 7. Patche ve složce `pd/`
+(`README_PD.md`). `README_ACRSynth.md`, kapitola 37.

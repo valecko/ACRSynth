@@ -31,7 +31,7 @@ fi
 cd hammond
 
 # Our sources (no .git, externals or build dirs)
-for f in Makefile Kernel.mk Config.mk setbfree.mk .gitmodules; do cp /src/$f .; done
+for f in Makefile Kernel.mk Config.mk setbfree.mk libpd.mk .gitmodules; do cp /src/$f .; done
 rm -rf src include sdcard
 cp -r /src/src /src/include /src/sdcard .
 
@@ -136,6 +136,9 @@ git -C external/Nuked-SC55 checkout -q $NUKEDSC55_SHA
 # 86Box (GPL-2.0-or-later): Musashi 68000 + ES5506 OTTO of the SoundScape engine,
 # GM player tables (YRW801) of the OPL4 engine
 sh /src/docker/fetch_86box.sh external
+
+# libpd + pure-data (BSD-3-Clause): Pure Data core of the Pd engine
+sh /src/docker/fetch_libpd.sh external
 
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,
 # see synth/jv880/jv880core.h). Override with JV880=0 in the environment.
