@@ -13,8 +13,8 @@
   (např. přeskočit smyčku) nebo MU50 startovat až při výběru.
 - (2026-12-11) Bez ROM: v menu `Missing XG ROMs` / `XG ROMs -> xg/` – ověřeno jen
   překladem a host testem jádra, ne v aplikaci (Windows ani Pi).
-- (2026-12-11) **Windows:** `ACRSynth 2026-12-11 18-43.exe` nespuštěn. ROM pro test
-  zkopírovat do `out\win\xg\` (jen lokálně).
+- (2026-12-11) ~~**Windows:** `ACRSynth 2026-12-11 18-43.exe` nespuštěn.~~
+  **Zrealizováno 2026-12-11:** uživatel ověřil, že XG ve Windows hraje.
 - (2026-12-11) **Poslech:** `out/xg/xg_demo_<model>.wav` nikdo neposlouchal; host test
   měří ladění, bicí, pan a doznění. Srovnat s MAME (`mu50`, `mu10`, `db50xg`).
 - (2026-12-11) Úroveň výstupu: jedna nota ~0,03, demo 0,12–0,16 před ziskem →

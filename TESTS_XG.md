@@ -53,8 +53,8 @@ docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" mt3
 `tests/infoscreen/build_infoscreen_test.sh`: profil XG (K3 → CC 91, K8 → CC 72,
 F1 → hlasitost kanálu 1) – OK. Po přesunu jádra H8 do `src/synth/h8/` a přidání
 H8/300H prošel znovu i host test GZ-70SP (`TESTS_GZ70SP.md`, ALL OK, zátěž
-120 ms). Windows build `out\builds\ACRSynth 2026-12-11 18-43.exe` přeložen,
-**nespuštěn**.
+120 ms). Windows build `out\builds\ACRSynth 2026-12-11 18-43.exe`: uživatel
+ověřil, že engine XG ve Windows hraje (2026-12-11).
 
 ## 2026-12-11 15-00-00 port_swp00.py – strojový port SWP00 z MAME
 - Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Docker · Klíče: XG, SWP00, PORT, MAME
