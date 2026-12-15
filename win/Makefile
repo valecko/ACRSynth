@@ -91,7 +91,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/homekeys/hd6301emu.cpp src/synth/homekeys/homekeyshd6301.cpp \
 		   src/synth/homekeys/gew7emu.cpp src/synth/homekeys/homekeysgew7.cpp \
 		   src/synth/ensoniqsynth.cpp src/synth/ensoniq/ensoniqcore.cpp src/synth/ensoniq/esq_es5505.cpp \
-		   src/synth/ensoniq/esq_es5510.cpp src/synth/ensoniq/esq_duart.cpp
+		   src/synth/ensoniq/esq_es5510.cpp src/synth/ensoniq/esq_duart.cpp \
+		   src/synth/guitarsynth.cpp src/synth/guitar/guitarcore.cpp src/synth/guitar/guitarmodels.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))

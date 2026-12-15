@@ -280,11 +280,23 @@ namespace
 		// firmwaru (obal přemapuje kanál)
 		{{CC(1, "Modulation"), CC(2, "Breath"), CC(4, "Foot"), CC(64, "Sustain"), N, N, N, N},
 		 {N, N, N, N, N, N, N, N, CC(7, "Volume")}},
+
+		// 41 SC-88: engine je ve vlastní větvi, tady jen zástupce (profil doplní
+		// sloučení větve SC-88)
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 42 Guitar (fyzikální model kytary): knoby = tělo, přepínač snímačů, místo
+		// úderu, jas, tlumení dlaní, typ snímače, strum, zkreslení; táhla = hlasitost,
+		// tón, zesilovač, tělo, dozvuk, mix zesilovače, sustain, doznění, expression
+		{{CC(102, "Body type"), CC(103, "Pickup select"), CC(104, "Pluck position"), CC(74, "Brightness"),
+		  CC(105, "Palm mute"), CC(106, "Pickup type"), CC(107, "Strum"), CC(108, "Drive")},
+		 {CC(7, "Volume"), CC(109, "Tone"), CC(110, "Amp gain"), CC(111, "Body mix"), CC(91, "Reverb"),
+		  CC(112, "Amp mix"), CC(113, "Sustain"), CC(72, "Release"), CC(11, "Expression")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Ensoniq) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Guitar) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -70,6 +70,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-38"><span class="n">38</span> Combo</a></li>
 <li><a href="#e-39"><span class="n">39</span> Home Keys</a></li>
 <li><a href="#e-40"><span class="n">40</span> Ensoniq</a></li>
+<li><a href="#e-42"><span class="n">42</span> Guitar</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -365,6 +366,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p class="meta"><b>Základ:</b> MAME esq5505 (68000 Musashi, ES5505 OTIS, ES5510 ESP, MC68681) · <b>Licence:</b> BSD-3 (MAME), MIT (Musashi) · <b>Hlasy:</b> 21, SD-1 32 má 32 · <b>Potřebuje:</b> ROM</p>
 <p>Syntezátory Ensoniq VFX (1989), VFX-SD, SD-1 a SD-1 32 (1991) s původním firmwarem. Program skládá až 6 vzorkovaných nebo syntetických vln („Transwave“) s filtry a obálkami; efektový procesor ESP přidává dozvuk, chorus a delay. Emuluje se celý stroj: procesor 68000, vzorkovací čip OTIS, DSP ESP a obvod DUART s MIDI a panelem. MIDI zpracuje firmware jako u originálu.</p>
 <p>Varianta je model, jehož ROM jsou na SD kartě, preset je jeden z 60 interních programů; jejich názvy engine čte z emulovaného displeje. Knoby posílají mod wheel, breath, foot a sustain, táhlo F9 hlasitost. ESP je výpočetně drahý (zátěž zhruba trojnásobná), proto je ve výchozím stavu vypnutý a programy hrají bez efektů. Chybí disketa a sekvencer modelů SD a nastavení se neukládají. Engine prošel host testem u všech čtyř modelů (náběh, názvy programů, ladění, zátěž bez ESP na PC asi 5 % reálného času), kontrolou překladu pro aarch64 a Windows buildem; na Pi 3 zatím ověřený není.</p>
+</section>
+<section id="e-42">
+<h2><span class="n">42</span> Guitar <code>guitar</code></h2>
+<p class="meta"><b>Základ:</b> vlastní kód (vlnovodové modely strun podle J. O. Smithe, módy těla podle měření D. Russella a UNSW) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 6 strun (12strunná 12 smyček, basa 4) · <b>Potřebuje:</b> nic</p>
+<p>Fyzikální model akustických a elektrických kytar. Každá struna je smyčka se zpožděním (rozšířený Karplus-Strong) se ztrátovým filtrem a allpassem pro přesné ladění; doznění závisí na výšce tónu a druhu strun (ocel, nylon, elektrické, flatwound, basové, 12strunná s oktávovými a unisono strunami). Úder trsátkem nebo prsty mění se silou hlasitost i jas a místo úderu vytváří hřeben harmonických. Akustické tělo je banka rezonancí podle měřených módů (dreadnought, klasická, jumbo, archtop, semi-hollow, solid). Magnetické snímače jsou odbočky na struně v místě snímače, takže mají správný hřeben polohy (krk zní kulatě, kobylka ostře); humbucker má dvě cívky, rezonance cívky s kabelem a tónová clona jsou filtry. Elektrické a basové presety mají zesilovač se saturací, korektorem a reprobednou, dále je dozvuk.</p>
+<p>Ladění je standardní E A D G H E, nota jde na nejnižší volnou strunu a nová nota na znějící struně ji nejdřív ztlumí. Akord zahraný najednou může engine rozehrát jako úder (strum) dolů nebo nahoru, pitch bend ohýbá struny a note off je tlumí. Varianta je typ (Acoustic, Archtop, Electric, Bass), preset je jedna z 20 kytar (např. Dreadnought steel, Classical nylon, Jazz archtop, Strat neck, LP humbucker crunch, Piezo stage, P-bass finger). Knoby volí tělo, přepínač a typ snímačů, místo úderu, jas, tlumení dlaní, strum a zkreslení, táhla hlasitost, tón, zesilovač, podíl těla, dozvuk, sustain a doznění. Nové kytary se přidávají jen daty. Host test ověřil ladění všech strun do 0,1 centu, dynamiku, strum a přidělení strun; zátěž na PC je asi 1 % jádra, na Pi 3 zatím ověřená není.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

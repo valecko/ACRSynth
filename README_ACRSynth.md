@@ -49,6 +49,7 @@ se přepíná tlačítkem nebo SysExem.
 | 38 | **Combo** (`combo`) | **tranzistorové combo varhany** 60. let (vlastní kód): **Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC** – 12 generátorů horní oktávy s děliči (pásmově omezené obdélníky), tvarovací filtry spočítané z hodnot součástek ze schémat, rychlé klíčování s kliknutím, vibrato hlavních oscilátorů, předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk; model = varianta, registrace = preset | všechny klávesy | nic |
 | 39 | **Home Keys** (`homekeys`) | **levné domácí klávesy Casio a Yamaha** s původním firmwarem (MAME, BSD-3): Casio GT913 **CTK-551, CTK-601, CTK-630, CTK-530, Celviano AP-10** – CPU H8/300 a 24hlasé přehrávání vzorků (jádro sdílené s GZ-70SP), MIDI na všech kanálech; Yamaha **PSR-11, PSS-170** (HD6301 + FM z ymfm) a **PSR-150** (GEW7) bez MIDI – noty a program change přes klávesovou matici; model = varianta, hlas = preset | 24 (Casio) | ROM kláves na SD |
 | 40 | **Ensoniq** (`ensoniq`) | **Ensoniq VFX, VFX-SD, SD-1 a SD-1 32** (1989–1991): emulace celého stroje z MAME (BSD-3, „imperfect sound“) – CPU **68000** (Musashi) s původním firmwarem, vzorkovací čip **ES5505 OTIS** a efektový DSP **ES5510 ESP** (výchozí vypnutý kvůli zátěži); 60 interních programů s názvy z VFD; model = varianta, program = preset | 21 (SD-1 32: 32) | firmware a vzorky na SD |
+| 42 | **Guitar** (`guitar`) | **fyzikální model kytary** (vlastní kód): struny jako smyčky se zpožděním (rozšířený Karplus-Strong, přesné ladění allpassem), úder trsátkem / prsty se silou a místem úderu, **rezonance těla** (dreadnought, klasická, jumbo, archtop, semi, solid), **snímače na své poloze** (single coil, P90, humbucker, piezo, mikrofon), volitelně **zesilovač** s reprobednou a dozvuk; 6 strun E A D G H E (12strunná, basa 4), strum; typ = varianta (Acoustic, Archtop, Electric, Bass), kytara = preset (20) | 6 strun (12strunná 12) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -128,7 +129,7 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq → Guitar.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -157,7 +158,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`, Guitar = `2A`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -219,6 +220,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Combo | rychlost vibrata, hloubka vibrata, jas, saturace (drive), rychlost Leslie (pomalu / rychle), mix Leslie, dozvuk, ladění ±50 centů | **F1–F8 rejstříky aktuálního modelu** (CC 102–109), **F9 expression** (CC 11) |
 | Home Keys | modulace, panorama, expression, sustain, dozvuk, chorus (CC na kanálu klávesnice, zpracuje je firmware kláves) | hlasitost kanálů 1–8, **F9 hlasitost** (CC 7) |
 | Ensoniq | mod wheel (CC 1), breath (CC 2), foot (CC 4), sustain (CC 64); zpracuje firmware podle programu | F9 hlasitost (CC 7) |
+| Guitar | tělo, přepínač snímačů, místo úderu, jas, tlumení dlaní, typ snímače, strum, zkreslení (CC 102–108, 74) | **F1 hlasitost** (CC 7), tón, zisk zesilovače, mix těla, dozvuk, mix zesilovače, sustain, doznění, **F9 expression** (CC 11) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2334,6 +2336,94 @@ Zbytek nic.
 > bez ESP ~5 % reálného času (SD-1 32 6–20 %), s ESP 13–29 %. Odhad pro Pi 3 je
 > bez ESP 35–65 % jádra, s ESP nereálné. **Pi 3 neověřeno** (viz
 > `TODO_ENSONIQ.md`). Podrobnosti: `README_ENSONIQ.md`.
+
+## 42 · Guitar (fyzikální model kytary)
+
+**Co to je:** vlastní fyzikální model akustických a elektrických kytar (žádný
+kód ze STK, Rings ani Guitarix):
+- každá struna je smyčka se zpožděním (rozšířený Karplus-Strong podle
+  J. O. Smitha) se ztrátovou dolní propustí a allpassem pro přesné ladění;
+  doznění podle výšky tónu a sady strun;
+- úder trsátkem nebo prsty: síla řídí hlasitost i jas, místo úderu (K3) tvoří
+  hřeben harmonických;
+- **tělo** = banka rezonancí podle měřených módů (dreadnought 103 Hz…,
+  klasická, jumbo, archtop, semi-hollow, solid);
+- **snímače** jsou odbočky na struně v místě snímače (hřeben polohy),
+  humbucker = dvě cívky, rezonance cívky s kabelem; piezo a mikrofon;
+- volitelně **zesilovač** (asymetrická saturace, korektor, reprobedna) a dozvuk.
+
+Bez ROM a souborů. Ladění E A D G H E (basa E A D G, 12strunná s oktávovými a
+unisono strunami). Nota jde na nejnižší volnou strunu, nová nota na znějící
+struně ji nejdřív ztlumí. Nový nástroj se přidává jen daty, viz `README_GUITAR.md`.
+
+**Varianty (typy) a presety (kytary):**
+1. **Acoustic**: Dreadnought steel, Classical nylon, Jumbo steel, 12-string,
+   Folk fingerstyle;
+2. **Archtop**: Jazz archtop, Archtop acoustic, Semi-hollow clean, Semi-hollow
+   blues;
+3. **Electric**: Strat neck, Strat quack, Strat bridge, Tele bridge, LP
+   humbucker clean, LP humbucker crunch, Lead humbucker, Piezo stage;
+4. **Bass**: P-bass finger, J-bass, Bass pick.
+
+**MIDI:**
+
+| Zpráva | Funkce |
+|---|---|
+| CC 102 / 103 | tělo / přepínač snímačů |
+| CC 104 | místo úderu |
+| CC 74 | jas úderu |
+| CC 105 | tlumení dlaní |
+| CC 106 | typ snímače (preset, SC, P90, HB, piezo) |
+| CC 107 | strum (0 = vypnuto, 3–60 ms) |
+| CC 108 | zkreslení (drive) |
+| CC 109 / 110 | tón / zisk zesilovače |
+| CC 111 / 112 | mix těla / mix zesilovače |
+| CC 113 / 72 | sustain / doznění po note off |
+| CC 91 | dozvuk |
+| CC 1 | vibrato |
+| CC 7, CC 11 | hlasitost, expression |
+| CC 64 | sustain pedál (struny znějí dál) |
+| pitch bend | ohyb strun |
+
+**Program change** vybere kytaru aktuálního typu (dokola, bez hlášky). Síla
+úderu řídí hlasitost a jas, note off struny ztlumí. Strum rozehraje akord od
+nejhlubší struny, akord zopakovaný do 350 ms jde nahoru.
+
+**Knoby / táhla:**
+- K1–K8: tělo, přepínač snímačů, místo úderu, jas, tlumení dlaní, typ snímače,
+  strum, zkreslení;
+- F1 hlasitost, F2 tón, F3 zisk zesilovače, F4 mix těla, F5 dozvuk, F6 mix
+  zesilovače, F7 sustain, F8 doznění, F9 expression.
+
+**Displej:**
+- řádek 1: číslo a název kytary;
+- řádek 2: snímač (např. `Neck SC`, `Bridge HB`, `Mic`, `Piezo`) a počet
+  znějících strun;
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[guitar]`:
+- `gain` (1,0);
+- `channel` (0 = všechny);
+- `variant` (1–4);
+- `preset`;
+- `pitch_bend_range` (2);
+- `strum` (0–100 ms, 0 = vypnuto);
+- `amp` (on / off – zesilovač elektrických a basových presetů);
+- `reverb` (20).
+
+**Výběr enginu SysExem:** `F0 7D 03 2A F7` (41 = SC-88 je v jiné větvi).
+
+> **Stav (2026-12-15):** ověřeno host testem `tests/guitar` u všech 20 kytar:
+> - ladění každé struny (prázdná a 7. pražec) 0,0 centu, ohyb +2 půltóny přesně;
+> - síla úderu mění hlasitost i jas, ticho po note off, tlumení dlaní;
+> - strum dolů i nahoru s roztečí ±1,5 ms, akordy v libovolném pořadí na
+>   správných strunách;
+> - odezvy těl a snímačů ověřené analyticky (`analyze_response.py`).
+>
+> Hotové jsou také kontrola překladu pro aarch64, Windows build a demo WAVy
+> v `out/guitar/`. Zátěž na PC 9–15 ms CPU na 1 s zvuku (12strunná +
+> zesilovač + dozvuk), odhad Pi 3 8–15 % jádra. **Pi 3 neověřeno** (viz
+> `TODO_GUITAR.md`). Podrobnosti: `README_GUITAR.md`.
 
 ---
 

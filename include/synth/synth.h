@@ -66,6 +66,8 @@ enum class TSynth
 	Combo,    // 38
 	HomeKeys, // 39
 	Ensoniq,  // 40
+	SC88,     // 41 (engine SC-88 je ve vlastní větvi; tady jen zástupce čísla)
+	Guitar,   // 42
 };
 
 #endif

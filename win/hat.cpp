@@ -66,6 +66,7 @@
 #include "synth/combosynth.h"
 #include "synth/homekeyssynth.h"
 #include "synth/ensoniqsynth.h"
+#include "synth/guitarsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -211,6 +212,7 @@ namespace
 		CComboSynth* m_pComboSynth = nullptr;
 		CHomeKeysSynth* m_pHomeKeysSynth = nullptr;
 		CEnsoniqSynth* m_pEnsoniqSynth = nullptr;
+		CGuitarSynth* m_pGuitarSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -310,6 +312,7 @@ namespace
 		m_pComboSynth = InitEngine(TSynth::Combo, new CComboSynth(nRate), "Combo");
 		m_pHomeKeysSynth = InitEngine(TSynth::HomeKeys, new CHomeKeysSynth(nRate), "Home Keys");
 		m_pEnsoniqSynth = InitEngine(TSynth::Ensoniq, new CEnsoniqSynth(nRate), "Ensoniq");
+		m_pGuitarSynth = InitEngine(TSynth::Guitar, new CGuitarSynth(nRate), "Guitar");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -380,6 +383,7 @@ namespace
 		m_Panel.AddEngine(TSynth::Combo, m_pComboSynth, "Combo");
 		m_Panel.AddEngine(TSynth::HomeKeys, m_pHomeKeysSynth, "Home Keys");
 		m_Panel.AddEngine(TSynth::Ensoniq, m_pEnsoniqSynth, "Ensoniq");
+		m_Panel.AddEngine(TSynth::Guitar, m_pGuitarSynth, "Guitar");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -430,6 +434,7 @@ namespace
 			case TSynth::Combo: return m_pComboSynth;
 			case TSynth::HomeKeys: return m_pHomeKeysSynth;
 			case TSynth::Ensoniq: return m_pEnsoniqSynth;
+			case TSynth::Guitar: return m_pGuitarSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -479,6 +484,7 @@ namespace
 		if (p == m_pComboSynth) return "Combo";
 		if (p == m_pHomeKeysSynth) return "Home Keys";
 		if (p == m_pEnsoniqSynth) return "Ensoniq";
+		if (p == m_pGuitarSynth) return "Guitar";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -621,7 +627,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::Ensoniq); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::Guitar); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return m_Panel.GetEngineID(m_pCurrentSynth);

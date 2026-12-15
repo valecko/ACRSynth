@@ -1263,6 +1263,34 @@
     `win/hat.cpp` převádí `TSystemDefaultSynth` na `TSynth` přes číslo, takže
     obě řady musí mít stejné pořadí. `controllermap.cpp` má pro 39 prázdný profil
     (static_assert počítá do `TSynth::Ensoniq`), při sloučení ho nahradit.
+- **Guitar** (2026-12-15): `CGuitarSynth` (`src/synth/guitarsynth.cpp`, vzor
+  Combo) obaluje `Guitar::CGuitarCore` (`src/synth/guitar/`, vlastní kód bez
+  Circle). Podrobnosti v `README_GUITAR.md`.
+  - `guitarmodels.cpp` drží jen data (těla, modely a sady snímačů, sady strun,
+    zesilovače, 20 kytar); nová kytara nemění kód. `guitarcore.cpp`: struny jako
+    smyčky se zpožděním (buffer 2^n ≥ fs/18 na smyčku, 12 smyček), snímače =
+    odbočky na lince, tělo = banka RBJ pásmových propustí, zesilovač, dozvuk.
+  - **Ladění smyčky:** celé vzorky + allpass 1. řádu; fázové zpoždění allpassu
+    i ztrátového filtru na f0 se dorovnává iteračně (3 kroky `nDesign += nWant −
+    nSkutečné`). Bez toho vysoké tóny ujížděly o jednotky centů.
+  - **Budič bez bufferu:** hřeben místa úderu `x[n] − x[n−M]` = dva stejné
+    generátory (půlsinus + šum se stejným semínkem), druhý spuštěný o M vzorků
+    později.
+  - **Přidělení strun:** nejnižší volná struna do 12. pražce; když volná
+    chybí, rozšiřující cesta párování přesune noty akordu zahrané před < 50 ms.
+    Akord v náhodném pořadí MIDI pak sedí na správných strunách.
+  - **Poučení – časování strumu:** ztlumení znějící struny (2 ms před novou
+    notou) se musí odečíst od čekání strumu, jinak znějící struny udeří o 2 ms
+    později než volné a rozteč úderu nahoru nesedí. Úroveň presetu a hlasitost
+    patří **za** zesilovač (před ním mění zkreslení). Test dynamiky a ladění
+    jde bez zesilovače: saturace stlačuje rozdíl síly úderu a intermodulace
+    posouvá odhad výšky.
+  - **TSynth 42 bez enginu 41:** SC-88 (41) vzniká v jiné větvi; tady je
+    `TSynth::SC88`, `ENUM(SC88, sc88)` a prázdný profil 41 jen jako zástupce
+    (stejný důvod jako u Ensoniq / Home Keys). Při sloučení vzít řádky z větve
+    SC-88.
+  - Host test `tests/guitar` a `analyze_response.py` (odezvy proti analytickému
+    výpočtu); `tests/guitar/check_aarch64.sh` (kernel nestavěn).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

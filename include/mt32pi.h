@@ -95,6 +95,7 @@
 #include "synth/combosynth.h"
 #include "synth/homekeyssynth.h"
 #include "synth/ensoniqsynth.h"
+#include "synth/guitarsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -195,6 +196,7 @@ private:
 	bool InitComboSynth();
 	bool InitHomeKeysSynth();
 	bool InitEnsoniqSynth();
+	bool InitGuitarSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -350,6 +352,7 @@ private:
 	CComboSynth* m_pComboSynth;
 	CHomeKeysSynth* m_pHomeKeysSynth;
 	CEnsoniqSynth* m_pEnsoniqSynth;
+	CGuitarSynth* m_pGuitarSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

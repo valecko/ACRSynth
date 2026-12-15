@@ -202,6 +202,9 @@ OBJS		:=	src/config.o \
 			src/synth/ensoniq/esq_duart.o \
 			src/synth/ensoniq/ensoniqcore.o \
 			src/synth/ensoniqsynth.o \
+			src/synth/guitar/guitarmodels.o \
+			src/synth/guitar/guitarcore.o \
+			src/synth/guitarsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -250,6 +253,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/combo/*.d src/synth/combo/*.o \
 			src/synth/homekeys/*.d src/synth/homekeys/*.o \
 			src/synth/ensoniq/*.d src/synth/ensoniq/*.o \
+			src/synth/guitar/*.d src/synth/guitar/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

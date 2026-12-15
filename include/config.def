@@ -373,6 +373,17 @@ CFG(effects,			bool,				EnsoniqEffects,				false						)
 CFG(rom_path,			CString,			EnsoniqRomPath,				"ensoniq"					)
 END_SECTION
 
+BEGIN_SECTION(guitar)
+CFG(gain,			float,				GuitarGain,				1.0f						)
+CFG(channel,			int,				GuitarChannel,				0						)
+CFG(variant,			int,				GuitarVariant,				1						)
+CFG(preset,			int,				GuitarPreset,				1						)
+CFG(pitch_bend_range,		int,				GuitarPitchBendRange,			2						)
+CFG(strum,			int,				GuitarStrum,				0						)
+CFG(amp,			bool,				GuitarAmp,				true						)
+CFG(reverb,			int,				GuitarReverb,				20						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION
