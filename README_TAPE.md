@@ -47,6 +47,27 @@ Tron, DecenTron), ale žádná nemá jasnou volnou licenci k šíření (rešer�
 2026-12-10) – proto nic není v `archive\banks\tape\`. Uživatel si sadu stáhne
 a nakopíruje sám; podle podmínek dané sady jen pro vlastní použití.
 
+Zdroje (rešerše 2026-12-15). Skoro všechny volné sady jsou stejné nahrávky
+„Taijiguy“ (B. Kornowicz, M400S #500 a M4000, každá nota zvlášť, WAV 16 bit / 44,1 kHz
+mono, ~7–8 s bez smyčky – přesně formát pro Tape):
+
+| Sada | Obsah | Stažení | Podmínky |
+|---|---|---|---|
+| Sonic Bloom #1 | 10 nástrojů (flétny, smyčce, žesťe, dřevo, sbory), ~350 WAV, ZIP ~215 MB | https://sonicbloom.net/free-sb-mellotron-samples/ → Gumroad `sonicbloom.gumroad.com/l/DJkQ` (cena 0, e-mail) | royalty free (komentář autora), s povolením Taijiguy |
+| Sonic Bloom #2 | Bassoon, Church Organ, Trombone & Trumpet, 8 Choir, Tenor & Alto Sax, Orchestra, Mixed Brass B, Italian Accordion | https://sonicbloom.net/free-sb-mellotron-samples-2/ → Gumroad `/l/zawvn` | royalty free (komentář) |
+| Sonic Bloom #3 | Tenor Sax, Trombone, Trumpet, Church Pipe Organ, Vibes | https://sonicbloom.net/free-sb-mellotron-samples-3/ → Gumroad `/l/oiieg` | v hudbě volně, soubory nesmí být přeprodávány |
+| DecenTron (Pianobook) | 24 presetů (Cello, MkII Violins, MkII Flute, 8 Choir, …) | https://www.pianobook.co.uk/packs/decentron/ (účet zdarma) | zdarma, s povolením autora; formát Decent Sampler – WAV uvnitř balíku |
+| Taijiguy originál | MkII Flute, M400 Cello, Woodwind 2, MkII Violins, … | `leisureland.us` už neexistuje (jen Wayback Machine) | „samples are free“, autorská práva autora |
+
+**Ověřeno 2026-12-15 (Sonic Bloom #1–#3, staženo uživatelem, `archive\banks\tape\`):**
+23 nástrojů × 35 kláves G2–F5, názvy `A#2.wav` / `A#2-1.wav` / `Bassoon A#2.wav`
+engine čte beze změny s výchozím `middle_c_octave = 4`; nic se nepřeskočí, úrovně
+sad vyrovnané. Stačí rozbalit složky nástrojů do `tape/` (bez `__MACOSX`). Soubor
+patří ke klávese Mellotronu, ne ke znějící výšce: MK2 Flute, MK2 Violins, M300A,
+Trumpet a Vibes znějí o oktávu výš, Cello a Church Pipe Organ o oktávu níž než
+název klávesy – stejně jako na originálu. M300B a Woodwinds mají slyšitelný brum
+50/60 Hz z nahrávek. Chamberlin samostatně volně nenalezen.
+
 Pro testy jsou **syntetické sady** z `tests/tape/make_tape_samples.py` (aditivní
 syntéza, volně použitelné): `Test Flute` (názvy `Flute G#2.wav`, 48 kHz 16 bit mono),
 `Test Strings` (`STR_Ab2.wav`, 44,1 kHz 24 bit stereo, 6 s – kratší než pásek),

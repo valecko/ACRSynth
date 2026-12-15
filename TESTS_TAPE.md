@@ -90,3 +90,25 @@ svazek `mt32pi-work-tape`), dvakrát:
   „skipped (init failed)“, log `No tape samples: put WAV files … in SD:tape/<set name>/`.
   Výstup `out\win\selftest_no_tape\`.
 - Jeden běh trvá ~18 min (všech 37 položek menu, varianty načítají WAV).
+
+## 2026-12-15 12-30-00 tape_scan – skutečné sady Mellotronu (Sonic Bloom #1–#3)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: TAPE, MELLOTRON, WAV, NÁSTROJ
+
+`tests/tape/tape_scan.cpp` + `build_tape_scan.sh`: každou podsložku `out/win/tape`
+načte stejně jako `CTapeSynth` (`*.wav` podle abecedy, bez jmen s tečkou na začátku,
+`CTapeSet::LoadFile`, `Finalize`), vypíše noty, rozsah, přeskočené soubory, chybějící
+klávesy, délku vzorků a měřítko sady; ukázky do `out/tape_scan/<sada>.wav`
+(stupnice C4–C5, akord C3 E3 G3 C4, krajní klávesy; preset M400 Classic).
+
+```powershell
+docker run --rm -v "D:\Sources\CPP\ACRSynth\out:/out" -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/tape/build_tape_scan.sh
+```
+
+Výsledek (sady z `archive\banks\tape\`, rozbalené bez `__MACOSX`):
+- 23 sad × 35 not 43–77 (G2–F5), 0 přeskočených, 6,0–8,2 s (Vibes 2,9 s), měřítko
+  0,89–1,66, ~23–26 MB RAM na sadu; syntetické sady jako dřív (Test Choir 12 not)
+- ukázky: špička 0,39–0,55, RMS akordu 0,07–0,16, bez ořezu
+- výška (Python, autokorelace + spektrum, jednorázově): třída tónu A3 / A4 sedí ve
+  všech sadách; MK2 Flute, MK2 Violins, M300A, Trumpet, Vibes o oktávu výš, Cello
+  a Church Pipe Organ o oktávu níž (soubor = klávesa Mellotronu, jako originál);
+  M300B a Woodwinds brum ~60 Hz

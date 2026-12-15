@@ -7,9 +7,14 @@
   presetů, OLED (preset, sada, zbývající pásek), přepínání sad tlačítkem 1 (UI stojí
   po dobu načítání), N/A bez sady (`No tape samples`, `WAV -> tape/<set>/`), SysEx
   `F0 7D 03 1E F7`, knoby a táhla z klávesnice.
-- (2026-12-10) **Skutečné vzorky Mellotronu nevyzkoušeny** – jen syntetické sady.
-  Ověřit pojmenování reálných sad (oktáva `middle_c_octave`, vrstvy `v1/v2`), úroveň
-  (společná normalizace), délku souborů (> 8 s?) a jak zní konec pásku.
+- (2026-12-10) ~~Skutečné vzorky Mellotronu nevyzkoušeny~~ – **realizováno 2026-12-15**:
+  Sonic Bloom #1–#3 (23 sad) načteny host nástrojem `tests/tape/tape_scan.cpp`,
+  pojmenování, rozsah, úrovně a výška OK. Zbývá poslech (`out/tape_scan/*.wav`) a Pi.
+- (2026-12-15) Soubory reálných sad mají 6–8 s, tedy kratší než pásek 8 s: nota končí
+  koncem vzorku (stažení 20 ms), ne páskem. Poslechem ověřit, jestli konec nezní
+  useknutě; případně delší stažení na konci vzorku.
+- (2026-12-15) M300B a Woodwinds mají brum 50/60 Hz z nahrávek – případně volitelná
+  horní propust (např. 80 Hz) v enginu.
 - (2026-12-10) **Poslech:** host test měří ladění, kolísání, délku pásku, úrovně;
   hloubky wow / flutter, náběh a presety jsou nastavené „od stolu“ – poslechem doladit
   (`out/tape_demo.wav`, `out/tape_synthetic.wav`, `out\win\selftest\*_Tape*.wav`).
