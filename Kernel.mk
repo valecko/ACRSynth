@@ -182,6 +182,10 @@ OBJS		:=	src/config.o \
 			src/synth/pd/pdcompat.o \
 			src/synth/pd/pdcore.o \
 			src/synth/pdsynth.o \
+			src/synth/combo/combofilter.o \
+			src/synth/combo/combomodels.o \
+			src/synth/combo/combocore.o \
+			src/synth/combosynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -227,6 +231,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/xg/*.d src/synth/xg/*.o \
 			src/synth/tg100/*.d src/synth/tg100/*.o \
 			src/synth/pd/*.d src/synth/pd/*.o \
+			src/synth/combo/*.d src/synth/combo/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

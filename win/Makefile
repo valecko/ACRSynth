@@ -81,7 +81,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/h8/h8h.cpp \
 		   src/synth/tg100synth.cpp src/synth/tg100/tg100core.cpp src/synth/tg100/tg100cpu.cpp \
 		   src/synth/tg100/tg100sound.cpp src/synth/tg100/h8500.cpp \
-		   src/synth/pdsynth.cpp src/synth/pd/pdcore.cpp
+		   src/synth/pdsynth.cpp src/synth/pd/pdcore.cpp \
+		   src/synth/combosynth.cpp src/synth/combo/combocore.cpp src/synth/combo/combofilter.cpp \
+		   src/synth/combo/combomodels.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))

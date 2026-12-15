@@ -46,6 +46,7 @@ se přepíná tlačítkem nebo SysExem.
 | 35 | **XG** (`xg`) | **XG moduly Yamaha DB50XG, MU10 a MU50** (1995): emulace celého stroje z MAME (BSD-3) – CPU **H8/300H** (H83002 / H83003) s původním firmwarem a zvukový čip **SWP00** (AWM2, 32 hlasů, dozvuk, chorus, variační efekt); XG a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta | 32 | firmware a vlnová ROM na SD |
 | 36 | **TG100** (`tg100`) | **GM modul Yamaha TG100** (1991): emulace celého stroje z MAME (BSD-3, v MAME „imperfect sound“) – CPU **H8/520** (H8/500) s původním firmwarem, zvukový čip **GEW8 / YMW258-F** (AWM, 28 hlasů) a efektový DSP **YM3413** (dozvuk); General MIDI, 16 kanálů, bicí na kanálu 10 | 28 | firmware a vzorky na SD |
 | 37 | **Pd** (`pd`) | **Pure Data** (libpd 0.16.1, pure-data 0.56-5, BSD-3): hraje **vlastní patche** `.pd` ze SD karty (jen vanilla objekty, bez externals a GUI); MIDI do patche přes `[notein]`, `[ctlin]`, `[bendin]`…, výstup `[dac~]`; podsložka = varianta (banka), patch = preset; 4 demo patche (subtraktivní, FM, pad s dozvukem `rev3~`, bicí) | podle patche (demo 8) | patche na SD (demo přibalené) |
+| 38 | **Combo** (`combo`) | **tranzistorové combo varhany** 60. let (vlastní kód): **Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC** – 12 generátorů horní oktávy s děliči (pásmově omezené obdélníky), tvarovací filtry spočítané z hodnot součástek ze schémat, rychlé klíčování s kliknutím, vibrato hlavních oscilátorů, předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk; model = varianta, registrace = preset | všechny klávesy | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -125,7 +126,7 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -213,6 +214,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | XG | modulace, panorama, dozvuk, chorus, jas, rezonance, náběh, uvolnění (CC GM/XG na kanálu klávesnice, zpracuje je firmware) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | TG100 | modulace, panorama, expression, sustain, dozvuk (jen CC, které firmware TG100 zpracuje; CC 71–74 a chorus ignoruje) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Pd | **beze změny CC 20–27** – význam určí patch (`[ctlin]`); demo: cutoff, rezonance, náběh, uvolnění, rozladění, dozvuk… | F1–F8 beze změny CC 70–77 (pro patch), **F9 hlasitost** (CC 7) |
+| Combo | rychlost vibrata, hloubka vibrata, jas, saturace (drive), rychlost Leslie (pomalu / rychle), mix Leslie, dozvuk, ladění ±50 centů | **F1–F8 rejstříky aktuálního modelu** (CC 102–109), **F9 expression** (CC 11) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2130,6 +2132,92 @@ výstup MIDI, GUI okna (GUI objekty fungují jako ovladače bez okna).
 > Hotová je kontrola překladu pro aarch64 (jádro Pd ~764 KB kódu) a Windows build.
 > Zátěž na PC 2–13 ms CPU na 1 s zvuku podle patche. **Pi 3 ani Windows exe
 > neověřeny** (viz `TODO_PD.md`). Podrobnosti: `README_PD.md`.
+
+---
+
+## 38 · Combo (tranzistorové combo varhany)
+
+**Co to je:** vlastní model tranzistorových varhan 60. let. Generuje zvuk tak,
+jak ho vyráběly původní obvody, s hodnotami součástek z veřejně popsaných
+servisních údajů (modely jsou **přiblížení**, po dodání schémat se zpřesní;
+nový model se přidává jen daty, viz `README_COMBO.md`):
+- 12 oscilátorů nejvyšší oktávy, ostatní oktávy jsou děliče (flip-flopy) se
+  správnou fází, jako pásmově omezené obdélníky (PolyBLEP);
+- tvarovací RC/LC filtry spočítané z hodnot součástek (přenos → bilineární
+  transformace → bikvady), ověřené analyticky proti analogovému přenosu;
+- klíčování skoro okamžité, se zákmity kontaktu (Vox kliká);
+- vibrato = kmitočtová modulace hlavních oscilátorů (RC fázový oscilátor);
+- předzesilovač s mírnou saturací, jednoduchý **Leslie** a **dozvuk** (vlastní,
+  ne ze setBfree).
+
+Polyfonie: **všechny klávesy** (generátory jsou společné). Bez ROM a souborů.
+
+**Varianty (modely):**
+1. **Vox Continental**: táhla 16', 8', 4', IV, II, 2' a tónová táhla
+   flétna `~` a jazýček `M`, tvarování na kartách generátoru podle Thomas V301H.
+2. **Farfisa Compact**: flétny 16'/8'/4' s filtrem po oktávách, hoboj, trumpeta,
+   smyčce, piccolo, perkuse a basový manuál (klávesy pod C3).
+3. **Ace Tone**: jasnější hlasy (tibie, piccolo, hoboj, roh, violy) a vlastní
+   vibrato.
+4. **Yamaha YC**: měkká flétna 16'…2' s kvintami, brass a string, perkuse.
+
+Presety jsou registrace aktuálního modelu (9–10 na model, např. „Full Reed“,
+„Mellow Flute“). Seznam je v `README_COMBO.md`.
+
+**MIDI:**
+
+| Zpráva | Funkce |
+|---|---|
+| CC 102–109 | rejstříky F1–F8 modelu |
+| CC 76 / 77 | rychlost / hloubka vibrata |
+| CC 74 | jas |
+| CC 19 | saturace |
+| CC 1 | Leslie pomalu / rychle |
+| CC 92 | mix Leslie |
+| CC 91 | dozvuk |
+| CC 94 | ladění ±50 centů |
+| CC 80 | perkuse (Farfisa, Yamaha) |
+| CC 81 | basový manuál (Farfisa) |
+| CC 7, CC 11 | hlasitost, expression |
+| pitch bend | ohyb výšky |
+
+**Program change** vybere registraci (dokola, bez hlášky).
+
+**Knoby / táhla:**
+- K1–K8: vibrato rychlost / hloubka, jas, saturace, Leslie rychlost / mix,
+  dozvuk, ladění;
+- F1–F8: rejstříky;
+- F9: expression.
+
+**Displej:**
+- řádek 1: číslo a název registrace;
+- řádek 2: model a počet znějících kláves;
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[combo]`:
+- `gain` (1,0);
+- `channel` (0 = všechny);
+- `model` (1–4);
+- `preset`;
+- `pitch_bend_range` (2);
+- `reverb` (20);
+- `leslie` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 26 F7`.
+
+> **Stav (2026-12-14):** ověřeno host testem `tests/combo`:
+> - A4 = 440,000 Hz u všech modelů, oktávy přesně 2 : 1;
+> - 48 filtrů: číslicový návrh do 1 dB od analogového přenosu (30 Hz–5 kHz);
+> - vibrato 5,8 / 6,5 / 7,0 / 6,0 Hz podle modelu;
+> - 61 kláves najednou.
+>
+> Hotové jsou také:
+> - kontrola překladu pro aarch64;
+> - Windows build;
+> - demo WAVy v `out/combo/`.
+>
+> Zátěž na PC je 35–53 ms CPU na 1 s zvuku (61 kláves, Leslie a dozvuk).
+> **Pi 3 neověřeno** (viz `TODO_COMBO.md`). Podrobnosti: `README_COMBO.md`.
 
 ---
 

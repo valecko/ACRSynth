@@ -1,0 +1,16 @@
+* ACRSynth Combo voicing filter: farfisa_flute_3
+V1 in 0 DC 0 AC 1
+RS in n0 15000
+R1 n0 n1 33000
+C2 n1 0 3.9e-09
+R3 n1 n2 15000
+C4 n2 0 3.9e-09
+R5 n2 n3 55000
+RL n3 0 47000
+.control
+set wr_singlescale
+ac dec 20 20 20000
+let m = mag(v(n3))
+wrdata farfisa_flute_3.txt m
+.endc
+.end

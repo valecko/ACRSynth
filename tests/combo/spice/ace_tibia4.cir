@@ -1,0 +1,17 @@
+* ACRSynth Combo voicing filter: ace_tibia4
+V1 in 0 DC 0 AC 1
+RS in n0 10000
+R1 n0 n1 100000
+R2 n1 n2 43000
+C3 n2 0 4.7e-09
+R4 n2 n3 43000
+C5 n3 0 4.7e-09
+R6 n3 n4 82000
+RL n4 0 47000
+.control
+set wr_singlescale
+ac dec 20 20 20000
+let m = mag(v(n4))
+wrdata ace_tibia4.txt m
+.endc
+.end

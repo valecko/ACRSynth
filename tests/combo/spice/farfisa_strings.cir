@@ -1,0 +1,16 @@
+* ACRSynth Combo voicing filter: farfisa_strings
+V1 in 0 DC 0 AC 1
+RS in n0 15000
+R1 n0 n1 220000
+C2 n0 n1 1.8e-09
+R3 n1 0 22000
+C4 n1 n2 4.7e-09
+R5 n2 0 100000
+RL n2 0 100000
+.control
+set wr_singlescale
+ac dec 20 20 20000
+let m = mag(v(n2))
+wrdata farfisa_strings.txt m
+.endc
+.end

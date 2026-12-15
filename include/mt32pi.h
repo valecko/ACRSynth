@@ -92,6 +92,7 @@
 #include "synth/xgsynth.h"
 #include "synth/tg100synth.h"
 #include "synth/pdsynth.h"
+#include "synth/combosynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -189,6 +190,7 @@ private:
 	bool InitXGSynth();
 	bool InitTG100Synth();
 	bool InitPdSynth();
+	bool InitComboSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -341,6 +343,7 @@ private:
 	CXGSynth* m_pXGSynth;
 	CTG100Synth* m_pTG100Synth;
 	CPdSynth* m_pPdSynth;
+	CComboSynth* m_pComboSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

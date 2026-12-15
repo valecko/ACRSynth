@@ -665,7 +665,7 @@ namespace
 		const unsigned nRate = Hat::GetSampleRate();
 
 		std::string First = Hat::GetEngineName();
-		// až po návrat na první engine (38 položek menu: 35 enginů a 3 plánované, rezerva do 48)
+		// až po návrat na první engine (položky menu: enginy a plánované, rezerva do 48)
 		for (int nEngine = 0; nEngine < 48; ++nEngine)
 		{
 			const std::string Name = Hat::GetEngineName();

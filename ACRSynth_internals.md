@@ -1150,6 +1150,27 @@
   - Pi kernel nestavěn: `tests/pd/check_aarch64.sh` (jádro Pd ~764 KB kódu, z
     Circle potřebuje jen malloc / mem*, vlastní a společné soubory čisté s
     -Werror).
+- **Combo** (2026-12-14): `CComboSynth` (`src/synth/combosynth.cpp`, vzor
+  Theremin) obaluje `Combo::CComboCore` (`src/synth/combo/`):
+  - `combofilter` navrhuje filtry z hodnot součástek: příčkový článek → ABCD
+    polynomy → kořeny → bikvady bilineární transformací; zesílení se srovná
+    na analogovém vrcholu do 5 kHz. Umí zapsat netlist pro ngspice
+    (`tests/combo/spice/`).
+  - `combomodels` drží 4 modely jen jako data (`TModel`: sítě součástek, řady,
+    žebříky táhel `TLadder`, tvarování karet generátoru `TGenShaping`,
+    vibrato, klíčování, perkuse, saturace); nový model nemění kód jádra (postup
+    v `README_COMBO.md`). `combocore` dělá syntézu: 12 akumulátorů fáze nejnižší oktávy, oktáva j = fáze << j (přesné
+    dělení), PolyBLEP jen blízko hran, blok 32 vzorků.
+  - **Optimalizace:** odbočky kláves se počítají jednou za blok. Ustálené klávesy
+    (bez obálky) se sčítají do matice zesílení generátor × sběrnice, takže každý
+    generátor se míchá jednou bez ohledu na počet kláves. 61 kláves s Leslie a
+    dozvukem: 35–53 ms CPU na 1 s na PC (předtím 80–99).
+  - Výstup: sběrnice dávají u akordu úroveň 0,6–14 (sčítají obdélníky 1),
+    proto pevné `MixLevel` 0,06 před saturací a `nOutGain` modelu na vyrovnání.
+  - Poučení: newlib (`-std=c++14`) nemá ani `std::fmax` / `std::fmin` – použít
+    `std::max` / `std::min`. Kontrola symbolů v `tests/combo/check_aarch64.sh`
+    musí brát i libstdc++ / libgcc / libgcc_eh (`_Unwind_Resume`,
+    `__gxx_personality_v0`), jinak hlásí falešně chybějící symboly.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

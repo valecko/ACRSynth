@@ -1,0 +1,16 @@
+* ACRSynth Combo voicing filter: vox_reed
+V1 in 0 DC 0 AC 1
+RS in n0 2200
+R1 n0 n1 10000
+R2 n1 0 47000
+R3 n1 n2 10000
+R4 n2 0 47000
+R5 n2 n3 10000
+VM n3 0 DC 0
+.control
+set wr_singlescale
+ac dec 20 20 20000
+let m = mag(i(vm)) * 1000
+wrdata vox_reed.txt m
+.endc
+.end

@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Pd); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Combo); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -233,6 +233,19 @@ int main()
 	CHECK(Map.Translate(TSynth::Pd, nMessage) && nMessage == CCMessage(0, 77, 99), "Pd fader 8 -> CC 77 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::Pd, nMessage) && nMessage == CCMessage(0, 7, 100), "Pd fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Combo: knob 1 -> rychlost vibrata (CC 76), knob 5 -> rychlost Leslie (CC 1),
+	// táhla 1-8 -> rejstříky (CC 102-109), táhlo 9 -> expression (CC 11)
+	nMessage = CCMessage(0, 20, 64);
+	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 76, 64), "Combo knob 1 -> CC 76 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 127);
+	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 1, 127), "Combo knob 5 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 100);
+	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 102, 100), "Combo fader 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 77, 30);
+	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 109, 30), "Combo fader 8 -> CC 109 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 11, 90), "Combo fader 9 -> CC 11 (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

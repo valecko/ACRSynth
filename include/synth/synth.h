@@ -63,6 +63,7 @@ enum class TSynth
 	XG,       // 35
 	TG100,    // 36
 	Pd,       // 37
+	Combo,    // 38
 };
 
 #endif

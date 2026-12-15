@@ -1,0 +1,17 @@
+* ACRSynth Combo voicing filter: yamaha_flute_2
+V1 in 0 DC 0 AC 1
+RS in n0 22000
+R1 n0 n1 22000
+C2 n1 0 1e-08
+R3 n1 n2 22000
+C4 n2 0 1e-08
+R5 n2 n3 22000
+C6 n3 0 1e-08
+RL n3 0 47000
+.control
+set wr_singlescale
+ac dec 20 20 20000
+let m = mag(v(n3))
+wrdata yamaha_flute_2.txt m
+.endc
+.end

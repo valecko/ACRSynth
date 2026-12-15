@@ -218,3 +218,18 @@ OPL3 0,652 · MiniSynth 0,626 · Open303 0,833 · Plaits 0,830 · AMY 0,652.
 Hammond s výchozím `gain = 0.5` je o ~10 dB tišší (viz `TODO_ACRSynth.md`).
 Hlasy DX7 jsou z bank v příkladu Synth_Dexed (jen lokální ukázka, nešíří se).
 Použito pro `README_ACRSynth.md` (oddíl Ukázky zvuků).
+
+## 2026-12-14 12-00-00 mame_status – stav ovladačů syntezátorů v MAME
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: MAME, ENGINE, YAMAHA, ROLAND, ROM
+
+Stáhne z GitHubu zdroje složek výrobců (Akai, Alesis, Casio, Ensoniq, E-mu, Kawai,
+Korg, Roland, Sequential, Yamaha, skeleton/misc…) pro daný commit MAME a vypíše
+stroje bez `MACHINE_NOT_WORKING` a `MACHINE_NO_SOUND`.
+
+```sh
+sh tests/mame/mame_status.sh 148ff819fe7d13dde7a208f65566f4e747b5f3c5 <scratch>/mame
+```
+
+Použito pro výběr dalších enginů z MAME (14. 12. 2026): ze 437 strojů 12 výrobců
+hraje 37 (Casio 19, Ensoniq 5, Roland 5, Sequential 3, Alesis 2, Linn, Novation,
+Oberheim po 1); Korg, Kawai, E-mu, Akai, Quasimidi bez funkčního zvuku.
