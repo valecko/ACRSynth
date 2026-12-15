@@ -85,9 +85,30 @@ naprázdno) ~10 ms.
 
 **Raspberry Pi 3** (Cortex-A53 1,2 GHz, podle ostatních enginů 4–6× pomalejší
 než toto PC na jedno jádro): **150–400 % jednoho jádra** – nereálné. Proto na Pi
-engine hned hlásí `Too slow for Pi 3` (zůstává v menu). Optimalizace (SIMD
-hlasů, vynechání nečinných hlasů, DSP s pevnou řádovou čárkou) by dala odhadem
-2–3×, na Pi 3 by to pořád nestačilo (`TODO_SC88.md`).
+engine hned hlásí `Too slow for Pi 3` (zůstává v menu). Rozhodnutí koordinátora
+2026-12-15: plný engine jen pro Windows, na Pi init error; uživatel o tom ví.
+
+**Podklad pro pozdější přehodnocení** (odhady, s ROM neměřeno):
+
+| Varianta | Zátěž na jádro | Verdikt |
+|---|---|---|
+| Pi 3 (A53 1,2 GHz), současný kód | 150–400 % | nejde |
+| Pi 3 + optimalizace (2–3×) | 60–200 % | nespolehlivé, bez rezervy |
+| Pi 3 + optimalizace + 2 jádra (XP DSP / hlasy na druhém jádře) | 35–100 % | hranice, Circle má jen jádro 0 pro audio, vlákna nutno přidat |
+| Pi 4 (A72 1,5–1,8 GHz, ~2,5× Pi 3) | 60–160 % | s optimalizací reálné |
+| Pi 5 (A76 2,4 GHz, ~5× Pi 3) | 30–80 % | reálné i bez optimalizace (SC-88), Pro těsně |
+
+Optimalizace, které dávají smysl (podle profilu `xp_bench`: DSP ~180 ms,
+smyčka 64 hlasů ~420 ms na 1 s na PC):
+- **vynechat nečinné hlasy XP** – firmware hlasy nevypíná, ale nečinný hlas má
+  nulovou obálku; podle hudby 1,5–3× na smyčce hlasů;
+- **NEON / SIMD smyčky hlasů** (filtr a interpolace 4 hlasy naráz) ~1,5–2×;
+- **DSP s pevnou řádovou čárkou** (jako originál, 24 bitů) ~1,3×, případně
+  volba „bez efektů“ jako u Ensoniq (−180 ms);
+- **rozdělení na jádra:** CPU H8 + hlasy XP na jednom, DSP XP (+ LSP) na druhém,
+  synchronizace po rámcích – v Circle vyžaduje víc jader pro audio (zatím
+  jádro 0); obecně ~1,6×.
+Celkem odhad 2–3× na jednom jádře, s druhým jádrem 3–5×.
 
 ## Testy
 Viz `TESTS_SC88.md`. Host test bez ROM:

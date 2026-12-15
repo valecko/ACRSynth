@@ -3,7 +3,13 @@
 ## blokující
 - (2026-12-15) **ROM nejsou k dispozici.** Engine nikdy neběžel s firmwarem.
   Potřeba sady MAME `sc88` a `sc88pro` (seznam a CRC32 v `sdcard/sc88/README.txt`),
-  stažení schvaluje uživatel; archivovat do `archive/roms/sc88/` s README (nikdy
+  stažení schvaluje uživatel; (schváleno 2026-12-15 jen pro `sc88.zip` a `sc88pro.zip`). **Hledání
+  2026-12-15:** na archive.org je nemá žádná sada MAME – `mame-0.264-roms-non-merged`,
+  `mame-roms-non-merged-latest_202609` (= 0.264) i `mame-roms-non-merged` (0.289 +
+  aktualizace 0.281–0.289, úplný `files.xml`) mají jen `sc88vl.zip` (180 815 B,
+  SHA1 `f19e2072…`, jen firmware VL bez vlnových ROM). Ovladače `sc88` / `sc88pro`
+  přibyly v MAME až po 0.289 (commit `148ff819`); počkat na sadu 0.290+ na
+  archive.org. Neúplná `mame-0.289-roms-non-merged` (2026-11) má jen 100 souborů. archivovat do `archive/roms/sc88/` s README (nikdy
   do commitu ani `out/sdcard/`). Pak spustit host test s ROM
   (`tests/sc88/build_sc88_test.sh /rom sc88` a `… sc88pro`) a doladit:
   - **kritérium náběhu** (zápis IPC mode 0xd8 + 300 ms, limit 5 s) – ověřit, že
@@ -32,9 +38,13 @@
 
 ## optimalization
 - (2026-12-15) **Zátěž pro Pi 3:** odhad 150–400 % jádra, engine je na Pi vypnutý
-  (`Too slow for Pi 3`). Možnosti (odhadem 2–3× celkem, na Pi 3 asi nestačí):
-  vynechat nečinné hlasy XP (`m_run_mask`), smyčku hlasů přes NEON, DSP s pevnou
-  řádovou čárkou, větší dávky CPU. Případně zkusit Pi 4/5 (není cílový hardware).
+  (`Too slow for Pi 3`, rozhodnutí koordinátora 2026-12-15). Měření a tabulka
+  odhadů (Pi 3 / Pi 4 / Pi 5, jedno a dvě jádra) jsou v `README_SC88.md`, „Zátěž“.
+  Možnosti: vynechat nečinné hlasy XP (`m_run_mask`, 1,5–3× na smyčce hlasů),
+  smyčka hlasů přes NEON (1,5–2×), DSP s pevnou řádovou čárkou (~1,3×) nebo volba
+  bez efektů (−180 ms), běh na dvou jádrech (H8 + hlasy / DSP + LSP, ~1,6×).
+  Celkem 2–3× na jednom jádře, 3–5× na dvou – na Pi 3 hranice, na Pi 4/5 reálné.
+  Nejdřív změřit s ROM (host test) a teprve pak přehodnotit.
 - (2026-12-15) **Náběh na vlákně audia:** `Start()` (5 s emulace max.) a přepnutí
   varianty běží pod zámkem, audio na tu dobu stojí (jako Home Keys). Ve Windows
   krátké (~1 s), ale lepší je rozjet stroj mimo zámek a jen vyměnit ukazatel.
