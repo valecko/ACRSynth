@@ -17,8 +17,9 @@ F="-O2 -g -std=c++14 -Wno-aligned-new -mcpu=cortex-a53 -mlittle-endian -fsigned-
    -I /src/include -I /work/hammond/build-munt/include"
 W="-Wall -Wextra -Wno-unused-parameter -Wno-parentheses -Werror"
 
-for f in h8/h8 gz70sp/gt913 gz70sp/gt913_sound gz70sp/gz70spcore gz70spsynth homekeys/homekeyscore homekeys/homekeysnames homekeyssynth; do
-    aarch64-none-elf-g++ $F $W -c /src/src/synth/$f.cpp -o $B/$(basename $f).o
+for f in h8/h8 gz70sp/gt913 gz70sp/gt913_sound gz70sp/gz70spcore gz70spsynth homekeys/homekeyscore homekeys/homekeysnames \
+         homekeys/homekeysgt913 homekeys/homekeysmatrix homekeys/hd6301emu homekeys/homekeyshd6301 homekeys/gew7emu homekeys/homekeysgew7 homekeyssynth; do
+    aarch64-none-elf-g++ $F $W -isystem /src/external/ymfm/src -c /src/src/synth/$f.cpp -o $B/$(basename $f).o
 done
 aarch64-none-elf-size -t $B/*.o | tail -1
 

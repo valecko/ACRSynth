@@ -84,7 +84,10 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/pdsynth.cpp src/synth/pd/pdcore.cpp \
 		   src/synth/combosynth.cpp src/synth/combo/combocore.cpp src/synth/combo/combofilter.cpp \
 		   src/synth/combo/combomodels.cpp \
-		   src/synth/homekeyssynth.cpp src/synth/homekeys/homekeyscore.cpp src/synth/homekeys/homekeysnames.cpp
+		   src/synth/homekeyssynth.cpp src/synth/homekeys/homekeyscore.cpp src/synth/homekeys/homekeysnames.cpp \
+		   src/synth/homekeys/homekeysgt913.cpp src/synth/homekeys/homekeysmatrix.cpp \
+		   src/synth/homekeys/hd6301emu.cpp src/synth/homekeys/homekeyshd6301.cpp \
+		   src/synth/homekeys/gew7emu.cpp src/synth/homekeys/homekeysgew7.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -185,6 +188,7 @@ $(OBJ)/core/src/synth/soundscape/sscapecore.o: XFLAGS := $(SSCAPE_FLAGS)
 $(OBJ)/core/src/synth/opl4/opl4core.o $(OBJ)/core/src/synth/opl4synth.o: XFLAGS := $(YM_FLAGS) $(OPL4_FLAGS)
 $(OBJ)/core/src/synth/sid/sidcore.o $(addprefix $(OBJ)/core/,$(RESIDFP:.cpp=.o)): XFLAGS := $(SID_FLAGS)
 $(OBJ)/core/src/synth/fmchips/fmchipscore.o: XFLAGS := $(YM_FLAGS)
+$(OBJ)/core/src/synth/homekeys/homekeyshd6301.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/tx81z/tx81zcore.o $(OBJ)/core/src/synth/tx81z/tx81zymfm.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/granular/granularcore.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)

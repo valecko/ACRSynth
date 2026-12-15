@@ -47,7 +47,7 @@ se přepíná tlačítkem nebo SysExem.
 | 36 | **TG100** (`tg100`) | **GM modul Yamaha TG100** (1991): emulace celého stroje z MAME (BSD-3, v MAME „imperfect sound“) – CPU **H8/520** (H8/500) s původním firmwarem, zvukový čip **GEW8 / YMW258-F** (AWM, 28 hlasů) a efektový DSP **YM3413** (dozvuk); General MIDI, 16 kanálů, bicí na kanálu 10 | 28 | firmware a vzorky na SD |
 | 37 | **Pd** (`pd`) | **Pure Data** (libpd 0.16.1, pure-data 0.56-5, BSD-3): hraje **vlastní patche** `.pd` ze SD karty (jen vanilla objekty, bez externals a GUI); MIDI do patche přes `[notein]`, `[ctlin]`, `[bendin]`…, výstup `[dac~]`; podsložka = varianta (banka), patch = preset; 4 demo patche (subtraktivní, FM, pad s dozvukem `rev3~`, bicí) | podle patche (demo 8) | patche na SD (demo přibalené) |
 | 38 | **Combo** (`combo`) | **tranzistorové combo varhany** 60. let (vlastní kód): **Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC** – 12 generátorů horní oktávy s děliči (pásmově omezené obdélníky), tvarovací filtry spočítané z hodnot součástek ze schémat, rychlé klíčování s kliknutím, vibrato hlavních oscilátorů, předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk; model = varianta, registrace = preset | všechny klávesy | nic |
-| 39 | **Home Keys** (`homekeys`) | **levné domácí klávesy Casio** s čipem GT913 (MAME, BSD-3): **CTK-551, CTK-601, CTK-630, CTK-530, Celviano AP-10** – CPU H8/300 s původním firmwarem a 24hlasé přehrávání vzorků (jádro sdílené s GZ-70SP), MIDI na všech kanálech; model = varianta, hlas = preset | 24 | ROM kláves na SD |
+| 39 | **Home Keys** (`homekeys`) | **levné domácí klávesy Casio a Yamaha** s původním firmwarem (MAME, BSD-3): Casio GT913 **CTK-551, CTK-601, CTK-630, CTK-530, Celviano AP-10** – CPU H8/300 a 24hlasé přehrávání vzorků (jádro sdílené s GZ-70SP), MIDI na všech kanálech; Yamaha **PSR-11, PSS-170** (HD6301 + FM z ymfm) a **PSR-150** (GEW7) bez MIDI – noty a program change přes klávesovou matici; model = varianta, hlas = preset | 24 (Casio) | ROM kláves na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -2223,13 +2223,19 @@ Presety jsou registrace aktuálního modelu (9–10 na model, např. „Full Ree
 
 ---
 
-## 39 · Home Keys (domácí klávesy Casio GT913)
+## 39 · Home Keys (domácí klávesy Casio GT913 a Yamaha)
 
 **Co to je:** emulace levných domácích kláves Casio z let 1995–2000 s čipem
 **GT913** (CPU H8/300 a 24hlasé přehrávání vzorků na jednom čipu) a jejich
 původním firmwarem, port z MAME (`casio/ctk551.cpp`, Devin Acker, BSD-3). Jádro
 GT913 je **společné s enginem GZ-70SP**. Modely: **CTK-551** (2000), **CTK-601**
 (1997), **CTK-630** (1995), **CTK-530** (1995) a **Celviano AP-10** (1995).
+Od 2026-12-15 i klávesy **Yamaha bez MIDI**: **PSR-11** (1986, HD6301Y0 + YM3812),
+**PSS-170** (1986, HD6301Y0 + YM2413; FM čipy z ymfm) a **PSR-150** (1992, GEW7 =
+W65C02 + 12hlasé PCM). Noty mačkají klávesy emulované matice (**bez dynamiky**,
+jeden zvuk na všech kanálech, polyfonii omezuje firmware), program change mačká
+tlačítka hlasů (PSR-11) nebo dvě číslice 00–99 (PSS-170, PSR-150). CC a knoby
+na Yamaha nefungují.
 
 **Ovládání:** varianta (tlačítko 1) = model, pro který je na SD ROM (přepnutí =
 nové načtení ROM a náběh firmwaru). Preset = hlas na MIDI kanálu 1, program change
@@ -2244,22 +2250,28 @@ F1–F8 hlasitost kanálů 1–8, F9 hlasitost (CC 7).
 `mx23c1610mc-12ca62.lsi3` (CTK-601, `23ae6ab1`), `mx23c1610mc-12ca20.lsi104`
 (CTK-630, `69ebc7e5`), `mx23c8100pc-12ca19.lsi102` (CTK-530, `961bff85`),
 `mx23c8100mc-12ca17.lsi303` (AP-10, `39caa214`); berou se i starší názvy ze sad
-MAME (`ctk551.lsi2`, `ctk601.lsi3`, `ctk630.lsi104`, `ctk530.lsi102`, `ap10.lsi303`). Bez ROM je engine v menu jako
+MAME (`ctk551.lsi2`, `ctk601.lsi3`, `ctk630.lsi104`, `ctk530.lsi102`, `ap10.lsi303`).
+Yamaha: `yamaha6301y0a72.ic1` (PSR-11, 16 KB, `83937c8a`),
+`xc194a0_31y0b61p.ic1` (PSS-170, 16 KB, `b7601a8f`), `xl561a00.ic4` (PSR-150,
+512 KB, `ccb11ccf`). Bez ROM je engine v menu jako
 `No Home Keys ROM`.
 
 **Nastavení:** `[homekeys] gain` (2,0), `channel` (0), `model` (`auto`, `ctk551`,
-`ctk601`, `ctk630`, `ctk530`, `ap10`), `rom_path` (`homekeys`).
+`ctk601`, `ctk630`, `ctk530`, `ap10`, `psr11`, `pss170`, `psr150`), `rom_path`
+(`homekeys`).
 
 **Výběr enginu SysExem:** `F0 7D 03 27 F7`.
 
 > **Stav (2026-12-15):** host test s ROM: **CTK-551, CTK-601, CTK-530 a AP-10
-> hrají z MIDI** (A4 439,65–440,10 Hz, zátěž na PC 71–111 ms CPU na 1 s zvuku);
-> hlasy přes MIDI: CTK-551 100 (s názvy), CTK-601 128 GM (s názvy), CTK-530 64,
-> AP-10 5. CTK-630 neověřen (ROM není v sadě MAME 0.264). Regrese GZ-70SP,
+> hrají z MIDI**, s ROM z MAME 0.290 i CTK-630 (A4 439,65–440,10 Hz, zátěž na PC
+> 71–111 ms CPU na 1 s zvuku); hlasy přes MIDI: CTK-551 100 (s názvy), CTK-601
+> 128 GM (s názvy), CTK-630 100, CTK-530 64, AP-10 5. Regrese GZ-70SP,
 > `tests\infoscreen`, kontrola překladu pro aarch64 a Windows build prošly.
-> **Pi 3 neověřeno**. Průzkum
-> dalších rodin (Yamaha PSR-150 / GEW7, PSS-170 / PSR-11, Casio WK-1800, CT-8000)
-> a jejich ROM: `README_HOMEKEYS.md`, plán `TODO_HOMEKEYS.md`.
+> **Pi 3 neověřeno**. Yamaha: **PSR-11 a PSR-150 hrají s firmwarem** (host test,
+> A4 = 440 Hz, zátěž na PC 30 / 85 ms CPU na 1 s zvuku); PSS-170 jen se syntetickou
+> ROM (ROM nestažena).
+> Průzkum dalších rodin (Yamaha PSR-180 / PSS-12 …, Casio WK-1800, CT-8000) a
+> jejich ROM: `README_HOMEKEYS.md`, plán `TODO_HOMEKEYS.md`.
 
 ---
 

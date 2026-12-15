@@ -1206,6 +1206,30 @@
   - Poučení: při buildu pro Windows může být `out\win\ACRSynth.exe` zamčený
     spuštěnou aplikací (jiné session / uživatel) – nezabíjet cizí proces, slinkovat
     s `OUT=/out/win_<engine>` (objekty v `/work/win/obj` už jsou přeložené).
+  - **Klávesy Yamaha bez MIDI** (2026-12-15): `CHomeKeysCore` drží jeden stroj
+    `CHomeKeysMachine` (`include/synth/homekeys/homekeysmachine.h`: Boot,
+    GetNativeRate, Run do int16 stereo, MIDI, hlasy, pád). Casio =
+    `homekeysgt913.cpp` (dosavadní kód beze změny chování). Yamaha dědí z
+    `CKeyMatrixMachine` (`homekeysmatrix.cpp`): fronta událostí v čase nativních
+    vzorků, každý vstup (klávesa 0–127, tlačítko 128+) drží stav nejméně 12 ms
+    (tlačítka 60 ms), program change = sekvence tlačítek z `VoiceButtons`.
+    Odvozený stroj jen převede stav na řádky matice podle zapojení MAME.
+  - **HD6301Y0** (`hd6301emu.cpp`, `6800ops.hxx` z MAME beze změny): třída
+    `hd6301y_device` s háčky `ext_read` / `ext_write` / `port_input` /
+    `port_output`; E = xtal / 4, takt CPU na vzorek ymfm (49 716 Hz) v pevné řádové
+    čárce 32.32. FM z **ymfm projektu** (`external/ymfm`, YM3812 / YM2413), žádná
+    druhá kopie; časovače OPL přes `ymfm_set_timer` (odpočet po 72 taktech čipu).
+  - **GEW7** (`gew7emu.cpp`): W65C02 bez frameworku MAME – instrukce generuje
+    `tests/homekeys/gen_w65c02.py` jen ve variantě „full“ (instrukce se dokončí
+    vždy, `m_icount` může skončit záporný a dluh se odečte příště). Běh se dělí
+    na úseky do další události časovače (`internal_update` zkracuje úsek místo
+    `m_bcount`), aby IRQ přišlo na správné instrukci. PCM se generuje po 72
+    taktech CPU (= 1 vzorek 111 111 Hz), proto netřeba `stream->update()`.
+    PSR-150 má horní propust 16 Hz (FILTER_RC set_ac v MAME).
+  - Poučení: Circle definuje makro `BIT(n)` (přes `<cassert>`), které se bije
+    s MAME `BIT(x, n)` – v portech použít explicitní posuny nebo `#undef BIT` a
+    lokální šablonu; v hlavičkách `BIT` nepoužívat. `std::clamp` je C++17, kernel
+    i testy jsou C++14.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

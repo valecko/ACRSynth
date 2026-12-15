@@ -42,6 +42,9 @@ public:
 		CTK630,
 		CTK530,
 		AP10,
+		PSR11,
+		PSS170,
+		PSR150,
 		Count
 	};
 	static constexpr size_t ModelCount = static_cast<size_t>(TModel::Count);
@@ -65,9 +68,10 @@ public:
 	static const TModelInfo& GetModelInfo(TModel Model);
 	static const char* GetModelName(TModel Model) { return GetModelInfo(Model).pName; }
 
-	// ROM (soubor z MAME, pořadí bajtů jako v souboru) se zkopíruje a dekóduje,
-	// firmware naběhne do příjmu MIDI. false = špatná velikost, nedostatek
-	// paměti nebo firmware nenaběhl.
+	// ROM (soubor z MAME, pořadí bajtů jako v souboru) se zkopíruje (Casio
+	// navíc dekóduje), vytvoří se stroj podle modelu a firmware naběhne (Casio do
+	// příjmu MIDI). false = špatná velikost, nedostatek paměti nebo firmware
+	// nenaběhl.
 	bool Start(TModel Model, const uint8_t* pRom, size_t nSize);
 	bool IsRunning() const { return m_pMachine != nullptr; }
 	TModel GetModel() const { return m_Model; }
@@ -92,12 +96,12 @@ public:
 	static uint32_t CRC32(const uint8_t* pData, size_t nSize);
 
 private:
-	bool QueueByte(uint8_t nByte);
 	void FillInput();
 
 	unsigned m_nSampleRate;
 	TModel m_Model;
 	uint8_t* m_pRom;
+	size_t m_nRomSize;
 	CHomeKeysMachine* m_pMachine;
 	unsigned m_nBootMillis;
 
@@ -109,6 +113,7 @@ private:
 	void InitResampler(double nNativeRate);
 	float m_Coef[Phases + 1][Taps];
 	float m_In[2][InCap];
+	int16_t m_Native[2 * RunSamples]; // výstup stroje za jeden běh
 	unsigned m_nFill;
 	uint64_t m_nPos;  // pozice výstupu ve vstupních vzorcích, 32.32
 	uint64_t m_nStep; // vstupní vzorky na výstupní, 32.32

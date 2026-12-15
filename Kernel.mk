@@ -188,6 +188,12 @@ OBJS		:=	src/config.o \
 			src/synth/combosynth.o \
 			src/synth/homekeys/homekeyscore.o \
 			src/synth/homekeys/homekeysnames.o \
+			src/synth/homekeys/homekeysgt913.o \
+			src/synth/homekeys/homekeysmatrix.o \
+			src/synth/homekeys/hd6301emu.o \
+			src/synth/homekeys/homekeyshd6301.o \
+			src/synth/homekeys/gew7emu.o \
+			src/synth/homekeys/homekeysgew7.o \
 			src/synth/homekeyssynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o

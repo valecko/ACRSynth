@@ -16,9 +16,14 @@ namespace HomeKeysNames
 	// HOMEKEYS_PROBE=1: vyšší program change hraje poslední hlas / se ignoruje)
 	constexpr unsigned CTK551Count = 100; // tone 00–99
 	constexpr unsigned CTK601Count = 128; // GM 0–127 (další hlasy jen z panelu)
-	constexpr unsigned CTK630Count = 100; // neověřeno (ROM není v sadě MAME 0.264)
+	constexpr unsigned CTK630Count = 100; // tone 00–99 (sonda: PC 99+ zní jako 98)
 	constexpr unsigned CTK530Count = 64;  // PC 64+ = hlas 63
 	constexpr unsigned AP10Count = 5;     // PC 5+ = hlas 4
+	// Yamaha bez MIDI: program change = stisky tlačítek panelu, vyšší číslo
+	// se bere modulo počet hlasů
+	constexpr unsigned PSR11Count = 16;   // 16 tlačítek hlasů
+	constexpr unsigned PSS170Count = 100; // číslice 00–99
+	constexpr unsigned PSR150Count = 100; // číselník 00–99
 
 	// nModel = CHomeKeysCore::TModel; "" = mimo rozsah
 	const char* Get(unsigned nModel, unsigned nPreset);

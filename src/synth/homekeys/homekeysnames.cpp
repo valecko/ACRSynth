@@ -48,17 +48,26 @@ namespace
 
 	static_assert(sizeof(CTK551Names) / sizeof(CTK551Names[0]) == HomeKeysNames::CTK551Count, "CTK-551 names");
 	static_assert(sizeof(CTK601Names) / sizeof(CTK601Names[0]) == HomeKeysNames::CTK601Count, "CTK-601 names");
+
+	// PSR-11: tlačítka hlasů v pořadí matice (MAME ympsr11.cpp, řádky P10 a P11)
+	const char* const PSR11Names[] = {
+		"Piano", "Brass 2", "JazzOrgn", "Cosmic", "Harpsi.", "Flute", "PipeOrgn", "PopSynth",
+		"JazzGtr", "Clarinet", "Strings", "FunkSyn", "Vibes", "MusicBox", "Brass 1", "Percus.",
+	};
+	static_assert(sizeof(PSR11Names) / sizeof(PSR11Names[0]) == HomeKeysNames::PSR11Count, "PSR-11 names");
 }
 
 namespace HomeKeysNames
 {
 	const char* Get(unsigned nModel, unsigned nPreset)
 	{
-		// pořadí podle CHomeKeysCore::TModel: CTK551, CTK601, CTK630, CTK530, AP10
+		// pořadí podle CHomeKeysCore::TModel: CTK551, CTK601, CTK630, CTK530, AP10,
+		// PSR11, PSS170, PSR150
 		switch (nModel)
 		{
 		case 0: return nPreset < CTK551Count ? CTK551Names[nPreset] : "";
 		case 1: return nPreset < CTK601Count ? CTK601Names[nPreset] : "";
+		case 5: return nPreset < PSR11Count ? PSR11Names[nPreset] : "";
 		default: return "";
 		}
 	}
