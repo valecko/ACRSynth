@@ -5,7 +5,7 @@
 // CPU HD6435208 (H8/520, jádro H8/500, 10 MHz, časovače, sériové porty, A/D,
 // EEPROM 93C46) s firmwarem, 28hlasý zvukový čip YMW258-F (GEW8, MultiPCM) a
 // efektový procesor YM3413 (LDSP), port z MAME (BSD-3, include/synth/tg100/
-// tg100emu.h, h8500core.h, tg100sound.h). Firmware (xk731c0.ic4, 128 kB) a
+// tg100emu.h, h8500/h8500core.h, tg100sound.h). Firmware (xk731c0.ic4, 128 kB) a
 // vlnová ROM (xk992a0.ic6, 2 MB) nejsou volně šiřitelné, načítají se ze SD
 // karty (tg100/).
 //

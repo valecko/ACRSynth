@@ -94,6 +94,7 @@
 #include "synth/pdsynth.h"
 #include "synth/combosynth.h"
 #include "synth/homekeyssynth.h"
+#include "synth/sc88synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -193,6 +194,7 @@ private:
 	bool InitPdSynth();
 	bool InitComboSynth();
 	bool InitHomeKeysSynth();
+	bool InitSC88Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -347,6 +349,7 @@ private:
 	CPdSynth* m_pPdSynth;
 	CComboSynth* m_pComboSynth;
 	CHomeKeysSynth* m_pHomeKeysSynth;
+	CSC88Synth* m_pSC88Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

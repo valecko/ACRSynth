@@ -59,7 +59,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 
 | Zpráva | Význam | Od |
 |---|---|---|
-| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin, `18` = Sampler, `19` = AudioPCI, `1A` = FM Chips, `1B` = Granular, `1C` = Vector, `1D` = Faust, `1E` = Tape, `1F` = Bristol, `20` = TX81Z, `21` = CZ-101, `22` = GZ-70SP, `23` = XG, `24` = TG100, `25` = Pd, `26` = Combo, `27` = Home Keys | 2026-12-05 / 2026-12-06 |
+| `F0 7D 03 xx F7` | přepnutí enginu, nově i `02` = Hammond, `03` = DX7, `04` = OPL3, `05` = MiniSynth, `06` = Open303, `07` = Plaits, `08` = AMY, `09` = JV-880 (jen build `JV880=1`), `0A` = Physical, `0B` = ePiano, `0C` = STK, `0D` = Aeolus, `0E` = JX10, `0F` = OB-Xd, `10` = Piano, `11` = IMFC, `12` = SC-55, `13` = SoundScape, `14` = OPL4, `15` = SID, `16` = Chips, `17` = Theremin, `18` = Sampler, `19` = AudioPCI, `1A` = FM Chips, `1B` = Granular, `1C` = Vector, `1D` = Faust, `1E` = Tape, `1F` = Bristol, `20` = TX81Z, `21` = CZ-101, `22` = GZ-70SP, `23` = XG, `24` = TG100, `25` = Pd, `26` = Combo, `27` = Home Keys, `29` = SC-88 (`28` = Ensoniq, souběžná větev) | 2026-12-05 / 2026-12-06 |
 | Yamaha DX7 (`F0 43 …`) | v enginu DX7: změna parametru (7 B), hlas (163 B), banka 32 hlasů (4104 B) | 2026-12-06 |
 | GM / GS reset | v enginu OPL3 vynuluje všechny kanály | 2026-12-06 |
 | AMY wire protocol (SysEx) | v enginu AMY se předává knihovně AMY | 2026-12-06 |
@@ -78,7 +78,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Chips (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Theremin (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → AudioPCI (→ JV-880) | 2026-12-05 / 2026-12-06 |
-| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys (→ JV-880) | 2026-12-05 / 2026-12-06 |
+| 1 | cyklus MT-32 → SoundFont → Hammond → DX7 → OPL3 → MiniSynth → Open303 → Plaits → AMY → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → Sampler → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → SC-88 (→ JV-880) | 2026-12-05 / 2026-12-06 |
 | 1, 3/4 | každá skupina SoundFontů (`soundfonts/<skupina>/`) je v menu samostatný engine `SF <skupina>` hned za `SoundFont`; varianta = SoundFont ze skupiny. Číslo SoundFontu (`soundfont =`, SysEx `F0 7D 02 xx`) se počítá přes všechny skupiny: kořen, pak složky A–Z | 2026-12-11 |
 | 1, 3/4 | JV-880 (engine 9) je v menu mezi AMY a Physical podle čísla, ne na konci za GZ-70SP | 2026-12-11 |
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
@@ -405,3 +405,16 @@ přemapuje ho na kanál 1. Program change mimo počet hlasů modelu se zabalí (
 Knoby K1–K6 → CC 1, 10, 11, 64, 91, 93; táhla F1–F8 → CC 7 kanálů 1–8, F9 → CC 7.
 Nová sekce `[homekeys]` (`gain`, `channel`, `model`, `rom_path`), `default_synth =
 homekeys`, SysEx `F0 7D 03 27 F7`. `README_ACRSynth.md`, kapitola 39 (2026-12-15).
+
+## MIDI v enginu SC-88
+
+GS moduly Roland SC-88 / SC-88Pro (emulace H8/510, XP a LSP s firmwarem z MAME, jen
+Windows; na Pi 3 hlásí `Too slow for Pi 3`): MIDI jde přes HLE sub-CPU do firmwaru,
+GS / GM zprávy a SysEx zpracuje firmware. **CC 74, 71, 73, 72** (cutoff, rezonance,
+náběh, uvolnění) SC-88 nezná – engine je převede na GS NRPN 01 20 / 01 21 / 01 63 /
+01 66 (CC 99, 98, 6) a pak NRPN null (7F 7F). Program change na kanálu 1 = preset
+(tabulka GM, dokola). Knoby K1–K8 → CC 1, 10, 91, 93, 74, 71, 73, 72; táhla F1–F8 →
+CC 7 kanálů 1–8, F9 → CC 7. Nová sekce `[sc88]` (`gain` 2,0, `model` auto / sc88 /
+sc88pro, `rom_path` sc88), varianta = model, SysEx `F0 7D 03 29 F7`;
+`default_synth = sc88` zatím ne (pořadí výčtu, po sloučení Ensoniq). Z plánovaných
+enginů v menu odebrán SC-88Pro. `README_ACRSynth.md`, kapitola 41 (2026-12-15).

@@ -62,6 +62,10 @@ sdcard/tg100/*
 !sdcard/homekeys/
 sdcard/homekeys/*
 !sdcard/homekeys/README.txt
+# sc88: Roland firmware and wave ROMs are never committed
+!sdcard/sc88/
+sdcard/sc88/*
+!sdcard/sc88/README.txt
 
 # Kernel files
 *.elf

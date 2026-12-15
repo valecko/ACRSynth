@@ -69,6 +69,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-37"><span class="n">37</span> Pd</a></li>
 <li><a href="#e-38"><span class="n">38</span> Combo</a></li>
 <li><a href="#e-39"><span class="n">39</span> Home Keys</a></li>
+<li><a href="#e-41"><span class="n">41</span> SC-88</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -357,6 +358,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine emuluje levné domácí klávesy Casio z let 1995–2000, tedy nástroje, na které se hrálo doma a ve škole: CTK-551, CTK-601, CTK-630, CTK-530 a digitální piano Celviano AP-10. Všechny staví na jediném čipu Casio GT913 a hrají s vlastním původním firmwarem. Emulaci čipu i kláves napsal pro MAME Devin Acker; průzkum dalších levných kláves (Yamaha PSR-150, PSS-170, Casio WK-1800) je v README enginu, ty zatím chybí, protože nemají MIDI nebo potřebují další čipy.</p>
 <p>GT913 obsahuje CPU s jádrem H8/300 a 24hlasé přehrávání vzorků s kompresí DPCM; vzorky i program jsou v jedné ROM o velikosti 1–2 MB, u CTK-530, CTK-630 a AP-10 navíc se zašifrovanými adresami nebo daty. Jádro GT913 je společné s enginem GZ-70SP, Home Keys k němu přidává klávesnicový řadič, tlačítko napájení a vstupy panelu jednotlivých modelů. MIDI jde jako u originálu do sériového vstupu a zpracuje ho firmware; výstup čipu (96–144 kHz) se převzorkuje polyfázovým filtrem windowed-sinc.</p>
 <p>Varianta je model, pro který je na SD kartě ROM, a preset je hlas na kanálu 1; program change přepíná hlasy dokola. Knoby ovládají modulaci, panoramu, expression, sustain, dozvuk a chorus, táhla hlasitost kanálů 1–8 a F9 celkovou hlasitost. CTK-551 má přes MIDI 100 hlasů a CTK-601 128 hlasů GM, obojí s názvy z firmwaru, CTK-530 64 a AP-10 5 hlasů. Bez ROM je engine v menu jako <code>No Home Keys ROM</code>. V host testu s ROM hrají CTK-551, CTK-601, CTK-530 a AP-10 (A4 = 440 Hz, zátěž na PC 71–111 ms CPU na 1 s zvuku), CTK-630 ověřený není; engine prošel i kontrolou překladu pro aarch64 a Windows buildem, na Pi 3 zatím ověřený není.</p>
+</section>
+<section id="e-41">
+<h2><span class="n">41</span> SC-88 <code>sc88</code></h2>
+<p class="meta"><b>Základ:</b> MAME (<code>roland/roland_sc88.cpp</code>, <code>sound/roland_xp.cpp</code>, <code>roland_lsp.cpp</code>) / AJR, superctr, giulioz, CPU H8/500 R. Belmont, Olivier Galibert · <b>Licence:</b> BSD-3-Clause · <b>Hlasy:</b> 64 · <b>Potřebuje:</b> firmware a vlnové ROM na SD kartě (<code>sc88/</code>), jen Windows</p>
+<p>Engine emuluje GS moduly Roland Sound Canvas SC-88 (1994) a SC-88Pro (1996), které v polovině 90. let určovaly, jak zní MIDI hudba ve hrách a na internetu. Oba modely mají 64 hlasů, dvě sady po 16 partech, GS a General MIDI; Pro má větší sadu zvuků a 64 typů inzertního efektu.</p>
+<p>Běží původní firmware na emulovaném CPU H8/510. Zvuk tvoří PCM čip Roland „XP“ (64 hlasů, rezonanční filtr, obálky a efektový DSP pro dozvuk, chorus a delay), u SC-88Pro navíc procesor inzertních efektů LSP. Příjem MIDI, který v modulu dělá samostatný mikrokontrolér, je jako v MAME nahrazený jeho chováním (HLE). Jádro H8/500 je společné s enginem TG100. Výstup čipu (32 kHz) se převzorkuje polyfázovým filtrem windowed-sinc.</p>
+<p>Varianta je model, pro který jsou na SD kartě ROM, preset je GM program na kanálu 1. Knoby ovládají modulaci, panoramu, dozvuk, chorus, cutoff, rezonanci, náběh a uvolnění (poslední čtyři engine převádí na GS NRPN), táhla hlasitost kanálů 1–8 a F9 celkovou hlasitost. Emulace potřebuje zhruba polovinu jádra PC, na Raspberry Pi 3 by nestíhala, proto tam engine zůstává v menu jako <code>Too slow for Pi 3</code>. Bez ROM je engine v menu jako <code>Missing SC-88 ROMs</code>. ROM zatím nebyly k dispozici, takže s firmwarem engine ještě neběžel; ověřené jsou testy bez ROM, kontrola překladu pro aarch64 a Windows build.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>
