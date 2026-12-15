@@ -69,6 +69,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-37"><span class="n">37</span> Pd</a></li>
 <li><a href="#e-38"><span class="n">38</span> Combo</a></li>
 <li><a href="#e-39"><span class="n">39</span> Home Keys</a></li>
+<li><a href="#e-40"><span class="n">40</span> Ensoniq</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -358,6 +359,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>GT913 obsahuje CPU s jádrem H8/300 a 24hlasé přehrávání vzorků s kompresí DPCM; vzorky i program jsou v jedné ROM o velikosti 1–2 MB, u CTK-530, CTK-630 a AP-10 navíc se zašifrovanými adresami nebo daty. Jádro GT913 je společné s enginem GZ-70SP, Home Keys k němu přidává klávesnicový řadič, tlačítko napájení a vstupy panelu jednotlivých modelů. MIDI jde jako u originálu do sériového vstupu a zpracuje ho firmware; výstup čipu (96–144 kHz) se převzorkuje polyfázovým filtrem windowed-sinc.</p>
 <p>Varianta je model, pro který je na SD kartě ROM, a preset je hlas na kanálu 1; program change přepíná hlasy dokola. Knoby ovládají modulaci, panoramu, expression, sustain, dozvuk a chorus, táhla hlasitost kanálů 1–8 a F9 celkovou hlasitost. CTK-551 má přes MIDI 100 hlasů a CTK-601 128 hlasů GM, obojí s názvy z firmwaru, CTK-630 100, CTK-530 64 a AP-10 5 hlasů. Bez ROM je engine v menu jako <code>No Home Keys ROM</code>. V host testu s ROM hrají všechny modely (A4 = 440 Hz, zátěž na PC 71–111 ms CPU na 1 s zvuku); engine prošel i kontrolou překladu pro aarch64 a Windows buildem, na Pi 3 zatím ověřený není.</p>
 <p>Od 2026-12-15 engine emuluje i tři levné klávesy Yamaha, které MIDI nemají: PSR-11 (1986, CPU HD6301Y0 a FM čip YM3812), PSS-170 (1986, HD6301Y0 a YM2413) a PSR-150 (1992, čip GEW7 s jádrem W65C02 a 12hlasým PCM). FM čipy jsou z knihovny ymfm, kterou projekt už používá. Engine převádí noty na stisky kláves emulované matice a program change na stisky tlačítek hlasů (PSR-11) nebo dvou číslic 00–99 (PSS-170, PSR-150); firmware je čte jako na originálu. Klávesy nemají dynamiku, hrají jedním zvukem na všech kanálech a polyfonii omezuje firmware; knoby na nich nefungují. V host testu s ROM hrají PSR-11 a PSR-150 s vlastním firmwarem (A4 = 440 Hz, program change mění hlas); PSS-170 je ověřený jen syntetickou ROM, jeho ROM chybí.</p>
+</section>
+<section id="e-40">
+<h2><span class="n">40</span> Ensoniq <code>ensoniq</code></h2>
+<p class="meta"><b>Základ:</b> MAME esq5505 (68000 Musashi, ES5505 OTIS, ES5510 ESP, MC68681) · <b>Licence:</b> BSD-3 (MAME), MIT (Musashi) · <b>Hlasy:</b> 21, SD-1 32 má 32 · <b>Potřebuje:</b> ROM</p>
+<p>Syntezátory Ensoniq VFX (1989), VFX-SD, SD-1 a SD-1 32 (1991) s původním firmwarem. Program skládá až 6 vzorkovaných nebo syntetických vln („Transwave“) s filtry a obálkami; efektový procesor ESP přidává dozvuk, chorus a delay. Emuluje se celý stroj: procesor 68000, vzorkovací čip OTIS, DSP ESP a obvod DUART s MIDI a panelem. MIDI zpracuje firmware jako u originálu.</p>
+<p>Varianta je model, jehož ROM jsou na SD kartě, preset je jeden z 60 interních programů; jejich názvy engine čte z emulovaného displeje. Knoby posílají mod wheel, breath, foot a sustain, táhlo F9 hlasitost. ESP je výpočetně drahý (zátěž zhruba trojnásobná), proto je ve výchozím stavu vypnutý a programy hrají bez efektů. Chybí disketa a sekvencer modelů SD a nastavení se neukládají. Engine prošel host testem u všech čtyř modelů (náběh, názvy programů, ladění, zátěž bez ESP na PC asi 5 % reálného času), kontrolou překladu pro aarch64 a Windows buildem; na Pi 3 zatím ověřený není.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

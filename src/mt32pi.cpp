@@ -162,7 +162,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pTG100Synth(nullptr),
 	  m_pPdSynth(nullptr),
 	  m_pComboSynth(nullptr),
-	  m_pHomeKeysSynth(nullptr)
+	  m_pHomeKeysSynth(nullptr),
+	  m_pEnsoniqSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -449,6 +450,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 
 	LCDLog(TLCDLogType::Startup, "Init Home Keys");
 	InitHomeKeysSynth();
+	LCDLog(TLCDLogType::Startup, "Init Ensoniq");
+	InitEnsoniqSynth();
 
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
@@ -512,6 +515,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::Pd, m_pPdSynth, "Pd");
 	m_Panel.AddEngine(TSynth::Combo, m_pComboSynth, "Combo");
 	m_Panel.AddEngine(TSynth::HomeKeys, m_pHomeKeysSynth, "Home Keys");
+	m_Panel.AddEngine(TSynth::Ensoniq, m_pEnsoniqSynth, "Ensoniq");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -594,6 +598,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pComboSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::HomeKeys)
 		m_pCurrentSynth = m_pHomeKeysSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Ensoniq)
+		m_pCurrentSynth = m_pEnsoniqSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -682,6 +688,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pComboSynth;
 		else if (m_pHomeKeysSynth)
 			m_pCurrentSynth = m_pHomeKeysSynth;
+		else if (m_pEnsoniqSynth)
+			m_pCurrentSynth = m_pEnsoniqSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1492,6 +1500,25 @@ bool CMT32Pi::InitHomeKeysSynth()
 	return true;
 }
 
+bool CMT32Pi::InitEnsoniqSynth()
+{
+	assert(m_pEnsoniqSynth == nullptr);
+
+	m_pEnsoniqSynth = new CEnsoniqSynth(m_pConfig->AudioSampleRate);
+	if (!m_pEnsoniqSynth->Initialize())
+	{
+		LOGWARN("Ensoniq init failed");
+		m_Panel.SetInitError(TSynth::Ensoniq, m_pEnsoniqSynth->GetInitError());
+		delete m_pEnsoniqSynth;
+		m_pEnsoniqSynth = nullptr;
+		return false;
+	}
+
+	m_pEnsoniqSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1722,6 +1749,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pPdSynth, TSynth::Pd, "Pd"},
 		{m_pComboSynth, TSynth::Combo, "Combo"},
 		{m_pHomeKeysSynth, TSynth::HomeKeys, "Home Keys"},
+		{m_pEnsoniqSynth, TSynth::Ensoniq, "Ensoniq"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2392,6 +2420,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pComboSynth->AllSoundOff();
 				if (m_pHomeKeysSynth)
 					m_pHomeKeysSynth->AllSoundOff();
+				if (m_pEnsoniqSynth)
+					m_pEnsoniqSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2513,6 +2543,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pComboSynth;
 	else if (NewSynth == TSynth::HomeKeys)
 		pNewSynth = m_pHomeKeysSynth;
+	else if (NewSynth == TSynth::Ensoniq)
+		pNewSynth = m_pEnsoniqSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2576,6 +2608,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::Pd        ? "Pd mode"
 	                    : NewSynth == TSynth::Combo     ? "Combo mode"
 	                    : NewSynth == TSynth::HomeKeys  ? "Home Keys mode"
+	                    : NewSynth == TSynth::Ensoniq   ? "Ensoniq mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2714,6 +2747,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pComboSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pHomeKeysSynth)
 		m_pHomeKeysSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pEnsoniqSynth)
+		m_pEnsoniqSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

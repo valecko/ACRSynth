@@ -65,6 +65,7 @@ enum class TSynth
 	Pd,       // 37
 	Combo,    // 38
 	HomeKeys, // 39
+	Ensoniq,  // 40
 };
 
 #endif

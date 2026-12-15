@@ -48,6 +48,7 @@ se přepíná tlačítkem nebo SysExem.
 | 37 | **Pd** (`pd`) | **Pure Data** (libpd 0.16.1, pure-data 0.56-5, BSD-3): hraje **vlastní patche** `.pd` ze SD karty (jen vanilla objekty, bez externals a GUI); MIDI do patche přes `[notein]`, `[ctlin]`, `[bendin]`…, výstup `[dac~]`; podsložka = varianta (banka), patch = preset; 4 demo patche (subtraktivní, FM, pad s dozvukem `rev3~`, bicí) | podle patche (demo 8) | patche na SD (demo přibalené) |
 | 38 | **Combo** (`combo`) | **tranzistorové combo varhany** 60. let (vlastní kód): **Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC** – 12 generátorů horní oktávy s děliči (pásmově omezené obdélníky), tvarovací filtry spočítané z hodnot součástek ze schémat, rychlé klíčování s kliknutím, vibrato hlavních oscilátorů, předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk; model = varianta, registrace = preset | všechny klávesy | nic |
 | 39 | **Home Keys** (`homekeys`) | **levné domácí klávesy Casio a Yamaha** s původním firmwarem (MAME, BSD-3): Casio GT913 **CTK-551, CTK-601, CTK-630, CTK-530, Celviano AP-10** – CPU H8/300 a 24hlasé přehrávání vzorků (jádro sdílené s GZ-70SP), MIDI na všech kanálech; Yamaha **PSR-11, PSS-170** (HD6301 + FM z ymfm) a **PSR-150** (GEW7) bez MIDI – noty a program change přes klávesovou matici; model = varianta, hlas = preset | 24 (Casio) | ROM kláves na SD |
+| 40 | **Ensoniq** (`ensoniq`) | **Ensoniq VFX, VFX-SD, SD-1 a SD-1 32** (1989–1991): emulace celého stroje z MAME (BSD-3, „imperfect sound“) – CPU **68000** (Musashi) s původním firmwarem, vzorkovací čip **ES5505 OTIS** a efektový DSP **ES5510 ESP** (výchozí vypnutý kvůli zátěži); 60 interních programů s názvy z VFD; model = varianta, program = preset | 21 (SD-1 32: 32) | firmware a vzorky na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -127,7 +128,7 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -156,7 +157,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -217,6 +218,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Pd | **beze změny CC 20–27** – význam určí patch (`[ctlin]`); demo: cutoff, rezonance, náběh, uvolnění, rozladění, dozvuk… | F1–F8 beze změny CC 70–77 (pro patch), **F9 hlasitost** (CC 7) |
 | Combo | rychlost vibrata, hloubka vibrata, jas, saturace (drive), rychlost Leslie (pomalu / rychle), mix Leslie, dozvuk, ladění ±50 centů | **F1–F8 rejstříky aktuálního modelu** (CC 102–109), **F9 expression** (CC 11) |
 | Home Keys | modulace, panorama, expression, sustain, dozvuk, chorus (CC na kanálu klávesnice, zpracuje je firmware kláves) | hlasitost kanálů 1–8, **F9 hlasitost** (CC 7) |
+| Ensoniq | mod wheel (CC 1), breath (CC 2), foot (CC 4), sustain (CC 64); zpracuje firmware podle programu | F9 hlasitost (CC 7) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2221,8 +2223,6 @@ Presety jsou registrace aktuálního modelu (9–10 na model, např. „Full Ree
 > Zátěž na PC je 35–53 ms CPU na 1 s zvuku (61 kláves, Leslie a dozvuk).
 > **Pi 3 neověřeno** (viz `TODO_COMBO.md`). Podrobnosti: `README_COMBO.md`.
 
----
-
 ## 39 · Home Keys (domácí klávesy Casio GT913 a Yamaha)
 
 **Co to je:** emulace levných domácích kláves Casio z let 1995–2000 s čipem
@@ -2272,6 +2272,68 @@ Yamaha: `yamaha6301y0a72.ic1` (PSR-11, 16 KB, `83937c8a`),
 > ROM (ROM nestažena).
 > Průzkum dalších rodin (Yamaha PSR-180 / PSS-12 …, Casio WK-1800, CT-8000) a
 > jejich ROM: `README_HOMEKEYS.md`, plán `TODO_HOMEKEYS.md`.
+
+---
+
+## 40 · Ensoniq (VFX / VFX-SD / SD-1 / SD-1 32)
+
+**Co to je:** syntezátory Ensoniq z let 1989–1991. Mají vzorkované a
+syntetické vlny („Transwave“), 6 vln na program, filtry, obálky a efektový
+procesor; 21 hlasů, SD-1 32 má 32. Číslo 39 patří enginu Home Keys.
+
+Emuluje se **celý stroj** podle MAME (`src/mame/ensoniq/esq5505.cpp`,
+BSD-3-Clause) s **původním firmwarem**:
+- CPU **68000** (Musashi z 86Box, MIT; druhá kopie s přejmenovanými symboly);
+- vzorkovací čip **ES5505 OTIS** (Aaron Giles), 29 762 Hz;
+- efektový DSP **ES5510 ESP** (Christian Brunschen): dozvuk, chorus, delay;
+- **MC68681 DUART**: MIDI, časovač, panel s VFD 2 × 40 znaků.
+
+MIDI jde jako u originálu do sériového vstupu, zpracuje ho firmware. Výstup se
+převzorkuje polyfázovým filtrem windowed-sinc. MAME vede všechny modely jako
+„imperfect sound“. Disketa a sekvencer modelů SD chybí, NVRAM se neukládá (po
+startu jsou v paměti tovární programy).
+
+**Potřebuje:** ROM ve složce `ensoniq/<model>/` na SD kartě (`[ensoniq]
+rom_path`), názvy jako v sadách MAME `vfx`, `vfxsd`, `sd1`, `sd132`; seznam je v
+`ensoniq/README.txt`. ROM se nepřibalují. Bez nich zůstane engine v menu jako
+`Missing Ensoniq ROMs` (`ROMs -> ensoniq/<mod>/`).
+
+**Varianta** = model, jehož ROM jsou na SD. Přepnutí znamená nový náběh firmwaru
+(~9 s emulovaného času, na PC 0,25 s, na Pi odhadem 2–3 s), mezitím ticho.
+
+**Preset** = jeden z 60 interních programů `INT0-1` až `INT9-6`. Názvy čte engine
+při náběhu z displeje. Program change vybírá program, čísla nad 59 se berou
+dokola.
+
+**MIDI:** všechny kanály se přemapují na základní kanál firmwaru 1 (`channel` =
+jen jeden kanál). SysEx jde do firmwaru beze změny.
+
+**Knoby / táhla:** K1 mod wheel, K2 breath, K3 foot, K4 sustain; F9 hlasitost.
+Zbytek nic.
+
+**Displej:**
+- řádek 1: banka, číslo a název programu;
+- řádek 2: model a počet znějících hlasů;
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[ensoniq]`:
+- `gain` (2,0);
+- `channel` (0 = všechny);
+- `model` (`auto`, `vfx`, `vfxsd`, `sd1`, `sd132`);
+- `effects` (`off`; ESP zhruba ztrojnásobí zátěž);
+- `rom_path` (`ensoniq`).
+
+**Výběr enginu SysExem:** `F0 7D 03 28 F7`.
+
+> **Stav (2026-12-15):** ověřeno host testem `tests/ensoniq` u všech 4 modelů:
+> - náběh firmwaru, obnova továrních programů, 60 názvů programů;
+> - program change vybere správný program (podtržení na VFD);
+> - A4 laděná, bez ořezu, s ESP i bez.
+>
+> Hotové jsou také kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
+> bez ESP ~5 % reálného času (SD-1 32 6–20 %), s ESP 13–29 %. Odhad pro Pi 3 je
+> bez ESP 35–65 % jádra, s ESP nereálné. **Pi 3 neověřeno** (viz
+> `TODO_ENSONIQ.md`). Podrobnosti: `README_ENSONIQ.md`.
 
 ---
 

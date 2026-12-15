@@ -65,6 +65,11 @@ if [ -d /src/sdcard/homekeys ]; then
     mkdir -p $OUT/homekeys
     cp -rn /src/sdcard/homekeys/. $OUT/homekeys/
 fi
+# Ensoniq: the same for the user's VFX / SD-1 ROMs ($OUT/ensoniq/<model>)
+if [ -d /src/sdcard/ensoniq ]; then
+    mkdir -p $OUT/ensoniq
+    cp -rn /src/sdcard/ensoniq/. $OUT/ensoniq/
+fi
 # SoundScape: the same for the user's sample ROM and firmware ($OUT/soundscape)
 if [ -d /src/sdcard/soundscape ]; then
     mkdir -p $OUT/soundscape

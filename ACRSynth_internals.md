@@ -1230,6 +1230,39 @@
     s MAME `BIT(x, n)` – v portech použít explicitní posuny nebo `#undef BIT` a
     lokální šablonu; v hlavičkách `BIT` nepoužívat. `std::clamp` je C++17, kernel
     i testy jsou C++14.
+- **Ensoniq** (2026-12-15): `CEnsoniqSynth` (`src/synth/ensoniqsynth.cpp`, vzor
+  TG100) obaluje `CEnsoniqCore` (`src/synth/ensoniq/`). Podrobnosti v `README_ENSONIQ.md`.
+  - **Porty z MAME bez frameworku:** `esq_es5505.cpp` (OTIS z `es5506.cpp`),
+    `esq_es5510.cpp` (ESP), `esq_duart.cpp` (MC68681 bez bitového sériového
+    rozhraní, bajty do FIFO). Stroj podle `esq5505.cpp` / `esqpanel.cpp` /
+    `esqvfd.cpp` je v `ensoniqcore.cpp`. Úpravy převzatého kódu mají komentář
+    `ACRSynth:`.
+  - **Druhá kopie Musashi:** 86Box `m68kcpu.c` / `m68kops.c` se přeloží
+    podruhé přes `ensemu_m68k*.c`. `ensm68k_config.h` přejmenuje všechny
+    vnější symboly na `ens_*`, takže se nebije se SoundScape. Softfloat je
+    sdílený (`sscapeemu_softfloat.c`). Musashi je globální, proto jen jeden
+    `CEnsoniqCore` najednou (`s_pMachine`). Kontrola `nm` je v
+    `build_ensoniq_test.sh` i `check_aarch64.sh`.
+  - **Poučení – úroveň IRQ musí platit hned:** firmware VFX v obsluze DUARTu
+    čte ISR. Když nenajde obsloužený bit, skončí `SYSTEM ERROR 145`. Úroveň IRQ
+    přepočítávaná jen mezi úseky CPU (po N cyklech) nechala CPU znovu vstoupit do
+    ISR po vynulování příznaku. Řešení: `UpdateIRQ()` hned po každém přístupu k
+    OTIS / DUARTu. `m68k_set_irq` v Musashi jen uloží úroveň, volat ho z
+    paměťových callbacků je bezpečné. Platí pro každou emulaci 68000 s
+    periferiemi.
+  - **Prázdná NVRAM:** firmware chce „PRESS ANY KEY“ a pak obnoví tovární
+    programy. Jádro stiskne tlačítko 62 přes emulovaný panel a počká 3 s.
+  - **Názvy presetů z VFD:** jádro sleduje atributy VFD (podtržení = vybraný
+    program). Při náběhu pošle program change 0, 6, … 54 a čeká, až VFD ukáže
+    `INTn` a je 300 ms beze změny. Kratší čekání (150 ms) četlo napůl
+    překreslený displej.
+  - **Náběh bez ESP:** `Tick(false)` přeskočí ES5510 (náběh 1,1 s → 0,25 s na
+    PC). `effects = off` je výchozí kvůli zátěži, viz `TESTS_ENSONIQ.md`.
+  - **TSynth 40 bez enginu 39:** Home Keys (39) vzniká v jiné větvi. Tady je
+    `TSynth::HomeKeys` a `ENUM(HomeKeys, homekeys)` jen jako zástupce:
+    `win/hat.cpp` převádí `TSystemDefaultSynth` na `TSynth` přes číslo, takže
+    obě řady musí mít stejné pořadí. `controllermap.cpp` má pro 39 prázdný profil
+    (static_assert počítá do `TSynth::Ensoniq`), při sloučení ho nahradit.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

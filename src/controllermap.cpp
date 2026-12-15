@@ -274,11 +274,17 @@ namespace
 		  CC(93, "Chorus"), N, N},
 		 {Ch(7, 0, "Ch1 volume"), Ch(7, 1, "Ch2 volume"), Ch(7, 2, "Ch3 volume"), Ch(7, 3, "Ch4 volume"), Ch(7, 4, "Ch5 volume"),
 		  Ch(7, 5, "Ch6 volume"), Ch(7, 6, "Ch7 volume"), Ch(7, 7, "Ch8 volume"), CC(7, "Volume")}},
+
+		// 40 Ensoniq (VFX / VFX-SD / SD-1): knoby = výkonové ovladače firmwaru
+		// (mod wheel, breath, foot, sustain), F9 = hlasitost; vše jde na kanál 1
+		// firmwaru (obal přemapuje kanál)
+		{{CC(1, "Modulation"), CC(2, "Breath"), CC(4, "Foot"), CC(64, "Sustain"), N, N, N, N},
+		 {N, N, N, N, N, N, N, N, CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::HomeKeys) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Ensoniq) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 
