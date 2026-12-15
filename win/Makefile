@@ -2,7 +2,8 @@
 # win/Makefile – ACRSynth for Windows (MinGW-w64), run by win/build_win.sh inside
 # the mt32pi-win Docker image:
 #   SRC = repository root (/src), EXT = engine sources (/work/hammond/external),
-#   OBJ = object directory, MUNT = Munt build directory (libmt32emu.a)
+#   OBJ = object directory, MUNT = Munt build directory (libmt32emu.a),
+#   FSHOME / FLUIDSYNTH = patched FluidSynth sources / build directory (libfluidsynth.a)
 #
 # Uses the same engine code as the kernel; the Circle library is replaced by the
 # stand-ins in win/shim. JV880=1 (default) includes the Roland JV-880 engine – a
@@ -40,6 +41,7 @@ RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)
 # Chips: sound chip emulations from ACRComp
 CHIPS		:= $(addprefix src/synth/chips/Chip,Ay8910.cpp GbDmg.cpp HuC6280.cpp K051649.cpp NesApu.cpp Pokey.cpp Saa1099.cpp Sn76489.cpp)
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
+		   src/soundfontmanager.cpp src/synth/soundfontsynth.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
 		   src/synth/mt32synth.cpp src/synth/hammondsynth.cpp src/synth/dexedsynth.cpp \
@@ -158,12 +160,13 @@ AEOLUS_FLAGS	:= -I $(SRC)/include/aeoluscompat -iquote $(EXT)/aeolus/source
 AEOLUS_PREFIX	:= -w -include $(SRC)/include/aeoluscompat/aeolus_prefix.h
 SSCAPE_FLAGS	:= -iquote $(EXT)/86Box/src/sound/musashi -iquote $(EXT)/86Box/src/sound -I $(EXT)/86Box/src/include
 OPL4_FLAGS	:= -iquote $(EXT)/86Box/src/sound -I $(EXT)/86Box/src/include
+FS_FLAGS	:= -I $(FLUIDSYNTH)/include -I $(FSHOME)/include
 SID_FLAGS	:= -iquote $(SRC)/include/synth/sid/residfp -iquote $(SRC)/include/synth/sid/residfp/resample
 
 .PHONY: all
 all: $(OUT)/ACRSynth.exe
 
-$(OUT)/ACRSynth.exe: $(CORE_OBJS) $(LIB_OBJS) $(MUNT)/libmt32emu.a
+$(OUT)/ACRSynth.exe: $(CORE_OBJS) $(LIB_OBJS) $(MUNT)/libmt32emu.a $(FLUIDSYNTH)/src/libfluidsynth.a
 	@mkdir -p $(dir $@)
 	@echo "  LINK  $@"
 	@$(CXX) -static -mwindows -o $@ $^ -lwinmm -lgdi32 -lws2_32
@@ -196,7 +199,8 @@ $(OBJ)/core/src/synth/fmchips/fmchipscore.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/homekeys/homekeyshd6301.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/tx81z/tx81zcore.o $(OBJ)/core/src/synth/tx81z/tx81zymfm.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/granular/granularcore.o: XFLAGS := $(PL_FLAGS)
-$(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS)
+$(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS) $(FS_FLAGS)
+$(OBJ)/core/src/synth/soundfontsynth.o: XFLAGS := $(FS_FLAGS)
 $(OBJ)/core/src/synth/pd/pdcore.o: XFLAGS := $(PD_FLAGS)
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp

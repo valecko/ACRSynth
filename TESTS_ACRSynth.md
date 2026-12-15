@@ -3,6 +3,55 @@
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`, `TESTS_CHIPS.md`, `TESTS_FMCHIPS.md`, `TESTS_GRANULAR.md`, `TESTS_VECTOR.md`, `TESTS_FAUST.md`, `TESTS_TAPE.md`, `TESTS_BRISTOL.md`, `TESTS_TX81Z.md`.
 
+## 2026-12-15 13-50-00 soundfont_render – SoundFont (FluidSynth bez glib) do WAV, Windows build
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SOUNDFONT, FLUIDSYNTH, WINDOWS, WAV
+
+Engine 1 SoundFont ve Windows verzi. FluidSynth 2.3.1 se záplatou kernelu (bez
+glib) + `patches/fluidsynth-2.3.1-win.patch` přeložen MinGW ve `win/build_win.sh`;
+build `ACRSynth.exe` (s JV-880) prošel, archiv `out\builds\ACRSynth 2026-12-15 13-52.exe` (build od nuly včetně FluidSynthu).
+
+Render test (nativní g++ v `mt32pi-win`, nezměněný `CSoundFontSynth`,
+`CSoundFontManager`, `CConfig` a FluidSynth s toutéž záplatou):
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\archive:/archive:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-win sh /src/tests/soundfont/build_render_test.sh
+```
+
+Volné SoundFonty z `archive\` (do commitu nejdou): `VintageDreamsWaves-v2.sf2`
+(FluidSynth `sf2/`) a `HS-TR-808-Drums.sf2` (AMY). Výsledek (17× OK), WAV v
+`out\soundfont\` (`soundfont_a4.wav`, `soundfont_load.wav`, `soundfont_drums.wav`):
+
+| Měření | Výsledek |
+|---|---|
+| A4, program 16 „Triangle Simple“, CC 91/93 = 0 | 439,4 Hz (−2,5 centu; preset má vibrato ±20 centů, průměr 0,8 s) |
+| úroveň noty (gain 0,2, velocity 100) | RMS −14,9 dBFS, špička −6,8 dBFS |
+| 2,5–3 s po note off | −160 dBFS, žádný aktivní hlas |
+| CC 7 = 50 / CC 11 = 64 | −12,0 dB / −11,9 dB (křivka GM) |
+| pitch bend 0x3000 (rozsah 2) | +101 centů |
+| CC 10 = 0 (kick 808, kanál 10) | L −42,8 dB, R −67,6 dB |
+| zátěž: 10 s, 15 kanálů × 6 not/s, polyfonie 64 | 0,4–0,5 s (4–5 % reálného času, PC x86-64) |
+| přepnutí SoundFontu (`SetVariant`) | 808 → bicí na kanálu 10 hrají, zpět → A4 v toleranci 3 centů |
+
+Pozn.: melodický preset má stereo vzorky, CC 10 ho posouvá jen o ~1,5 dB
+(chování FluidSynthu), proto se panoráma měří na mono kicku. Stávající host testy
+`build_soundfont_test.sh` znovu OK (`host_stubs.cpp` má nově `HOST_REAL_CONFIG`).
+Překlad `soundfontsynth.cpp` pro aarch64 (`cc_check_aarch64.sh
+src/synth/soundfontsynth.o`) bez chyb. MinGW varianta testu
+(`build_render_test_win.sh` → `out\soundfont\soundfont_render_test.exe`) je
+přeložená, ve Windows zatím nespuštěná (není v `EXE_PERMIT.md`). Selftest ani GUI
+se nespouštěly.
+
+## 2026-12-15 13-45-00 build_render_test – nástroje render testu SoundFontu
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Docker · Klíče: SOUNDFONT, FLUIDSYNTH, WAV, WINDOWS
+
+`tests/soundfont/soundfont_render_test.cpp` (MIDI → WAV, měření), `render_stubs.cpp`
+(`CTimer`, `CZoneAllocator` nad haldou, prázdné `CUserInterface`),
+`rendershim/fatfs/ff.h` (FatFs nad POSIX bez náhradního `config.h`),
+`build_render_test.sh` (Linux, FluidSynth do `/work/tests/soundfont-render`) a
+`build_render_test_win.sh` (MinGW s `win/shim/winshim.cpp`, FluidSynth z
+`$WIN_WORK`, výchozí `/work/win-soundfont`; kořen SD s volnými SF2 do
+`out\soundfont\sfroot`). Použito pro záznam „soundfont_render“ výše.
+
 ## 2026-12-11 16-55-00 presety – program change, MT-32 presety, šipky Windows
 - Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: PANEL, PRESET, MT32, MIDI
 

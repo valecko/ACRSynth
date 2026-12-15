@@ -24,6 +24,7 @@
 #include <circle/logger.h>
 #include <circle/timer.h>
 
+#include <cstdlib>
 #include <cstring>
 
 #include "config.h"
@@ -41,6 +42,12 @@ const char SoundFontPath[] = "soundfonts";
 extern "C"
 {
 	// Replacements for fluid_sys.c functions
+#if defined(_WIN32)
+	// ACRSynth: the Windows build (win/) has no zone allocator, use the C heap
+	void* fluid_alloc(size_t len) { return malloc(len); }
+	void* fluid_realloc(void* ptr, size_t len) { return realloc(ptr, len); }
+	void fluid_free(void* ptr) { free(ptr); }
+#else
 	void* fluid_alloc(size_t len)
 	{
 		return CZoneAllocator::Get()->Alloc(len, TZoneTag::FluidSynth);
@@ -55,9 +62,15 @@ extern "C"
 	{
 		CZoneAllocator::Get()->Free(ptr);
 	}
+#endif
 
 	FILE* fluid_file_open(const char* path, const char** errMsg)
 	{
+#if defined(_WIN32)
+		// ACRSynth: map the "SD:" FatFs path to the folder next to the EXE (win/shim)
+		char HostPath[512];
+		path = ACR_MapPath(path, HostPath, sizeof(HostPath));
+#endif
 		FILE* pFile = fopen(path, "rb");
 
 		if (!pFile && errMsg)

@@ -5,7 +5,7 @@
 // wrappers (CMT32Synth, CHammondSynth, CDexedSynth, ...), CUserInterface and the
 // SSD1306 OLED driver, whose I2C output is decoded here into a pixel image. The
 // device logic (engine order, buttons, master volume, custom SysEx) follows
-// src/mt32pi.cpp; SoundFont (FluidSynth) is not available on Windows yet.
+// src/mt32pi.cpp. SoundFont uses the same FluidSynth (no glib) as the kernel.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
@@ -73,6 +73,7 @@
 #include "synth/open303synth.h"
 #include "synth/opl3synth.h"
 #include "synth/plaitssynth.h"
+#include "synth/soundfontsynth.h"
 #include "synth/synth.h"
 #ifdef ACRSYNTH_JV880
 #include "synth/jv880synth.h"
@@ -173,6 +174,7 @@ namespace
 		CUserInterface m_UserInterface;
 
 		CMT32Synth* m_pMT32Synth = nullptr;
+		CSoundFontSynth* m_pSoundFontSynth = nullptr;
 		CHammondSynth* m_pHammondSynth = nullptr;
 		CDexedSynth* m_pDexedSynth = nullptr;
 		COPL3Synth* m_pOPL3Synth = nullptr;
@@ -272,6 +274,7 @@ namespace
 				m_pMT32Synth->SetMIDIChannels(m_Config.MT32EmuMIDIChannels);
 			m_pMT32Synth->SetReversedStereo(m_Config.MT32EmuReversedStereo);
 		}
+		m_pSoundFontSynth = InitEngine(TSynth::SoundFont, new CSoundFontSynth(nRate), "SoundFont");
 		m_pHammondSynth = InitEngine(TSynth::Hammond, new CHammondSynth(nRate), "setBfree");
 		m_pDexedSynth = InitEngine(TSynth::Dexed, new CDexedSynth(nRate), "Synth_Dexed");
 		m_pOPL3Synth = InitEngine(TSynth::OPL3, new COPL3Synth(nRate), "OPL3");
@@ -316,7 +319,7 @@ namespace
 
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
-		const TSynth Order[] = {TSynth::MT32, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
+		const TSynth Order[] = {TSynth::MT32, TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
 		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Faust, TSynth::Tape, TSynth::Bristol, TSynth::TX81Z, TSynth::CZ101, TSynth::GZ70SP, TSynth::XG, TSynth::TG100, TSynth::Pd, TSynth::Combo, TSynth::HomeKeys, TSynth::Ensoniq, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
@@ -329,12 +332,18 @@ namespace
 		m_pCurrentSynth = pSynth;
 		SetMasterVolume(100); // as CMT32Pi (m_nMasterVolume(100))
 
-		// Pořadí výběru enginu tlačítky 3/4 (jako na Pi; SoundFont ve Windows není)
+		// Pořadí výběru enginu tlačítky 3/4 (jako na Pi)
 		m_Panel.SetHost(this);
 		m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
-		// SoundFont (FluidSynth) ve Windows není: v menu jako nedostupný s návodem
-		m_Panel.SetInitError(TSynth::SoundFont, "Not in Windows build", "Needs FluidSynth port");
-		m_Panel.AddEngine(TSynth::SoundFont, nullptr, "SoundFont");
+		if (m_pSoundFontSynth)
+		{
+			// Každá skupina SoundFontů (podsložka soundfonts/) je samostatná položka menu, jako na Pi
+			CSoundFontManager& SoundFontManager = m_pSoundFontSynth->GetSoundFontManager();
+			for (size_t i = 0; i < SoundFontManager.GetGroupCount(); ++i)
+				m_Panel.AddEngine(TSynth::SoundFont, m_pSoundFontSynth, SoundFontManager.GetGroupName(i), static_cast<int>(i));
+		}
+		else
+			m_Panel.AddEngine(TSynth::SoundFont, nullptr, "SoundFont");
 		m_Panel.AddEngine(TSynth::Hammond, m_pHammondSynth, "Hammond");
 		m_Panel.AddEngine(TSynth::Dexed, m_pDexedSynth, "DX7");
 		m_Panel.AddEngine(TSynth::OPL3, m_pOPL3Synth, "OPL3");
@@ -392,6 +401,7 @@ namespace
 		switch (Synth)
 		{
 			case TSynth::MT32: return m_pMT32Synth;
+			case TSynth::SoundFont: return m_pSoundFontSynth;
 			case TSynth::Hammond: return m_pHammondSynth;
 			case TSynth::Dexed: return m_pDexedSynth;
 			case TSynth::OPL3: return m_pOPL3Synth;
@@ -433,7 +443,7 @@ namespace
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
-			default: return nullptr; // SoundFont: not on Windows yet
+			default: return nullptr;
 		}
 	}
 
@@ -441,6 +451,7 @@ namespace
 	{
 		const CSynthBase* p = m_pCurrentSynth;
 		if (p == m_pMT32Synth) return "MT-32";
+		if (p == m_pSoundFontSynth) return "SoundFont";
 		if (p == m_pHammondSynth) return "Hammond";
 		if (p == m_pDexedSynth) return "DX7";
 		if (p == m_pOPL3Synth) return "OPL3";
@@ -524,7 +535,7 @@ namespace
 	void CHat::SetMasterVolume(int nVolume)
 	{
 		m_nMasterVolume = Utility::Clamp(nVolume, 0, 100);
-		CSynthBase* const All[] = {m_pMT32Synth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
+		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
 		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth
@@ -593,8 +604,9 @@ namespace
 				    m_pMT32Synth->SwitchROMSet(static_cast<TMT32ROMSet>(nParameter)) && m_pCurrentSynth == m_pMT32Synth)
 					m_pMT32Synth->ReportStatus();
 				return true;
-			case 0x02: // SoundFont
-				LCDMessage("No SoundFont on Windows");
+			case 0x02: // SoundFont (as CMT32Pi::SwitchSoundFont)
+				if (m_pSoundFontSynth && m_pSoundFontSynth->SwitchSoundFont(nParameter) && m_pCurrentSynth == m_pSoundFontSynth)
+					m_pSoundFontSynth->ReportStatus();
 				return true;
 			case 0x03: // switch synth
 				SwitchSynth(static_cast<TSynth>(nParameter));

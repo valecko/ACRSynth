@@ -86,12 +86,14 @@ Windows.
   **A W S E D F T G Y H U J K** je oktáva od C4, **Z / X** oktáva dolů / nahoru,
   **Esc** zastaví všechny noty.
 - **„SD karta“ = složka s EXE:** `mt32-pi.cfg`, `hammond/`, `dexed/`, `opl3/`,
-  `minisynth/`, `jv880/`, `mt32/` (build je tam zkopíruje). ROM (MT-32, JV-880) si
-  do složek `mt32/` a `jv880/` zkopíruj sám, stejně jako na SD kartu.
+  `minisynth/`, `jv880/`, `mt32/`, `soundfonts/` (build je tam zkopíruje). ROM
+  (MT-32, JV-880) si do složek `mt32/` a `jv880/` a SoundFonty (`.sf2`, i ve
+  skupinách `soundfonts/<skupina>/`) do `soundfonts/` zkopíruj sám, stejně jako na SD kartu.
 - **Log:** `ACRSynth.log` vedle EXE. **Test bez okna:** `ACRSynth.exe --selftest`
   (projde všechny enginy, uloží WAV a snímky displeje do `selftest/`).
-- **Chybí:** engine SoundFont (FluidSynth potřebuje knihovnu glib, kterou pro
-  MinGW zatím nemáme). Síť, USB a úsporný režim nejsou potřeba.
+- **SoundFont:** stejný FluidSynth 2.3.1 bez glib jako na Pi (zvuk i chování
+  shodné), skupiny, varianty, presety i SysEx `F0 7D 02 xx F7` jako na desce.
+- **Chybí:** síť, USB a úsporný režim (nejsou potřeba).
 - **JV-880:** EXE obsahuje i JV-880 (lokální build) – stejně jako kernel se
   nesmí dál šířit.
 - **Build:** Docker obraz `mt32pi-win` (MinGW-w64, `docker/win/Dockerfile`),
@@ -130,7 +132,7 @@ Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 �
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
 Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
-buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
+buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
 Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za Pd následují **plánované
@@ -283,6 +285,14 @@ modulátorů v SoundFontu.
 **Tlačítka 3/4** (dříve tlačítko 2): další SoundFont ve skupině.
 
 **Nastavení:** sekce `[fluidsynth]` (zesílení, polyfonie, dozvuk, chorus).
+
+**Windows:** `ACRSynth.exe` má stejný engine – FluidSynth 2.3.1 přeložený MinGW se
+stejnou záplatou bez glib jako kernel (navíc jen `snprintf` místo `g_snprintf`,
+`patches/fluidsynth-2.3.1-win.patch`). SoundFonty jsou v `soundfonts/` vedle EXE.
+Rozdíly proti Pi: paměť pro FluidSynth je z haldy Windows (na Pi zónový alokátor,
+tedy bez limitu velikosti SoundFontu daného RAM Pi), SoundFonty z USB nejsou.
+Render test `tests/soundfont/build_render_test.sh` (A4, úroveň, ticho, CC, pitch
+bend, bicí, přepnutí SoundFontu), viz `TESTS_ACRSynth.md`.
 
 ## 2 · Hammond (setBfree)
 

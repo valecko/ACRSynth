@@ -1348,8 +1348,8 @@
   `GetGroupIndex()`, `StepEngine` volá `PanelSwitchSynth` jen při změně enginu,
   jinak jen `SetGroup`. `MaxEngines` zvětšen na 64.
 - `CMT32Pi`: položky skupin vytvoří při startu podle manažera; název enginu
-  SoundFont bere z panelu (aktuální skupina). Windows (bez FluidSynth) má jen
-  zástupce `SoundFont`.
+  SoundFont bere z panelu (aktuální skupina). Windows má od 2026-12-15 stejné
+  položky skupin (`win/hat.cpp`).
 - Host test `tests\soundfont\build_soundfont_test.sh` (FatFs nad POSIX ve
   `tests\soundfont\shim`).
 
@@ -1368,7 +1368,36 @@
   vlákno `THREAD_PRIORITY_TIME_CRITICAL`. Selftest měří čas `Render()` enginů
   (všechny pod 5 % jednoho jádra).
 - Překlad MinGW-w64 v Dockeru (`docker/win/Dockerfile`, `win/Makefile`,
-  `win/build_win.sh`), Munt přes CMake; bez SoundFontu.
+  `win/build_win.sh`), Munt přes CMake.
+- `WIN_WORK` / `WIN_OUT` v `win/build_win.sh`: vlastní pracovní a výstupní složka
+  (souběžné sessiony ve worktree), výchozí `/work/win` a `/out/win`.
+
+## SoundFont ve Windows (2026-12-15)
+
+- FluidSynth 2.3.1 jako statická knihovna MinGW (`win/build_win.sh`): čistá kopie
+  submodulu (`git archive` z `/work/hammond/external/fluidsynth`, tam bývá
+  záplata kernelu už aplikovaná) do `$WIN_WORK/fluidsynth`, pak
+  `patches/fluidsynth-2.3.1-circle.patch` (bez glib, vláken, časovačů, MIDI
+  přehrávače a ovladačů) a `patches/fluidsynth-2.3.1-win.patch`. CMake se stejnými
+  volbami jako kernel, `-DCMAKE_SYSTEM_NAME=Windows`. glib se jen hledá přes
+  pkg-config hostitele (Linux) jako u kernelu, do knihovny se nepřekládá.
+- Jediná překážka MinGW: ve větvi `MINGW32` používá `fluidsynth_priv.h`
+  `g_snprintf` / `g_vsnprintf` (MSVCRT `_snprintf` neukončuje řetězec);
+  `fluidsynth-2.3.1-win.patch` je nahrazuje `snprintf` / `vsnprintf` z MinGW-w64
+  (C99). Vlákna a atomické operace řeší už záplata kernelu (makra `__atomic_*`,
+  prázdné mutexy).
+- `src/synth/soundfontsynth.cpp` (`_WIN32`): `fluid_alloc/realloc/free` přes haldu C
+  (Windows nemá `CZoneAllocator`), `fluid_file_open` mapuje `SD:` přes
+  `ACR_MapPath`. `default_fopen` a spol. zůstávají na FatFs (`win/shim` nad Win32).
+- `win/Makefile`: `src/soundfontmanager.cpp`, `src/synth/soundfontsynth.cpp`,
+  `FS_FLAGS` (include FluidSynthu) a `libfluidsynth.a`; `win/hat.cpp` jako
+  `CMT32Pi`: `InitEngine(TSynth::SoundFont)`, položky skupin v `CPanel`, SysEx `02`
+  = `SwitchSoundFont`.
+- Render test `tests/soundfont/build_render_test.sh`: nezměněný `CSoundFontSynth`,
+  `CSoundFontManager` a `CConfig` + FluidSynth s kernelovou záplatou přeložené
+  nativně (Linux, `mt32pi-win`); `render_stubs.cpp` dává `CTimer`,
+  `CZoneAllocator` (halda) a prázdné `CUserInterface`. `build_render_test_win.sh`
+  tentýž test pro MinGW s `win/shim/winshim.cpp`.
 
 ## Velikost kernelu
 
