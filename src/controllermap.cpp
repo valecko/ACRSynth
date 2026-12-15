@@ -289,11 +289,19 @@ namespace
 		  CC(71, "Resonance"), CC(73, "Attack"), CC(72, "Release")},
 		 {Ch(7, 0, "Ch1 volume"), Ch(7, 1, "Ch2 volume"), Ch(7, 2, "Ch3 volume"), Ch(7, 3, "Ch4 volume"), Ch(7, 4, "Ch5 volume"),
 		  Ch(7, 5, "Ch6 volume"), Ch(7, 6, "Ch7 volume"), Ch(7, 7, "Ch8 volume"), CC(7, "Volume")}},
+
+		// 42 Guitar (fyzikální model kytary): knoby = tělo, přepínač snímačů, místo
+		// úderu, jas, tlumení dlaní, typ snímače, strum, zkreslení; táhla = hlasitost,
+		// tón, zesilovač, tělo, dozvuk, mix zesilovače, sustain, doznění, expression
+		{{CC(102, "Body type"), CC(103, "Pickup select"), CC(104, "Pluck position"), CC(74, "Brightness"),
+		  CC(105, "Palm mute"), CC(106, "Pickup type"), CC(107, "Strum"), CC(108, "Drive")},
+		 {CC(7, "Volume"), CC(109, "Tone"), CC(110, "Amp gain"), CC(111, "Body mix"), CC(91, "Reverb"),
+		  CC(112, "Amp mix"), CC(113, "Sustain"), CC(72, "Release"), CC(11, "Expression")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::SC88) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Guitar) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

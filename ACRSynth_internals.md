@@ -1276,6 +1276,30 @@
     `win/hat.cpp` převádí `TSystemDefaultSynth` na `TSynth` přes číslo, takže
     obě řady musí mít stejné pořadí. `controllermap.cpp` má pro 39 prázdný profil
     (static_assert počítá do `TSynth::Ensoniq`), při sloučení ho nahradit.
+- **Guitar** (2026-12-15): `CGuitarSynth` (`src/synth/guitarsynth.cpp`, vzor
+  Combo) obaluje `Guitar::CGuitarCore` (`src/synth/guitar/`, vlastní kód bez
+  Circle). Podrobnosti v `README_GUITAR.md`.
+  - `guitarmodels.cpp` drží jen data (těla, modely a sady snímačů, sady strun,
+    zesilovače, 20 kytar); nová kytara nemění kód. `guitarcore.cpp`: struny jako
+    smyčky se zpožděním (buffer 2^n ≥ fs/18 na smyčku, 12 smyček), snímače =
+    odbočky na lince, tělo = banka RBJ pásmových propustí, zesilovač, dozvuk.
+  - **Ladění smyčky:** celé vzorky + allpass 1. řádu; fázové zpoždění allpassu
+    i ztrátového filtru na f0 se dorovnává iteračně (3 kroky `nDesign += nWant −
+    nSkutečné`). Bez toho vysoké tóny ujížděly o jednotky centů.
+  - **Budič bez bufferu:** hřeben místa úderu `x[n] − x[n−M]` = dva stejné
+    generátory (půlsinus + šum se stejným semínkem), druhý spuštěný o M vzorků
+    později.
+  - **Přidělení strun:** nejnižší volná struna do 12. pražce; když volná
+    chybí, rozšiřující cesta párování přesune noty akordu zahrané před < 50 ms.
+    Akord v náhodném pořadí MIDI pak sedí na správných strunách.
+  - **Poučení – časování strumu:** ztlumení znějící struny (2 ms před novou
+    notou) se musí odečíst od čekání strumu, jinak znějící struny udeří o 2 ms
+    později než volné a rozteč úderu nahoru nesedí. Úroveň presetu a hlasitost
+    patří **za** zesilovač (před ním mění zkreslení). Test dynamiky a ladění
+    jde bez zesilovače: saturace stlačuje rozdíl síly úderu a intermodulace
+    posouvá odhad výšky.
+  - Host test `tests/guitar` a `analyze_response.py` (odezvy proti analytickému
+    výpočtu); `tests/guitar/check_aarch64.sh` (kernel nestavěn).
 
 - **SC-88** (2026-12-15): `CSC88Synth` (`src/synth/sc88synth.cpp`) obaluje
   `CSC88Core` (`src/synth/sc88/sc88core.cpp`, bez Circle, host test `tests/sc88`)
@@ -1299,10 +1323,8 @@
     150–400 %. `Initialize()` na Pi (`#ifndef _WIN32`) hned vrací chybu `Too slow
     for Pi 3`, engine zůstává v menu; kód se pro Pi překládá (kontrola
     `tests/sc88/check_aarch64.sh`, ~216 KB).
-  - **TSynth 41 s mezerou 40** (Ensoniq je souběžná větev). `controllermap.cpp` má
-    pro 40 zástupný řádek (vše nepřiřazené) – při sloučení nahradit řádkem Ensoniq.
-    Výčet `default_synth` v `config.h` jde podle indexu `TSynth` (hat přetypovává),
-    proto `sc88` do něj zatím nepřidán (`TODO_SC88.md`).
+  - Výčet `default_synth` v `config.h` jde podle indexu `TSynth` (hat přetypovává),
+    pořadí obou výčtů musí sedět (po sloučení 40 Ensoniq, 41 SC-88, 42 Guitar).
   - `CPanel::AddPlannedEngines`: po odebrání SC-88Pro je seznam prázdný; pole má
     zarážku `{nullptr, nullptr}` (prázdné pole `[] = {}` je v C++ chyba), smyčka ji
     přeskočí.

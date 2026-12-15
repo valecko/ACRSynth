@@ -67,6 +67,7 @@ enum class TSynth
 	HomeKeys, // 39
 	Ensoniq,  // 40
 	SC88,     // 41
+	Guitar,   // 42
 };
 
 #endif

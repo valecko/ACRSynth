@@ -20,11 +20,7 @@
   vliv CC 1, 2, 4 a 64 na výstup a profil v `controllermap.cpp` případně upravit.
 - (2026-12-15) **Úroveň výstupu:** jedna nota má špičku 0,06–0,18, `gain` 2,0
   je odhad. Srovnat hlasitost s ostatními enginy na desce.
-- (2026-12-15) **Při sloučení s Home Keys (39):** v `include/synth/synth.h` je
-  `HomeKeys, // 39` jen jako zástupce (bez enginu) a v `config.h` `ENUM(HomeKeys, homekeys)`, aby čísla seděla s `TSystemDefaultSynth`; v `controllermap.cpp` je pro 39
-  prázdný profil (nahradit profilem Home Keys); v `controllermap_test.cpp`
-  seznam názvů obsahuje „Home Keys“. Zkontrolovat i `win/hat.cpp` (seznam
-  `Order`, smyčka `CurrentSynthID` do `TSynth::Ensoniq`) a `README_ACRSynth.md`.
+- (2026-12-15) ~~Při sloučení s Home Keys (39): nahradit zástupce~~ – zrealizováno při sloučení do main (6b99fce).
 
 ## optimalization
 - (2026-12-15) **ESP (ES5510) je nejdražší část** (~10 % reálného času na PC navíc,

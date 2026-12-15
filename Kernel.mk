@@ -208,6 +208,9 @@ OBJS		:=	src/config.o \
 			src/synth/sc88/roland_lsp.o \
 			src/synth/sc88/sc88core.o \
 			src/synth/sc88synth.o \
+			src/synth/guitar/guitarmodels.o \
+			src/synth/guitar/guitarcore.o \
+			src/synth/guitarsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -258,6 +261,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/homekeys/*.d src/synth/homekeys/*.o \
 			src/synth/ensoniq/*.d src/synth/ensoniq/*.o \
 			src/synth/sc88/*.d src/synth/sc88/*.o \
+			src/synth/guitar/*.d src/synth/guitar/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

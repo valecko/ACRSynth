@@ -96,6 +96,7 @@
 #include "synth/homekeyssynth.h"
 #include "synth/ensoniqsynth.h"
 #include "synth/sc88synth.h"
+#include "synth/guitarsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -197,6 +198,7 @@ private:
 	bool InitHomeKeysSynth();
 	bool InitEnsoniqSynth();
 	bool InitSC88Synth();
+	bool InitGuitarSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -353,6 +355,7 @@ private:
 	CHomeKeysSynth* m_pHomeKeysSynth;
 	CEnsoniqSynth* m_pEnsoniqSynth;
 	CSC88Synth* m_pSC88Synth;
+	CGuitarSynth* m_pGuitarSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

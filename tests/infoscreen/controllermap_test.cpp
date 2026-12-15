@@ -24,9 +24,10 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq", "SC-88"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq",
+	                               "SC-88", "Guitar"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::SC88); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Guitar); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -280,6 +281,18 @@ int main()
 	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(0, 7, 80), "SC-88 fader 1 -> ch1 volume (got %08X)", nMessage);
 	nMessage = CCMessage(3, 78, 100);
 	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(3, 7, 100), "SC-88 fader 9 -> CC 7 (got %08X)", nMessage);
+	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
+	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)
+	nMessage = CCMessage(0, 20, 40);
+	CHECK(Map.Translate(TSynth::Guitar, nMessage) && nMessage == CCMessage(0, 102, 40), "Guitar knob 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 90);
+	CHECK(Map.Translate(TSynth::Guitar, nMessage) && nMessage == CCMessage(0, 108, 90), "Guitar knob 8 -> CC 108 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 100);
+	CHECK(Map.Translate(TSynth::Guitar, nMessage) && nMessage == CCMessage(0, 7, 100), "Guitar fader 1 -> CC 7 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 71, 64);
+	CHECK(Map.Translate(TSynth::Guitar, nMessage) && nMessage == CCMessage(0, 109, 64), "Guitar fader 2 -> CC 109 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 110);
+	CHECK(Map.Translate(TSynth::Guitar, nMessage) && nMessage == CCMessage(0, 11, 110), "Guitar fader 9 -> CC 11 (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

@@ -77,7 +77,8 @@ public:
 		ENUM(Combo, combo)	\
 		ENUM(HomeKeys, homekeys)	\
 		ENUM(Ensoniq, ensoniq)	\
-		ENUM(SC88, sc88)
+		ENUM(SC88, sc88)	\
+		ENUM(Guitar, guitar)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

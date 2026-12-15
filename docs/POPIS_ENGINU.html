@@ -71,6 +71,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-39"><span class="n">39</span> Home Keys</a></li>
 <li><a href="#e-40"><span class="n">40</span> Ensoniq</a></li>
 <li><a href="#e-41"><span class="n">41</span> SC-88</a></li>
+<li><a href="#e-42"><span class="n">42</span> Guitar</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -373,6 +374,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine emuluje GS moduly Roland Sound Canvas SC-88 (1994) a SC-88Pro (1996), které v polovině 90. let určovaly, jak zní MIDI hudba ve hrách a na internetu. Oba modely mají 64 hlasů, dvě sady po 16 partech, GS a General MIDI; Pro má větší sadu zvuků a 64 typů inzertního efektu.</p>
 <p>Běží původní firmware na emulovaném CPU H8/510. Zvuk tvoří PCM čip Roland „XP“ (64 hlasů, rezonanční filtr, obálky a efektový DSP pro dozvuk, chorus a delay), u SC-88Pro navíc procesor inzertních efektů LSP. Příjem MIDI, který v modulu dělá samostatný mikrokontrolér, je jako v MAME nahrazený jeho chováním (HLE). Jádro H8/500 je společné s enginem TG100. Výstup čipu (32 kHz) se převzorkuje polyfázovým filtrem windowed-sinc.</p>
 <p>Varianta je model, pro který jsou na SD kartě ROM, preset je GM program na kanálu 1. Knoby ovládají modulaci, panoramu, dozvuk, chorus, cutoff, rezonanci, náběh a uvolnění (poslední čtyři engine převádí na GS NRPN), táhla hlasitost kanálů 1–8 a F9 celkovou hlasitost. Emulace potřebuje zhruba polovinu jádra PC, na Raspberry Pi 3 by nestíhala, proto tam engine zůstává v menu jako <code>Too slow for Pi 3</code>. Bez ROM je engine v menu jako <code>Missing SC-88 ROMs</code>. V host testu s ROM nabíhá všech šest verzí firmwaru (SC-88 1.02 až 1.04, SC-88 VL, SC-88Pro 1.02 a 1.04) za 0,5–0,7 s a hraje z MIDI (A4 = 440 Hz); zátěž na PC je 0,36–0,45 s (SC-88) a 0,6–0,7 s (Pro) CPU na 1 s zvuku. Engine prošel i kontrolou překladu pro aarch64 a Windows buildem.</p>
+</section>
+
+<section id="e-42">
+<h2><span class="n">42</span> Guitar <code>guitar</code></h2>
+<p class="meta"><b>Základ:</b> vlastní kód (vlnovodové modely strun podle J. O. Smithe, módy těla podle měření D. Russella a UNSW) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 6 strun (12strunná 12 smyček, basa 4) · <b>Potřebuje:</b> nic</p>
+<p>Fyzikální model akustických a elektrických kytar. Každá struna je smyčka se zpožděním (rozšířený Karplus-Strong) se ztrátovým filtrem a allpassem pro přesné ladění; doznění závisí na výšce tónu a druhu strun (ocel, nylon, elektrické, flatwound, basové, 12strunná s oktávovými a unisono strunami). Úder trsátkem nebo prsty mění se silou hlasitost i jas a místo úderu vytváří hřeben harmonických. Akustické tělo je banka rezonancí podle měřených módů (dreadnought, klasická, jumbo, archtop, semi-hollow, solid). Magnetické snímače jsou odbočky na struně v místě snímače, takže mají správný hřeben polohy (krk zní kulatě, kobylka ostře); humbucker má dvě cívky, rezonance cívky s kabelem a tónová clona jsou filtry. Elektrické a basové presety mají zesilovač se saturací, korektorem a reprobednou, dále je dozvuk.</p>
+<p>Ladění je standardní E A D G H E, nota jde na nejnižší volnou strunu a nová nota na znějící struně ji nejdřív ztlumí. Akord zahraný najednou může engine rozehrát jako úder (strum) dolů nebo nahoru, pitch bend ohýbá struny a note off je tlumí. Varianta je typ (Acoustic, Archtop, Electric, Bass), preset je jedna z 20 kytar (např. Dreadnought steel, Classical nylon, Jazz archtop, Strat neck, LP humbucker crunch, Piezo stage, P-bass finger). Knoby volí tělo, přepínač a typ snímačů, místo úderu, jas, tlumení dlaní, strum a zkreslení, táhla hlasitost, tón, zesilovač, podíl těla, dozvuk, sustain a doznění. Nové kytary se přidávají jen daty. Host test ověřil ladění všech strun do 0,1 centu, dynamiku, strum a přidělení strun; zátěž na PC je asi 1 % jádra, na Pi 3 zatím ověřená není.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

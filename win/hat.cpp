@@ -67,6 +67,7 @@
 #include "synth/homekeyssynth.h"
 #include "synth/ensoniqsynth.h"
 #include "synth/sc88synth.h"
+#include "synth/guitarsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -215,6 +216,7 @@ namespace
 		CHomeKeysSynth* m_pHomeKeysSynth = nullptr;
 		CEnsoniqSynth* m_pEnsoniqSynth = nullptr;
 		CSC88Synth* m_pSC88Synth = nullptr;
+		CGuitarSynth* m_pGuitarSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -316,6 +318,7 @@ namespace
 		m_pHomeKeysSynth = InitEngine(TSynth::HomeKeys, new CHomeKeysSynth(nRate), "Home Keys");
 		m_pEnsoniqSynth = InitEngine(TSynth::Ensoniq, new CEnsoniqSynth(nRate), "Ensoniq");
 		m_pSC88Synth = InitEngine(TSynth::SC88, new CSC88Synth(nRate), "SC-88");
+		m_pGuitarSynth = InitEngine(TSynth::Guitar, new CGuitarSynth(nRate), "Guitar");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -323,7 +326,7 @@ namespace
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
 		const TSynth Order[] = {TSynth::MT32, TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Faust, TSynth::Tape, TSynth::Bristol, TSynth::TX81Z, TSynth::CZ101, TSynth::GZ70SP, TSynth::XG, TSynth::TG100, TSynth::Pd, TSynth::Combo, TSynth::HomeKeys, TSynth::Ensoniq, TSynth::SC88, TSynth::JV880};
+		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Faust, TSynth::Tape, TSynth::Bristol, TSynth::TX81Z, TSynth::CZ101, TSynth::GZ70SP, TSynth::XG, TSynth::TG100, TSynth::Pd, TSynth::Combo, TSynth::HomeKeys, TSynth::Ensoniq, TSynth::SC88, TSynth::Guitar, TSynth::JV880};
 		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
 			pSynth = SynthFor(Order[i]);
 		if (!pSynth)
@@ -393,6 +396,7 @@ namespace
 		m_Panel.AddEngine(TSynth::HomeKeys, m_pHomeKeysSynth, "Home Keys");
 		m_Panel.AddEngine(TSynth::Ensoniq, m_pEnsoniqSynth, "Ensoniq");
 		m_Panel.AddEngine(TSynth::SC88, m_pSC88Synth, "SC-88");
+		m_Panel.AddEngine(TSynth::Guitar, m_pGuitarSynth, "Guitar");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -445,6 +449,7 @@ namespace
 			case TSynth::HomeKeys: return m_pHomeKeysSynth;
 			case TSynth::Ensoniq: return m_pEnsoniqSynth;
 			case TSynth::SC88: return m_pSC88Synth;
+			case TSynth::Guitar: return m_pGuitarSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -496,6 +501,7 @@ namespace
 		if (p == m_pHomeKeysSynth) return "Home Keys";
 		if (p == m_pEnsoniqSynth) return "Ensoniq";
 		if (p == m_pSC88Synth) return "SC-88";
+		if (p == m_pGuitarSynth) return "Guitar";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -544,7 +550,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -639,7 +645,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::SC88); ++i)
+		for (int i = 0; i <= static_cast<int>(TSynth::Guitar); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return m_Panel.GetEngineID(m_pCurrentSynth);
