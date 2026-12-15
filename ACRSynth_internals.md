@@ -1225,7 +1225,20 @@
     na úseky do další události časovače (`internal_update` zkracuje úsek místo
     `m_bcount`), aby IRQ přišlo na správné instrukci. PCM se generuje po 72
     taktech CPU (= 1 vzorek 111 111 Hz), proto netřeba `stream->update()`.
-    PSR-150 má horní propust 16 Hz (FILTER_RC set_ac v MAME).
+    Modely GEW7 mají horní propust 16 Hz (FILTER_RC set_ac v MAME).
+  - **Rodina GEW7** (`homekeysgew7.cpp`, 9 modelů): jeden stroj řízený tabulkou
+    `gew7models.hxx`, kterou generuje `tests/homekeys/gen_gew7_models.py`
+    z `INPUT_PORTS` v `ympsr150.cpp`. Napodobuje ioport MAME: čtení = vlastní
+    pole (`keys_r`, přepínač) nahradí své bity, výsledek XOR defvalue (pole
+    aktivní v 0); nezapojený vstup čte 0xff (`m_in_cb(*this, 0xff)`); zápis
+    projde `port_pullup_w` (pull-upy na bitech nastavených jako vstup) a
+    výstupní pole dostanou (hodnota XOR defvalue). `gew7_device` má nově
+    `port_force_bits` (PSR-75: PF 6–7 = model).
+  - Poučení: `port_pullup_w` zapisuje do ioportu, takže port je výstupní, i když
+    v konfiguraci není `set_ioport` pro zápis. Ioport dostává celý latch portu
+    bez masky DDR – s maskou zůstával na PSR-180 vybraný sloupec displeje
+    (`pwm_col_w`) a firmware viděl číslice jako bicí pady (empiricky,
+    `tests/homekeys/gew7_button_diag.cpp`).
   - Poučení: Circle definuje makro `BIT(n)` (přes `<cassert>`), které se bije
     s MAME `BIT(x, n)` – v portech použít explicitní posuny nebo `#undef BIT` a
     lokální šablonu; v hlavičkách `BIT` nepoužívat. `std::clamp` je C++17, kernel

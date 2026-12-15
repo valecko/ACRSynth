@@ -40,6 +40,14 @@ namespace
 		{"psr11",  "PSR-11",  "yamaha6301y0a72.ic1",       "yamaha6301y0a72.ic1",  0x4000, 0x83937C8A, 3579545, 1986, HomeKeysNames::PSR11Count},
 		{"pss170", "PSS-170", "xc194a0_31y0b61p.ic1",      "xc194a0_31y0b61p.ic1", 0x4000, 0xB7601A8F, 4000000, 1986, HomeKeysNames::PSS170Count},
 		{"psr150", "PSR-150", "xl561a00.ic4",              "xl561a00.ic4",        0x80000, 0xCCB11CCF, 8000000, 1992, HomeKeysNames::PSR150Count},
+		{"psr110", "PSR-110", "xm041a00.ic2",              "xm041a00.ic2",         0x80000, 0xB2DB9672, 8000000, 1993, HomeKeysNames::PSR110Count},
+		{"psr75",  "PSR-75",  "xl437a00.ic4",              "xl437a00.ic4",         0x40000, 0x75FBA08F, 8000000, 1992, HomeKeysNames::PSR75Count},
+		{"psr180", "PSR-180", "xp687a00.ic6",              "xp687a00.ic6",         0x80000, 0xDF3A568D, 8000000, 1994, HomeKeysNames::PSR180Count},
+		{"psr76",  "PSR-76",  "xp686a00.ic6",              "xp686a00.ic6",         0x80000, 0x0D5299FC, 8000000, 1994, HomeKeysNames::PSR76Count},
+		{"pss12",  "PSS-12",  "xp598a00.ic2",              "xp598a00.ic2",         0x40000, 0x7E05F1CB, 8000000, 1994, HomeKeysNames::PSS12Count},
+		{"pss6",   "PSS-6",   "xp733a00.ic2",              "xp733a00.ic2",         0x20000, 0x5A7AD160, 8000000, 1994, HomeKeysNames::PSS6Count},
+		{"psr190", "PSR-190", "xr814100.ic6",              "xr814100.ic6",         0x80000, 0x91743A1D, 8000000, 1996, HomeKeysNames::PSR190Count},
+		{"psr78",  "PSR-78",  "xr813100.ic6",              "xr813100.ic6",         0x80000, 0xCF1B959C, 8000000, 1996, HomeKeysNames::PSR78Count},
 	};
 
 	double BesselI0(double x)
@@ -125,6 +133,14 @@ bool CHomeKeysCore::Start(TModel Model, const uint8_t* pRom, size_t nSize)
 		pMachine = CreateHD6301Machine(Model, m_pRom, nSize);
 		break;
 	case TModel::PSR150:
+	case TModel::PSR110:
+	case TModel::PSR75:
+	case TModel::PSR180:
+	case TModel::PSR76:
+	case TModel::PSS12:
+	case TModel::PSS6:
+	case TModel::PSR190:
+	case TModel::PSR78:
 		pMachine = CreateGEW7Machine(Model, m_pRom, nSize);
 		break;
 	default:

@@ -406,11 +406,12 @@ přemapuje ho na kanál 1. Program change mimo počet hlasů modelu se zabalí (
 Knoby K1–K6 → CC 1, 10, 11, 64, 91, 93; táhla F1–F8 → CC 7 kanálů 1–8, F9 → CC 7.
 Nová sekce `[homekeys]` (`gain`, `channel`, `model`, `rom_path`), `default_synth =
 homekeys`, SysEx `F0 7D 03 27 F7`. `README_ACRSynth.md`, kapitola 39 (2026-12-15).
-Klávesy Yamaha PSR-11, PSS-170 a PSR-150 (bez MIDI): note on / off = stisk klávesy
+Klávesy Yamaha PSR-11, PSS-170 a rodina GEW7 (bez MIDI): note on / off = stisk klávesy
 v emulované matici (bez dynamiky, všechny kanály, nejnižší klávesa MIDI 36),
-program change = tlačítka panelu (PSR-11 tlačítko hlasu, PSS-170 / PSR-150 dvě
-číslice), CC / pitch bend / SysEx se zahazují. `[homekeys] model` nově i `psr11`,
-`pss170`, `psr150` (2026-12-15).
+program change = tlačítka panelu (PSR-11, PSS-12, PSS-6 tlačítko hlasu, ostatní
+dvě číslice, PSR-180 / 76 / 190 / 78 s tlačítkem Voice), CC / pitch bend / SysEx
+se zahazují. `[homekeys] model` nově i `psr11`, `pss170`, `psr150`, `psr110`,
+`psr75`, `psr180`, `psr76`, `pss12`, `pss6`, `psr190`, `psr78` (2026-12-15).
 
 ## MIDI v enginu Ensoniq
 

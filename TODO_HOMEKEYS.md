@@ -35,6 +35,18 @@
 - (2026-12-15) **PSS-170: chybí ROM** – sada `pss170` se nestahovala (souhlas
   uživatele nezahrnul). Model je v enginu, ověřený jen syntetickou ROM; bez ROM
   se ve variantách neukáže. Stažení jen po novém schválení.
+- (2026-12-15) **Windows s rodinou GEW7:** `ACRSynth 2026-12-15 13-17.exe`
+  (`out\win_homekeys\`) nespuštěn; hlavní session ho má přestavět do `out\win\`.
+- (2026-12-15) **Rodina GEW7 – počty hlasů neověřené:** PSR-110 / PSR-75 /
+  PSR-180 / PSR-76 / PSR-190 / PSR-78 mají v enginu 100 hlasů (00–99 přes
+  číselník, u části s tlačítkem Voice) – skutečný počet podle manuálů nebo sondou
+  (`HOMEKEYS_PROBE=1`) doplnit do `homekeysnames.h`. PSS-12 / PSS-6: jen 6 hlasů
+  (tlačítka Voice/Song 1–6); variace (tlačítko 6 / Variation) a „Mode Select“ se
+  nepoužívají – zjistit, kolik hlasů model skutečně má a jak je vybrat.
+- (2026-12-15) Ioport GEW7 dostává celý latch portu bez masky DDR – zvoleno
+  empiricky (s maskou PSR-180 / PSR-76 viděly falešné stisky bicích padů /
+  Start). Ověřit proti MAME `emu/devcb.h` (`ioport_builder`), zdroj `emu/` není
+  v archivu.
 
 ## new features
 - (2026-12-15) **DSP / dozvuk** CTK-601, CTK-630, AP-10 (v MAME chybí, „imperfect
@@ -42,11 +54,17 @@
 - (2026-12-15) Rytmy a doprovod kláves (volba přes tlačítka panelu / klávesovou
   matici) – zatím jen MIDI.
 - (2026-12-15) ~~Yamaha PSR-150 rodina: port m6502 + GEW7~~ **Zrealizováno
-  2026-12-15** pro PSR-150 (GEW7 z MAME, MIDI přes matici). Zbývá: další modely
-  rodiny (PSR-110, PSR-75, DD-9, PSR-180, PSR-76, PSS-12, PSS-6, PSR-190,
-  PSR-78) – stejné jádro, ale každý má vlastní zapojení matice a panelu
-  v `ympsr150.cpp`; přidat jako další stroje v `homekeysgew7.cpp`. **ROM všech
-  jsou od 2026-12-15 v `archive\roms\homekeys\`** (CRC sedí s MAME).
+  2026-12-15** pro PSR-150 a pak (týž den) i PSR-110, PSR-75, PSR-180, PSR-76,
+  PSS-12, PSS-6, PSR-190, PSR-78: obecný stroj GEW7 s tabulkami zapojení
+  generovanými z MAME (`tests/homekeys/gen_gew7_models.py`).
+- (2026-12-15) **Yamaha DD-9** (bicí automat GEW7, ROM `xp170b00.ic2` je
+  v archivu): nepřidán – pady nejsou v klávesové matici (tlačítka aktivní v 0 na
+  PF + otočný ovladač `dial_r`), MIDI by se muselo mapovat na pady jinak než
+  přes `CKeyMatrixMachine`. Výstup kanál 1, bez střídavé vazby.
+- (2026-12-15) **Yamaha PSS-11 / PSS-21 / PSS-31**: v MAME používají ROM PSR-75
+  (`xl437a00.ic4`), liší se vynucenými bity PF 6–7 (0x00 / 0x40 / 0x80) a
+  zapojením (PSS-21 / 31 jako PSR-150, PSS-11 vlastní). Přidat jako řádky
+  `MACHINES` v generátoru + modely v `homekeyscore`, ROM se nestahuje.
 - (2026-12-15) ~~Yamaha PSS-170 / PSR-11: jádro HD6301~~ **Zrealizováno
   2026-12-15** (HD6301Y0 z MAME, FM z ymfm, MIDI přes matici).
 - (2026-12-15) Yamaha: rytmy a doprovod (tlačítka panelu), sustain (CC 64) jako
@@ -59,7 +77,7 @@
   nízká priorita.
 
 ## optimalization
-- (2026-12-15) PSR-150 generuje PCM na 111 kHz a převzorkovává; GEW7 je 12hlasý
+- (2026-12-15) Modely GEW7 generují PCM na 111 kHz a převzorkovává; GEW7 je 12hlasý
   s 2× převzorkováním (MAME) – pokud bude Pi 3 přetížený, generovat na 55,5 kHz.
 - (2026-12-15) Emulace běží stále (i v tichu) na nativním kmitočtu čipu
   (až 144 kHz pro 30 MHz modely). Zátěž na PC 71–111 ms CPU na 1 s zvuku (20 MHz

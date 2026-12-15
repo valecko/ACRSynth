@@ -45,6 +45,14 @@ public:
 		PSR11,
 		PSS170,
 		PSR150,
+		PSR110,
+		PSR75,
+		PSR180,
+		PSR76,
+		PSS12,
+		PSS6,
+		PSR190,
+		PSR78,
 		Count
 	};
 	static constexpr size_t ModelCount = static_cast<size_t>(TModel::Count);

@@ -170,6 +170,8 @@ public:
 	gew7_pcm &pcm() { return m_pcm; }
 	const gew7_pcm &pcm() const { return m_pcm; }
 	u16 pc() const { return m_PC; }
+	// pins tied to +5V / ground, read even when configured as output
+	void port_force_bits(int num, u8 bits, u8 mask) { m_port_force_bits[num] = bits; m_port_force_mask[num] = mask; }
 
 protected:
 	// port n (0 = A ... 5 = F): input pins / output (data, ddr) like devcb
@@ -256,6 +258,8 @@ private:
 	u64 m_timer_base[2] = {0, 0};
 	u8 m_port_data[6];
 	u8 m_port_ddr[6];
+	u8 m_port_force_bits[6] = {0, 0, 0, 0, 0, 0};
+	u8 m_port_force_mask[6] = {0, 0, 0, 0, 0, 0};
 	gew7_pcm m_pcm;
 };
 

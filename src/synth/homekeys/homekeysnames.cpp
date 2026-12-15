@@ -62,7 +62,7 @@ namespace HomeKeysNames
 	const char* Get(unsigned nModel, unsigned nPreset)
 	{
 		// pořadí podle CHomeKeysCore::TModel: CTK551, CTK601, CTK630, CTK530, AP10,
-		// PSR11, PSS170, PSR150
+		// PSS170, PSR150 a ostatní GEW7: názvy nejsou (Tone NNN)
 		switch (nModel)
 		{
 		case 0: return nPreset < CTK551Count ? CTK551Names[nPreset] : "";

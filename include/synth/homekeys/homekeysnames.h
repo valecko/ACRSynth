@@ -24,6 +24,14 @@ namespace HomeKeysNames
 	constexpr unsigned PSR11Count = 16;   // 16 tlačítek hlasů
 	constexpr unsigned PSS170Count = 100; // číslice 00–99
 	constexpr unsigned PSR150Count = 100; // číselník 00–99
+	constexpr unsigned PSR110Count = 100; // číselník 00–99 (počet hlasů neověřen)
+	constexpr unsigned PSR75Count = 100;
+	constexpr unsigned PSR180Count = 100; // tlačítko Voice + číselník
+	constexpr unsigned PSR76Count = 100;
+	constexpr unsigned PSS12Count = 6;    // tlačítka Voice/Song 1–6
+	constexpr unsigned PSS6Count = 6;
+	constexpr unsigned PSR190Count = 100;
+	constexpr unsigned PSR78Count = 100;
 
 	// nModel = CHomeKeysCore::TModel; "" = mimo rozsah
 	const char* Get(unsigned nModel, unsigned nPreset);

@@ -311,7 +311,7 @@ u8 gew7_device::read_internal(u16 adr)
 		const unsigned offset = adr - 0x040a;
 		const u8 out_data = m_port_data[offset] & m_port_ddr[offset];
 		const u8 in_data = port_input(offset) & ~m_port_ddr[offset];
-		return out_data | in_data;
+		return ((out_data | in_data) & ~m_port_force_mask[offset]) | m_port_force_bits[offset];
 	}
 	case 0x0410: case 0x0411: case 0x0412: case 0x0413: case 0x0414: case 0x0415: // port_ddr_r
 		return m_port_ddr[adr - 0x0410];

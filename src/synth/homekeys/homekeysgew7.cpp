@@ -1,13 +1,14 @@
 //
 // homekeysgew7.cpp
 //
-// ACRSynth: engine Home Keys – Yamaha PSR-150 (1992) s čipem GEW7 (YMW270-F:
-// W65C02 + 12hlasé PCM, 8 MHz), zapojení podle MAME yamaha/ympsr150.cpp
-// (BSD-3, autor Devin Acker). Klaviatura 61 kláves (C1–C6 podle MAME, MIDI
-// 36–96), výběr řádků matice porty B, A (bity 6–7) a F (bity 0–3, 5),
-// návrat porty A (bity 0–5) a C (bity 0–1), vše aktivní v 0. Přepínač režimu
-// na portu C stojí na „Voice“. Hlas se volí dvěma číslicemi na číselníku.
-// MIDI nemá: noty a program change převádí CKeyMatrixMachine (homekeysmachine.h).
+// ACRSynth: engine Home Keys – klávesy Yamaha s čipem GEW7 (YMW270-F: W65C02 +
+// 12hlasé PCM, 8 MHz), rodina PSR-150 podle MAME yamaha/ympsr150.cpp (BSD-3,
+// autor Devin Acker): PSR-150, PSR-110, PSR-75, PSR-180, PSR-76, PSS-12, PSS-6,
+// PSR-190 a PSR-78. Zapojení portů a klávesové matice každého modelu je
+// v tabulkách gew7models.hxx, které generuje tests/homekeys/gen_gew7_models.py
+// z bloků INPUT_PORTS v MAME. Stroj napodobuje vstupně-výstupní porty MAME
+// (ioport): pole aktivní v 0 se invertují, nezapojené vstupy čtou 0xff.
+// MIDI nemají: noty a program change převádí CKeyMatrixMachine (homekeysmachine.h).
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
@@ -15,6 +16,7 @@
 #include "synth/homekeys/homekeysmachine.h"
 
 #include <new>
+#include <string.h>
 
 #include "synth/homekeys/gew7emu.h"
 
@@ -24,53 +26,112 @@ namespace
 {
 	using TModel = CHomeKeysCore::TModel;
 
+	// Druh pole portu (musí sedět s gen_gew7_models.py)
+	enum TFieldKind : uint8_t
+	{
+		FieldNone,
+		FieldKeysIn,  // keys_r<nParam1>: OR vybraných řádků matice
+		FieldSwitch,  // přepínač režimu (Song / Voice / Style)
+		FieldDial,    // otočný ovladač (DD-9), stojí
+		FieldLcdIn,   // data LCD (KS0066), čte 0 = nečinný
+		FieldKeysOut, // keys_w<nParam1, nParam2>: výběr řádků
+		FieldPwmCol,  // pwm_col_w<nParam1>: sloupec displeje = výběr řádku 11 + n
+	};
+
+	struct TPortField
+	{
+		uint8_t nPort;   // 0 = A … 5 = F
+		uint8_t bWrite;  // 0 = čtení, 1 = zápis
+		uint8_t nMask;
+		uint8_t nKind;   // TFieldKind
+		uint8_t nParam1;
+		uint8_t nParam2;
+	};
+
+	struct TKey
+	{
+		uint8_t nRow;    // KEY0–KEY18
+		uint8_t nBit;    // 0–15
+		uint8_t nNote;   // MIDI nota (pButton == nullptr)
+		const char* pButton; // název tlačítka panelu podle MAME
+	};
+
+	struct TModelWiring
+	{
+		const TPortField* pFields;
+		unsigned nFields;
+		const TKey* pKeys;
+		unsigned nKeys;
+		uint8_t nReadPorts;   // bit n = port má vstupní callback
+		uint8_t nWritePorts;  // bit n = port má výstupní callback
+		uint8_t ReadDefault[6];  // defvalue polí pro čtení (aktivní v 0 = 1)
+		uint8_t WriteDefault[6]; // defvalue polí pro zápis
+		uint8_t Pullup[6];       // port_pullup_w: maska pull-upů (0 = přímý zápis)
+		uint8_t ForceBits[6];
+		uint8_t ForceMask[6];
+		uint8_t nChannel;     // 2 = stereo, 0 / 1 = mono z kanálu
+		uint8_t nLowNote;
+		uint8_t nHighNote;
+	};
+
+#include "synth/homekeys/gew7models.hxx"
+
 	constexpr u32 Clock = 8000000;                                 // 8_MHz_XTAL
 	constexpr unsigned CyclesPerSample = gew7_pcm::CLOCK_DIVIDER;  // 72
 	constexpr double NativeRate = double(Clock) / CyclesPerSample; // 111 111 Hz
-	constexpr unsigned LowNote = 36;
-	constexpr unsigned HighNote = 96;
-	constexpr unsigned RowCount = 15;                              // KEY0–KEY14
+	constexpr unsigned RowCount = 19;                              // KEY0–KEY18
 	constexpr unsigned BootMillis = 1500;
 	constexpr unsigned EventStep = 32;
 	// Střídavá vazba výstupu (FILTER_RC set_ac: RC = 10 kΩ · 1 µF, asi 16 Hz):
 	// firmware v klidu záměrně drží stejnosměrný posun
 	constexpr float DCCutoff = 16.0f;
 
-	// Kód tlačítka panelu na řádku nRow (11–14), bit nBit
-	constexpr unsigned ButtonCode(unsigned nRow, unsigned nBit) { return 128 + (nRow - 11) * 8 + nBit; }
-
-	// Číselník 0–9 (KEY11–KEY13, ympsr150.cpp): řádek, bit
-	constexpr uint8_t Keypad[10][2] = {
-		{12, 3}, {12, 4}, {12, 6}, {12, 7}, {13, 7}, {11, 4}, {11, 3}, {13, 6}, {11, 6}, {11, 7},
-	};
+	unsigned LowBit(unsigned nMask)
+	{
+		unsigned n = 0;
+		while (nMask && !(nMask & 1))
+		{
+			nMask >>= 1;
+			++n;
+		}
+		return n;
+	}
 }
 
-class CPSR150Machine : public gew7_device, public CKeyMatrixMachine
+class CGEW7Machine : public gew7_device, public CKeyMatrixMachine
 {
 public:
-	CPSR150Machine(const uint8_t* pRom, size_t nSize)
+	CGEW7Machine(const TModelWiring& Wiring, const uint8_t* pRom, size_t nSize)
 		: gew7_device(pRom, static_cast<u32>(nSize), Clock),
-		  CKeyMatrixMachine(LowNote, HighNote, NativeRate),
+		  CKeyMatrixMachine(Wiring.nLowNote, Wiring.nHighNote, NativeRate),
+		  m_Wiring(Wiring),
 		  m_nKeySel(0),
-		  m_nSwitch(0x2), // "Voice Play"
-		  m_nPF(0xFF)
+		  m_nVoiceButton(-1)
 	{
-		for (uint8_t& nRow : m_Rows)
-			nRow = 0;
+		memset(m_Rows, 0, sizeof(m_Rows));
+		for (int i = 0; i < 10; ++i)
+			m_DigitButton[i] = -1;
+		for (int i = 0; i < 6; ++i)
+		{
+			m_PresetButton[i] = -1;
+			port_force_bits(i, Wiring.ForceBits[i], Wiring.ForceMask[i]);
+		}
 
-		// Klávesy (ympsr150.cpp, KEY0–KEY10): řádky po šesti klávesách,
-		// vzor A = C(o+12), G, B, A#, A, G# a vzor B = F#, C#, F, E, D#, D
-		static const uint8_t PatternA[6] = {12, 7, 11, 10, 9, 8};
-		static const uint8_t PatternB[6] = {6, 1, 5, 4, 3, 2};
-		static const uint8_t RowsA[5] = {5, 10, 2, 3, 0}; // oktávy od C1
-		static const uint8_t RowsB[5] = {4, 6, 7, 1, 8};
-		for (unsigned o = 0; o < 5; ++o)
-			for (unsigned b = 0; b < 6; ++b)
-			{
-				SetKey(o * 12 + PatternA[b], RowsA[o], b);
-				SetKey(o * 12 + PatternB[b], RowsB[o], b);
-			}
-		SetKey(0, 9, 0); // C1
+		// tlačítka panelu: kód ButtonBase + pořadí v tabulce
+		unsigned nButton = 0;
+		for (unsigned i = 0; i < Wiring.nKeys; ++i)
+		{
+			const TKey& Key = Wiring.pKeys[i];
+			if (!Key.pButton)
+				continue;
+			const int nCode = static_cast<int>(ButtonBase + nButton++);
+			if (strncmp(Key.pButton, "Keypad ", 7) == 0 && Key.pButton[7] >= '0' && Key.pButton[7] <= '9')
+				m_DigitButton[Key.pButton[7] - '0'] = nCode;
+			else if (strcmp(Key.pButton, "Voice") == 0)
+				m_nVoiceButton = nCode;
+			else if (strncmp(Key.pButton, "Voice/Song ", 11) == 0 && Key.pButton[11] >= '1' && Key.pButton[11] <= '6')
+				m_PresetButton[Key.pButton[11] - '1'] = nCode;
+		}
 	}
 
 	bool Boot(unsigned& nBootMillis) override
@@ -99,6 +160,10 @@ public:
 			run(CyclesPerSample);
 			s32 nLeft, nRight;
 			pcm().generate(nLeft, nRight);
+			if (m_Wiring.nChannel == 0)
+				nRight = nLeft;
+			else if (m_Wiring.nChannel == 1)
+				nLeft = nRight;
 
 			// horní propust prvního řádu (střídavá vazba)
 			const float L = static_cast<float>(nLeft), R = static_cast<float>(nRight);
@@ -117,66 +182,80 @@ public:
 	bool HasCrashed() const override { return false; } // W65C02 nemá neplatné instrukce
 
 protected:
+	// ioport_port::read(): vlastní pole nahradí své bity, pak XOR s defvalue
 	u8 port_input(int nPort) override
 	{
-		switch (nPort)
+		if (!(m_Wiring.nReadPorts & (1 << nPort)))
+			return 0xFF; // nezapojený vstup: m_in_cb(*this, 0xff)
+		unsigned nValue = 0;
+		for (unsigned i = 0; i < m_Wiring.nFields; ++i)
 		{
-		case 0: // PA: bity 0–5 = keys_r<0> (aktivní v 0), 6–7 výstup
-			return static_cast<u8>(0xC0 | (~SelectedKeys() & 0x3F));
-		case 2: // PC: bity 0–1 = keys_r<6>, 2–4 = přepínač režimu (aktivní v 0)
-			return static_cast<u8>((~(SelectedKeys() >> 6) & 0x03) | ((~m_nSwitch & 0x07) << 2));
-		case 5: // PF: bity 0–3, 5 výstup, bit 4 nezapojený (0), 6–7 nezapojené (1)
-			return static_cast<u8>(0xC0 | (m_nPF & 0x2F));
-		default:
-			return 0xFF;
+			const TPortField& F = m_Wiring.pFields[i];
+			if (F.nPort != nPort || F.bWrite)
+				continue;
+			unsigned nCustom = 0;
+			switch (F.nKind)
+			{
+			case FieldKeysIn: nCustom = SelectedKeys() >> F.nParam1; break;
+			case FieldSwitch: nCustom = 0x2; break; // "Voice Play"
+			default: break;                         // otočný ovladač, LCD: 0
+			}
+			nValue = (nValue & ~F.nMask) | ((nCustom << LowBit(F.nMask)) & F.nMask);
 		}
+		return static_cast<u8>(nValue ^ m_Wiring.ReadDefault[nPort]);
 	}
 
+	// ioport_port::write() (přes port_pullup_w, kde je zapojený). Ioport dostává
+	// celý latch dat včetně bitů nastavených jako vstup (maska DDR se neuplatní):
+	// s maskou zůstával na PSR-180 vybraný sloupec displeje a firmware viděl
+	// číslice jako bicí pady / Start (host test homekeys_test, 2026-12-15).
 	void port_output(int nPort, u8 nData, u8 nDDR) override
 	{
-		switch (nPort)
+		if (!(m_Wiring.nWritePorts & (1 << nPort)))
+			return;
+		if (m_Wiring.Pullup[nPort])
+			nData = static_cast<u8>((nData & nDDR) | (m_Wiring.Pullup[nPort] & ~nDDR));
+		const unsigned nOut = nData ^ m_Wiring.WriteDefault[nPort];
+		for (unsigned i = 0; i < m_Wiring.nFields; ++i)
 		{
-		case 0: // PA bity 6–7 -> výběr 8–9 (aktivní v 0)
-			if (nDDR & 0xC0)
-				SetSel(8, 2, ~nData >> 6);
-			break;
-		case 1: // PB -> výběr 0–7
-			if (nDDR)
-				SetSel(0, 8, ~nData);
-			break;
-		case 5:
-			// port_pullup_w<5>: nezapojené vstupy drží pull-up v 1
-			m_nPF = static_cast<u8>((nData & nDDR) | ~nDDR);
-			SetSel(11, 4, ~m_nPF);      // bity 0–3 -> výběr 11–14
-			SetSel(10, 1, ~m_nPF >> 5); // bit 5 -> výběr 10
-			break;
-		default:
-			break;
+			const TPortField& F = m_Wiring.pFields[i];
+			if (F.nPort != nPort || !F.bWrite)
+				continue;
+			const unsigned nState = (nOut & F.nMask) >> LowBit(F.nMask);
+			if (F.nKind == FieldKeysOut)
+				SetSel(F.nParam1, F.nParam2, nState);
+			else if (F.nKind == FieldPwmCol)
+				SetSel(11 + F.nParam1, 1, nState);
 		}
 	}
 
-	// 10 tlačítek číselníku: hlas 00–99 dvěma číslicemi
+	// Program change: tlačítko „Voice“ (je-li) a dvě číslice 00–99, u PSS-12 /
+	// PSS-6 jedno z tlačítek Voice/Song 1–6
 	unsigned VoiceButtons(unsigned nPreset, unsigned* pButtons, unsigned nMax) const override
 	{
-		if (nMax < 2)
-			return 0;
+		unsigned nCount = 0;
+		if (m_PresetButton[0] >= 0)
+		{
+			const int nCode = m_PresetButton[nPreset % 6];
+			if (nCode >= 0 && nMax >= 1)
+				pButtons[nCount++] = static_cast<unsigned>(nCode);
+			return nCount;
+		}
 		const unsigned nVoice = nPreset % 100;
-		const unsigned Digits[2] = {nVoice / 10, nVoice % 10};
-		for (unsigned i = 0; i < 2; ++i)
-			pButtons[i] = ButtonCode(Keypad[Digits[i]][0], Keypad[Digits[i]][1]);
-		return 2;
+		const int nTens = m_DigitButton[nVoice / 10], nOnes = m_DigitButton[nVoice % 10];
+		if (nTens < 0 || nOnes < 0 || nMax < 3)
+			return 0;
+		if (m_nVoiceButton >= 0)
+			pButtons[nCount++] = static_cast<unsigned>(m_nVoiceButton);
+		pButtons[nCount++] = static_cast<unsigned>(nTens);
+		pButtons[nCount++] = static_cast<unsigned>(nOnes);
+		return nCount;
 	}
 
 private:
 	static int16_t Clamp(float nValue)
 	{
 		return static_cast<int16_t>(nValue > 32767.0f ? 32767 : nValue < -32768.0f ? -32768 : static_cast<int>(nValue));
-	}
-
-	void SetKey(unsigned k, unsigned nRow, unsigned nBit)
-	{
-		m_KeyRow[k] = static_cast<uint8_t>(nRow);
-		m_KeyBit[k] = static_cast<uint8_t>(nBit);
 	}
 
 	// keys_w<StartBit, Count>
@@ -199,32 +278,45 @@ private:
 
 	void UpdateRows()
 	{
-		for (uint8_t& nRow : m_Rows)
-			nRow = 0;
-		for (unsigned k = 0; k <= HighNote - LowNote; ++k)
-			if (IsDown(LowNote + k))
-				m_Rows[m_KeyRow[k]] |= static_cast<uint8_t>(1u << m_KeyBit[k]);
-		for (unsigned nRow = 11; nRow < RowCount; ++nRow)
-			for (unsigned nBit = 0; nBit < 8; ++nBit)
-				if (IsDown(ButtonCode(nRow, nBit)))
-					m_Rows[nRow] |= static_cast<uint8_t>(1u << nBit);
+		memset(m_Rows, 0, sizeof(m_Rows));
+		unsigned nButton = 0;
+		for (unsigned i = 0; i < m_Wiring.nKeys; ++i)
+		{
+			const TKey& Key = m_Wiring.pKeys[i];
+			const unsigned nCode = Key.pButton ? ButtonBase + nButton++ : Key.nNote;
+			if (IsDown(nCode))
+				m_Rows[Key.nRow] |= static_cast<uint16_t>(1u << Key.nBit);
+		}
 	}
 
+	const TModelWiring& m_Wiring;
 	uint32_t m_nKeySel;
-	uint8_t m_nSwitch;
-	uint8_t m_nPF;
-	uint8_t m_Rows[RowCount];
-	uint8_t m_KeyRow[HighNote - LowNote + 1];
-	uint8_t m_KeyBit[HighNote - LowNote + 1];
+	uint16_t m_Rows[RowCount];
+	int m_DigitButton[10];
+	int m_PresetButton[6];
+	int m_nVoiceButton;
 	float m_nDCIn[2] = {0, 0};
 	float m_nDCOut[2] = {0, 0};
 };
 
 CHomeKeysMachine* CreateGEW7Machine(TModel Model, const uint8_t* pRom, size_t nSize)
 {
-	(void)Model;
+	const TModelWiring* pWiring;
+	switch (Model)
+	{
+	case TModel::PSR150: pWiring = &PSR150Wiring; break;
+	case TModel::PSR110: pWiring = &PSR110Wiring; break;
+	case TModel::PSR75:  pWiring = &PSR75Wiring; break;
+	case TModel::PSR180: pWiring = &PSR180Wiring; break;
+	case TModel::PSR76:  pWiring = &PSR76Wiring; break;
+	case TModel::PSS12:  pWiring = &PSS12Wiring; break;
+	case TModel::PSS6:   pWiring = &PSS6Wiring; break;
+	case TModel::PSR190: pWiring = &PSR190Wiring; break;
+	case TModel::PSR78:  pWiring = &PSR78Wiring; break;
+	default: return nullptr;
+	}
 	// ROM: mocnina dvou, aspoň 32 KB (vektory v 0xc000–0xffff = prvních 16 KB ROM)
 	if (nSize < 0x8000 || (nSize & (nSize - 1)))
 		return nullptr;
-	return new (std::nothrow) CPSR150Machine(pRom, nSize);
+	return new (std::nothrow) CGEW7Machine(*pWiring, pRom, nSize);
 }

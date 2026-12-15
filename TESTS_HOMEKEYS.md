@@ -8,6 +8,64 @@ GT913 (`src/synth/gz70sp/gt913*.cpp`, `src/synth/h8/h8.cpp`), obal
 <!-- INDEX:START -->
 <!-- INDEX:END -->
 
+## 2026-12-15 13-15-00 homekeys_test s ROM – rodina GEW7 (9 modelů Yamaha)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: HOMEKEYS, YAMAHA, GEW7, ROM
+
+`homekeys_test` se všemi ROM v `archive/roms/homekeys/all` (Casio 5, PSR-11,
+PSR-150, PSR-110, PSR-75, PSR-180, PSR-76, PSS-12, PSS-6, PSR-190, PSR-78; PSS-170
+bez ROM přeskočen): **ALL OK**, `yamaha_synth_test` ALL OK. Modely GEW7: náběh
+1500 ms emulovaného času, A4 439,90–440,00 Hz (nota 36 = C2 sedí u všech),
+program change mění spektrum (L1 0,24–0,53), 8 not = 9–12 hlasů čipu, po uvolnění
+ticho (PSS-12 / PSS-6 hlásí 12 aktivních slotů, výstup je tichý). Zátěž na PC
+64–89 ms CPU na 1 s zvuku. Demo špičky PSR-180 a novější ~1,1 (GEW7 ořezává na
+16 bitů jako v MAME). Log `out\homekeys\test_all.log`, WAV
+`out\homekeys\homekeys_<model>.wav` (neposlechnuto).
+
+Průběh: první běh selhal (11 chyb) – generátor nebral `port_pullup_w` jako
+výstupní callback (chyběl výběr řádků 10–14 na PF / PC), pak PSR-180 po číslicích
+1, 3, 7 spouštěl bicí pady / Start (viz `gew7_button_diag`) → ioport dostává celý
+latch bez masky DDR.
+
+```powershell
+docker run --rm -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\archive\roms\homekeys\all:/rom:ro" -v "D:\Sources\CPP\ACRSynth\out\homekeys:/out" mt32pi-build sh /src/tests/homekeys/build_homekeys_test.sh /rom
+```
+
+## 2026-12-15 13-05-00 gew7_button_diag – falešné stisky tlačítek na PSR-180
+- Stav: **DIAGNOSTIKA** · Opakovat: ne · Prostředí: Docker · Klíče: HOMEKEYS, GEW7, MATICE, PSR-180
+
+`tests/homekeys/gew7_button_diag.cpp`: po startu jen program change 0, 11 … 99
+a špička výstupu. S maskou DDR v zápisu portu zněl PSR-180 po pc 11 / 33 / 77
+(číslice 1, 3, 7 = sloupce 13 a 14 sdílejí bity s bicími pady a Start / Stop) →
+sloupec displeje zůstal vybraný. Se zápisem celého latche ticho, celý host test
+OK. Překlad (objekty jako `build_homekeys_test.sh`, bez testu):
+
+```powershell
+docker run --rm -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\archive\roms\homekeys\all:/rom:ro" mt32pi-build sh -c 'B=/tmp/b; mkdir -p $B; for f in h8/h8 gz70sp/gt913 gz70sp/gt913_sound homekeys/homekeyscore homekeys/homekeysnames homekeys/homekeysgt913 homekeys/homekeysmatrix homekeys/hd6301emu homekeys/homekeyshd6301 homekeys/gew7emu homekeys/homekeysgew7; do g++ -O2 -std=c++14 -I /src/include -isystem /src/external/ymfm/src -c /src/src/synth/$f.cpp -o $B/$(basename $f).o; done; for f in ymfm_opl ymfm_adpcm ymfm_pcm; do g++ -O2 -std=c++14 -c /src/external/ymfm/src/$f.cpp -o $B/$f.o; done; g++ -O2 -std=c++14 -I /src/include /src/tests/homekeys/gew7_button_diag.cpp $B/*.o -o $B/d && $B/d /rom/xp687a00.ic6 10'
+```
+
+## 2026-12-15 12-50-00 gen_gew7_models.py – tabulky zapojení modelů GEW7 z MAME
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: HOMEKEYS, GEW7, MATICE, GENERÁTOR
+
+`tests/homekeys/gen_gew7_models.py` čte bloky `INPUT_PORTS` z
+`yamaha/ympsr150.cpp` (včetně `PORT_INCLUDE` / `PORT_MODIFY`) a generuje
+`include/synth/homekeys/gew7models.hxx`: pole portů (`keys_r`, `keys_w`,
+`pwm_col_w`, přepínač, LCD), klávesy (nota MIDI, C1 MAME = 36) a tlačítka panelu
+s názvy, defvalue čtení / zápisu. Zapojení callbacků portů (`port_in_cb` /
+`port_out_cb`, `port_pullup_w` patří mezi výstupy), vynucené bity a výstupní
+kanál jsou ručně v tabulce `MACHINES`. `--list` vypíše tlačítka a rozsah not
+modelů (podklad pro výběr hlasů).
+
+```powershell
+C:\ProgramData\anaconda3\python.exe -I tests\homekeys\gen_gew7_models.py archive\src\mame\mame-148ff819fe7d13dde7a208f65566f4e747b5f3c5\src\mame\yamaha\ympsr150.cpp include\synth\homekeys\gew7models.hxx
+```
+
+## 2026-12-15 13-20-00 Regrese po rodině GEW7 – aarch64, infoscreen, Windows
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: HOMEKEYS, AARCH64, BUILD, INFOSCREEN
+
+`check_aarch64.sh` „aarch64 compile OK“, `tests\infoscreen` OK, Windows build
+(`OUT=/out/win_homekeys`) OK → archiv `out\builds\ACRSynth 2026-12-15 13-17.exe`
+(nespuštěn). GZ-70SP se nespouštěl (sdílené jádro GT913 beze změny).
+
 ## 2026-12-15 12-30-00 homekeys_test s ROM Yamaha – PSR-11 a PSR-150 s firmwarem
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: HOMEKEYS, YAMAHA, HD6301, GEW7, LADĚNÍ, ZÁTĚŽ
 

@@ -9,7 +9,8 @@ a RAM, SCI pro MIDI, takt, porty, klávesnicový řadič, NMI).
 Od 2026-12-15 umí i tři levné klávesy **Yamaha bez MIDI** (porty z MAME, BSD-3):
 **PSR-11** a **PSS-170** (CPU HD6301Y0 + FM čip YM3812 / YM2413 z ymfm, které už
 v projektu je) a **PSR-150** (čip GEW7 = jádro W65C02 + 12hlasé PCM na jednom
-čipu). MIDI u nich převádí engine na stisky emulované klávesové matice a tlačítek
+čipu), k němu stejná rodina GEW7: **PSR-110, PSR-75, PSR-180, PSR-76, PSS-12,
+PSS-6, PSR-190 a PSR-78**. MIDI u nich převádí engine na stisky emulované klávesové matice a tlačítek
 panelu (viz „Yamaha: MIDI přes klávesovou matici“).
 
 - **Varianta** (tlačítko 1) = model, pro který je na SD ROM.
@@ -31,11 +32,19 @@ panelu (viz „Yamaha: MIDI přes klávesovou matici“).
 | Yamaha PSR-11 | 1986 | 3,58 MHz (HD6301Y0 + YM3812) | `yamaha6301y0a72.ic1` | 16 KB | `83937c8a` | ne (matice) | **hraje** (host test s ROM, A4 440,00 Hz, 8 hlasů, program change); 16 hlasů s názvy (tlačítka panelu), 49 kláves C2–C6 = MIDI 36–84 |
 | Yamaha PSS-170 | 1986 | 4 MHz (HD6301Y0 + YM2413) | `xc194a0_31y0b61p.ic1` | 16 KB | `b7601a8f` | ne (matice) | **ROM chybí** (sada nestažena); se syntetickou ROM hraje; 100 hlasů 00–99 (dvě číslice), 49 kláves = MIDI 36–84 |
 | Yamaha PSR-150 | 1992 | 8 MHz (GEW7: W65C02 + PCM) | `xl561a00.ic4` | 512 KB | `ccb11ccf` | ne (matice) | **hraje** (host test s ROM, A4 439,95 Hz, 8 not, číselník mění hlas); 100 hlasů 00–99 (bez názvů), 61 kláves = MIDI 36–96 |
+| Yamaha PSR-110 | 1993 | 8 MHz (GEW7) | `xm041a00.ic2` | 512 KB | `b2db9672` | ne (matice) | **hraje** (A4 439,95 Hz, 8 not, číselník); 100 hlasů 00–99 (počet neověřen), 49 kláves = MIDI 36–84 |
+| Yamaha PSR-75 | 1992 | 8 MHz (GEW7) | `xl437a00.ic4` | 256 KB | `75fba08f` | ne (matice) | **hraje** (A4 439,95 Hz, 8 not, číselník); 100 hlasů (počet neověřen), 49 kláves = MIDI 36–84; bity PF 6–7 = model PSR-75 |
+| Yamaha PSR-180 | 1994 | 8 MHz (GEW7) | `xp687a00.ic6` | 512 KB | `df3a568d` | ne (matice) | **hraje** (A4 439,95 Hz, 8 not, Voice + číselník); 100 hlasů, 61 kláves = MIDI 36–96 |
+| Yamaha PSR-76 | 1994 | 8 MHz (GEW7) | `xp686a00.ic6` | 512 KB | `0d5299fc` | ne (matice) | **hraje** (A4 439,95 Hz, 8 not, Voice + číselník); 100 hlasů, 49 kláves = MIDI 36–84, mono |
+| Yamaha PSS-12 | 1994 | 8 MHz (GEW7) | `xp598a00.ic2` | 256 KB | `7e05f1cb` | ne (matice) | **hraje** (A4 439,95 Hz, 8 not, tlačítka hlasů); 6 hlasů = tlačítka Voice/Song 1–6 (variace a další stránka ne), 32 kláves = MIDI 53–84, mono |
+| Yamaha PSS-6 | 1994 | 8 MHz (GEW7) | `xp733a00.ic2` | 128 KB | `5a7ad160` | ne (matice) | **hraje** (A4 439,95 Hz, 8 not, tlačítka hlasů); 6 hlasů jako PSS-12, 32 kláves = MIDI 53–84, mono |
+| Yamaha PSR-190 | 1996 | 8 MHz (GEW7) | `xr814100.ic6` | 512 KB | `91743a1d` | ne (matice) | **hraje** (A4 439,90 Hz, 8 not, Voice + číselník); 100 hlasů, 61 kláves = MIDI 36–96 |
+| Yamaha PSR-78 | 1996 | 8 MHz (GEW7) | `xr813100.ic6` | 512 KB | `cf1b959c` | ne (matice) | **hraje** (A4 439,90 Hz, 8 not, Voice + číselník); 100 hlasů, 49 kláves = MIDI 36–84, mono |
 
 Vzorkovací kmitočet čipu je xtal / 208 (30 MHz → 144,2 kHz, 20 MHz → 96,2 kHz),
 výstup se převzorkuje polyfázovým windowed-sinc (64 odboček, 128 fází, Kaiser 8),
 stejně jako GZ-70SP. Yamaha: PSR-11 / PSS-170 běží na kmitočtu ymfm 49 716 Hz
-(3,58 MHz / 72), PSR-150 na 8 MHz / 72 = 111 111 Hz; PSR-150 má navíc horní propust
+(3,58 MHz / 72), modely GEW7 na 8 MHz / 72 = 111 111 Hz a mají navíc horní propust
 16 Hz (střídavá vazba výstupu jako v MAME, firmware v klidu drží stejnosměrný
 posun).
 
@@ -43,7 +52,7 @@ posun).
 
 | Rodina | CPU / zvuk | MIDI | ROM (MAME) | Verdikt |
 |---|---|---|---|---|
-| Yamaha PSR-150 / PSR-110 / PSR-75 / DD-9 / PSR-180 / PSR-76 / PSS-12 / PSS-6 / PSR-190 / PSR-78 (`yamaha/ympsr150.cpp`) | GEW7 = jádro 6502 se zvukem na čipu, 8 MHz | **ne** | např. `xl561a00.ic4` 512 KB `ccb11ccf` (PSR-150) | **PSR-150 přidán 2026-12-15** (MIDI přes matici); ostatní → TODO (každý má jiné zapojení matice) |
+| Yamaha PSR-150 / PSR-110 / PSR-75 / DD-9 / PSR-180 / PSR-76 / PSS-12 / PSS-6 / PSR-190 / PSR-78 (`yamaha/ympsr150.cpp`) | GEW7 = jádro 6502 se zvukem na čipu, 8 MHz | **ne** | např. `xl561a00.ic4` 512 KB `ccb11ccf` (PSR-150) | **PSR-150 přidán 2026-12-15**, k němu PSR-110, PSR-75, PSR-180, PSR-76, PSS-12, PSS-6, PSR-190, PSR-78 (zapojení z tabulek MAME); DD-9 (bicí automat, pady mimo matici) a PSS-11 / 21 / 31 (ROM PSR-75) → TODO |
 | Yamaha PSS-170 / PSR-11 | HD6301Y0 + YM2413 / YM3812 | **ne** | `xc194a0_31y0b61p.ic1` 16 KB `b7601a8f`, `yamaha6301y0a72.ic1` 16 KB `83937c8a` | **přidány 2026-12-15** (jádro HD6301 z MAME, FM z ymfm) |
 | Casio WK-1800 / WK-1600 | H8/3048 + GT155 | ano | `hd6433048sa89f.lsi9` 128 KB + 2 × 4 MB | → TODO: H8/300H je (z XG), chybí nový čip GT155 |
 | Casio CT-8000 / FK-1 | i8049 + uPD931 + BBD | přes adaptér | `upd8049c-364.bin` 2 KB + `ct8000_2732.bin` 4 KB | → TODO: analogová část (BBD), malý přínos |
@@ -55,7 +64,7 @@ mapa paměti a vstupy). Rodiny GEW7 a HD6301 mají vlastní jádro, ale s MIDI v
 
 ## Yamaha: MIDI přes klávesovou matici
 
-Klávesy Yamaha PSR-11, PSS-170 a PSR-150 nemají MIDI. Engine
+Klávesy Yamaha PSR-11, PSS-170 a rodina GEW7 (PSR-150 a další) nemají MIDI. Engine
 (`CKeyMatrixMachine`) proto:
 
 - **Note on / off** převádí na stisk / uvolnění klávesy v emulované matici;
@@ -66,11 +75,13 @@ Klávesy Yamaha PSR-11, PSS-170 a PSR-150 nemají MIDI. Engine
 - **Jeden zvuk na všech kanálech:** klávesa hraje jedním hlasem, MIDI kanál se
   nerozlišuje (kromě filtru `channel`).
 - **Polyfonie** je taková, jakou dovolí firmware (PSR-11 a PSS-170 podle FM čipu,
-  PSR-150 nejvýš 12 hlasů GEW7); přebývající stisknuté klávesy nezní. Stisk i
+  GEW7 nejvýš 12 hlasů, část si bere firmware); přebývající stisknuté klávesy nezní. Stisk i
   uvolnění trvá nejméně 12 ms, aby je firmware při čtení matice zachytil;
   opakovaná nota = uvolnění a nový stisk.
 - **Program change** = stisk tlačítek panelu: PSR-11 jedno ze 16 tlačítek
-  hlasů, PSS-170 a PSR-150 dvě číslice 00–99 (stisk 60 ms).
+  hlasů, PSS-170, PSR-150, PSR-110 a PSR-75 dvě číslice 00–99, PSR-180, PSR-76,
+  PSR-190 a PSR-78 tlačítko Voice a dvě číslice, PSS-12 a PSS-6 jedno z tlačítek
+  Voice/Song 1–6 (stisk 60 ms). Vyšší číslo se bere modulo počet hlasů.
 - CC, pitch bend a SysEx se zahazují (knoby a táhla na Yamaha nefungují kromě
   zisku enginu). Rytmy a doprovod zatím ne.
 
@@ -90,7 +101,7 @@ Klávesy Yamaha PSR-11, PSS-170 a PSR-150 nemají MIDI. Engine
 |---|---|---|
 | `gain` | 2.0 | zisk před limiterem |
 | `channel` | 0 | 0 = všechny kanály beze změny, 1–16 = jen ten kanál (hraje jako kanál 1) |
-| `model` | `auto` | model po startu: `auto`, `ctk551`, `ctk601`, `ctk630`, `ctk530`, `ap10`, `psr11`, `pss170`, `psr150` |
+| `model` | `auto` | model po startu: `auto`, `ctk551`, `ctk601`, `ctk630`, `ctk530`, `ap10`, `psr11`, `pss170`, `psr150`, `psr110`, `psr75`, `psr180`, `psr76`, `pss12`, `pss6`, `psr190`, `psr78` |
 | `rom_path` | `homekeys` | složka s ROM na SD |
 
 Bez ROM zůstává engine v menu s hláškou `No Home Keys ROM` a návodem
@@ -113,8 +124,14 @@ Bez ROM zůstává engine v menu s hláškou `No Home Keys ROM` a návodem
 - `src/synth/homekeys/gew7emu.cpp` + `w65c02ops.hxx` – GEW7: jádro W65C02 (MAME
   `m6502` / `w65c02`, instrukce generuje `tests/homekeys/gen_w65c02.py`),
   časovače, banky, porty, PCM (`gew.cpp` + `sound/gew7.cpp`).
-  `homekeysgew7.cpp` – stroj PSR-150 (zapojení matice a číselníku podle
-  `ympsr150.cpp`).
+  `homekeysgew7.cpp` – obecný stroj GEW7 pro 9 modelů: napodobuje porty MAME
+  (ioport: pole aktivní v 0 invertovaná, `port_pullup_w`, vynucené bity PF).
+  Zapojení portů, matice a tlačítek každého modelu je v tabulkách
+  `include/synth/homekeys/gew7models.hxx`, které generuje
+  `tests/homekeys/gen_gew7_models.py` z bloků `INPUT_PORTS` v `ympsr150.cpp`
+  (zapojení callbacků portů a výstupní kanál jsou v generátoru ručně, v MAME jde
+  o kód). Ioport dostává celý latch portu bez masky DDR (s maskou firmware
+  PSR-180 / PSR-76 viděl falešné stisky).
 - `src/synth/homekeys/homekeysnames.cpp` – názvy hlasů CTK-551 a CTK-601 z tabulek
   LCD ve firmwaru (`tests/homekeys/extract_names.py`); CTK-530, CTK-630 a AP-10
   názvy v ROM nemají, ukazuje se `Tone NNN`. Počty hlasů přes MIDI zjistil host
@@ -145,12 +162,14 @@ Bez ROM zůstává engine v menu s hláškou `No Home Keys ROM` a návodem
   A4 439,65–440,10 Hz, 8 hlasů a ticho po doznění. Zátěž na PC 71–111 ms CPU na
   1 s zvuku (GZ-70SP 112–121 ms),
   na Pi 3 odhad 40–100 % jádra – **neověřeno**.
-- Yamaha s ROM (2026-12-15): **PSR-11 a PSR-150 hrají s vlastním firmwarem** –
-  A4 440,00 / 439,95 Hz (zapojení matice tedy sedí), program change přes
-  tlačítka / číselník mění hlas, 8 not zní, po uvolnění ticho. Zátěž na PC
-  PSR-11 27–30 ms, PSR-150 78–85 ms CPU na 1 s zvuku. PSS-170 bez ROM (sada se
-  nestahovala). ROM dalších modelů rodiny PSR-150 (PSR-110, PSR-75, DD-9, PSR-180,
-  PSR-76, PSS-12, PSS-6, PSR-190, PSR-78) jsou v archivu, engine je zatím nemá.
+- Yamaha s ROM (2026-12-15): **PSR-11 a všech 9 modelů GEW7 hraje s vlastním
+  firmwarem** (PSR-150, PSR-110, PSR-75, PSR-180, PSR-76, PSS-12, PSS-6,
+  PSR-190, PSR-78) – A4 439,90–440,00 Hz (zapojení matice a nota 36 = C2 sedí),
+  program change přes tlačítka / číselník mění hlas, 8 not zní, po uvolnění
+  ticho. Zátěž na PC PSR-11 27–30 ms, GEW7 64–89 ms CPU na 1 s zvuku. Novější
+  modely (PSR-180 a výš) mají špičky až 1,0 – čip GEW7 sám ořezává na 16 bitů
+  (stejně jako MAME). PSS-170 bez ROM (sada se nestahovala); DD-9 vynechán (viz
+  TODO).
 - Yamaha bez ROM: syntetické ROM (`tests/homekeys/yamaha_synth_test.cpp`) ověřily
   jádra, porty, matici, FM / PCM i časovač GEW7: všechny tři modely zní po stisku
   C6 a utichnou po uvolnění. Zátěž na PC se syntetickou ROM: PSR-11 / PSS-170
