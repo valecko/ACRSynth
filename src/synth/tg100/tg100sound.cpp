@@ -12,13 +12,15 @@
 ***************************************************************************/
 
 #include "synth/tg100/tg100sound.h"
-#include "synth/tg100/h8500core.h"
+#include "synth/h8500/h8500core.h"
 
 #include <math.h>
 #include <algorithm>
 #include <iterator>
 
 namespace TG100Emu {
+
+using namespace H8500Emu;   // ACRSynth: u8, s32 ... (shared H8/500 core types)
 
 template <typename T> static inline T clamp_val(T v, T lo, T hi) { return v < lo ? lo : (hi < v ? hi : v); }
 

@@ -84,7 +84,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/xgsynth.cpp src/synth/xg/xgcore.cpp src/synth/xg/xgcpu.cpp src/synth/xg/swp00.cpp \
 		   src/synth/h8/h8h.cpp \
 		   src/synth/tg100synth.cpp src/synth/tg100/tg100core.cpp src/synth/tg100/tg100cpu.cpp \
-		   src/synth/tg100/tg100sound.cpp src/synth/tg100/h8500.cpp \
+		   src/synth/tg100/tg100sound.cpp src/synth/h8500/h8500.cpp src/synth/h8500/h8500periph.cpp \
 		   src/synth/pdsynth.cpp src/synth/pd/pdcore.cpp \
 		   src/synth/combosynth.cpp src/synth/combo/combocore.cpp src/synth/combo/combofilter.cpp \
 		   src/synth/combo/combomodels.cpp \
@@ -93,7 +93,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/homekeys/hd6301emu.cpp src/synth/homekeys/homekeyshd6301.cpp \
 		   src/synth/homekeys/gew7emu.cpp src/synth/homekeys/homekeysgew7.cpp \
 		   src/synth/ensoniqsynth.cpp src/synth/ensoniq/ensoniqcore.cpp src/synth/ensoniq/esq_es5505.cpp \
-		   src/synth/ensoniq/esq_es5510.cpp src/synth/ensoniq/esq_duart.cpp
+		   src/synth/ensoniq/esq_es5510.cpp src/synth/ensoniq/esq_duart.cpp \
+		   src/synth/sc88synth.cpp src/synth/sc88/sc88core.cpp src/synth/sc88/sc88cpu.cpp \
+		   src/synth/sc88/roland_xp.cpp src/synth/sc88/roland_lsp.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))

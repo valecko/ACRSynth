@@ -66,6 +66,7 @@ enum class TSynth
 	Combo,    // 38
 	HomeKeys, // 39
 	Ensoniq,  // 40
+	SC88,     // 41
 };
 
 #endif

@@ -280,11 +280,20 @@ namespace
 		// firmwaru (obal přemapuje kanál)
 		{{CC(1, "Modulation"), CC(2, "Breath"), CC(4, "Foot"), CC(64, "Sustain"), N, N, N, N},
 		 {N, N, N, N, N, N, N, N, CC(7, "Volume")}},
+
+		// 41 SC-88 (Roland SC-88 / SC-88Pro): knoby = GS dozvuk a chorus (CC 91, 93),
+		// jas, rezonance, náběh a doznění filtru/obálky (CC 74, 71, 73, 72 – obal
+		// CSC88Synth je převede na GS NRPN 01 20 / 21 / 63 / 66); táhla F1-F8 =
+		// hlasitost kanálů 1-8, F9 = hlasitost (CC 7)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb"), CC(93, "Chorus"), CC(74, "Cutoff"),
+		  CC(71, "Resonance"), CC(73, "Attack"), CC(72, "Release")},
+		 {Ch(7, 0, "Ch1 volume"), Ch(7, 1, "Ch2 volume"), Ch(7, 2, "Ch3 volume"), Ch(7, 3, "Ch4 volume"), Ch(7, 4, "Ch5 volume"),
+		  Ch(7, 5, "Ch6 volume"), Ch(7, 6, "Ch7 volume"), Ch(7, 7, "Ch8 volume"), CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Ensoniq) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::SC88) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

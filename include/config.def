@@ -373,6 +373,12 @@ CFG(effects,			bool,				EnsoniqEffects,				false						)
 CFG(rom_path,			CString,			EnsoniqRomPath,				"ensoniq"					)
 END_SECTION
 
+BEGIN_SECTION(sc88)
+CFG(gain,			float,				SC88Gain,				2.0f						)
+CFG(model,			CString,			SC88Model,				"auto"						)
+CFG(rom_path,			CString,			SC88RomPath,				"sc88"						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

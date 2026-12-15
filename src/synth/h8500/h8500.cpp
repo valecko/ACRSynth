@@ -18,9 +18,9 @@
 
 ***************************************************************************/
 
-#include "synth/tg100/h8500core.h"
+#include "synth/h8500/h8500core.h"
 
-namespace TG100Emu {
+namespace H8500Emu {
 
 h8500_device::h8500_device(u8 mode)
 	: m_program(&m_program_space)
@@ -868,4 +868,4 @@ void h8500_device::set_irq(int irq_vector, int irq_level, bool irq_nmi)
 
 #include "h8500.hxx"
 
-} // namespace TG100Emu
+} // namespace H8500Emu

@@ -96,6 +96,11 @@ if [ -d /src/sdcard/ensoniq ]; then
     mkdir -p $OUT/ensoniq
     cp -rn /src/sdcard/ensoniq/. $OUT/ensoniq/
 fi
+# SC-88: the same for the user's SC-88 / SC-88Pro ROMs ($OUT/sc88)
+if [ -d /src/sdcard/sc88 ]; then
+    mkdir -p $OUT/sc88
+    cp -rn /src/sdcard/sc88/. $OUT/sc88/
+fi
 # SoundScape: the same for the user's sample ROM and firmware ($OUT/soundscape)
 if [ -d /src/sdcard/soundscape ]; then
     mkdir -p $OUT/soundscape

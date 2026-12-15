@@ -18,8 +18,8 @@ F="-O2 -g -std=c++14 -Wno-aligned-new -mcpu=cortex-a53 -mlittle-endian -fsigned-
 W="-Wall -Wextra -Wno-unused-parameter -Wno-parentheses -Werror"
 
 # h8500.cpp obsahuje generovaný dekodér z MAME (h8500.hxx): bez -Wsign-compare
-for f in tg100/h8500 tg100/tg100cpu tg100/tg100sound tg100/tg100core tg100synth; do
-    X=; [ $f = tg100/h8500 ] && X=-Wno-sign-compare
+for f in h8500/h8500 h8500/h8500periph tg100/tg100cpu tg100/tg100sound tg100/tg100core tg100synth; do
+    X=; [ $f = h8500/h8500 ] && X=-Wno-sign-compare
     aarch64-none-elf-g++ $F $W $X -c /src/src/synth/$f.cpp -o $B/$(basename $f).o
 done
 aarch64-none-elf-size -t $B/*.o | tail -1

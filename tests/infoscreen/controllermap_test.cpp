@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq", "SC-88"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Ensoniq); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::SC88); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -269,6 +269,17 @@ int main()
 	CHECK(!Map.Translate(TSynth::Ensoniq, nMessage), "Ensoniq fader 1 is dropped");
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::Ensoniq, nMessage) && nMessage == CCMessage(0, 7, 100), "Ensoniq fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// SC-88: knob 3 -> dozvuk (CC 91), knob 5 -> cutoff (CC 74, obal ho převede na NRPN),
+	// fader 1 -> hlasitost kanálu 1, fader 9 -> CC 7 na příchozím kanálu
+	nMessage = CCMessage(2, 22, 70);
+	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(2, 91, 70), "SC-88 knob 3 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 30);
+	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(0, 74, 30), "SC-88 knob 5 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(5, 70, 80);
+	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(0, 7, 80), "SC-88 fader 1 -> ch1 volume (got %08X)", nMessage);
+	nMessage = CCMessage(3, 78, 100);
+	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(3, 7, 100), "SC-88 fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

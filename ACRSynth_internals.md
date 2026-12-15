@@ -1277,6 +1277,41 @@
     obě řady musí mít stejné pořadí. `controllermap.cpp` má pro 39 prázdný profil
     (static_assert počítá do `TSynth::Ensoniq`), při sloučení ho nahradit.
 
+- **SC-88** (2026-12-15): `CSC88Synth` (`src/synth/sc88synth.cpp`) obaluje
+  `CSC88Core` (`src/synth/sc88/sc88core.cpp`, bez Circle, host test `tests/sc88`)
+  nad portem MAME `roland/roland_sc88.cpp` + `sc88_sub.cpp` (BSD-3). Podrobně
+  `README_SC88.md`.
+  - **Sdílené jádro H8/500:** `h8500core.h`, `h8500.cpp`, `h8500.hxx` přesunuty z
+    `src/synth/tg100/` do `src/synth/h8500/` (`include/synth/h8500/`), periferie
+    (INTC, FRT, 8bit časovač, SCI, ADC, watchdog) vyčleněny z `tg100cpu.cpp` do
+    `h8500periph.cpp` (`h8500_periph_host`: časování událostí a přístup k INTC).
+    TG100 je používá beze změny chování (regresní host test s ROM ALL OK, stejné
+    ladění a CC). Generátor `tests/tg100/gen_hxx.sh` píše do nové cesty.
+  - **XP a LSP** jsou strojové porty (`tests/sc88/port_xp.py`, `port_lsp.py`) v
+    `namespace SC88Emu`; `m_stream->update()` nahradila líná synchronizace podle
+    cyklů CPU (512/625). Newlib (Circle) nemá `std::exp2` → `std::pow(2.0, …)`.
+  - **HLE sub-CPU** jako v MAME (ROM M38881M2 není vyčtená). Konec náběhu =
+    první sken tlačítek panelu přes port sub-CPU (SPCON režim 4, ~150 ms) +
+    500 ms. Registr IPC mode 0xd8 firmware **nezapisuje** (první odhad podle
+    `sc88_sub.cpp` byl špatně – ukázala to diagnostická kopie s výpisem přístupů).
+    Host test s ROM: 6 firmwarů nabíhá a hraje.
+  - **Jen Windows:** zátěž XP synteticky 0,25–0,68 jádra PC (`xp_bench`), na Pi 3
+    150–400 %. `Initialize()` na Pi (`#ifndef _WIN32`) hned vrací chybu `Too slow
+    for Pi 3`, engine zůstává v menu; kód se pro Pi překládá (kontrola
+    `tests/sc88/check_aarch64.sh`, ~216 KB).
+  - **TSynth 41 s mezerou 40** (Ensoniq je souběžná větev). `controllermap.cpp` má
+    pro 40 zástupný řádek (vše nepřiřazené) – při sloučení nahradit řádkem Ensoniq.
+    Výčet `default_synth` v `config.h` jde podle indexu `TSynth` (hat přetypovává),
+    proto `sc88` do něj zatím nepřidán (`TODO_SC88.md`).
+  - `CPanel::AddPlannedEngines`: po odebrání SC-88Pro je seznam prázdný; pole má
+    zarážku `{nullptr, nullptr}` (prázdné pole `[] = {}` je v C++ chyba), smyčka ji
+    přeskočí.
+  - ROM se hledají ve složce `rom_path` podle velikosti a CRC32 (názvy souborů
+    v sadách MAME se mezi verzemi mění). Firmware SC-88 1.02 / 1.03 / VL má
+    prohozené bajty slov.
+  - Poučení: firmware ze samých nul v testu bez ROM uteče do oblasti IO; čekací
+    smyčka `BRA -2` na vektoru resetu dá stabilní stroj pro test sub-CPU.
+
 ## Informační displej a knoby / táhla (2026-12-08)
 
 - `CInfoScreen` (`src/infoscreen.cpp`): renderer 320×240 RGB565 nezávislý na

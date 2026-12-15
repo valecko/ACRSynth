@@ -3,7 +3,7 @@
 
 /***************************************************************************
     Hitachi H8/500 family base cpu emulation (h8500_device), used by the
-    engine TG100 (H8/520)
+    engines TG100 (H8/520) and SC-88 (H8/510)
 
     ACRSynth: standalone port of MAME (mamedev/mame commit 148ff819fe7d)
       src/devices/cpu/h8500/h8500.cpp, h8500.h   (R. Belmont, AJR,
@@ -23,7 +23,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-namespace TG100Emu {
+namespace H8500Emu {
 
 typedef uint8_t u8;
 typedef uint16_t u16;
@@ -286,6 +286,6 @@ private:
 	u8 m_mode_control;
 };
 
-} // namespace TG100Emu
+} // namespace H8500Emu
 
 #endif // ACRSYNTH_H8500CORE_H

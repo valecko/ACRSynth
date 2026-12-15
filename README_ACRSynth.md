@@ -49,6 +49,7 @@ se přepíná tlačítkem nebo SysExem.
 | 38 | **Combo** (`combo`) | **tranzistorové combo varhany** 60. let (vlastní kód): **Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC** – 12 generátorů horní oktávy s děliči (pásmově omezené obdélníky), tvarovací filtry spočítané z hodnot součástek ze schémat, rychlé klíčování s kliknutím, vibrato hlavních oscilátorů, předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk; model = varianta, registrace = preset | všechny klávesy | nic |
 | 39 | **Home Keys** (`homekeys`) | **levné domácí klávesy Casio a Yamaha** s původním firmwarem (MAME, BSD-3): Casio GT913 **CTK-551, CTK-601, CTK-630, CTK-530, Celviano AP-10** – CPU H8/300 a 24hlasé přehrávání vzorků (jádro sdílené s GZ-70SP), MIDI na všech kanálech; Yamaha **PSR-11, PSS-170** (HD6301 + FM z ymfm) a rodina GEW7 **PSR-150, PSR-110, PSR-75, PSR-180, PSR-76, PSS-12, PSS-6, PSR-190, PSR-78** bez MIDI – noty a program change přes klávesovou matici; model = varianta, hlas = preset | 24 (Casio) | ROM kláves na SD |
 | 40 | **Ensoniq** (`ensoniq`) | **Ensoniq VFX, VFX-SD, SD-1 a SD-1 32** (1989–1991): emulace celého stroje z MAME (BSD-3, „imperfect sound“) – CPU **68000** (Musashi) s původním firmwarem, vzorkovací čip **ES5505 OTIS** a efektový DSP **ES5510 ESP** (výchozí vypnutý kvůli zátěži); 60 interních programů s názvy z VFD; model = varianta, program = preset | 21 (SD-1 32: 32) | firmware a vzorky na SD |
+| 41 | **SC-88** (`sc88`) | **GS moduly Roland SC-88 a SC-88Pro** (1994 / 1996): emulace celého stroje z MAME (BSD-3) – CPU **H8/510** s původním firmwarem, PCM čip **XP** (64 hlasů, dozvuk, chorus, delay) a na Pro inzertní efekty **LSP**; GS a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta. **Jen Windows** (na Pi 3 příliš pomalé) | 64 | firmware a vlnové ROM na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -130,13 +131,13 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq → SC-88.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
 potřeba (`yrw801.rom -> opl4/`); informační displej totéž místo sloupců kanálů.
-Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Za Pd následují **plánované
-enginy** z rešerše (SC-88Pro)
+Stejně se na ně přepne SysEx `F0 7D 03 xx F7`. Na konci by byly **plánované
+enginy** z rešerše (teď žádný)
 s `Not implemented yet` a tím, co je k realizaci potřeba; SysEx číslo nemají. **Varianta** = sada ROM (MT-32), SoundFont, banka (DX7,
 OPL3, IMFC), model (SC-55, SID, XG) nebo režim (JV-880 patch / performance); **preset** = program, patch, hlas,
 model nebo registrace enginu. Hlasitost tlačítka nemění (otočný enkodér ano,
@@ -159,7 +160,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`, SC-88 = `29`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -221,6 +222,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Combo | rychlost vibrata, hloubka vibrata, jas, saturace (drive), rychlost Leslie (pomalu / rychle), mix Leslie, dozvuk, ladění ±50 centů | **F1–F8 rejstříky aktuálního modelu** (CC 102–109), **F9 expression** (CC 11) |
 | Home Keys | modulace, panorama, expression, sustain, dozvuk, chorus (CC na kanálu klávesnice, zpracuje je firmware kláves) | hlasitost kanálů 1–8, **F9 hlasitost** (CC 7) |
 | Ensoniq | mod wheel (CC 1), breath (CC 2), foot (CC 4), sustain (CC 64); zpracuje firmware podle programu | F9 hlasitost (CC 7) |
+| SC-88 | modulace, panorama, dozvuk, chorus (GS), cutoff, rezonance, náběh, uvolnění (CC 74 / 71 / 73 / 72 převede engine na GS NRPN) | hlasitost kanálů 1–8, **F9 hlasitost** (CC 7) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2352,6 +2354,47 @@ Zbytek nic.
 > bez ESP ~5 % reálného času (SD-1 32 6–20 %), s ESP 13–29 %. Odhad pro Pi 3 je
 > bez ESP 35–65 % jádra, s ESP nereálné. **Pi 3 neověřeno** (viz
 > `TODO_ENSONIQ.md`). Podrobnosti: `README_ENSONIQ.md`.
+
+---
+
+## 41 · SC-88 (Roland SC-88 / SC-88Pro)
+
+**Co to je:** emulace GS modulů Roland Sound Canvas **SC-88** (1994) a
+**SC-88Pro** (1996) s původním firmwarem, port z MAME (`roland/roland_sc88.cpp`,
+AJR, superctr, BSD-3): CPU **H8/510** (jádro H8/500 společné s TG100), PCM čip
+**XP** (64 hlasů, filtr, efekty dozvuk / chorus / delay) a na Pro procesor
+inzertních efektů **LSP**. Sub-CPU modulu (příjem MIDI) je v MAME i tady nahrazen
+HLE. GS a General MIDI, 16 kanálů, bicí na kanálu 10, GS SysEx.
+
+**Jen Windows:** emulace potřebuje 0,4–0,7 jádra PC, na Raspberry Pi 3 odhadem
+150–400 % jádra. Na Pi je engine v menu jako `Too slow for Pi 3`.
+
+**Ovládání:** varianta (tlačítko 1) = model, pro který jsou na SD ROM (přepnutí =
+nové načtení ROM a náběh firmwaru). Preset = GM program na MIDI kanálu 1 (čísla
+mimo rozsah se zabalí); název je z tabulky GM.
+
+**Knoby a táhla:** K1–K8 modulace, panorama, dozvuk (CC 91), chorus (CC 93),
+cutoff, rezonance, náběh, uvolnění (CC 74, 71, 73, 72 – GS moduly této generace je nemají, engine je
+převede na GS NRPN 01 20 / 21 / 63 / 66); F1–F8 hlasitost kanálů 1–8, F9
+hlasitost (CC 7).
+
+**ROM** (sady MAME `sc88` a `sc88pro`, do složky `sc88/` na SD, poznají se podle
+CRC32, viz `sdcard/sc88/README.txt`): SC-88 = firmware 512 KB (1.04, 1.03, 1.02
+nebo VL) + 4 vlnové ROM po 2 MB; SC-88Pro = firmware 1 MB (1.04 nebo 1.02) + 5
+vlnových ROM po 4 MB. Bez úplné sady je engine v menu jako `Missing SC-88 ROMs`
+(`SC-88 ROMs -> sc88/`).
+
+**Nastavení:** `[sc88] gain` (2,0), `model` (`auto` = Pro, když má ROM; `sc88`,
+`sc88pro`), `rom_path` (`sc88`). Jako výchozí engine `default_synth = sc88`.
+
+**Výběr enginu SysExem:** `F0 7D 03 29 F7`.
+
+> **Stav (2026-12-15):** host test s ROM: **všech 6 firmwarů (SC-88 1.02 / 1.03 /
+> 1.04 / VL, SC-88Pro 1.02 / 1.04) nabíhá za 0,5–0,7 s a hraje z MIDI** (A4
+> 440,1 Hz); zátěž na PC SC-88 0,36–0,45 s, Pro 0,6–0,7 s CPU na 1 s zvuku.
+> Kontrola překladu pro aarch64, Windows build a regrese TG100 / XG / GZ-70SP /
+> Home Keys prošly. Windows verze nespuštěna, nikdo neposlouchal. Podrobnosti:
+> `README_SC88.md`.
 
 ---
 

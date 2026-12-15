@@ -9,11 +9,11 @@
 set -e
 B=/tmp/tg100test
 mkdir -p $B
-for f in h8500 tg100cpu tg100sound tg100core; do
+for f in h8500/h8500 h8500/h8500periph tg100/tg100cpu tg100/tg100sound tg100/tg100core; do
     W="-Wall -Wextra -Werror"
     # generovaný h8500.hxx (h8500make.py z MAME) má varování signed/unsigned
-    [ $f = h8500 ] && W="$W -Wno-sign-compare"
-    g++ -O2 -std=c++14 -I /src/include $W -c /src/src/synth/tg100/$f.cpp -o $B/$f.o
+    [ $f = h8500/h8500 ] && W="$W -Wno-sign-compare"
+    g++ -O2 -std=c++14 -I /src/include $W -c /src/src/synth/$f.cpp -o $B/$(basename $f).o
 done
 g++ -O2 -std=c++14 -I /src/include -Wall -Wextra -c /src/tests/tg100/tg100_test.cpp -o $B/tg100_test.o
 g++ $B/*.o -lm -o $B/tg100_test

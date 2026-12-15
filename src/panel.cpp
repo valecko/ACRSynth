@@ -97,6 +97,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::Pd: return ".pd patches -> pd/<bank>/";
 		case TSynth::HomeKeys: return "ROMs -> homekeys/";
 		case TSynth::Ensoniq: return "ROMs -> ensoniq/<mod>/";
+		case TSynth::SC88: return "SC-88 ROMs -> sc88/";
 		default: return "See log for details";
 	}
 }
@@ -129,11 +130,13 @@ void CPanel::AddPlannedEngines()
 		const char* pName;
 		const char* pNeed;
 	} Planned[] = {
-		{"SC-88Pro", "Nuked/MAME + 88 ROMs"},
+		{nullptr, nullptr}, // zarážka, aby pole nebylo prázdné (všechny plánované enginy jsou hotové)
 	};
 
 	for (const auto& Engine : Planned)
 	{
+		if (!Engine.pName)
+			continue;
 		if (m_nEngines >= MaxEngines)
 			return;
 		m_Engines[m_nEngines++] = {PlannedSynth, new CUnavailableSynth(), Engine.pName, true, "Not implemented yet", Engine.pNeed, -1};

@@ -29,8 +29,8 @@ ovladač `tg100` jako **IMPERFECT_SOUND**; uživatel s tím souhlasil (2026-12-1
 |---|---|
 | `include/synth/tg100synth.h`, `src/synth/tg100synth.cpp` | `CTG100Synth` (CSynthBase): načtení a kontrola ROM, preset = program kanálu 1, LCD, zátěž, soft limiter |
 | `include/synth/tg100/tg100core.h`, `src/synth/tg100/tg100core.cpp` | `CTG100Core`: start stroje a náběh, MIDI do SCI, převzorkování 41 964 Hz na výstup (polyfázový Kaiser, 64 odboček), názvy GM |
-| `include/synth/tg100/tg100emu.h`, `src/synth/tg100/tg100cpu.cpp` | port MAME `tg100_device`: mapa paměti, periferie H8/520 (INTC, FRT, 8bit časovač, SCI, ADC), EEPROM 93C46 na portu 5, LCD jako pahýl (2 × 8 znaků) |
-| `include/synth/tg100/h8500core.h`, `src/synth/tg100/h8500.cpp`, `h8500.hxx` | jádro H8/500 bez frameworku MAME; dekodér generuje `tests/tg100/gen_hxx.sh` (`h8500make.py`) |
+| `include/synth/tg100/tg100emu.h`, `src/synth/tg100/tg100cpu.cpp` | port MAME `tg100_device`: mapa paměti, zapojení periferií H8/520, EEPROM 93C46 na portu 5, LCD jako pahýl (2 × 8 znaků) |
+| `include/synth/h8500/h8500core.h`, `h8500periph.h`, `src/synth/h8500/h8500.cpp`, `h8500.hxx`, `h8500periph.cpp` | jádro H8/500 bez frameworku MAME a periferie H8/520 (INTC, FRT, 8bit časovač, SCI, ADC), sdílené s SC-88; dekodér generuje `tests/tg100/gen_hxx.sh` (`h8500make.py`) |
 | `include/synth/tg100/tg100sound.h`, `src/synth/tg100/tg100sound.cpp` | GEW8 + MultiPCM + YM3413; `.cpp` strojově generuje `tests/tg100/port_sound.py` |
 | `tests/tg100/` | host test, kontrola aarch64, generátory, diagnostická sonda náběhu |
 | `sdcard/tg100/README.txt` | složka ROM na SD kartě |
