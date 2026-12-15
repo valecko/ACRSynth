@@ -98,12 +98,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   komentáře anglicky. Přeložit do češtiny; identifikátory a vypisované texty
   zůstávají anglicky, komentáře v převzatém kódu se nemění.
 
-- **Windows verze – SoundFont: render test spustit ve Windows** (navrženo
-  2026-12-15): `tests/soundfont/build_render_test_win.sh` přeloží MinGW variantu
-  render testu (`out\soundfont\soundfont_render_test.exe`, FatFs nad Win32 z
-  `win/shim`). Spuštěn zatím jen linuxový překlad v Dockeru; `.exe` čeká na
-  povolení v `EXE_PERMIT.md`. V GUI ověřit přepnutí SoundFontu za hry (FluidSynth
-  běží bez zámku i během `fluid_synth_sfload`, stejně jako na Pi).
+- **Windows verze – SoundFont v GUI** (navrženo 2026-12-15): ověřit přepnutí
+  SoundFontu za hry (FluidSynth běží bez zámku i během `fluid_synth_sfload`,
+  stejně jako na Pi) a velké SoundFonty z `out\win\soundfonts\`. Render test ve
+  Windows (`out\soundfont\soundfont_render_test.exe`) prošel 2026-12-15.
 - **Windows verze – volby** (navrženo 2026-12-07): výběr MIDI vstupu a zvukového
   výstupu (dnes všechny MIDI vstupy a výchozí výstup), nižší latence (WASAPI místo
   waveOut, dnes 6 × 512 vzorků ≈ 64 ms; se 4 × 256 zvuk trhal), čeština s diakritikou v okně (W API).

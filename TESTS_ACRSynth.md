@@ -4,7 +4,7 @@ Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`, `TESTS_CHIPS.md`, `TESTS_FMCHIPS.md`, `TESTS_GRANULAR.md`, `TESTS_VECTOR.md`, `TESTS_FAUST.md`, `TESTS_TAPE.md`, `TESTS_BRISTOL.md`, `TESTS_TX81Z.md`.
 
 ## 2026-12-15 13-50-00 soundfont_render – SoundFont (FluidSynth bez glib) do WAV, Windows build
-- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SOUNDFONT, FLUIDSYNTH, WINDOWS, WAV
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: SOUNDFONT, FLUIDSYNTH, WINDOWS, WAV
 
 Engine 1 SoundFont ve Windows verzi. FluidSynth 2.3.1 se záplatou kernelu (bez
 glib) + `patches/fluidsynth-2.3.1-win.patch` přeložen MinGW ve `win/build_win.sh`;
@@ -36,10 +36,20 @@ Pozn.: melodický preset má stereo vzorky, CC 10 ho posouvá jen o ~1,5 dB
 (chování FluidSynthu), proto se panoráma měří na mono kicku. Stávající host testy
 `build_soundfont_test.sh` znovu OK (`host_stubs.cpp` má nově `HOST_REAL_CONFIG`).
 Překlad `soundfontsynth.cpp` pro aarch64 (`cc_check_aarch64.sh
-src/synth/soundfontsynth.o`) bez chyb. MinGW varianta testu
-(`build_render_test_win.sh` → `out\soundfont\soundfont_render_test.exe`) je
-přeložená, ve Windows zatím nespuštěná (není v `EXE_PERMIT.md`). Selftest ani GUI
-se nespouštěly.
+src/synth/soundfontsynth.o`) bez chyb. Selftest ani GUI se nespouštěly.
+
+Windows (MinGW varianta, stejný FluidSynth a `win/shim` jako `ACRSynth.exe`):
+
+```powershell
+.\out\soundfont\soundfont_render_test.exe out\soundfont\sfroot out\soundfont\win
+```
+
+Prostředí Win: **ALL OK** (17× OK), všechny hodnoty shodné s Linuxem (A4 439,37 Hz,
+RMS −14,9 dBFS, ticho −160 dBFS, CC 7/11 −12 dB, bend +101 centů, kick L −42,8 /
+R −67,6 dB), zátěž 0,48 s / 10 s. Varování FluidSynthu na stderr: 580×
+`Failed to allocate a synthesis process` v zátěžové části (90 note-on najednou
+při polyfonii 64 – očekávané) a `Sample 'SineWave': ROM sample ignored`
+(VintageDreamsWaves odkazuje na ROM vzorek).
 
 ## 2026-12-15 13-45-00 build_render_test – nástroje render testu SoundFontu
 - Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Docker · Klíče: SOUNDFONT, FLUIDSYNTH, WAV, WINDOWS
