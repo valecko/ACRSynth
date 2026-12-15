@@ -7,9 +7,12 @@
 # JV880=1 (default) includes the JV-880 engine: such a build must not be distributed.
 set -e
 EXT=/work/hammond/external
-W=/work/win
+# WIN_WORK / WIN_OUT: separate work and output folders (parallel sessions in git worktrees)
+W=${WIN_WORK:-/work/win}
 MUNT=$W/build-munt
-OUT=/out/win
+FSHOME=$W/fluidsynth
+FLUIDSYNTH=$W/build-fluidsynth
+OUT=${WIN_OUT:-/out/win}
 mkdir -p $W $OUT
 
 # 86Box sources of the SoundScape and OPL4 engines (also fetched by docker/build_hammond.sh)
@@ -28,8 +31,31 @@ if [ ! -f $MUNT/libmt32emu.a ]; then
     cmake --build $MUNT -j"$(nproc)" > $W/munt_build.log
 fi
 
+# FluidSynth 2.3.1 (SoundFont engine) as a static MinGW library: a clean copy of the
+# submodule with the kernel's no-glib patch plus the Windows patch (snprintf)
+if [ ! -f $FLUIDSYNTH/src/libfluidsynth.a ]; then
+    echo "== FluidSynth"
+    rm -rf $FSHOME $FLUIDSYNTH
+    mkdir -p $FSHOME
+    git config --global --add safe.directory '*'
+    git -C $EXT/fluidsynth archive HEAD | tar -x -C $FSHOME
+    patch -d $FSHOME -p1 -s < /src/patches/fluidsynth-2.3.1-circle.patch
+    patch -d $FSHOME -p1 -s < /src/patches/fluidsynth-2.3.1-win.patch
+    # Same options as the kernel (Makefile, target fluidsynth); glib is only probed by CMake
+    cmake -S $FSHOME -B $FLUIDSYNTH -DCMAKE_SYSTEM_NAME=Windows \
+        -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-g++ \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE="-O2" -DBUILD_SHARED_LIBS=OFF \
+        -Denable-aufile=OFF -Denable-dbus=OFF -Denable-dsound=OFF -Denable-floats=ON -Denable-ipv6=OFF \
+        -Denable-jack=OFF -Denable-ladspa=OFF -Denable-libinstpatch=OFF -Denable-libsndfile=OFF \
+        -Denable-midishare=OFF -Denable-network=OFF -Denable-oboe=OFF -Denable-openmp=OFF \
+        -Denable-opensles=OFF -Denable-oss=OFF -Denable-pipewire=OFF -Denable-pulseaudio=OFF \
+        -Denable-readline=OFF -Denable-sdl2=OFF -Denable-threads=OFF -Denable-wasapi=OFF \
+        -Denable-waveout=OFF -Denable-winmidi=OFF > $W/fluidsynth_cmake.log
+    cmake --build $FLUIDSYNTH --target libfluidsynth -j"$(nproc)" > $W/fluidsynth_build.log
+fi
+
 echo "== ACRSynth.exe"
-make -f /src/win/Makefile -j"$(nproc)" SRC=/src EXT=$EXT OBJ=$W/obj MUNT=$MUNT OUT=$OUT JV880=${JV880:-1} \
+make -f /src/win/Makefile -j"$(nproc)" SRC=/src EXT=$EXT OBJ=$W/obj MUNT=$MUNT FSHOME=$FSHOME FLUIDSYNTH=$FLUIDSYNTH OUT=$OUT JV880=${JV880:-1} \
     > $OUT/build_win.log 2>&1 || { grep -n -B2 -A8 -E "error|Error" $OUT/build_win.log | head -80; exit 1; }
 tail -2 $OUT/build_win.log
 

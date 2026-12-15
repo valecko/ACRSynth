@@ -62,7 +62,10 @@ void CLogger::Write(const char* pSource, TLogSeverity, const char* pMessage, ...
 	va_end(Args);
 }
 
+// Render test (soundfont_render_test) překládá skutečný src/config.cpp a inih
+#ifndef HOST_REAL_CONFIG
 bool CConfig::ParseOption(const char*, bool*) { return false; }
 bool CConfig::ParseOption(const char*, int*, bool) { return false; }
 bool CConfig::ParseOption(const char*, float*) { return false; }
 int ini_parse_string(const char*, ini_handler, void*) { return 0; }
+#endif

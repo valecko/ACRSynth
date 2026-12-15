@@ -84,6 +84,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1, 3/4 | JV-880 (engine 9) je v menu mezi AMY a Physical podle čísla, ne na konci za GZ-70SP | 2026-12-11 |
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
+| Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
 | 1, 3/4 | nedostupný engine se nepřeskakuje: jde vybrat (ticho), OLED ukáže `N/A`, důvod a co je potřeba; totéž po SysEx přepnutí. Na konci seznamu plánované enginy (`Not implemented yet`) | 2026-12-09 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |

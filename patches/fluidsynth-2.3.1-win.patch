@@ -1,0 +1,20 @@
+--- a/src/utils/fluidsynth_priv.h
++++ b/src/utils/fluidsynth_priv.h
+@@ -244,13 +244,15 @@
+  * i.e. not microsofts non compliant extension _snprintf() as it doesn't
+  * reliably null-terminate the buffer
+  */
+-#define FLUID_SNPRINTF           g_snprintf
++/* ACRSynth: no glib, MinGW-w64 snprintf is C99 compliant */
++#define FLUID_SNPRINTF           snprintf
+ #else
+ #define FLUID_SNPRINTF           snprintf
+ #endif
+ 
+ #if (defined(WIN32) && _MSC_VER < 1500) || defined(MINGW32)
+-#define FLUID_VSNPRINTF          g_vsnprintf
++/* ACRSynth: no glib, MinGW-w64 vsnprintf is C99 compliant */
++#define FLUID_VSNPRINTF          vsnprintf
+ #else
+ #define FLUID_VSNPRINTF          vsnprintf
+ #endif

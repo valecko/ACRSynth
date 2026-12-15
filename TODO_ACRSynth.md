@@ -98,9 +98,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   komentáře anglicky. Přeložit do češtiny; identifikátory a vypisované texty
   zůstávají anglicky, komentáře v převzatém kódu se nemění.
 
-- **Windows verze – SoundFont** (navrženo 2026-12-07): chybí FluidSynth (potřebuje
-  glib, v Ubuntu pro MinGW není). Možnosti: glib z MSYS2, nebo FluidSynth bez glib
-  (jako záplata pro Circle `patches/fluidsynth-2.3.1-circle.patch`).
+- **Windows verze – SoundFont v GUI** (navrženo 2026-12-15): ověřit přepnutí
+  SoundFontu za hry (FluidSynth běží bez zámku i během `fluid_synth_sfload`,
+  stejně jako na Pi) a velké SoundFonty z `out\win\soundfonts\`. Render test ve
+  Windows (`out\soundfont\soundfont_render_test.exe`) prošel 2026-12-15.
 - **Windows verze – volby** (navrženo 2026-12-07): výběr MIDI vstupu a zvukového
   výstupu (dnes všechny MIDI vstupy a výchozí výstup), nižší latence (WASAPI místo
   waveOut, dnes 6 × 512 vzorků ≈ 64 ms; se 4 × 256 zvuk trhal), čeština s diakritikou v okně (W API).
@@ -174,3 +175,8 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 - 2026-12-08: engine SC-55 (Nuked-SC55 `0410d61`, GPL-2.0-or-later: SC-55mk2, SC-55st, SC-55, CM-300/SCC-1, SC-155(mk2), SCB-55, RLP-3237, JV-880 jako varianty, #18, SysEx `12`), viz `TODO_SC55.md`. Kernel nepřeložen (zákaz buildů pro Pi); na PC náročný (mk2 ~550 ms CPU / 1 s) – na Pi 3 nejdřív změřit.
 - 2026-12-08: informační displej 320×240 (video výstup Pi, okno Windows) a knoby / táhla klávesnice (CC 20–27 / 70–78) pro všechny enginy. Neověřeno na desce ani se skutečnou klávesnicí.
 - 2026-12-09: engine SID (Commodore 64 MOS 6581 / CSG 8580, reSIDfp z libresidfp 1.3.0, GPL-2.0-or-later, 3 hlasy, 9 programů, #21, SysEx `15`), odebrán z plánovaných enginů v menu, viz `TODO_SID.md`. Kernel nepřeložen (zákaz buildů pro Pi), objekty ověřeny překladem s přepínači kernelu (`tests/sid/check_aarch64.sh`); na PC ~65–85 ms CPU / 1 s – na Pi 3 změřit.
+- 2026-12-15: **Windows verze – SoundFont** (navrženo 2026-12-07) hotovo: FluidSynth
+  2.3.1 bez glib (záplata kernelu + `patches/fluidsynth-2.3.1-win.patch`) přeložen
+  MinGW ve `win/build_win.sh`, engine 1 ve `win/hat.cpp` se skupinami, variantami,
+  presety a SysEx `02`. Render test do WAV `tests/soundfont/build_render_test.sh`
+  OK (Linux v Dockeru), Windows build OK. TinySoundFont nebyl potřeba.
