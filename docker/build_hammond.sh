@@ -31,7 +31,7 @@ fi
 cd hammond
 
 # Our sources (no .git, externals or build dirs)
-for f in Makefile Kernel.mk Config.mk setbfree.mk libpd.mk .gitmodules; do cp /src/$f .; done
+for f in Makefile Kernel.mk Config.mk setbfree.mk libpd.mk csound.mk .gitmodules; do cp /src/$f .; done
 rm -rf src include sdcard
 cp -r /src/src /src/include /src/sdcard .
 
@@ -139,6 +139,11 @@ sh /src/docker/fetch_86box.sh external
 
 # libpd + pure-data (BSD-3-Clause): Pure Data core of the Pd engine
 sh /src/docker/fetch_libpd.sh external
+
+# Csound 7 (LGPL-2.1-or-later): library of the Csound engine. The parser (flex + bison)
+# must have been generated once in the mt32pi-win image (win/build_win.sh or
+# tests/csound/build_csound_test.sh); this image has no flex.
+sh /src/docker/fetch_csound.sh external
 
 # JV880=1: local build with the Roland JV-880 engine (licence: must not be distributed,
 # see synth/jv880/jv880core.h). Override with JV880=0 in the environment.

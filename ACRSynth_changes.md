@@ -448,3 +448,15 @@ přepínač snímačů, 104 místo úderu, 105 tlumení dlaní, 106 typ snímač
 103, 104, 74, 105, 106, 107, 108; táhla F1–F9 → CC 7, 109, 110, 111, 91, 112,
 113, 72, 11. Varianta (tlačítko 1) = typ, preset = kytara. SysEx `F0 7D 03 2A F7`.
 `README_ACRSynth.md`, kapitola 42 (2026-12-15).
+
+## MIDI v enginu Csound
+
+Csound 7 (LGPL 2.1+), nástroje v souborech `.csd` ze SD (`csound/<banka>/`).
+Kanálové zprávy jdou do Csoundu beze změny (význam určí `.csd`: `massign`,
+`ctrl7`, `pchbend`…). **Program change** vybere preset v bance (dokola) a do
+Csoundu nejde. SysEx se zahazuje. Knoby K1–K8 (CC 20–27) a táhla F1–F8
+(CC 70–77) projdou beze změny a navíc nastaví řídicí kanály `k1`–`k8` a
+`f1`–`f8` (`chnget`, 0–1). F9 → CC 7 = hlasitost enginu (kanál `f9`). Nová
+sekce `[csound]` (`gain` 1,0, `path` csound, `bank`, `preset`), varianta =
+banka, preset = `.csd`, SysEx `F0 7D 03 2B F7`; `default_synth = csound`.
+`README_ACRSynth.md`, kapitola 43 (2026-12-15).

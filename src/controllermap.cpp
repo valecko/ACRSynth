@@ -297,11 +297,19 @@ namespace
 		  CC(105, "Palm mute"), CC(106, "Pickup type"), CC(107, "Strum"), CC(108, "Drive")},
 		 {CC(7, "Volume"), CC(109, "Tone"), CC(110, "Amp gain"), CC(111, "Body mix"), CC(91, "Reverb"),
 		  CC(112, "Amp mix"), CC(113, "Sustain"), CC(72, "Release"), CC(11, "Expression")}},
+
+		// 43 Csound (soubory .csd): knoby a táhla F1-F8 projdou beze změny, engine z nich
+		// nastaví kanály k1-k8 a f1-f8 (chnget, 0-1) a pošle je i jako MIDI CC (ctrl7);
+		// F9 = hlasitost enginu (CC 7, také kanál f9)
+		{{CC(20, "Csound k1"), CC(21, "Csound k2"), CC(22, "Csound k3"), CC(23, "Csound k4"), CC(24, "Csound k5"),
+		  CC(25, "Csound k6"), CC(26, "Csound k7"), CC(27, "Csound k8")},
+		 {CC(70, "Csound f1"), CC(71, "Csound f2"), CC(72, "Csound f3"), CC(73, "Csound f4"), CC(74, "Csound f5"),
+		  CC(75, "Csound f6"), CC(76, "Csound f7"), CC(77, "Csound f8"), CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Guitar) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Csound) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

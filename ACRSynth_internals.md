@@ -1301,6 +1301,52 @@
   - Host test `tests/guitar` a `analyze_response.py` (odezvy proti analytickému
     výpočtu); `tests/guitar/check_aarch64.sh` (kernel nestavěn).
 
+- **Csound** (2026-12-15): `CCsoundSynth` (`src/synth/csoundsynth.cpp`, vzor Pd)
+  obaluje `CCsoundCore` (`src/synth/csound/csoundcore.cpp`, API Csoundu bez
+  Circle, host test `tests/csound`). Knihovna Csound 7.0.0 beze změn. Podrobně
+  `README_CSOUND.md`.
+  - **Build knihovny:** `docker/fetch_csound.sh` jednou spustí CMake
+    (`docker/csound/Custom.cmake`: BARE_METAL, float, bez pluginů) jen kvůli
+    parseru (flex + bison, cíl `csound.dir/build.make`) a `float-version.h` /
+    `version.h` do `external/csound-cfg`. Flex a bison jsou jen v `mt32pi-win`
+    (přidané do `docker/win/Dockerfile`), v `mt32pi-build` ne. Pi build proto
+    potřebuje `csound-cfg` vygenerovaný dřív ve svazku `mt32pi-work`. V
+    `mt32pi-win` není `curl`, stahuje se `wget`. `sha256sum` má `--status`, ne `-s`.
+  - Seznam zdrojů `csound.mk` generuje `tests/csound/gen_csound_mk.py` z
+    `compile_commands.json` (277 souborů, 12 C++). Make pravidla jsou vlastní,
+    CMake se na překlad nepoužívá.
+  - **Kolize symbolů:** Csound má globální funkce s obecnými jmény (`reverb`
+    koliduje se setBfree). Knihovna se proto slinkuje `ld -r` do jednoho objektu a
+    `objcopy -w --keep-global-symbol='csound*'` zbytek zlokalizuje. Stejně ve
+    `win/Makefile` (`csound.o`) i v `Kernel.mk` (`acrsynth-csound.o`).
+  - **Windows / MinGW:** C zdroje Csoundu používají `DWORD`, `CP_UTF8`,
+    `WAVEFORMATEX` bez `#include <windows.h>` (upstream ho dostává přes
+    libsndfile). Řešení: `-include windows.h` pro všechny C zdroje.
+    `WIN32_LEAN_AND_MEAN` nejde, chybí pak `WAVEFORMATEX` (mmreg).
+  - **Pi / newlib:** libstdc++ toolchainu nemá `_GLIBCXX_USE_C99_MATH_TR1`, v `std::`
+    chybí `round`, `trunc`, `fmin`, `fmax`, `hypot`, `cbrt`, `exp2`, `log2`.
+    `include/csoundcompat/csound_prefix.h` je doplní (vynucený include jen pro
+    C++ opcody Csoundu). Include Circle musí být před newlib (Circle má vlastní
+    `assert.h`).
+  - **Chybějící POSIX:** jen `Opcodes/control.c` (okna Tcl/Tk) volá `pipe`,
+    `execvp`, `select` (Pi) / `pipe`, `fork`, `kill` (MinGW).
+    `src/synth/csound/csoundcompat.c` je nahrazuje stuby, které vrací chybu.
+  - **Rozhraní:** `.csd` se předá jako text (`csoundCompileCSD` s mode 1),
+    volby `-n -d -m0 -M0 --sample-rate=<výstup>`. MIDI jde přes host MIDI
+    callbacky z fronty, výstup se čte ze `spout` po `ksmps`. Přepnutí presetu
+    kompiluje pod zámkem audia (PC ~7 ms), chybný `.csd` vrátí předchozí preset.
+  - **Poučení (Csound 7):** výchozí hodnota v `chn_k` je jen hint a kanál
+    nenastaví, proto má demo `chnset` v hlavičce. `active(1)` ve funkčním
+    zápisu je jen i-rate, správně je `active:k(1)`. CSD tagy musí být na
+    samostatných řádcích. `wgpluck2` ladí na celé vzorky (A3 −17 centů), lepší
+    je `streson`.
+  - **Poučení (test):** detektor kliků (poměr 2. diference) hlásí i hrany pily
+    (~20), proto práh 25 a samokontrola detektoru (utnutý sinus musí být klik).
+    U bicích se kliky jen vypisují.
+  - Kontroly: `tests/csound/check_aarch64.sh` (celá knihovna + `ld -r` na
+    nedefinované symboly, ~2,9 MB kódu), Windows build. `Kernel.mk` je zapojený,
+    ale kernel se nestavěl.
+
 - **SC-88** (2026-12-15): `CSC88Synth` (`src/synth/sc88synth.cpp`) obaluje
   `CSC88Core` (`src/synth/sc88/sc88core.cpp`, bez Circle, host test `tests/sc88`)
   nad portem MAME `roland/roland_sc88.cpp` + `sc88_sub.cpp` (BSD-3). Podrobně

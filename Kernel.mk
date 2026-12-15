@@ -211,6 +211,9 @@ OBJS		:=	src/config.o \
 			src/synth/guitar/guitarmodels.o \
 			src/synth/guitar/guitarcore.o \
 			src/synth/guitarsynth.o \
+			src/synth/csound/csoundcompat.o \
+			src/synth/csound/csoundcore.o \
+			src/synth/csoundsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -262,6 +265,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/ensoniq/*.d src/synth/ensoniq/*.o \
 			src/synth/sc88/*.d src/synth/sc88/*.o \
 			src/synth/guitar/*.d src/synth/guitar/*.o \
+			src/synth/csound/*.d src/synth/csound/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -385,6 +389,22 @@ OBJS		+=	$(LIBPD_OBJS)
 EXTRACLEAN	+=	$(LIBPD_OBJS) $(LIBPD_OBJS:.o=.d)
 
 #
+# Csound 7.0.0 (LGPL-2.1-or-later), engine 43 Csound: unchanged static library without
+# plugins (file list in csound.mk, docker/fetch_csound.sh; the parser is generated once
+# in the mt32pi-win image, which has flex and bison). Linked into one object where only
+# the API (csound*) stays global: Csound has global names like reverb that clash with
+# setBfree. POSIX functions missing in newlib: src/synth/csound/csoundcompat.c; C99
+# math in std:: for the C++ opcodes: include/csoundcompat/csound_prefix.h.
+#
+include csound.mk
+CSOUND_C_OBJS	:=	$(addprefix $(CSOUNDHOME)/,$(CSOUND_SRCS:.c=.o)) \
+			$(addprefix $(CSOUNDGEN)/,$(CSOUND_GENSRCS:.c=.o))
+CSOUND_CPP_OBJS	:=	$(addprefix $(CSOUNDHOME)/,$(CSOUND_CXXSRCS:.cpp=.o))
+OBJS		+=	$(CSOUNDHOME)/acrsynth-csound.o
+EXTRACLEAN	+=	$(CSOUND_C_OBJS) $(CSOUND_C_OBJS:.o=.d) $(CSOUND_CPP_OBJS) $(CSOUND_CPP_OBJS:.o=.d) \
+			$(CSOUNDHOME)/acrsynth-csound*.o
+
+#
 # STK (Synthesis ToolKit in C++), unchanged sources: only the classes used by the
 # STK engine instruments. Stk.cpp and FileRead.cpp are replaced by
 # src/synth/stk/stkbase.cpp (no exceptions) and stkfileread.cpp (embedded
@@ -497,6 +517,20 @@ src/synth/pd/pdcompat.o: src/synth/pd/pdcompat.c
 	@echo "  CC    $@"
 	@$(CC) -I include/pdcompat $(CFLAGS) -std=gnu99 -c -o $@ $<
 src/synth/pd/pdcore.o src/synth/pd/pdcore.d: CPPFLAGS += -isystem $(LIBPDHOME)/pure-data/src -isystem $(LIBPDHOME)/libpd_wrapper
+# Csound: own flags (CSOUND_DEFS), library objects linked and localized into one object
+CSOUND_FLAGS	:=	$(CSOUND_DEFS) $(addprefix -I $(CSOUNDHOME)/,$(CSOUND_INCDIRS)) \
+			$(addprefix -I $(CSOUNDGEN)/,$(CSOUND_GENINCDIRS))
+$(CSOUND_C_OBJS): %.o: %.c
+	@echo "  CC    $@"
+	@$(CC) $(CFLAGS) $(CSOUND_FLAGS) -w -std=gnu11 -c -o $@ $<
+$(CSOUND_CPP_OBJS): %.o: %.cpp
+	@echo "  CPP   $@"
+	@$(CPP) $(CPPFLAGS) -include include/csoundcompat/csound_prefix.h $(CSOUND_FLAGS) -w -std=gnu++11 -c -o $@ $<
+$(CSOUNDHOME)/acrsynth-csound.o: $(CSOUND_C_OBJS) $(CSOUND_CPP_OBJS)
+	@echo "  LD    $@"
+	@$(LD) -r -o $(CSOUNDHOME)/acrsynth-csound-all.o $^
+	@$(PREFIX)objcopy -w --keep-global-symbol='csound*' $(CSOUNDHOME)/acrsynth-csound-all.o $@
+src/synth/csound/csoundcore.o src/synth/csound/csoundcore.d: CPPFLAGS += -isystem $(CSOUNDHOME)/include -isystem $(CSOUNDGEN)/include
 $(MINISYNTH_OBJS) $(PROPERTIES_OBJS): CFLAGS += -w
 src/synth/minisynth/minisynthcore.o src/synth/minisynth/minisynthcore.d: CFLAGS += -iquote $(MINISYNTHHOME)/src
 # Open303 was written for MSVC: force-include <cstring>/<climits> for its C++ sources.

@@ -51,6 +51,7 @@ se přepíná tlačítkem nebo SysExem.
 | 40 | **Ensoniq** (`ensoniq`) | **Ensoniq VFX, VFX-SD, SD-1 a SD-1 32** (1989–1991): emulace celého stroje z MAME (BSD-3, „imperfect sound“) – CPU **68000** (Musashi) s původním firmwarem, vzorkovací čip **ES5505 OTIS** a efektový DSP **ES5510 ESP** (výchozí vypnutý kvůli zátěži); 60 interních programů s názvy z VFD; model = varianta, program = preset | 21 (SD-1 32: 32) | firmware a vzorky na SD |
 | 41 | **SC-88** (`sc88`) | **GS moduly Roland SC-88 a SC-88Pro** (1994 / 1996): emulace celého stroje z MAME (BSD-3) – CPU **H8/510** s původním firmwarem, PCM čip **XP** (64 hlasů, dozvuk, chorus, delay) a na Pro inzertní efekty **LSP**; GS a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta. **Jen Windows** (na Pi 3 příliš pomalé) | 64 | firmware a vlnové ROM na SD |
 | 42 | **Guitar** (`guitar`) | **fyzikální model kytary** (vlastní kód): struny jako smyčky se zpožděním (rozšířený Karplus-Strong, přesné ladění allpassem), úder trsátkem / prsty se silou a místem úderu, **rezonance těla** (dreadnought, klasická, jumbo, archtop, semi, solid), **snímače na své poloze** (single coil, P90, humbucker, piezo, mikrofon), volitelně **zesilovač** s reprobednou a dozvuk; 6 strun E A D G H E (12strunná, basa 4), strum; typ = varianta (Acoustic, Archtop, Electric, Bass), kytara = preset (20) | 6 strun (12strunná 12) | nic |
+| 43 | **Csound** (`csound`) | **Csound 7** (LGPL 2.1+): hraje **vlastní nástroje** v textových souborech `.csd` ze SD karty (bez souborových opcodů, pluginů a GUI); MIDI do Csoundu (`massign`, `midinoteon`, `ctrl7`…), knoby a táhla jako kanály `k1`–`k8`, `f1`–`f8` (`chnget`); podsložka = varianta (banka), `.csd` = preset; 5 demo nástrojů (subtraktivní, FM piano, pad s dozvukem, drnkaná struna, bicí) | podle `.csd` (demo bez omezení) | `.csd` na SD (demo přibalené) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -132,7 +133,7 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq → SC-88 → Guitar.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq → SC-88 → Guitar → Csound.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -161,7 +162,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`, SC-88 = `29`, Guitar = `2A`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`, SC-88 = `29`, Guitar = `2A`, Csound = `2B`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -225,6 +226,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Ensoniq | mod wheel (CC 1), breath (CC 2), foot (CC 4), sustain (CC 64); zpracuje firmware podle programu | F9 hlasitost (CC 7) |
 | SC-88 | modulace, panorama, dozvuk, chorus (GS), cutoff, rezonance, náběh, uvolnění (CC 74 / 71 / 73 / 72 převede engine na GS NRPN) | hlasitost kanálů 1–8, **F9 hlasitost** (CC 7) |
 | Guitar | tělo, přepínač snímačů, místo úderu, jas, tlumení dlaní, typ snímače, strum, zkreslení (CC 102–108, 74) | **F1 hlasitost** (CC 7), tón, zisk zesilovače, mix těla, dozvuk, mix zesilovače, sustain, doznění, **F9 expression** (CC 11) |
+| Csound | **beze změny CC 20–27** a navíc kanály `k1`–`k8` (0–1); význam určí `.csd`; demo: cutoff, rezonance, obálka filtru, náběh, uvolnění, rozladění… | F1–F8 beze změny CC 70–77 a kanály `f1`–`f8`, **F9 hlasitost** (CC 7) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2485,6 +2487,55 @@ nejhlubší struny, akord zopakovaný do 350 ms jde nahoru.
 > v `out/guitar/`. Zátěž na PC 9–15 ms CPU na 1 s zvuku (12strunná +
 > zesilovač + dozvuk), odhad Pi 3 8–15 % jádra. **Pi 3 neověřeno** (viz
 > `TODO_GUITAR.md`). Podrobnosti: `README_GUITAR.md`.
+
+---
+
+## 43 · Csound (vlastní nástroje v souborech .csd)
+
+**Co to je:** knihovna [Csound](https://csound.com) 7.0.0 (LGPL 2.1+) beze
+změn, bez pluginů. Hraje nástroje napsané v jazyce Csound jako textové soubory
+`.csd` na SD kartě. Nástroj jde upravit v textovém editoru bez překladu
+kernelu (podobně jako patche v enginu Pd).
+- MIDI jde do Csoundu (`massign`, `cpsmidi`, `ampmidi`, `ctrl7`, `pchbend`…).
+  Program change vybírá preset a do Csoundu nejde. SysEx se zahazuje.
+- Knoby K1–K8 a táhla F1–F8 nastaví řídicí kanály `k1`–`k8` a `f1`–`f8`
+  (`chnget`, rozsah 0–1) a jdou do Csoundu i jako CC 20–27 / 70–77. F9 (CC 7)
+  = hlasitost enginu.
+- Engine přebije `sr` v `.csd` frekvencí výstupu. Csound neotevírá soubory,
+  zařízení ani síť: opcody se soubory, Python, Tcl/Tk a pluginy nejsou.
+
+**Banky a presety:** podsložka `csound/` = banka (varianta, tlačítko 1),
+`.csd` = preset (tlačítka 3/4, program change dokola). Přibalené demo
+(vlastní práce):
+1. **drums**: drum_kit (syntetické bicí, GM čísla not);
+2. **synth**: fm_epiano, pad_strings (s dozvukem `reverbsc`), pluck_guitar
+   (`streson`), subtractive.
+
+Význam knobů a táhel určí `.csd` (popis v hlavičce každého souboru). Melodické
+demo nástroje: pitch bend ±2 půltóny, CC 64 sustain.
+
+**Displej:**
+- řádek 1: název presetu;
+- řádek 2: banka a počet hlasů (kanál `voices`);
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[csound]`:
+- `gain` (1,0);
+- `path` (`csound`);
+- `bank`, `preset` (po startu, prázdné = první).
+
+**Výběr enginu SysExem:** `F0 7D 03 2B F7`.
+
+> **Stav (2026-12-15):** ověřeno host testem `tests/csound`:
+> - všech 5 demo `.csd` se přeloží, hraje a utichne;
+> - bez kliků, ladění pluck A3 = 220,00 Hz;
+> - chybný `.csd` engine nezastaví.
+>
+> Zátěž na PC 2–7,5 % jádra na 8 hlasů (pad s dozvukem nejvíc). Přepnutí
+> presetu = kompilace ~7 ms (PC). Hotová je také kontrola překladu pro aarch64
+> (~2,9 MB kódu) a Windows build. **Kernel Pi se nestavěl, Pi 3 neověřeno**
+> (viz `TODO_CSOUND.md`). Podrobnosti a psaní vlastních `.csd`:
+> `README_CSOUND.md`.
 
 ---
 

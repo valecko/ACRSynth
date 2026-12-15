@@ -25,9 +25,9 @@ int main()
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
 	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq",
-	                               "SC-88", "Guitar"};
+	                               "SC-88", "Guitar", "Csound"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Guitar); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Csound); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -281,6 +281,16 @@ int main()
 	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(0, 7, 80), "SC-88 fader 1 -> ch1 volume (got %08X)", nMessage);
 	nMessage = CCMessage(3, 78, 100);
 	CHECK(Map.Translate(TSynth::SC88, nMessage) && nMessage == CCMessage(3, 7, 100), "SC-88 fader 9 -> CC 7 (got %08X)", nMessage);
+	// Csound: knoby a táhla F1-F8 beze změny (kanály k1-k8, f1-f8), táhlo 9 -> CC 7
+	nMessage = CCMessage(0, 20, 33);
+	CHECK(Map.Translate(TSynth::Csound, nMessage) && nMessage == CCMessage(0, 20, 33), "Csound knob 1 -> CC 20 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 99);
+	CHECK(Map.Translate(TSynth::Csound, nMessage) && nMessage == CCMessage(0, 27, 99), "Csound knob 8 -> CC 27 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 77, 64);
+	CHECK(Map.Translate(TSynth::Csound, nMessage) && nMessage == CCMessage(0, 77, 64), "Csound fader 8 -> CC 77 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 110);
+	CHECK(Map.Translate(TSynth::Csound, nMessage) && nMessage == CCMessage(0, 7, 110), "Csound fader 9 -> CC 7 (got %08X)", nMessage);
+
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)
 	nMessage = CCMessage(0, 20, 40);

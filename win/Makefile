@@ -96,7 +96,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/ensoniq/esq_es5510.cpp src/synth/ensoniq/esq_duart.cpp \
 		   src/synth/sc88synth.cpp src/synth/sc88/sc88core.cpp src/synth/sc88/sc88cpu.cpp \
 		   src/synth/sc88/roland_xp.cpp src/synth/sc88/roland_lsp.cpp \
-		   src/synth/guitarsynth.cpp src/synth/guitar/guitarcore.cpp src/synth/guitar/guitarmodels.cpp
+		   src/synth/guitarsynth.cpp src/synth/guitar/guitarcore.cpp src/synth/guitar/guitarmodels.cpp \
+		   src/synth/csoundsynth.cpp src/synth/csound/csoundcore.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -146,6 +147,20 @@ endif
 include $(SRC)/libpd.mk
 LIB_OBJS	+= $(addprefix $(OBJ)/libpd/,$(LIBPD_SRCS:.c=.o))
 PD_FLAGS	:= -DPD_INTERNAL -isystem $(EXT)/libpd/pure-data/src -isystem $(EXT)/libpd/libpd_wrapper
+# Csound 7: static library without plugins (CSOUND_SRCS, CSOUND_DEFS), parser generated
+# by docker/fetch_csound.sh in $(EXT)/csound-cfg; own flags without $(COMMON) (the
+# repository include/ would shadow Csound headers)
+include $(SRC)/csound.mk
+# The library is linked into one object (csound.o) where only the API (csound*) stays
+# global: Csound has global names like reverb that clash with other engines (setBfree)
+CS_OBJS		:= $(addprefix $(OBJ)/csound/,$(CSOUND_SRCS:.c=.o) $(CSOUND_CXXSRCS:.cpp=.o)) \
+		   $(addprefix $(OBJ)/csound-cfg/,$(CSOUND_GENSRCS:.c=.o))
+LIB_OBJS	+= $(OBJ)/csound.o $(OBJ)/core/src/synth/csound/csoundcompat.o
+CS_FLAGS	:= -O2 -w -MMD -MP $(CSOUND_DEFS) $(addprefix -I $(EXT)/csound/,$(CSOUND_INCDIRS)) \
+		   $(addprefix -I $(EXT)/csound-cfg/,$(CSOUND_GENINCDIRS))
+# Csound for Windows normally gets <windows.h> through libsndfile (USE_LIBSNDFILE OFF
+# here): its C sources use DWORD, CP_UTF8 etc. without including it
+CSXF		:= -include windows.h
 
 # Per-engine flags (as in Kernel.mk and the host tests)
 SB_FLAGS	:= -DNDEBUG -DSHAREDIR=\".\" -isystem $(EXT)/setBfree/src -isystem $(EXT)/setBfree/b_overdrive \
@@ -205,6 +220,7 @@ $(OBJ)/core/src/synth/granular/granularcore.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS) $(FS_FLAGS)
 $(OBJ)/core/src/synth/soundfontsynth.o: XFLAGS := $(FS_FLAGS)
 $(OBJ)/core/src/synth/pd/pdcore.o: XFLAGS := $(PD_FLAGS)
+$(OBJ)/core/src/synth/csound/csoundcore.o: XFLAGS := -isystem $(EXT)/csound/include -isystem $(EXT)/csound-cfg/include
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)
@@ -241,6 +257,31 @@ $(OBJ)/libpd/%.o: $(EXT)/libpd/%.c
 	@mkdir -p $(dir $@)
 	@echo "  CC    libpd/$*"
 	@$(CC) $(CFLAGS) $(LIBPD_DEFS) -DWINVER=0x502 -DWIN32 -D_WIN32 $(PD_FLAGS) -c -o $@ $<
+
+$(OBJ)/csound.o: $(CS_OBJS)
+	@echo "  LD    csound.o"
+	@x86_64-w64-mingw32-ld -r -o $(OBJ)/csound-all.o $^
+	@x86_64-w64-mingw32-objcopy -w --keep-global-symbol='csound*' $(OBJ)/csound-all.o $@
+
+$(OBJ)/csound/%.o: $(EXT)/csound/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    csound/$*"
+	@$(CC) $(CS_FLAGS) $(CSXF) -std=gnu11 -c -o $@ $<
+
+$(OBJ)/csound/%.o: $(EXT)/csound/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "  CPP   csound/$*"
+	@$(CXX) $(CS_FLAGS) -std=gnu++11 -c -o $@ $<
+
+$(OBJ)/core/src/synth/csound/csoundcompat.o: $(SRC)/src/synth/csound/csoundcompat.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    csoundcompat"
+	@$(CC) $(CFLAGS) -c -o $@ $<
+
+$(OBJ)/csound-cfg/%.o: $(EXT)/csound-cfg/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    csound-cfg/$*"
+	@$(CC) $(CS_FLAGS) -std=gnu11 -c -o $@ $<
 
 $(OBJ)/inih/ini.o: $(EXT)/inih/ini.c
 	@mkdir -p $(dir $@)
@@ -302,4 +343,4 @@ $(OBJ)/jv880/%.o: $(EXT)/mini-jv880/src/emulator/%.cpp
 	@$(CXX) $(CXXFLAGS) $(JV_FLAGS) -c -o $@ $<
 
 # Header dependencies written by -MMD (missing on the first build)
--include $(CORE_OBJS:.o=.d) $(LIB_OBJS:.o=.d)
+-include $(CORE_OBJS:.o=.d) $(LIB_OBJS:.o=.d) $(CS_OBJS:.o=.d)

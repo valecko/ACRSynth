@@ -97,6 +97,7 @@
 #include "synth/ensoniqsynth.h"
 #include "synth/sc88synth.h"
 #include "synth/guitarsynth.h"
+#include "synth/csoundsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -199,6 +200,7 @@ private:
 	bool InitEnsoniqSynth();
 	bool InitSC88Synth();
 	bool InitGuitarSynth();
+	bool InitCsoundSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -356,6 +358,7 @@ private:
 	CEnsoniqSynth* m_pEnsoniqSynth;
 	CSC88Synth* m_pSC88Synth;
 	CGuitarSynth* m_pGuitarSynth;
+	CCsoundSynth* m_pCsoundSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

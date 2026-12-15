@@ -390,6 +390,13 @@ CFG(amp,			bool,				GuitarAmp,				true						)
 CFG(reverb,			int,				GuitarReverb,				20						)
 END_SECTION
 
+BEGIN_SECTION(csound)
+CFG(gain,			float,				CsoundGain,				1.0f						)
+CFG(path,			CString,			CsoundPath,				"csound"					)
+CFG(bank,			CString,			CsoundBank,				""						)
+CFG(preset,			CString,			CsoundPreset,				""						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

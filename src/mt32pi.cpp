@@ -165,7 +165,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pHomeKeysSynth(nullptr),
 	  m_pEnsoniqSynth(nullptr),
 	  m_pSC88Synth(nullptr),
-	  m_pGuitarSynth(nullptr)
+	  m_pGuitarSynth(nullptr),
+	  m_pCsoundSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -456,6 +457,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitEnsoniqSynth();
 	LCDLog(TLCDLogType::Startup, "Init Guitar");
 	InitGuitarSynth();
+	LCDLog(TLCDLogType::Startup, "Init Csound");
+	InitCsoundSynth();
 
 	LCDLog(TLCDLogType::Startup, "Init SC-88");
 	InitSC88Synth();
@@ -525,6 +528,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::Ensoniq, m_pEnsoniqSynth, "Ensoniq");
 	m_Panel.AddEngine(TSynth::SC88, m_pSC88Synth, "SC-88");
 	m_Panel.AddEngine(TSynth::Guitar, m_pGuitarSynth, "Guitar");
+	m_Panel.AddEngine(TSynth::Csound, m_pCsoundSynth, "Csound");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -613,6 +617,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pSC88Synth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Guitar)
 		m_pCurrentSynth = m_pGuitarSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Csound)
+		m_pCurrentSynth = m_pCsoundSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -707,6 +713,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pSC88Synth;
 		else if (m_pGuitarSynth)
 			m_pCurrentSynth = m_pGuitarSynth;
+		else if (m_pCsoundSynth)
+			m_pCurrentSynth = m_pCsoundSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1574,6 +1582,25 @@ bool CMT32Pi::InitGuitarSynth()
 	return true;
 }
 
+bool CMT32Pi::InitCsoundSynth()
+{
+	assert(m_pCsoundSynth == nullptr);
+
+	m_pCsoundSynth = new CCsoundSynth(m_pConfig->AudioSampleRate);
+	if (!m_pCsoundSynth->Initialize())
+	{
+		LOGWARN("Csound init failed");
+		m_Panel.SetInitError(TSynth::Csound, m_pCsoundSynth->GetInitError());
+		delete m_pCsoundSynth;
+		m_pCsoundSynth = nullptr;
+		return false;
+	}
+
+	m_pCsoundSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1807,6 +1834,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pEnsoniqSynth, TSynth::Ensoniq, "Ensoniq"},
 		{m_pSC88Synth, TSynth::SC88, "SC-88"},
 		{m_pGuitarSynth, TSynth::Guitar, "Guitar"},
+		{m_pCsoundSynth, TSynth::Csound, "Csound"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2483,6 +2511,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pSC88Synth->AllSoundOff();
 				if (m_pGuitarSynth)
 					m_pGuitarSynth->AllSoundOff();
+				if (m_pCsoundSynth)
+					m_pCsoundSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2610,6 +2640,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pSC88Synth;
 	else if (NewSynth == TSynth::Guitar)
 		pNewSynth = m_pGuitarSynth;
+	else if (NewSynth == TSynth::Csound)
+		pNewSynth = m_pCsoundSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2676,6 +2708,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::Ensoniq   ? "Ensoniq mode"
 	                    : NewSynth == TSynth::SC88      ? "SC-88 mode"
 	                    : NewSynth == TSynth::Guitar    ? "Guitar mode"
+	                    : NewSynth == TSynth::Csound    ? "Csound mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2820,6 +2853,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pSC88Synth->SetMasterVolume(m_nMasterVolume);
 	if (m_pGuitarSynth)
 		m_pGuitarSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pCsoundSynth)
+		m_pCsoundSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

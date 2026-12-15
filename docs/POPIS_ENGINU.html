@@ -72,6 +72,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-40"><span class="n">40</span> Ensoniq</a></li>
 <li><a href="#e-41"><span class="n">41</span> SC-88</a></li>
 <li><a href="#e-42"><span class="n">42</span> Guitar</a></li>
+<li><a href="#e-43"><span class="n">43</span> Csound</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -381,6 +382,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p class="meta"><b>Základ:</b> vlastní kód (vlnovodové modely strun podle J. O. Smithe, módy těla podle měření D. Russella a UNSW) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 6 strun (12strunná 12 smyček, basa 4) · <b>Potřebuje:</b> nic</p>
 <p>Fyzikální model akustických a elektrických kytar. Každá struna je smyčka se zpožděním (rozšířený Karplus-Strong) se ztrátovým filtrem a allpassem pro přesné ladění; doznění závisí na výšce tónu a druhu strun (ocel, nylon, elektrické, flatwound, basové, 12strunná s oktávovými a unisono strunami). Úder trsátkem nebo prsty mění se silou hlasitost i jas a místo úderu vytváří hřeben harmonických. Akustické tělo je banka rezonancí podle měřených módů (dreadnought, klasická, jumbo, archtop, semi-hollow, solid). Magnetické snímače jsou odbočky na struně v místě snímače, takže mají správný hřeben polohy (krk zní kulatě, kobylka ostře); humbucker má dvě cívky, rezonance cívky s kabelem a tónová clona jsou filtry. Elektrické a basové presety mají zesilovač se saturací, korektorem a reprobednou, dále je dozvuk.</p>
 <p>Ladění je standardní E A D G H E, nota jde na nejnižší volnou strunu a nová nota na znějící struně ji nejdřív ztlumí. Akord zahraný najednou může engine rozehrát jako úder (strum) dolů nebo nahoru, pitch bend ohýbá struny a note off je tlumí. Varianta je typ (Acoustic, Archtop, Electric, Bass), preset je jedna z 20 kytar (např. Dreadnought steel, Classical nylon, Jazz archtop, Strat neck, LP humbucker crunch, Piezo stage, P-bass finger). Knoby volí tělo, přepínač a typ snímačů, místo úderu, jas, tlumení dlaní, strum a zkreslení, táhla hlasitost, tón, zesilovač, podíl těla, dozvuk, sustain a doznění. Nové kytary se přidávají jen daty. Host test ověřil ladění všech strun do 0,1 centu, dynamiku, strum a přidělení strun; zátěž na PC je asi 1 % jádra, na Pi 3 zatím ověřená není.</p>
+</section>
+
+<section id="e-43">
+<h2><span class="n">43</span> Csound <code>csound</code></h2>
+<p class="meta"><b>Základ:</b> Csound 7.0.0 (Barry Vercoe, John ffitch a komunita Csound) · <b>Licence:</b> LGPL-2.1+ (knihovna), demo nástroje GPL-3.0+ · <b>Hlasy:</b> podle nástroje · <b>Potřebuje:</b> soubory <code>.csd</code> ve složce <code>csound/</code> (demo je přibalené)</p>
+<p>Csound je jeden z nejstarších jazyků pro syntézu zvuku (z rodiny MUSIC-N, vznikl v roce 1985 na MIT) s více než tisícem opcodů: oscilátory, filtry, obálky, FM, granulární syntéza, fyzikální modely strun a trubic, phase vocoder, dozvuky. Engine obsahuje knihovnu Csound 7 beze změn a bez pluginů. Hraje nástroje zapsané jako textové soubory <code>.csd</code> na SD kartě, takže nový nástroj jde napsat nebo upravit v textovém editoru bez překladu ACRSynth.</p>
+<p>Podsložka je varianta (banka), soubor <code>.csd</code> je preset. MIDI z klávesnice jde do Csoundu, který si ho rozdělí na instrumenty (<code>massign</code>). Knoby a táhla nastavují řídicí kanály <code>k1</code>–<code>k8</code> a <code>f1</code>–<code>f8</code>, které nástroj čte opcodem <code>chnget</code>; táhlo F9 je hlasitost. Opcody, které potřebují soubory, síť, vlákna nebo okna, nejsou k dispozici. Přibalených pět demo nástrojů ukazuje různé techniky: subtraktivní syntezátor, FM elektrické piano, smyčcový pad s dozvukem, drnkanou strunu a syntetické bicí. Host test ověřil všechny demo nástroje (ticho, kliky, ladění); zátěž na PC je 2–7,5 % jádra na 8 hlasů a přepnutí presetu trvá asi 7 ms. Na Pi 3 zatím ověřený není.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

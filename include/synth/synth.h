@@ -68,6 +68,7 @@ enum class TSynth
 	Ensoniq,  // 40
 	SC88,     // 41
 	Guitar,   // 42
+	Csound,   // 43
 };
 
 #endif
