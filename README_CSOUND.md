@@ -59,8 +59,37 @@ Přibalené demo (vlastní práce, GPLv3+):
 | synth | pluck_guitar | drnkaná struna (streson + šumový úder), tělo | místo úderu, tlumení, jas, tělo, uvolnění, šířka sterea, rozladění 2. struny, drive | F1 úroveň 2. struny |
 | synth | subtractive | 2 pily + sub, 24dB filtr s obálkou | cutoff, rezonance, obálka filtru, náběh, uvolnění, rozladění, sub oscilátor, drive | F1 vibrato, F2 sledování klávesnice |
 
-Melodické presety: pitch bend ±2 půltóny, CC 64 sustain, síla úderu =
-hlasitost (a jas). Popis každého `.csd` je v jeho hlavičce.
+Upravené ze sbírek `.csd` (GPLv3, původ a změny v hlavičce souboru, sbírky
+jsou archivované v `archive/banks/csound/`):
+
+| Banka | Preset | Původ | Popis | K1–K8 | F1–F8 |
+|---|---|---|---|---|---|
+| drone | audrey_ii | csound-explore `sccode/audreyII` | zpětnovazební dron (vcomb ve smyčce, filtry, freeverb, echo), mono, zní při držené klávese | zpětná vazba, tělo, lowpass, highpass, dozvuk mix / doba, echo poslat / čas | F1 zpětná vazba echa, F2 náhodný pohyb, F3 doba náběhu/doběhu |
+| drums | phisem_shakers | FLOSS 04-G př. 12 | PhISEM tamburína, bambus, rolničky (nota mod 3; GM 54, 83) | hustota, tlumení, výška, energie třesení, stereo | úrovně tamburína, bambus, rolničky |
+| drums | three_kicks | csound-explore `sccode/3kicks` (snappizz) | 3 syntetické kopáky (nota mod 3; GM 35, 36) | výška, doznění, drive, úroveň kliku | úrovně kopák 1–3 |
+| keys | fm_rhodes | csound-explore `sccode/fm_rhodes` (snappizz, STK Rhodey) | 4op FM elektrické piano | FM index, mix, rychlost a hloubka tremola, doznění, uvolnění, stereo | – |
+| physical | bowed_string | FLOSS 04-G př. 9 a 10 | smyčec `wgbow`, 2 smyčce do sterea, dozvuk | tlak smyčce, pohyb tlaku, místo smyčce, rychlost a hloubka vibrata, náběh, uvolnění, dozvuk | F1 jas |
+| synth | moog_2osc | FLOSS 04-B př. 1 | 2 oscilátory (pila + čtverec) + šum, `moogladder2` s obálkou | cutoff, rezonance, pokles a sustain filtru, rozladění a oktáva osc 2, náběh, uvolnění | úrovně osc 1, osc 2, šum |
+| synth | wavetable_bass | csound-explore `sccode/wavetable_bass` (snappizz) | 3 rozladěné wavetable oscilátory + sub, drive, filtr s náhodným pohybem | pozice tabulky, pohyb a rychlost pohybu, cutoff, pohyb cutoffu, rozladění, sub, uvolnění | F1 drive |
+
+Melodické presety: pitch bend ±2 půltóny, síla úderu = hlasitost (a jas),
+u vlastních dem i CC 64 sustain. Popis každého `.csd` je v jeho hlavičce.
+
+Zátěž na PC (host test, 32 hlasů, % jednoho jádra): moog_2osc 23,
+wavetable_bass 19, fm_rhodes 37, bowed_string 35, audrey_ii 3,5 (mono,
+běží stále). Na Pi 3 je to odhadem 8–10× víc, čili rozumná polyfonie je
+kolem 8 hlasů (viz `TODO_CSOUND.md`).
+
+### Sbírky a výběr
+
+Stažené sbírky (`archive/banks/csound/README.md`): FLOSS Manual a
+csound-explore (GPLv3), manuál Csoundu a csound-live-code (bez licence:
+**jen archiv a inspirace, ne na SD ani do repozitáře**). Výběr dělají dva nástroje:
+`tests/csound/scan_csd.py` (statické třídění: MIDI / soubory / GUI / pluginy)
+a `tests/csound/csound_scan.cpp` (každý kandidát v enginu: překlad, nota,
+akord, ticho, zátěž, WAV). Z ~2000 souborů hraje z MIDI bez úprav jen
+pár desítek. Většina sbírek jsou příklady řízené skóre, které se pro engine
+musí přepsat (MIDI místo p-polí, knoby, `voices`).
 
 ## Psaní vlastního .csd
 
@@ -86,7 +115,7 @@ instr 1
   iVel ampmidi 1
   kCut chnget "k1"
   aOsc vco2 0.3*iVel, iCps
-  aFlt moogladder aOsc, 200 + 8000*kCut*kCut, 0.3
+  aFlt moogladder2 aOsc, 200 + 8000*kCut*kCut, 0.3
   aEnv madsr 0.01, 0.1, 0.8, 0.3
   outs aFlt*aEnv, aFlt*aEnv
 endin
@@ -109,6 +138,19 @@ Poučení z dema (Csound 7):
 - Tagy CSD (`<CsInstruments>` …) piš každý na samostatný řádek.
 - `wgpluck2` ladí jen na celé vzorky (A3 o 17 centů níž). Pro přesné ladění
   struny je lepší `streson` (ladí allpassem).
+- **`<CsOptions>` engine ignoruje** (obsah nahradí mezerami). Volby autorů
+  (`-odac`, `-Ma`, `-Q`, `-+rtmidi=…`) by jinak přebily MIDI z hosta. Výstup
+  MIDI (`midiout`, `midion`, `outkc`…) se zahazuje.
+- Opcody bez argumentů ve funkčním zápisu (`notnum()`) v k-výrazu neprojdou,
+  použij `iNote notnum`.
+- `wgbow`: tlak smyčce 1–5 (manuál). Hodnoty 0,03–0,1 z FLOSS příkladu dají
+  v Csoundu 7 jen slabý odraz.
+- PhISEM (`tambourine`, `bamboo`…) třese po celou délku noty `p3`. Z MIDI
+  noty proto spusť událost s pevnou délkou (`schedule`).
+- `moogladder` je drahý (~48 ms CPU na hlas a 1 s na PC), `moogladder2`
+  zhruba 7× levnější.
+- Perkusní nástroje: `xtratim`, nebo `schedule` + `turnoff`. Doběh lineárně
+  do nuly (`portk` se k nule jen blíží a host test hlídá ticho po doznění).
 
 **Nedostupné opcody:** vše, co potřebuje soubory (`soundin`, `diskin`,
 `GEN01` se souborem, `fout`…), pluginy (mimo jádro knihovny), síť, vlákna,
@@ -151,6 +193,8 @@ jsou opcody jádra knihovny (oscilátory, filtry, obálky, `reverbsc`, `streson`
 
 ## Licence
 
-Csound 7 je LGPL 2.1+. Knihovna je beze změn, slinkovaná staticky do kernelu
-(GPLv3+), to LGPL dovoluje. Zdroj je archivovaný v `archive/src/csound/`.
-Demo `.csd` jsou vlastní práce pod GPLv3+.
+Csound 7 je LGPL 2.1+. Knihovna je slinkovaná staticky do kernelu (GPLv3+),
+to LGPL dovoluje. Jediná změna je patch 1 v `docker/fetch_csound.sh`: oprava
+pádu opcodu `midion` (ukazatel `port` ve struktuře `KOUT_ON`). Zdroj je archivovaný v `archive/src/csound/`.
+Demo `.csd` jsou vlastní práce pod GPLv3+, nástroje upravené ze sbírek jsou
+pod GPLv3 (FLOSS Manual, csound-explore).

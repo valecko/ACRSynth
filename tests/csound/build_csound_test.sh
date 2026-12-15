@@ -8,6 +8,8 @@
 # WAV ukázky jdou do /out/csound_*.wav. Objekty knihovny zůstávají ve svazku
 # (/work/hammond/build-csound-test). S parametry "diag <soubor.csd> [nota]" místo testu
 # spustí tests/csound/csound_diag.cpp (cesta k .csd relativně k /tmp/cssd).
+# S parametry "scan <soubory.csd>" spustí tests/csound/csound_scan.cpp (CSV na stdout,
+# WAV do /out), např. kandidáty ze scan_csd.py připojené jako /scan.
 set -e
 EXT=/work/hammond/external
 sh /src/docker/fetch_csound.sh $EXT
@@ -25,6 +27,11 @@ if [ "$1" = diag ]; then
     g++ -O2 -std=c++14 -I /src/include -Wall -Wextra -c /src/tests/csound/csound_diag.cpp -o $B/csound_diag.o
     g++ $B/csound_diag.o $B/csoundcore.o $B/lib/libcsound.a -lm -lpthread -o $B/csound_diag
     $B/csound_diag "$@"
+elif [ "$1" = scan ]; then
+    shift
+    g++ -O2 -std=c++14 -I /src/include -Wall -Wextra -Werror -c /src/tests/csound/csound_scan.cpp -o $B/csound_scan.o
+    g++ $B/csound_scan.o $B/csoundcore.o $B/lib/libcsound.a -lm -lpthread -o $B/csound_scan
+    $B/csound_scan /out "$@"
 else
     $B/csound_test /out
 fi

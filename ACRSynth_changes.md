@@ -460,3 +460,5 @@ Csoundu nejde. SysEx se zahazuje. Knoby K1–K8 (CC 20–27) a táhla F1–F8
 sekce `[csound]` (`gain` 1,0, `path` csound, `bank`, `preset`), varianta =
 banka, preset = `.csd`, SysEx `F0 7D 03 2B F7`; `default_synth = csound`.
 `README_ACRSynth.md`, kapitola 43 (2026-12-15).
+Blok `<CsOptions>` v `.csd` engine ignoruje a MIDI výstup z `.csd` zahazuje.
+Banky na SD: `drone`, `drums`, `keys`, `physical`, `synth` (2026-12-15).

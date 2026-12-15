@@ -1303,7 +1303,8 @@
 
 - **Csound** (2026-12-15): `CCsoundSynth` (`src/synth/csoundsynth.cpp`, vzor Pd)
   obaluje `CCsoundCore` (`src/synth/csound/csoundcore.cpp`, API Csoundu bez
-  Circle, host test `tests/csound`). Knihovna Csound 7.0.0 beze změn. Podrobně
+  Circle, host test `tests/csound`). Knihovna Csound 7.0.0 s jedním patchem
+  (`midion`, viz níže). Podrobně
   `README_CSOUND.md`.
   - **Build knihovny:** `docker/fetch_csound.sh` jednou spustí CMake
     (`docker/csound/Custom.cmake`: BARE_METAL, float, bez pluginů) jen kvůli
@@ -1335,11 +1336,29 @@
     volby `-n -d -m0 -M0 --sample-rate=<výstup>`. MIDI jde přes host MIDI
     callbacky z fronty, výstup se čte ze `spout` po `ksmps`. Přepnutí presetu
     kompiluje pod zámkem audia (PC ~7 ms), chybný `.csd` vrátí předchozí preset.
+  - **Cizí `.csd` (2026-12-15):** `<CsOptions>` se před kompilací nahradí
+    mezerami (`CCsoundCore::BlankOptions`, konce řádků zůstanou). Volby
+    `-Q`, `-Ma` a `-+rtmidi=virtual/alsaseq` by jinak přebily host MIDI
+    (`-+rtmidi='hostbased': unknown module` → Start failed). Engine nastaví
+    `-Q0` a prázdné callbacky MIDI výstupu (`MIDIOutOpen` / `MIDIWrite`), MIDI
+    výstup se zahazuje.
+  - **Patch 1 Csoundu (`docker/fetch_csound.sh`):** ve struktuře `KOUT_ON`
+    (`H/midiout.h`, opcode `midion`) je ukazatel nepovinného argumentu `port`
+    až za poli `int32_t`. Csound plní ukazatele argumentů za `OPDS` popořadě,
+    takže `port` zůstane NULL a `kvar_out_on` spadne (SIGSEGV, ASan). Patch
+    přesune `*port` k ostatním ukazatelům. Knihovna nemá závislosti na
+    hlavičkách, proto `touch OOps/midiout.c`. Značka `.acrsynth-patch1`
+    zajistí jedno provedení i ve stávajícím stromu svazku. Kandidát na
+    poslání upstreamu.
   - **Poučení (Csound 7):** výchozí hodnota v `chn_k` je jen hint a kanál
     nenastaví, proto má demo `chnset` v hlavičce. `active(1)` ve funkčním
     zápisu je jen i-rate, správně je `active:k(1)`. CSD tagy musí být na
     samostatných řádcích. `wgpluck2` ladí na celé vzorky (A3 −17 centů), lepší
-    je `streson`.
+    je `streson`. `notnum()` ve funkčním zápisu v k-výrazu neprojde (Unable
+    to find opcode entry), správně je `iNote notnum`. `wgbow` potřebuje tlak
+    1–5, FLOSS příklad s 0,03–0,1 dá jen slabý odraz. PhISEM opcody třesou po
+    celé `p3`, z MIDI se volají přes `schedule` s pevnou délkou. `moogladder`
+    stojí ~48 ms CPU na hlas a 1 s (PC), `moogladder2` ~7 ms.
   - **Poučení (test):** detektor kliků (poměr 2. diference) hlásí i hrany pily
     (~20), proto práh 25 a samokontrola detektoru (utnutý sinus musí být klik).
     U bicích se kliky jen vypisují.

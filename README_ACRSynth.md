@@ -51,7 +51,7 @@ se přepíná tlačítkem nebo SysExem.
 | 40 | **Ensoniq** (`ensoniq`) | **Ensoniq VFX, VFX-SD, SD-1 a SD-1 32** (1989–1991): emulace celého stroje z MAME (BSD-3, „imperfect sound“) – CPU **68000** (Musashi) s původním firmwarem, vzorkovací čip **ES5505 OTIS** a efektový DSP **ES5510 ESP** (výchozí vypnutý kvůli zátěži); 60 interních programů s názvy z VFD; model = varianta, program = preset | 21 (SD-1 32: 32) | firmware a vzorky na SD |
 | 41 | **SC-88** (`sc88`) | **GS moduly Roland SC-88 a SC-88Pro** (1994 / 1996): emulace celého stroje z MAME (BSD-3) – CPU **H8/510** s původním firmwarem, PCM čip **XP** (64 hlasů, dozvuk, chorus, delay) a na Pro inzertní efekty **LSP**; GS a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta. **Jen Windows** (na Pi 3 příliš pomalé) | 64 | firmware a vlnové ROM na SD |
 | 42 | **Guitar** (`guitar`) | **fyzikální model kytary** (vlastní kód): struny jako smyčky se zpožděním (rozšířený Karplus-Strong, přesné ladění allpassem), úder trsátkem / prsty se silou a místem úderu, **rezonance těla** (dreadnought, klasická, jumbo, archtop, semi, solid), **snímače na své poloze** (single coil, P90, humbucker, piezo, mikrofon), volitelně **zesilovač** s reprobednou a dozvuk; 6 strun E A D G H E (12strunná, basa 4), strum; typ = varianta (Acoustic, Archtop, Electric, Bass), kytara = preset (20) | 6 strun (12strunná 12) | nic |
-| 43 | **Csound** (`csound`) | **Csound 7** (LGPL 2.1+): hraje **vlastní nástroje** v textových souborech `.csd` ze SD karty (bez souborových opcodů, pluginů a GUI); MIDI do Csoundu (`massign`, `midinoteon`, `ctrl7`…), knoby a táhla jako kanály `k1`–`k8`, `f1`–`f8` (`chnget`); podsložka = varianta (banka), `.csd` = preset; 5 demo nástrojů (subtraktivní, FM piano, pad s dozvukem, drnkaná struna, bicí) | podle `.csd` (demo bez omezení) | `.csd` na SD (demo přibalené) |
+| 43 | **Csound** (`csound`) | **Csound 7** (LGPL 2.1+): hraje **vlastní nástroje** v textových souborech `.csd` ze SD karty (bez souborových opcodů, pluginů a GUI); MIDI do Csoundu (`massign`, `midinoteon`, `ctrl7`…), knoby a táhla jako kanály `k1`–`k8`, `f1`–`f8` (`chnget`); podsložka = varianta (banka), `.csd` = preset; 12 nástrojů v 5 bankách (vlastní demo a upravené ze sbírek FLOSS Manual a csound-explore: syntezátory, FM piana, smyčec, bicí, dron) | podle `.csd` (demo bez omezení) | `.csd` na SD (demo přibalené) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -2492,8 +2492,8 @@ nejhlubší struny, akord zopakovaný do 350 ms jde nahoru.
 
 ## 43 · Csound (vlastní nástroje v souborech .csd)
 
-**Co to je:** knihovna [Csound](https://csound.com) 7.0.0 (LGPL 2.1+) beze
-změn, bez pluginů. Hraje nástroje napsané v jazyce Csound jako textové soubory
+**Co to je:** knihovna [Csound](https://csound.com) 7.0.0 (LGPL 2.1+) bez
+pluginů, s jedinou opravou pádu opcodu `midion`. Hraje nástroje napsané v jazyce Csound jako textové soubory
 `.csd` na SD kartě. Nástroj jde upravit v textovém editoru bez překladu
 kernelu (podobně jako patche v enginu Pd).
 - MIDI jde do Csoundu (`massign`, `cpsmidi`, `ampmidi`, `ctrl7`, `pchbend`…).
@@ -2501,15 +2501,21 @@ kernelu (podobně jako patche v enginu Pd).
 - Knoby K1–K8 a táhla F1–F8 nastaví řídicí kanály `k1`–`k8` a `f1`–`f8`
   (`chnget`, rozsah 0–1) a jdou do Csoundu i jako CC 20–27 / 70–77. F9 (CC 7)
   = hlasitost enginu.
-- Engine přebije `sr` v `.csd` frekvencí výstupu. Csound neotevírá soubory,
+- Engine přebije `sr` v `.csd` frekvencí výstupu a ignoruje `<CsOptions>`.
+  MIDI výstup z `.csd` se zahazuje. Csound neotevírá soubory,
   zařízení ani síť: opcody se soubory, Python, Tcl/Tk a pluginy nejsou.
 
 **Banky a presety:** podsložka `csound/` = banka (varianta, tlačítko 1),
-`.csd` = preset (tlačítka 3/4, program change dokola). Přibalené demo
-(vlastní práce):
-1. **drums**: drum_kit (syntetické bicí, GM čísla not);
-2. **synth**: fm_epiano, pad_strings (s dozvukem `reverbsc`), pluck_guitar
-   (`streson`), subtractive.
+`.csd` = preset (tlačítka 3/4, program change dokola). Přibalené
+nástroje: vlastní demo (GPLv3+) a nástroje upravené ze sbírek FLOSS Manual a
+csound-explore (GPLv3, původ v hlavičce souboru):
+1. **drone**: audrey_ii (zpětnovazební dron);
+2. **drums**: drum_kit (syntetické bicí, GM čísla not), phisem_shakers
+   (tamburína, bambus, rolničky), three_kicks (3 kopáky);
+3. **keys**: fm_rhodes (4op FM elektrické piano);
+4. **physical**: bowed_string (smyčec `wgbow`);
+5. **synth**: fm_epiano, moog_2osc, pad_strings (s dozvukem `reverbsc`),
+   pluck_guitar (`streson`), subtractive, wavetable_bass.
 
 Význam knobů a táhel určí `.csd` (popis v hlavičce každého souboru). Melodické
 demo nástroje: pitch bend ±2 půltóny, CC 64 sustain.
@@ -2527,9 +2533,11 @@ demo nástroje: pitch bend ±2 půltóny, CC 64 sustain.
 **Výběr enginu SysExem:** `F0 7D 03 2B F7`.
 
 > **Stav (2026-12-15):** ověřeno host testem `tests/csound`:
-> - všech 5 demo `.csd` se přeloží, hraje a utichne;
+> - všech 12 přibalených `.csd` se přeloží, hraje a utichne;
 > - bez kliků, ladění pluck A3 = 220,00 Hz;
 > - chybný `.csd` engine nezastaví.
+> - hromadná zkouška ~80 kandidátů ze sbírek: žádný pád (opravený `midion`,
+>   ignorované `<CsOptions>`).
 >
 > Zátěž na PC 2–7,5 % jádra na 8 hlasů (pad s dozvukem nejvíc). Přepnutí
 > presetu = kompilace ~7 ms (PC). Hotová je také kontrola překladu pro aarch64

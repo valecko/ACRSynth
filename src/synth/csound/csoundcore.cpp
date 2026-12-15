@@ -55,6 +55,24 @@ namespace
 		return 0;
 	}
 
+	// MIDI výstup (midiout, outkc, noteon...) se zahazuje. Bez otevřeného výstupu
+	// tyto opcody v Csoundu 7 spadnou (NULL), proto prázdné zařízení.
+	int32_t MIDIOutOpen(CSOUND* /*pCsound*/, void** ppUserData, const char* /*pDevName*/)
+	{
+		*ppUserData = nullptr;
+		return 0;
+	}
+
+	int32_t MIDIWrite(CSOUND* /*pCsound*/, void* /*pUserData*/, const unsigned char* /*pBuffer*/, int32_t nBytes)
+	{
+		return nBytes;
+	}
+
+	int32_t MIDIOutClose(CSOUND* /*pCsound*/, void* /*pUserData*/)
+	{
+		return 0;
+	}
+
 	unsigned MessageLength(uint32_t nStatus)
 	{
 		switch (nStatus & 0xF0)
@@ -95,6 +113,20 @@ CCsoundCore::~CCsoundCore()
 	Close();
 	if (s_pCore == this)
 		s_pCore = nullptr;
+}
+
+void CCsoundCore::BlankOptions(char* pText)
+{
+	// <CsOptions> píše autor pro svůj počítač (-odac, -Ma, -Q, -+rtmidi=...). Takové
+	// volby by přebily nastavení enginu (MIDI z hosta, bez zvukového zařízení), proto se
+	// obsah nahradí mezerami; konce řádků zůstanou kvůli číslům řádků v chybách.
+	char* pStart = strstr(pText, "<CsOptions>");
+	char* pEnd = pStart ? strstr(pStart, "</CsOptions>") : nullptr;
+	if (!pEnd)
+		return;
+	for (char* p = pStart + strlen("<CsOptions>"); p < pEnd; ++p)
+		if (*p != '\n' && *p != '\r')
+			*p = ' ';
 }
 
 bool CCsoundCore::Initialize(unsigned nSampleRate)
@@ -155,12 +187,16 @@ bool CCsoundCore::Load(const char* pText, size_t nSize, const char* pName)
 	csoundSetOption(pCsound, "-d");
 	csoundSetOption(pCsound, "-m0");
 	csoundSetOption(pCsound, "-M0");
+	csoundSetOption(pCsound, "-Q0");
 	snprintf(Option, sizeof(Option), "--sample-rate=%u", m_nSampleRate);
 	csoundSetOption(pCsound, Option);
 	csoundSetHostMIDIIO(pCsound);
 	csoundSetExternalMidiInOpenCallback(pCsound, MIDIInOpen);
 	csoundSetExternalMidiReadCallback(pCsound, MIDIRead);
 	csoundSetExternalMidiInCloseCallback(pCsound, MIDIInClose);
+	csoundSetExternalMidiOutOpenCallback(pCsound, MIDIOutOpen);
+	csoundSetExternalMidiWriteCallback(pCsound, MIDIWrite);
+	csoundSetExternalMidiOutCloseCallback(pCsound, MIDIOutClose);
 
 	// Csound potřebuje text ukončený nulou
 	char* pCopy = new (std::nothrow) char[nSize + 1];
@@ -172,6 +208,7 @@ bool CCsoundCore::Load(const char* pText, size_t nSize, const char* pName)
 	}
 	memcpy(pCopy, pText, nSize);
 	pCopy[nSize] = '\0';
+	BlankOptions(pCopy);
 	const int32_t nCompile = csoundCompileCSD(pCsound, pCopy, 1, 0);
 	delete[] pCopy;
 	if (nCompile != 0)

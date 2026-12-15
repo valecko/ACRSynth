@@ -69,6 +69,7 @@ public:
 
 private:
 	bool PerformBlock();
+	static void BlankOptions(char* pText);
 
 	static constexpr unsigned LogLines = 16;
 	static constexpr unsigned LogLineSize = 120;

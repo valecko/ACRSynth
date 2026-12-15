@@ -11,7 +11,7 @@ v `sdcard/csound/`.
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 7 záznamů: OK 3, ČÁSTEČNĚ 1, NÁSTROJ 3.
+Celkem 11 záznamů: OK 4, ČÁSTEČNĚ 2, NÁSTROJ 5.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -22,8 +22,76 @@ Celkem 7 záznamů: OK 3, ČÁSTEČNĚ 1, NÁSTROJ 3.
 | 2026-12-15 17-30-00 check_aarch64 – překlad Csoundu s přepínači kernelu Pi | OK | ano | Docker | CSOUND, AARCH64, CIRCLE, NEWLIB |
 | 2026-12-15 17-40-00 infoscreen + controllermap s profilem Csound (44 profilů) | OK | ano | Docker | CSOUND, CC, CONTROLLERMAP, INFOSCREEN |
 | 2026-12-15 18-19-00 Windows build s enginem Csound | ČÁSTEČNĚ | ano | Docker | CSOUND, WINDOWS, BUILD |
+| 2026-12-15 18-45-00 scan_csd.py – statické třídění sbírek .csd | NÁSTROJ | ano | Win | CSOUND, CSD, SBÍRKY, PYTHON |
+| 2026-12-15 19-00-00 csound_scan – hromadná zkouška kandidátů ze sbírek | NÁSTROJ | ano | Docker | CSOUND, CSD, SBÍRKY, PÁD |
+| 2026-12-15 19-20-00 csound_test – nástroje ze sbírek (7 nových .csd) | OK | ano | Docker | CSOUND, CSD, KLIKY, ZÁTĚŽ, SBÍRKY |
+| 2026-12-15 19-30-00 Windows build s opravami enginu (sbírky .csd) | ČÁSTEČNĚ | ano | Docker | CSOUND, WINDOWS, BUILD |
 
 <!-- INDEX:END -->
+
+## 2026-12-15 19-20-00 csound_test – nástroje ze sbírek (7 nových .csd)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: CSOUND, CSD, KLIKY, ZÁTĚŽ, SBÍRKY
+
+- Rozšíření `tests/csound/csound_test.cpp` (záznam „csound_test“ výše, stejné
+  spuštění): smyčka `Adapted` pro synth/moog_2osc, synth/wavetable_bass,
+  keys/fm_rhodes, physical/bowed_string, drone/audrey_ii, drums/three_kicks,
+  drums/phisem_shakers – překlad, zvuk, bez klipů, bez kliků (bicí jen
+  informativně), ticho 1 s po doznění, zátěž.
+- Opravy, které test našel: wavetable_bass a three_kicks klip (1,32 / 1,11 →
+  nižší úroveň); audrey_ii neutichl (`portk` → lineární doběh, brána
+  z `active:k(1, 0, 1)`); phisem_shakers chrastil při držené notě (PhISEM třese
+  po celé `p3` → `schedule` 1,5 s); bowed_string téměř tichý (tlak `wgbow`
+  0,03–0,1 → 1–5); moog_2osc 164 % jádra při 32 hlasech (`moogladder` →
+  `moogladder2`).
+- Zátěž PC 32 hlasů (% jádra): moog_2osc 23,1, wavetable_bass 18,5,
+  fm_rhodes 37,0, bowed_string 34,7, audrey_ii 3,5 (mono, alwayson).
+- Výsledek: **ALL OK (0 failures)**, všech 12 `.csd`.
+
+## 2026-12-15 19-00-00 csound_scan – hromadná zkouška kandidátů ze sbírek
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Docker · Klíče: CSOUND, CSD, SBÍRKY, PÁD
+
+- `tests/csound/csound_scan.cpp` nad `CCsoundCore` (jako engine na Pi): každý
+  `.csd` v samostatném procesu (fork, limit 20 s, 1 GB). 0,5 s bez not,
+  nota 60, akord 48+64+67, note off, 2 s doznění. Řádek CSV (načtení, chyba,
+  rms úseků, špička, CPU, hlasy) a WAV.
+- Spuštění: `docker run --rm -v mt32pi-work:/work -v "<kořen>:/src:ro" -v "<kandidáti>:/scan:ro" -v "<wav>:/out" mt32pi-win sh -c 'sh /src/tests/csound/build_csound_test.sh scan /scan/*.csd' > scan.csv`
+- Použito k výběru nástrojů do bank a našlo 3 chyby enginu:
+  - `<CsOptions>` autorů (`-Q`, `-Ma`, `-+rtmidi=…`) → „hostbased: unknown
+    module“, Start failed. Oprava: engine obsah `<CsOptions>` ignoruje.
+  - MIDI výstup bez zařízení → `-Q0` a prázdné callbacky výstupu.
+  - **pád (SIGSEGV) v `midion`** (14 souborů), ASan: `kvar_out_on`, NULL
+    `port`. Chyba Csoundu 7.0.0 (`KOUT_ON` v `H/midiout.h`), patch 1
+    v `docker/fetch_csound.sh`.
+- Výsledek po opravách: 80 kandidátů, 72 se načte, 8 chyb samotných `.csd`
+  (chybějící `outic`, `kvel` před definicí, testy csound-explore pro Launchpad /
+  BCR2000), **0 pádů**. Zní 28 (zbytek čeká na CC nebo MIDI soubor).
+
+## 2026-12-15 18-45-00 scan_csd.py – statické třídění sbírek .csd
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: CSOUND, CSD, SBÍRKY, PYTHON
+
+- `tests/csound/scan_csd.py <extracted> <výstup>`: projde `.csd` sbírek
+  a bloky `<CsoundSynthesizer>` z kapitol FLOSS Manual (`book/*.md`). Regexy
+  na text bez komentářů zařadí soubor: `MIDI` (massign, cpsmidi, notnum, ctrl7,
+  `-M`…), `FILES` (soundin, diskin, GEN01, cesty, sfload, OSC…), `GUI` (FL*,
+  invalue, cabbage), `PLUGIN` (py*, lua, STK, faust, vst…). Kandidáti (MIDI bez
+  souborů / GUI / pluginů) jdou do `<výstup>/cand/`, souhrn do `scan.csv`.
+- Spuštění: `C:\ProgramData\anaconda3\python.exe -I tests\csound\scan_csd.py "D:\Sources\CPP\ACRSynth\archive\banks\csound\extracted" <výstup> > out.txt`
+- Výsledek (archivy z `archive/banks/csound/README.md`): manuál Csoundu 1529
+  souborů / 59 kandidátů, FLOSS 408 bloků / 14, csound-explore 42 / 7,
+  csound-live-code 5 / 0. Většina sbírek je řízená skóre. Hratelné nástroje se
+  proto vybraly ručně a přepsaly na MIDI (7 nástrojů z GPL zdrojů, viz
+  `README_CSOUND.md`).
+
+## 2026-12-15 19-30-00 Windows build s opravami enginu (sbírky .csd)
+- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: CSOUND, WINDOWS, BUILD
+
+- `docker run --rm -e WIN_WORK=/work/win-csound -e WIN_OUT=/out/win -v mt32pi-work:/work -v "<worktree>:/src:ro" -v "<worktree>\out:/out" mt32pi-win sh /src/win/build_win.sh`
+- `out\win\ACRSynth.exe` (worktree) 13 911 040 B, archiv
+  `out\builds\ACRSynth 2026-12-15 19-30.exe`. Kontrola
+  `tests/csound/check_aarch64.sh` znovu OK (patch 1, 611 lokalizovaných symbolů).
+- **Pozor:** **vždy** předávat `WIN_WORK`. Bez něj build píše do sdíleného
+  `/work/win` (stalo se omylem, viz `TODO_CSOUND.md`).
+- **Neověřeno:** spuštění exe.
 
 ## 2026-12-15 16-30-00 csound_test – demo .csd, ticho, kliky, ladění, hlasy, zátěž, WAV
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: CSOUND, CSD, KLIKY, ZÁTĚŽ, WAV

@@ -14,6 +14,8 @@
 // - CC 120 / 123 (AllNotesOff): po doznění ticho; přepnutí .csd = nová instance, ticho
 // - chyby: text bez <CsoundSynthesizer>, chyba v orchestře -> Load() = false
 // - zátěž: ms CPU na 1 s zvuku (8, 16 a 32 hlasů, minimum z 3 opakování) = % jádra PC
+// - nástroje upravené ze sbírek (keys, physical, drone, další v synth a drums): zní,
+//   bez klipů a kliků, ticho po doznění, zátěž
 // - WAV ukázky do <out dir>/csound_<banka>_<preset>.wav
 //
 // Návratový kód 0 = vše OK, 1 = některá kontrola selhala.
@@ -496,6 +498,22 @@ int main(int argc, char** argv)
 		PlayDrums();
 		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - Start).count();
 		printf("%.1f ms CPU per 1 s\n", ms / 6.0);
+	}
+
+	// Nástroje upravené ze sbírek (archive/banks/csound, README_CSOUND.md): zní, bez klipů
+	// a kliků (u bicích jen informativně), ticho po doznění, zátěž
+	const char* const Adapted[][2] = {{"synth", "moog_2osc"},     {"synth", "wavetable_bass"}, {"keys", "fm_rhodes"},
+	                                  {"physical", "bowed_string"}, {"drone", "audrey_ii"},       {"drums", "three_kicks"},
+	                                  {"drums", "phisem_shakers"}};
+	for (const auto& Item : Adapted)
+	{
+		printf("== %s/%s\n", Item[0], Item[1]);
+		if (!LoadCsd(Item[0], Item[1]))
+			continue;
+		const bool bDrums = strcmp(Item[0], "drums") == 0;
+		CheckDemo(Item[0], Item[1], OutDir, bDrums);
+		if (!bDrums)
+			MeasureLoad(Item[1]);
 	}
 
 	printf("== switch preset (program change)\n");

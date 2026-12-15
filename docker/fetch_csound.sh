@@ -24,6 +24,17 @@ if [ ! -f $D/.acrsynth-$SHA ]; then
     touch $D/.acrsynth-$SHA
 fi
 
+# Patch 1 (Csound 7.0.0 bug): in KOUT_ON (opcode midion) the optional "port" argument
+# pointer sits after the int32_t fields, so the engine never sets it and midion reads
+# NULL (segfault on any .csd using midion). Move it next to the other argument
+# pointers; touch midiout.c so builds without header dependencies recompile it.
+if [ ! -f $D/.acrsynth-patch1 ]; then
+    sed -i 's/^  cs_float  \*kchn,\*knum,\*kvel;$/  cs_float  *kchn,*knum,*kvel,*port;/; s/^  int32_t    last_chn, last_num, last_vel, \*port;$/  int32_t    last_chn, last_num, last_vel;/' $D/H/midiout.h
+    grep -q 'kvel,\*port;' $D/H/midiout.h || { echo "csound: patch 1 failed"; exit 1; }
+    touch $D/OOps/midiout.c
+    touch $D/.acrsynth-patch1
+fi
+
 # Generated sources: csound_orcparse.c/.h (bison), csound_orclex.c, csound_prelex.c,
 # csound_prslex.c (flex), include/float-version.h, include/version.h (CMake)
 if [ ! -f $G/csound_prslex.c ]; then

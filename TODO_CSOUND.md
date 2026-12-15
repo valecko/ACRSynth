@@ -32,9 +32,25 @@
   bez sekce platí výchozí hodnoty.
 - (2026-12-15) **Windows exe nespuštěno** (GUI a zvuk jen se svolením
   uživatele). Ověřit hlavně načtení `.csd` ze složky `csound` vedle EXE.
+- (2026-12-15) **Nové banky ze sbírek neposlouchané a neověřené na Pi:**
+  audrey_ii, phisem_shakers, three_kicks, fm_rhodes, bowed_string, moog_2osc,
+  wavetable_bass. Host test je zkontroloval jen měřením (zní, bez klipů a
+  kliků, ticho po doznění). WAVy: `csound_<banka>_<preset>.wav` z host testu.
+  Na Pi změřit zátěž (PC 32 hlasů: fm_rhodes 37 %, bowed_string 35 %,
+  moog_2osc 23 %, wavetable_bass 19 %). `wavetable_bass` při načtení počítá
+  64×1024 vzorků tabulek v i-time smyčce: změřit dobu přepnutí presetu na Pi.
+  Podle výsledku omezit polyfonii (`maxalloc 1, 8`).
 - (2026-12-15) **Poslech:** demo WAVy `out/cstest/csound_*.wav` (worktree)
   nikdo neposlouchal. Ověřit vyrovnání hlasitostí presetů a znění pluck
   (streson) a bicích.
+
+- (2026-12-15) **Sdílený `/work/win` znečištěný:** Windows build z worktree
+  omylem běžel bez `WIN_WORK` a ~276 objektů v `/work/win/obj` (svazek
+  `mt32pi-work`) přeložil ze zdrojů větve `claude/engine-csound-7c754b`.
+  Build zastaven, smazání zablokované. Hlavní session musí před dalším
+  Windows buildem z main udělat čistý build `/work/win/obj` nebo smazat
+  soubory z 2026-12-15 lokálně kolem 19:20–19:30 (čas v kontejneru 18:20–18:30).
+  Koordinátor informován.
 
 ## new features
 - (2026-12-15) **Soubory z SD pro opcody** (`GEN01`, `soundin`, `diskin`):
@@ -45,6 +61,15 @@
   teď zahazuje) – jen pokud o to bude zájem.
 - (2026-12-15) Další demo `.csd`: varhany (`tonewheel` styl), granulární pad
   (`partikkel`), fyzikální modely z jádra (`wguide2`, `barmodel`), vokodér.
+- (2026-12-15) **Další kandidáti ze sbírek** (`archive/banks/csound/`, výsledky
+  `tests/csound/scan_csd.py` a `csound_scan`). Z GPL zdrojů nejsou upravené
+  ani tyto: csound-explore `reaktor/spacedrone.csd`, `sccode/sistres.csd`
+  (potřebují UDO z `udo/`, vložit do souboru) a `udo/moogy.udo` (presety
+  2osc syntezátoru). Z FLOSS kapitoly 04-D (FM), 04-E (waveshaping), 04-F
+  (granulární bez souborů), 04-H (scanned synthesis, ověřit `scans` v knihovně),
+  05-D (delay a feedback efekty). `barmodel` ladí tuhostí, ne frekvencí (pro
+  klávesnici by potřeboval tabulku tuhost → výška). Manuál Csoundu a
+  csound-live-code nemají licenci: použít jen jako inspiraci, nekopírovat.
 
 ## recommended
 - (2026-12-15) Pi build: generování parseru přesunout do skriptu, který běží
@@ -54,6 +79,10 @@
 - (2026-12-15) Přehled enginů `docs/PREHLED_ENGINU.html` uvádí „celkem 41“
   enginů, i když jich je i s Csound 44 (0–43). Opravit v hlavní session při
   slučování.
+
+- (2026-12-15) **Poslat upstreamu** opravu `KOUT_ON` (`midion`, patch 1 v
+  `docker/fetch_csound.sh`) – issue nebo PR na github.com/csound/csound.
+  Jen se souhlasem uživatele (publikování).
 
 ## optimalization
 - (2026-12-15) Knihovna je přeložená `-O2`. Na Pi zkusit `-O3` /
@@ -66,3 +95,8 @@
 ## deník
 - (2026-12-15) Engine 43 Csound: knihovna, `CCsoundCore`, `CCsoundSynth`,
   5 demo `.csd`, host test ALL OK, aarch64 kontrola OK, Windows build OK.
+- (2026-12-15) Sbírky `.csd` stažené a archivované (FLOSS Manual, csound-explore,
+  manuál Csoundu, csound-live-code). Roztříděné nástroji `scan_csd.py` a
+  `csound_scan`. 7 nástrojů z GPL sbírek upraveno do bank `drone`, `drums`,
+  `keys`, `physical`, `synth`. Engine opravy: ignorované `<CsOptions>`, MIDI
+  výstup zahozen, patch 1 (pád `midion`). Host test ALL OK.
