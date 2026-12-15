@@ -59,6 +59,10 @@ sdcard/xg/*
 sdcard/tg100/*
 !sdcard/tg100/README.txt
 
+!sdcard/homekeys/
+sdcard/homekeys/*
+!sdcard/homekeys/README.txt
+
 # Kernel files
 *.elf
 *.hex

@@ -266,11 +266,19 @@ namespace
 		  CC(92, "Leslie mix"), CC(91, "Reverb"), CC(94, "Tuning")},
 		 {CC(102, "Stop 1"), CC(103, "Stop 2"), CC(104, "Stop 3"), CC(105, "Stop 4"), CC(106, "Stop 5"),
 		  CC(107, "Stop 6"), CC(108, "Stop 7"), CC(109, "Stop 8"), CC(11, "Expression")}},
+
+		// 39 Home Keys (domácí klávesy Casio GT913): knoby = MIDI CC, které firmware
+		// kláves přijímá (modulace, pan, expression, sustain, dozvuk, chorus);
+		// táhla F1-F8 = hlasitost kanálů 1-8, F9 = hlasitost (CC 7)
+		{{CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(64, "Sustain"), CC(91, "Reverb"),
+		  CC(93, "Chorus"), N, N},
+		 {Ch(7, 0, "Ch1 volume"), Ch(7, 1, "Ch2 volume"), Ch(7, 2, "Ch3 volume"), Ch(7, 3, "Ch4 volume"), Ch(7, 4, "Ch5 volume"),
+		  Ch(7, 5, "Ch6 volume"), Ch(7, 6, "Ch7 volume"), Ch(7, 7, "Ch8 volume"), CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Combo) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::HomeKeys) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

@@ -25,6 +25,8 @@
     machine from src/mame/casio/ctk551.cpp. The register handlers keep the
     MAME logic; the address maps are decoded by hand (16-bit big endian bus,
     8-bit handlers on even addresses use the upper byte lane).
+    ACRSynth: the ROM / RAM size, MIDI serial port and clock come from
+    gt913_config, the external inputs from virtual hooks (engine Home Keys).
 
 ***************************************************************************/
 
@@ -76,6 +78,22 @@ void gt913_intc::clear_interrupt(int vector)
 {
 	m_pending_irqs[vector >> 5] &= ~(1 << (vector & 31));
 	update_irq_state();
+}
+
+// h8_intc_device::set_input(INPUT_LINE_NMI)
+void gt913_intc::set_nmi_input(bool state)
+{
+	bool set = false;
+	switch(m_nmi_type) {
+	case EDGE_FALL: set = state && !m_nmi_input; break;
+	case EDGE_RISE: set = !state && m_nmi_input; break;
+	default: break;
+	}
+	m_nmi_input = state;
+	if(set) {
+		m_pending_irqs[0] |= 1 << m_irq_vector_nmi;
+		update_irq_state();
+	}
 }
 
 void gt913_intc::set_filter(int icr_filter, int ipr_filter)
@@ -302,7 +320,7 @@ u64 gt913_sci::internal_update(u64 current_time)
 	if(current_time >= m_rx_next) {
 		const u8 data = m_rxq[m_rxq_read];
 		m_rxq_read = (m_rxq_read + 1) & (RX_QUEUE - 1);
-		m_rx_next = current_time + RX_BYTE_CYCLES;
+		m_rx_next = current_time + m_rx_byte_cycles;
 		rx_done(data);
 		if(m_rxq_read == m_rxq_write)
 			return 0;
@@ -382,8 +400,11 @@ void gt913_sci::rx_done(u8 data)
     GT913 (gt913.cpp) with the gz70sp memory map
 ***************************************************************************/
 
-gt913_device::gt913_device(const u8 *rom) :
+gt913_device::gt913_device(const u8 *rom, const gt913_config &config) :
+	m_cfg(config),
 	m_rom(rom),
+	m_rom_mask(config.rom_size - 1),
+	m_ram_mask(config.ram_size ? config.ram_size - 1 : 0),
 	m_intc(this),
 	m_timer0(this, &m_intc, 6),
 	m_timer1(this, &m_intc, 7),
@@ -395,7 +416,11 @@ gt913_device::gt913_device(const u8 *rom) :
 	// (0x0000-0x7fff, 0xc000-0xf7ff), everything else through the memory map
 	map_fetch(0x0000, 0x8000, rom);
 	map_fetch(0xc000, 0xf800, rom + 0xc000);
-	m_sound.set_rom(rom, ROM_SIZE - 1);
+	m_sound.set_rom(rom, m_rom_mask);
+	// ACRSynth: MIDI byte time (320 us) in CPU cycles
+	const u64 rx_cycles = u64(config.cpu_clock) * 32 / 100000;
+	m_sci0.set_rx_byte_cycles(rx_cycles);
+	m_sci1.set_rx_byte_cycles(rx_cycles);
 	reset();
 }
 
@@ -413,6 +438,10 @@ void gt913_device::reset()
 	for(int i = 0; i != 3; i++)
 		m_port_dr[i] = m_port_ddr[i] = 0;
 	m_kbd_status = 0;
+	memset(m_kbd_fifo, 0xff, sizeof(m_kbd_fifo));
+	memset(m_kbd_vel, 0x7f, sizeof(m_kbd_vel));
+	m_kbd_read = m_kbd_write = 0;
+	m_nmi_input = false;
 
 	memset(m_iram, 0, sizeof(m_iram));
 	memset(m_xram, 0, sizeof(m_xram));
@@ -469,23 +498,69 @@ void gt913_device::sound_update()
 	}
 }
 
-/* data space (gz70sp_map) */
+/* key controller (gt913_kbd_hle_device) */
+
+void gt913_device::kbd_event(u8 code, bool make, u8 velocity)
+{
+	// key_make() = key_add(row, column, 0), key_break() = key_add(..., 1)
+	m_kbd_fifo[m_kbd_write] = u8(code & 0x7f) | (make ? 0 : 0x80);
+	m_kbd_vel[m_kbd_write] = velocity & 0x7f;
+	if(((m_kbd_write + 1) & 15) != m_kbd_read) {
+		m_kbd_write = (m_kbd_write + 1) & 15;
+		kbd_update_status();
+	}
+}
+
+void gt913_device::kbd_update_status()
+{
+	if(m_kbd_read == m_kbd_write)
+		m_kbd_status &= 0x7fff;
+	else
+		m_kbd_status |= 0x8000;
+
+	if(BIT(m_kbd_status, 15) && BIT(m_kbd_status, 14))
+		m_intc.internal_interrupt(5);
+	else
+		m_intc.clear_interrupt(5);
+}
+
+u16 gt913_device::kbd_read()
+{
+	if(m_kbd_read == m_kbd_write)
+		return 0xff00;
+	const u16 data = u16((m_kbd_fifo[m_kbd_read] << 8) | m_kbd_vel[m_kbd_read]);
+	m_kbd_read = (m_kbd_read + 1) & 15;
+	kbd_update_status();
+	return data;
+}
+
+void gt913_device::set_nmi(bool state)
+{
+	m_intc.set_nmi_input(state);
+}
+
+/* data space (gz70sp_map; ROM / RAM size from gt913_config) */
 
 u8 gt913_device::data_read8(u32 adr)
 {
 	adr &= 0x3fffff;
 	if(adr < ROM_SIZE)
-		return m_rom[adr];
+		return m_rom[adr & m_rom_mask];
 	if(adr >= 0x300000 && adr < 0x380000)
-		return m_xram[adr & 0x1fff];
-	return 0; // 0x380000-0x3fffff: DSP is mapped here, but not actually present
+		return m_ram_mask ? m_xram[adr & m_ram_mask] : 0;
+	if(adr >= 0x380000)
+		return ext_read8(adr); // DSP (not present on the gz70sp)
+	return 0;
 }
 
 void gt913_device::data_write8(u32 adr, u8 data)
 {
 	adr &= 0x3fffff;
-	if(adr >= 0x300000 && adr < 0x380000)
-		m_xram[adr & 0x1fff] = data;
+	if(adr >= 0x300000 && adr < 0x380000) {
+		if(m_ram_mask)
+			m_xram[adr & m_ram_mask] = data;
+	} else if(adr >= 0x380000)
+		ext_write8(adr, data);
 }
 
 /* program space (gt913_device::map) */
@@ -549,18 +624,21 @@ void gt913_device::program_write16(u32 adr, u16 data)
 		io_write16(adr, data, 0xffff);
 }
 
+u8 gt913_device::port_input(int port, u8 ddr, u8 dr)
+{
+	// external inputs of the gz70sp: P1 = test mode output bit 1 read back,
+	// P2 = 0xff (Demo off, MIDI connection mode, no ROM test), P3 = 0
+	if(port == 0)
+		return (dr | ~ddr) & 0x02;
+	if(port == 1)
+		return 0xff;
+	return 0x00;
+}
+
 u8 gt913_device::port_r(int port)
 {
-	// h8_port_device::port_r() with mask 0; external inputs of the gz70sp:
-	// P1 = test mode output bit 1 read back, P2 = 0xff (Demo off, MIDI
-	// connection mode, no ROM test), P3 = 0
-	u8 ext;
-	if(port == 0)
-		ext = (m_port_dr[0] | ~m_port_ddr[0]) & 0x02;
-	else if(port == 1)
-		ext = 0xff;
-	else
-		ext = 0x00;
+	// h8_port_device::port_r() with mask 0
+	const u8 ext = port_input(port, m_port_ddr[port], m_port_dr[port]);
 	u8 res = m_port_dr[port] & m_port_ddr[port];
 	if(m_port_ddr[port] != 0xff)
 		res |= ext & ~m_port_ddr[port];
@@ -578,9 +656,9 @@ u16 gt913_device::io_read16(u32 adr, u16 mem_mask)
 	case 0xffca:
 		return m_sound.status_r();
 
-	/* ffd0-ffd5: key controller (no keys: the FIFO is always empty) */
+	/* ffd0-ffd5: key controller */
 	case 0xffd0:
-		return 0xff00;
+		return kbd_read();
 	case 0xffd2:
 		return m_kbd_status;
 
@@ -635,9 +713,9 @@ void gt913_device::io_write16(u32 adr, u16 data, u16 mem_mask)
 
 	/* ffd0-ffd5: key controller */
 	case 0xffd2:
-		// gt913_kbd_hle_device::status_w() + update_status() with an empty FIFO
-		m_kbd_status = data & 0x7fff;
-		m_intc.clear_interrupt(5);
+		// gt913_kbd_hle_device::status_w() + update_status()
+		m_kbd_status = data;
+		kbd_update_status();
 		break;
 
 	/* ffd8-ffdf: timers */
@@ -677,7 +755,7 @@ void gt913_device::io_write16(u32 adr, u16 data, u16 mem_mask)
 			m_adc_enable = BIT(dl, 2);
 			m_adc_channel = BIT(dl, 3);
 			if (m_adc_enable && BIT(dl, 0))
-				m_adc_data[m_adc_channel ? 1 : 0] = 0; // read_adc<n>().set_constant(0)
+				m_adc_data[m_adc_channel ? 1 : 0] = adc_input(m_adc_channel ? 1 : 0);
 		}
 		break;
 

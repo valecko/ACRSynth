@@ -68,6 +68,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-36"><span class="n">36</span> TG100</a></li>
 <li><a href="#e-37"><span class="n">37</span> Pd</a></li>
 <li><a href="#e-38"><span class="n">38</span> Combo</a></li>
+<li><a href="#e-39"><span class="n">39</span> Home Keys</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -350,7 +351,14 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Zvuk vzniká jako v originálu: 12 oscilátorů nejvyšší oktávy a děliče kmitočtu (flip-flopy), takže všechny oktávy jedné noty mají pevnou fázovou vazbu. Obdélníky jsou pásmově omezené (PolyBLEP), vibrato moduluje kmitočet hlavních oscilátorů. Klávesy připojují odbočky generátorů na sběrnice rejstříků téměř okamžitě, Vox navíc s klikem kontaktu. Tvarovací RC a LC články se převádějí z hodnot součástek na číslicové bikvadratické filtry bilineární transformací. Za nimi je předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk.</p>
 <p>Varianta je model, preset je registrace (9–10 na model), program change registraci přepíná dokola. Táhla F1–F8 jsou rejstříky modelu a F9 expression; knoby ovládají rychlost a hloubku vibrata, jas, saturaci, rychlost a mix Leslie, dozvuk a ladění. Polyfonie je neomezená, generátory jsou společné. Engine prošel host testem (A4 = 440 Hz, filtry do 1 dB od analogového přenosu, 61 kláves, zátěž na PC 35–53 ms CPU na 1 s zvuku), kontrolou překladu pro aarch64 a Windows buildem; na Pi 3 zatím ověřený není.</p>
 </section>
-<footer>Stav k 2026-12-14. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
+<section id="e-39">
+<h2><span class="n">39</span> Home Keys <code>homekeys</code></h2>
+<p class="meta"><b>Základ:</b> MAME (<code>casio/ctk551.cpp</code>) / Devin Acker, CPU H8 Olivier Galibert · <b>Licence:</b> BSD-3-Clause · <b>Hlasy:</b> 24 · <b>Potřebuje:</b> ROM kláves na SD kartě (<code>homekeys/</code>)</p>
+<p>Engine emuluje levné domácí klávesy Casio z let 1995–2000, tedy nástroje, na které se hrálo doma a ve škole: CTK-551, CTK-601, CTK-630, CTK-530 a digitální piano Celviano AP-10. Všechny staví na jediném čipu Casio GT913 a hrají s vlastním původním firmwarem. Emulaci čipu i kláves napsal pro MAME Devin Acker; průzkum dalších levných kláves (Yamaha PSR-150, PSS-170, Casio WK-1800) je v README enginu, ty zatím chybí, protože nemají MIDI nebo potřebují další čipy.</p>
+<p>GT913 obsahuje CPU s jádrem H8/300 a 24hlasé přehrávání vzorků s kompresí DPCM; vzorky i program jsou v jedné ROM o velikosti 1–2 MB, u CTK-530, CTK-630 a AP-10 navíc se zašifrovanými adresami nebo daty. Jádro GT913 je společné s enginem GZ-70SP, Home Keys k němu přidává klávesnicový řadič, tlačítko napájení a vstupy panelu jednotlivých modelů. MIDI jde jako u originálu do sériového vstupu a zpracuje ho firmware; výstup čipu (96–144 kHz) se převzorkuje polyfázovým filtrem windowed-sinc.</p>
+<p>Varianta je model, pro který je na SD kartě ROM, a preset je hlas na kanálu 1; program change přepíná hlasy dokola. Knoby ovládají modulaci, panoramu, expression, sustain, dozvuk a chorus, táhla hlasitost kanálů 1–8 a F9 celkovou hlasitost. CTK-551 má přes MIDI 100 hlasů a CTK-601 128 hlasů GM, obojí s názvy z firmwaru, CTK-530 64 a AP-10 5 hlasů. Bez ROM je engine v menu jako <code>No Home Keys ROM</code>. V host testu s ROM hrají CTK-551, CTK-601, CTK-530 a AP-10 (A4 = 440 Hz, zátěž na PC 71–111 ms CPU na 1 s zvuku), CTK-630 ověřený není; engine prošel i kontrolou překladu pro aarch64 a Windows buildem, na Pi 3 zatím ověřený není.</p>
+</section>
+<footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>
 </body>
 </html>

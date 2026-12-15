@@ -161,7 +161,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pXGSynth(nullptr),
 	  m_pTG100Synth(nullptr),
 	  m_pPdSynth(nullptr),
-	  m_pComboSynth(nullptr)
+	  m_pComboSynth(nullptr),
+	  m_pHomeKeysSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -446,6 +447,9 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	LCDLog(TLCDLogType::Startup, "Init Combo");
 	InitComboSynth();
 
+	LCDLog(TLCDLogType::Startup, "Init Home Keys");
+	InitHomeKeysSynth();
+
 #ifdef ACRSYNTH_JV880
 	LCDLog(TLCDLogType::Startup, "Init JV-880");
 	InitJV880Synth();
@@ -507,6 +511,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::TG100, m_pTG100Synth, "TG100");
 	m_Panel.AddEngine(TSynth::Pd, m_pPdSynth, "Pd");
 	m_Panel.AddEngine(TSynth::Combo, m_pComboSynth, "Combo");
+	m_Panel.AddEngine(TSynth::HomeKeys, m_pHomeKeysSynth, "Home Keys");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -587,6 +592,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pPdSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Combo)
 		m_pCurrentSynth = m_pComboSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::HomeKeys)
+		m_pCurrentSynth = m_pHomeKeysSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -673,6 +680,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pPdSynth;
 		else if (m_pComboSynth)
 			m_pCurrentSynth = m_pComboSynth;
+		else if (m_pHomeKeysSynth)
+			m_pCurrentSynth = m_pHomeKeysSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1464,6 +1473,25 @@ bool CMT32Pi::InitComboSynth()
 	return true;
 }
 
+bool CMT32Pi::InitHomeKeysSynth()
+{
+	assert(m_pHomeKeysSynth == nullptr);
+
+	m_pHomeKeysSynth = new CHomeKeysSynth(m_pConfig->AudioSampleRate);
+	if (!m_pHomeKeysSynth->Initialize())
+	{
+		LOGWARN("Home Keys init failed");
+		m_Panel.SetInitError(TSynth::HomeKeys, m_pHomeKeysSynth->GetInitError());
+		delete m_pHomeKeysSynth;
+		m_pHomeKeysSynth = nullptr;
+		return false;
+	}
+
+	m_pHomeKeysSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1693,6 +1721,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pTG100Synth, TSynth::TG100, "TG100"},
 		{m_pPdSynth, TSynth::Pd, "Pd"},
 		{m_pComboSynth, TSynth::Combo, "Combo"},
+		{m_pHomeKeysSynth, TSynth::HomeKeys, "Home Keys"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2361,6 +2390,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pPdSynth->AllSoundOff();
 				if (m_pComboSynth)
 					m_pComboSynth->AllSoundOff();
+				if (m_pHomeKeysSynth)
+					m_pHomeKeysSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2480,6 +2511,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pPdSynth;
 	else if (NewSynth == TSynth::Combo)
 		pNewSynth = m_pComboSynth;
+	else if (NewSynth == TSynth::HomeKeys)
+		pNewSynth = m_pHomeKeysSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2542,6 +2575,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::TG100     ? "TG100 mode"
 	                    : NewSynth == TSynth::Pd        ? "Pd mode"
 	                    : NewSynth == TSynth::Combo     ? "Combo mode"
+	                    : NewSynth == TSynth::HomeKeys  ? "Home Keys mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2678,6 +2712,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pPdSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pComboSynth)
 		m_pComboSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pHomeKeysSynth)
+		m_pHomeKeysSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

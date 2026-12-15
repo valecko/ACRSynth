@@ -186,6 +186,9 @@ OBJS		:=	src/config.o \
 			src/synth/combo/combomodels.o \
 			src/synth/combo/combocore.o \
 			src/synth/combosynth.o \
+			src/synth/homekeys/homekeyscore.o \
+			src/synth/homekeys/homekeysnames.o \
+			src/synth/homekeyssynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -232,6 +235,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/tg100/*.d src/synth/tg100/*.o \
 			src/synth/pd/*.d src/synth/pd/*.o \
 			src/synth/combo/*.d src/synth/combo/*.o \
+			src/synth/homekeys/*.d src/synth/homekeys/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

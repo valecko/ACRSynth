@@ -64,6 +64,7 @@ enum class TSynth
 	TG100,    // 36
 	Pd,       // 37
 	Combo,    // 38
+	HomeKeys, // 39
 };
 
 #endif

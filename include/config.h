@@ -74,7 +74,8 @@ public:
 		ENUM(XG, xg)	\
 		ENUM(TG100, tg100)	\
 		ENUM(Pd, pd)	\
-		ENUM(Combo, combo)
+		ENUM(Combo, combo)	\
+		ENUM(HomeKeys, homekeys)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

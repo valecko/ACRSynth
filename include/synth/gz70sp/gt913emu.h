@@ -27,6 +27,13 @@
     gz70sp_map) is built in. The bit level serial receiver is replaced by a
     byte queue: MIDI bytes are delivered to SCI1 with the MIDI byte time
     (320 us), see gt913_sci. Written for C++14 (the Circle build).
+
+    ACRSynth: the other machines of ctk551.cpp (CTK-530/551/601/630, AP-10,
+    engine Home Keys) differ only in the wiring: gt913_config selects the ROM
+    and RAM size, the serial port used for MIDI and the clock; a subclass
+    supplies the port / ADC inputs and the external area at 0x380000 (DSP
+    ports) through the virtual hooks, and queues key matrix events
+    (gt913_kbd_hle_device FIFO) with kbd_event().
 ***************************************************************************/
 
 #ifndef ACRSYNTH_GT913EMU_H
@@ -50,6 +57,7 @@ public:
 	void clear_interrupt(int vector);
 	void set_filter(int icr_filter, int ipr_filter);
 	void set_nmi_edge(int state) { m_nmi_type = state ? EDGE_RISE : EDGE_FALL; }
+	void set_nmi_input(bool state);
 
 private:
 	enum { LEVEL_LOW, EDGE_FALL, EDGE_RISE, EDGE_DUAL };
@@ -62,6 +70,7 @@ private:
 	u32 m_pending_irqs[MAX_VECTORS/32];
 	u8 m_irq_type[8];
 	u8 m_nmi_type;
+	bool m_nmi_input = false;
 	u8 m_ier, m_isr;
 	int m_icr_filter, m_ipr_filter;
 
@@ -105,9 +114,11 @@ private:
 /* serial port (h8_sci_device registers, byte level receiver) */
 class gt913_sci {
 public:
-	// ACRSynth: one MIDI byte (10 bits at 31250 baud) = 320 us = 4800 CPU cycles
+	// ACRSynth: one MIDI byte (10 bits at 31250 baud) = 320 us = 4800 CPU
+	// cycles at 15 MHz (set_rx_byte_cycles for other clocks)
 	static constexpr u64 RX_BYTE_CYCLES = 4800;
 	static constexpr unsigned RX_QUEUE = 8192; // power of two
+	void set_rx_byte_cycles(u64 cycles) { m_rx_byte_cycles = cycles; }
 
 	gt913_sci(gt913_device *cpu, gt913_intc *intc, int eri, int rxi, int txi) :
 		m_cpu(cpu), m_intc(intc), m_eri_int(eri), m_rxi_int(rxi), m_txi_int(txi) {}
@@ -156,6 +167,7 @@ private:
 	u8 m_rxq[RX_QUEUE];
 	unsigned m_rxq_read, m_rxq_write;
 	u64 m_rx_next; // earliest CPU cycle of the next received byte
+	u64 m_rx_byte_cycles = RX_BYTE_CYCLES;
 
 	bool has_recv_error() const { return m_ssr & (SSR_ORER|SSR_PER|SSR_FER); }
 	void rx_done(u8 data);
@@ -222,17 +234,36 @@ private:
 };
 
 
-/* GT913 with the gz70sp memory map */
+/* ACRSynth: wiring of one machine (MAME ctk551.cpp machine configs), the
+   defaults are the gz70sp */
+struct gt913_config {
+	u32 rom_size = 0x200000;  // 0x100000 (mirrored in 0-0x1fffff) or 0x200000
+	u32 ram_size = 0x2000;    // external RAM at 0x300000 (mirrored), 0 = none
+	int midi_sci = 1;         // serial port connected to MIDI IN
+	u32 cpu_clock = 15000000; // crystal / 2
+};
+
+/* GT913 with the gz70sp memory map (or another gt913_config) */
 class gt913_device : public h8_device {
 public:
 	static constexpr u32 ROM_SIZE = 0x200000;
+	static constexpr u32 RAM_MAX = 0x8000;
 	static constexpr unsigned CYCLES_PER_SAMPLE = gt913_sound::CLOCKS_PER_SAMPLE / 2; // 104
 
 	// ACRSynth: rom = 2 MB ROM (sample area already byteswapped by the host),
 	// it must stay valid while the device is used
-	explicit gt913_device(const u8 *rom);
+	explicit gt913_device(const u8 *rom, const gt913_config &config = gt913_config());
+	virtual ~gt913_device() {}
 
 	void reset();
+
+	// ACRSynth: key matrix event (gt913_kbd_hle_device::key_add): code =
+	// (row << 3) | column, rows FI0-FI10 = 0-10, KI0-KI2 = 11-13; make = key
+	// pressed. velocity = 1-127 (read with the event).
+	void kbd_event(u8 code, bool make, u8 velocity = 0x7f);
+
+	// ACRSynth: NMI input line (h8_intc_device::set_input, INPUT_LINE_NMI)
+	void set_nmi(bool state);
 
 	// ACRSynth: run the CPU up to the given total cycle (15 MHz CPU cycles)
 	// and bring the sound output up to date
@@ -246,7 +277,7 @@ public:
 	unsigned sample_count() const { return m_snd_count; }
 	void take_samples() { m_snd_count = 0; }
 
-	gt913_sci &midi_sci() { return m_sci1; }
+	gt913_sci &midi_sci() { return m_cfg.midi_sci ? m_sci1 : m_sci0; }
 	const gt913_sound &sound() const { return m_sound; }
 
 	// h8_device / peripherals interface
@@ -268,6 +299,17 @@ protected:
 	void do_exec_full() override;
 	void do_exec_partial() override;
 
+	// ACRSynth: external wiring, the defaults are the gz70sp
+	// port: external input pins of port 1-3 (0-2); ddr/dr = current state
+	virtual u8 port_input(int port, u8 ddr, u8 dr);
+	// ADC channel 0/1 value
+	virtual u8 adc_input(int) { return 0; }
+	// data space 0x380000-0x3fffff (DSP; not present on the gz70sp)
+	virtual u8 ext_read8(u32) { return 0; }
+	virtual void ext_write8(u32, u8) {}
+
+	const gt913_config m_cfg;
+
 #define O(o) void o ## _full(); void o ## _partial()
 	O(ldc_imm6l_ccr);
 	O(ldbank_imm6l_bankl); O(ldbank_imm6l_bankh); O(ldbank_r8l_bankl); O(ldbank_r8l_bankh);
@@ -286,8 +328,9 @@ protected:
 
 private:
 	const u8 *m_rom;
+	u32 m_rom_mask, m_ram_mask;
 	u8 m_iram[0x500];       // 0xfac0-0xffbf
-	u8 m_xram[0x2000];      // data space 0x300000-0x301fff (mirrored)
+	u8 m_xram[RAM_MAX];     // data space 0x300000- (mirrored, ram_size bytes)
 
 	u16 m_banknum;
 	u8 m_syscr;
@@ -299,8 +342,13 @@ private:
 	/* 3x 8-bit I/O ports (h8_port_device, mask 0) */
 	u8 m_port_dr[3], m_port_ddr[3];
 
-	/* key controller (gt913_kbd_hle_device without keys) */
+	/* key controller (gt913_kbd_hle_device) */
 	u16 m_kbd_status;
+	u8 m_kbd_fifo[16], m_kbd_vel[16];
+	u8 m_kbd_read, m_kbd_write;
+	u16 kbd_read();
+	void kbd_update_status();
+	bool m_nmi_input;
 
 	gt913_intc m_intc;
 	gt913_sound m_sound;

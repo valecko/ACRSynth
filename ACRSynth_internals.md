@@ -1171,6 +1171,41 @@
     `std::max` / `std::min`. Kontrola symbolů v `tests/combo/check_aarch64.sh`
     musí brát i libstdc++ / libgcc / libgcc_eh (`_Unwind_Resume`,
     `__gxx_personality_v0`), jinak hlásí falešně chybějící symboly.
+- **Home Keys** (2026-12-15): `CHomeKeysSynth` (`src/synth/homekeyssynth.cpp`,
+  vzor XG) obaluje `CHomeKeysCore` (`src/synth/homekeys/`), klávesy Casio GT913
+  z MAME `casio/ctk551.cpp`.
+  - **Sdílené jádro GT913** (`include/synth/gz70sp/gt913emu.h`, `gt913.cpp`) je
+    zobecněné, ne zkopírované: `gt913_config` (velikost ROM / RAM, SCI pro MIDI –
+    klávesy SCI0, GZ-70SP SCI1 – a takt; rychlost bajtu SCI = takt × 32 / 100000),
+    virtuální háčky `port_input` / `adc_input` / `ext_read8` / `ext_write8`
+    (externí sběrnice ≥ 0x380000 = DSP port kláves), FIFO klávesnicového řadiče
+    (16 položek, kód = řádek << 3 | sloupec, bit 7 = uvolnění, IRQ 5) a vstup NMI
+    (hrana jako `h8_intc` v MAME, tlačítko napájení). Výchozí chování = GZ-70SP;
+    regresní host test GZ-70SP po změně ALL OK.
+  - **Dekódování ROM** dělá MAME na little-endian hostiteli: soubor je slovo LE
+    W(i), CPU čte big-endian. Prosté `ROM_LOAD16_WORD_SWAP` → slovo CPU = W;
+    `init_ap10` (AP-10, CTK-630) prohazuje bity datového slova; `init_ctk530`
+    navíc adresy (bitswap 19 bitů). U oblastí `ROM_REGION16_BE` pozor na to, co je
+    „nativní“ slovo: region CPU (big-endian H8) je po post-processu MAME uložený
+    jako nativní slova = slova CPU, takže `init_ap10` / `init_ctk530` pracují
+    přímo s W, **bez** prohazování bajtů (první verze bajty prohazovala a firmware
+    spadl po ~20 ms). Ověřeno host testem.
+  - Spínač režimu CTK-551 se čte přes klávesnicový řadič (KI1) → při zapnutí se do
+    FIFO vloží stisk 0x65; CTK-601 čte spínač přes DSP port (PB). Vstupy MAME
+    `IPT_CUSTOM` active-low se XORují s výchozí hodnotou – při převodu na konstanty
+    to nezapomenout.
+  - Náběh: emulace do povolení příjmu SCI **a** konce standby (max. 10 s). CTK-601
+    a CTK-530 po studeném startu povolí SCI a pak se samy vypnou (auto power off,
+    SLEEP); ve standby se proto stiskne tlačítko napájení (NMI) a drží se
+    **150 ms** – firmware po probuzení přepne hranu NMI a čeká na uvolnění (MAME
+    uvolňuje NMI nejdřív za 100 ms; krátký pulz 14 ms nestačil). Pak 100 ms
+    ustálení.
+  - Sady MAME 0.264 mají ROM pod staršími názvy (`ctk551.lsi2` …), engine hledá
+    oba názvy (`pRomFileOld`). Počty hlasů přes MIDI se dají změřit host testem
+    s `HOMEKEYS_PROBE=1`.
+  - Poučení: při buildu pro Windows může být `out\win\ACRSynth.exe` zamčený
+    spuštěnou aplikací (jiné session / uživatel) – nezabíjet cizí proces, slinkovat
+    s `OUT=/out/win_<engine>` (objekty v `/work/win/obj` už jsou přeložené).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

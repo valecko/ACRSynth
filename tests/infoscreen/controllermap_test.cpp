@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Combo); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::HomeKeys); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -246,6 +246,17 @@ int main()
 	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 109, 30), "Combo fader 8 -> CC 109 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 11, 90), "Combo fader 9 -> CC 11 (got %08X)", nMessage);
+
+	// Home Keys: knob 1 -> modulace (CC 1), knob 4 -> sustain (CC 64), fader 2 -> hlasitost kanálu 2,
+	// fader 9 -> CC 7 na příchozím kanálu
+	nMessage = CCMessage(0, 20, 64);
+	CHECK(Map.Translate(TSynth::HomeKeys, nMessage) && nMessage == CCMessage(0, 1, 64), "Home Keys knob 1 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 127);
+	CHECK(Map.Translate(TSynth::HomeKeys, nMessage) && nMessage == CCMessage(0, 64, 127), "Home Keys knob 4 -> CC 64 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 71, 90);
+	CHECK(Map.Translate(TSynth::HomeKeys, nMessage) && nMessage == CCMessage(1, 7, 90), "Home Keys fader 2 -> ch2 volume (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::HomeKeys, nMessage) && nMessage == CCMessage(0, 7, 100), "Home Keys fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

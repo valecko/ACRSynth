@@ -358,6 +358,13 @@ CFG(reverb,			int,				ComboReverb,				20						)
 CFG(leslie,			int,				ComboLeslie,				0						)
 END_SECTION
 
+BEGIN_SECTION(homekeys)
+CFG(gain,			float,				HomeKeysGain,				2.0f						)
+CFG(channel,			int,				HomeKeysChannel,			0						)
+CFG(model,			CString,			HomeKeysModel,				"auto"						)
+CFG(rom_path,			CString,			HomeKeysRomPath,			"homekeys"					)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION
