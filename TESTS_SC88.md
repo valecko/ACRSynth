@@ -8,8 +8,33 @@ nejsou k dispozici (`TODO_SC88.md`).
 <!-- INDEX:START -->
 <!-- INDEX:END -->
 
+## 2026-12-15 14-10-00 sc88_test s ROM – náběh všech firmwarů, ladění A4, akord, zátěž, WAV
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SC88, XP, H8500, LADĚNÍ, ZÁTĚŽ, WAV
+
+`build_sc88_test.sh /rom sc88|sc88pro` s ROM z `archive/roms/sc88/*_extracted`
+(jednotlivé firmwary připojené po souboru k vlnám). Test bere firmware v pořadí
+tabulky ROM jako engine (nejnovější). **ALL OK** pro všech 6 firmwarů:
+
+| Firmware | náběh (emul.) | A4 Flute / Square |
+|---|---|---|
+| SC-88 1.04 / 1.03 / 1.02 / VL 1.04 | 544 / 705 / 673 / 544 ms | 440,10 / 438,65 Hz |
+| SC-88Pro 1.04 / 1.02 | 544 / 544 ms | 440,05–440,10 / 438,65 Hz |
+
+- bez not ticho, žádná nelegální instrukce, **0 nenamapovaných přístupů**;
+- akord 16 not = 19 hlasů XP; dema `out/sc88/sc88_104_demo.wav`,
+  `sc88pro_104_demo.wav` (špička 0,16 / 0,19 při `gain` 2,0);
+- zátěž (1 s při 48 kHz, PC vytížené ~40 % jinými procesy, nejnižší hodnoty):
+  SC-88 **361 ms** bez not / **450 ms** se 16 notami, Pro **599 / 692 ms**
+  (rozptyl až 980–1 900 ms).
+- **Opraveno:** kritérium náběhu (firmware nezapisuje IPC mode 0xd8 → test
+  hlásil FAIL po 5 s, zvuk přitom hrál). Nově první sken tlačítek panelu
+  (diagnostická kopie s výpisem přístupů k registrům sub-CPU: čtení 0xdc–0xdf od
+  1 ms, sken panelu od 142 ms) + 500 ms.
+- Pozor při spouštění z bashe: `"…\${m}_extracted"` – zpětné lomítko ruší `$`,
+  Docker pak připojí prázdnou složku a test hlásí „complete set (firmware )“.
+
 ## 2026-12-15 14-00-00 sc88_test – tabulka ROM, bez ROM, HLE sub-CPU, stroj naprázdno
-- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: SC88, XP, H8500, SUBCPU, ZÁTĚŽ
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SC88, XP, H8500, SUBCPU, ZÁTĚŽ
 
 Soubory `tests/sc88/sc88_test.cpp` + `build_sc88_test.sh` (g++ -std=c++14 -Wall
 -Wextra -Werror v `mt32pi-build`, bez Circle; výstup do `out/sc88`). Bez ROM
@@ -26,8 +51,7 @@ Soubory `tests/sc88/sc88_test.cpp` + `build_sc88_test.sh` (g++ -std=c++14 -Wall
 - **Stroj naprázdno** (firmware = vektor resetu na `BRA -2`): 5 s bez nelegální
   instrukce, sub-CPU neobsloužen (náběh správně „neproběhl“); zátěž
   **9,6 ms (SC-88) / 10,4 ms (Pro) na 1 s** (CPU smyčka + XP bez nastavených hlasů).
-- **Neověřeno (chybí ROM):** náběh firmwaru, LCD, ladění A4, akord 16 not,
-  zátěž s firmwarem, demo WAV – test to umí (`build_sc88_test.sh /rom sc88|sc88pro`).
+- S ROM viz záznam „sc88_test s ROM“ výše.
 
 ## 2026-12-15 11-00-00 xp_bench – syntetická zátěž čipu XP
 - Stav: **MĚŘENÍ** · Opakovat: ano · Prostředí: Docker · Klíče: SC88, XP, ZÁTĚŽ, PI3
@@ -68,8 +92,15 @@ souborů znovu spuštěny regresní host testy s ROM z `archive/roms/`:
 - `tests/gz70sp` a `tests/homekeys` **ALL OK**;
 - `tests/infoscreen` OK (profil SC-88, zástupný řádek 40, `static_assert`).
 
-## 2026-12-15 12-04-00 Windows build se SC-88
+## 2026-12-15 14-20-00 Windows build se SC-88 (opravený náběh)
 - Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: SC88, WINDOWS, BUILD
+
+Jako níže, po opravě kritéria náběhu: `out\builds\ACRSynth 2026-12-15 14-20.exe`,
+bez chyb. ROM SC-88 a Pro jsou ve worktree v `out\win\sc88\` (mimo git).
+**Nespuštěno** (GUI jen se svolením uživatele).
+
+## 2026-12-15 12-04-00 Windows build se SC-88
+- Stav: **ZASTARALÉ** (nahrazen buildem 14-20) · Opakovat: ano · Prostředí: Docker · Klíče: SC88, WINDOWS, BUILD
 
 `win/build_win.sh` v obrazu `mt32pi-win` s vlastní složkou objektů
 (`/work/win-sc88`), výstup `out\win\ACRSynth.exe` (9,3 MB), archiv

@@ -7,10 +7,11 @@ Roland SC-88 (1994) a SC-88Pro (1996) jsou GS moduly Sound Canvas druhé a třet
 generace (64 hlasů, 2 × 16 partů, dozvuk, chorus, delay; Pro navíc 64 typů
 inzertního efektu). Engine emuluje celý stroj podle MAME s původním firmwarem.
 
-**Stav (2026-12-15):** engine je hotový a v menu, **ROM nejsou k dispozici**, takže
-s firmwarem neběžel ani jednou. Ověřené je jen to, co jde bez ROM (host test:
-tabulka ROM, odmítnutí chybějících souborů, HLE sub-CPU, mapa paměti s čekací
-smyčkou, syntetická zátěž čipu XP). **Na Raspberry Pi 3 se nespouští** (zátěž, viz
+**Stav (2026-12-15):** engine je hotový a v menu. **Host test s ROM:** všech 6
+firmwarů (SC-88 1.02 / 1.03 / 1.04 / VL 1.04, SC-88Pro 1.02 / 1.04) nabíhá za
+0,54–0,71 s emulovaného času, hraje z MIDI (A4 440,1 Hz), bez nelegální
+instrukce a bez nenamapovaného přístupu. Nikdo zatím neposlouchal a Windows
+verze se SC-88 nebyla spuštěna. **Na Raspberry Pi 3 se nespouští** (zátěž, viz
 níže), jen ve Windows.
 
 ## Zdroje a licence
@@ -28,8 +29,8 @@ níže), jen ve Windows.
   - `src/devices/video/hd44780.cpp` (Sandro Ronco): LCD 2 × 40 znaků (jen
     reference, port drží jen paměť znaků).
 - **ROM** Roland se nepřibalují. Uživatel je kopíruje do `SD:sc88/`
-  (`sdcard/sc88/README.txt`), poznají se podle CRC32. Archiv
-  `archive/roms/sc88/` zatím neexistuje (ROM nejsou stažené).
+  (`sdcard/sc88/README.txt`), poznají se podle CRC32. Archiv s README (původ,
+  CRC, SHA1): `archive/roms/sc88/` (mimo git).
 
 ## Soubory
 | Soubor | Obsah |
@@ -60,16 +61,31 @@ níže), jen ve Windows.
 - **MIDI:** bajty jdou do fronty (8 KB) a do HLE sub-CPU po 320 µs (3 200 cyklů,
   31 250 Bd). HLE skládá zprávy jako MAME: krátké zprávy do registrů 0xdc–0xdf
   s IRQ2, SysEx po blocích 0x24 bajtů v dual-port RAM se semaforem.
-- **Start:** emulace běží, dokud firmware nezapíše registr IPC mode (0xd8, začne
-  obsluhovat sub-CPU), pak ještě 300 ms; limit 5 s. **S firmwarem neověřeno**:
-  kritérium je odhad podle `sc88_sub.cpp`.
+- **Start:** emulace běží, dokud firmware poprvé nesnímá tlačítka panelu přes port
+  sub-CPU (režim 4 registru SPCON, ~150 ms – hlavní smyčka běží), pak ještě
+  500 ms; limit 5 s. Registr IPC mode 0xd8 firmware nezapisuje (první odhad
+  kritéria byl špatný, náběh pak trval celý limit). Celkem 0,54–0,71 s
+  emulovaného času, na PC 0,8–1,6 s. LCD ještě ~2 s po startu prochází úvodní
+  obrazovky (`COMPUTER SW:MIDI`, nastavení vstupů), MIDI už se hraje.
 - **Odchylky od MAME:** přetečení watchdogu se jen počítá (MAME
   resetuje CPU), LCD jen paměť znaků, přepínače panelu vrací 0xff (nic
   stisknuto), ADC kanál 0 = 0x2a0 (baterie). Výstup TX sub-CPU (MIDI OUT) se
   zahazuje.
 
-## Zátěž (měřeno 2026-12-15, bez ROM)
-Bez firmwaru jde změřit jen čip XP synteticky (`tests/sc88/xp_bench.cpp`:
+## Zátěž (měřeno 2026-12-15)
+**S firmwarem** (host test, 1 s výstupu 48 kHz, PC i5-3570 3,4 GHz v Dockeru; PC
+bylo vytížené jinými procesy ~40 %, hodnoty kolísají 2–3×, uvedené jsou
+nejnižší naměřené):
+
+| Model | bez not | 16 not |
+|---|---|---|
+| SC-88 | **360 ms** (až 980) | **450 ms** (až 1 300) |
+| SC-88Pro | **600 ms** (až 1 600) | **690 ms** (až 1 900) |
+
+Tedy **SC-88 ≈ 0,4–0,5 a Pro ≈ 0,6–0,7 jádra PC** v klidu. Při vytíženém PC
+může Pro nestíhat v reálném čase (viz `TODO_SC88.md`).
+
+Čip XP zvlášť, synteticky (`tests/sc88/xp_bench.cpp`:
 náhodná 8MB vlna a náhodný program DSP, N hlasů ve smyčce). PC i5-3570 3,4 GHz
 v Dockeru, ms CPU na 1 s zvuku:
 
@@ -79,16 +95,17 @@ v Dockeru, ms CPU na 1 s zvuku:
 | bez DSP | 95–98 | – | 409–522 |
 
 Firmware nastaví 64 hlasů vždy (smyčka XP běží přes všechny), DSP (dozvuk,
-chorus, delay) stojí ~180 ms. CPU H8/510 podle TG100 ~100 ms. **SC-88 celkem
-≈ 0,4–0,7 jádra PC**, Pro navíc LSP. Stroj s čekací smyčkou místo firmwaru (XP
+chorus, delay) stojí ~180 ms. CPU H8/510 podle TG100 ~100 ms. Odhad bez ROM
+(SC-88 0,4–0,7 jádra PC) měření s firmwarem potvrdilo; LSP Pro přidá ~250 ms. Stroj s čekací smyčkou místo firmwaru (XP
 naprázdno) ~10 ms.
 
 **Raspberry Pi 3** (Cortex-A53 1,2 GHz, podle ostatních enginů 4–6× pomalejší
-než toto PC na jedno jádro): **150–400 % jednoho jádra** – nereálné. Proto na Pi
+než toto PC na jedno jádro): SC-88 **150–270 %**, Pro **240–420 %** jednoho
+jádra – nereálné. Proto na Pi
 engine hned hlásí `Too slow for Pi 3` (zůstává v menu). Rozhodnutí koordinátora
 2026-12-15: plný engine jen pro Windows, na Pi init error; uživatel o tom ví.
 
-**Podklad pro pozdější přehodnocení** (odhady, s ROM neměřeno):
+**Podklad pro pozdější přehodnocení** (odhady odvozené z měření na PC):
 
 | Varianta | Zátěž na jádro | Verdikt |
 |---|---|---|

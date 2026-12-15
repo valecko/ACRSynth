@@ -2297,10 +2297,12 @@ vlnových ROM po 4 MB. Bez úplné sady je engine v menu jako `Missing SC-88 ROM
 
 **Výběr enginu SysExem:** `F0 7D 03 29 F7`.
 
-> **Stav (2026-12-15):** engine je v menu, **ROM nejsou k dispozici**, s firmwarem
-> zatím neběžel. Host test bez ROM (tabulka ROM, HLE sub-CPU, stroj naprázdno),
-> syntetická zátěž čipu XP, kontrola překladu pro aarch64, Windows build a regrese
-> TG100 / XG / GZ-70SP / Home Keys prošly. Podrobnosti: `README_SC88.md`.
+> **Stav (2026-12-15):** host test s ROM: **všech 6 firmwarů (SC-88 1.02 / 1.03 /
+> 1.04 / VL, SC-88Pro 1.02 / 1.04) nabíhá za 0,5–0,7 s a hraje z MIDI** (A4
+> 440,1 Hz); zátěž na PC SC-88 0,36–0,45 s, Pro 0,6–0,7 s CPU na 1 s zvuku.
+> Kontrola překladu pro aarch64, Windows build a regrese TG100 / XG / GZ-70SP /
+> Home Keys prošly. Windows verze nespuštěna, nikdo neposlouchal. Podrobnosti:
+> `README_SC88.md`.
 
 ---
 

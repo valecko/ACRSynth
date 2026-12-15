@@ -27,7 +27,7 @@ namespace
 
 	// Náběh firmwaru: nejvýš 5 s emulovaného času, po obsluze sub-CPU ještě 300 ms
 	constexpr unsigned BootLimitMillis = 5000;
-	constexpr unsigned BootSettleMillis = 300;
+	constexpr unsigned BootSettleMillis = 500;
 	constexpr unsigned BootStepSamples = 1024;
 
 	// Sady MAME (roland_sc88.cpp, commit 148ff819fe7d)
@@ -232,7 +232,8 @@ bool CSC88Core::Start(TModel Model, const uint8_t* pProgram, size_t nProgramSize
 		return false;
 
 	// Náběh: firmware inicializuje XP (a LSP), vypíše uvítání na LCD a začne
-	// obsluhovat sub-CPU (zápis do registru IPC mode); pak ještě chvíli běží
+	// hlavní smyčku (první sken tlačítek panelu přes port sub-CPU, ~150 ms);
+	// pak ještě chvíli běží, než se ustálí uvítání a reset GS
 	const uint64_t nLimit = CPUClock * BootLimitMillis / 1000;
 	uint64_t nReadyAt = 0;
 	while (pCPU->total_cycles() < nLimit && !pCPU->illegal_hit())

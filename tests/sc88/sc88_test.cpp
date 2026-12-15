@@ -313,6 +313,7 @@ namespace
 		std::vector<uint8_t> Program;
 		bool bSwap = false;
 		const char* pVersion = "";
+		const CSC88Core::TRomInfo* pProgramInfo = nullptr;
 		std::vector<std::vector<uint8_t>> Chips;
 	};
 
@@ -334,8 +335,10 @@ namespace
 			printf("  %s = %s\n", pEntry->d_name, pInfo->pName);
 			if (pInfo->nChip < 0)
 			{
-				if (Set.Program.empty())
+				// jako engine: firmware, který je v tabulce dřív (nejnovější verze)
+				if (!Set.pProgramInfo || pInfo < Set.pProgramInfo)
 				{
+					Set.pProgramInfo = pInfo;
 					Set.Program.swap(Data);
 					Set.bSwap = pInfo->bWordSwap;
 					Set.pVersion = pInfo->pVersion;

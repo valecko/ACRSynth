@@ -108,7 +108,11 @@ u8 sc88_sub::port_r()
 	case 1: return m_pa_dir;
 	case 2: return m_pb;
 	case 3: return m_pb_dir;
-	case 4: return 0xff;   // ACRSynth: switch matrix, no key pressed
+	case 4:
+		// ACRSynth: switch matrix, no key pressed; the first panel scan means
+		// the firmware main loop runs (the firmware never writes IPC mode 0xd8)
+		m_host_ready = true;
+		return 0xff;
 	default: return 0xff;
 	}
 }

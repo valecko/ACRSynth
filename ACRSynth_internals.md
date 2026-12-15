@@ -1220,7 +1220,10 @@
     `namespace SC88Emu`; `m_stream->update()` nahradila líná synchronizace podle
     cyklů CPU (512/625). Newlib (Circle) nemá `std::exp2` → `std::pow(2.0, …)`.
   - **HLE sub-CPU** jako v MAME (ROM M38881M2 není vyčtená). Konec náběhu =
-    firmware zapíše 0xd8 (IPC mode) + 300 ms – **bez ROM neověřeno**.
+    první sken tlačítek panelu přes port sub-CPU (SPCON režim 4, ~150 ms) +
+    500 ms. Registr IPC mode 0xd8 firmware **nezapisuje** (první odhad podle
+    `sc88_sub.cpp` byl špatně – ukázala to diagnostická kopie s výpisem přístupů).
+    Host test s ROM: 6 firmwarů nabíhá a hraje.
   - **Jen Windows:** zátěž XP synteticky 0,25–0,68 jádra PC (`xp_bench`), na Pi 3
     150–400 %. `Initialize()` na Pi (`#ifndef _WIN32`) hned vrací chybu `Too slow
     for Pi 3`, engine zůstává v menu; kód se pro Pi překládá (kontrola
