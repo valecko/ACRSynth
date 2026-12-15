@@ -358,6 +358,14 @@ CFG(reverb,			int,				ComboReverb,				20						)
 CFG(leslie,			int,				ComboLeslie,				0						)
 END_SECTION
 
+BEGIN_SECTION(ensoniq)
+CFG(gain,			float,				EnsoniqGain,				2.0f						)
+CFG(channel,			int,				EnsoniqChannel,				0						)
+CFG(model,			CString,			EnsoniqModel,				"auto"						)
+CFG(effects,			bool,				EnsoniqEffects,				false						)
+CFG(rom_path,			CString,			EnsoniqRomPath,				"ensoniq"					)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

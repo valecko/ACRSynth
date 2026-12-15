@@ -186,6 +186,13 @@ OBJS		:=	src/config.o \
 			src/synth/combo/combomodels.o \
 			src/synth/combo/combocore.o \
 			src/synth/combosynth.o \
+			src/synth/ensoniq/ensemu_m68kcpu.o \
+			src/synth/ensoniq/ensemu_m68kops.o \
+			src/synth/ensoniq/esq_es5505.o \
+			src/synth/ensoniq/esq_es5510.o \
+			src/synth/ensoniq/esq_duart.o \
+			src/synth/ensoniq/ensoniqcore.o \
+			src/synth/ensoniqsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -232,6 +239,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/tg100/*.d src/synth/tg100/*.o \
 			src/synth/pd/*.d src/synth/pd/*.o \
 			src/synth/combo/*.d src/synth/combo/*.o \
+			src/synth/ensoniq/*.d src/synth/ensoniq/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -536,6 +544,11 @@ SSCAPE_FLAGS	:=	-iquote $(B86HOME)/src/sound/musashi -iquote $(B86HOME)/src/soun
 SSCAPEEMU_OBJS	:=	$(addprefix src/synth/soundscape/sscapeemu_,m68kcpu.o m68kops.o softfloat.o es5506.o)
 $(SSCAPEEMU_OBJS) $(SSCAPEEMU_OBJS:.o=.d): CFLAGS += -w $(SSCAPE_FLAGS)
 src/synth/soundscape/sscapecore.o src/synth/soundscape/sscapecore.d: CFLAGS += $(SSCAPE_FLAGS)
+# Ensoniq: second copy of the 86Box Musashi, symbols renamed to ens_* (ensm68k_config.h),
+# so it does not clash with SoundScape; softfloat is shared with SoundScape
+ENSEMU_OBJS	:=	$(addprefix src/synth/ensoniq/ensemu_,m68kcpu.o m68kops.o)
+$(ENSEMU_OBJS) $(ENSEMU_OBJS:.o=.d): CFLAGS += -w $(SSCAPE_FLAGS)
+src/synth/ensoniq/ensoniqcore.o src/synth/ensoniq/ensoniqcore.d: CFLAGS += $(SSCAPE_FLAGS) -iquote src/synth/ensoniq
 # OPL4: YRW801 tables of 86Box (midi_opl4_yrw801.c) compiled unchanged by the
 # opl4emu_yrw801.c wrapper (-w); opl4core.cpp (GM player ported from midi_opl4.c)
 # needs yrw801.h and 86box/opl4_defines.h; the chip is ymfm (global -isystem)

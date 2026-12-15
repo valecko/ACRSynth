@@ -129,3 +129,7 @@ sdcard/tg100/*
 
 # Exported Claude sessions
 /claude_sessions/
+
+!sdcard/ensoniq/
+sdcard/ensoniq/*
+!sdcard/ensoniq/README.txt

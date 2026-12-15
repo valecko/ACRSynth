@@ -95,6 +95,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::XG: return "XG ROMs -> xg/";
 		case TSynth::TG100: return "TG100 ROMs -> tg100/";
 		case TSynth::Pd: return ".pd patches -> pd/<bank>/";
+		case TSynth::Ensoniq: return "ROMs -> ensoniq/<mod>/";
 		default: return "See log for details";
 	}
 }

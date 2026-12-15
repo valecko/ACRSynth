@@ -64,6 +64,8 @@ enum class TSynth
 	TG100,    // 36
 	Pd,       // 37
 	Combo,    // 38
+	HomeKeys, // 39 (engine in its own branch; here only to keep the numbers)
+	Ensoniq,  // 40
 };
 
 #endif

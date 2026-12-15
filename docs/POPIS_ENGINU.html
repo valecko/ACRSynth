@@ -68,6 +68,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-36"><span class="n">36</span> TG100</a></li>
 <li><a href="#e-37"><span class="n">37</span> Pd</a></li>
 <li><a href="#e-38"><span class="n">38</span> Combo</a></li>
+<li><a href="#e-40"><span class="n">40</span> Ensoniq</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -349,6 +350,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Tranzistorové combo varhany 60. let, zvuk beatových a garážových kapel: Vox Continental, Farfisa Compact, Ace Tone a Yamaha YC. Engine nepřebírá cizí kód; hodnoty součástek (odpory a kondenzátory tvarovacích filtrů, odporové žebříky táhel, RC fázové oscilátory vibrata) jsou z veřejně popsaných servisních údajů a literatury, část je odhadnutá; pro Ace Tone existují jen ruční překresy a pro Yamahu schéma chybí úplně. Všechny modely jsou proto přiblížení, která se po dodání schémat zpřesní. Model je v kódu jen tabulka dat, další varhany se tak přidávají bez změny syntézy.</p>
 <p>Zvuk vzniká jako v originálu: 12 oscilátorů nejvyšší oktávy a děliče kmitočtu (flip-flopy), takže všechny oktávy jedné noty mají pevnou fázovou vazbu. Obdélníky jsou pásmově omezené (PolyBLEP), vibrato moduluje kmitočet hlavních oscilátorů. Klávesy připojují odbočky generátorů na sběrnice rejstříků téměř okamžitě, Vox navíc s klikem kontaktu. Tvarovací RC a LC články se převádějí z hodnot součástek na číslicové bikvadratické filtry bilineární transformací. Za nimi je předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk.</p>
 <p>Varianta je model, preset je registrace (9–10 na model), program change registraci přepíná dokola. Táhla F1–F8 jsou rejstříky modelu a F9 expression; knoby ovládají rychlost a hloubku vibrata, jas, saturaci, rychlost a mix Leslie, dozvuk a ladění. Polyfonie je neomezená, generátory jsou společné. Engine prošel host testem (A4 = 440 Hz, filtry do 1 dB od analogového přenosu, 61 kláves, zátěž na PC 35–53 ms CPU na 1 s zvuku), kontrolou překladu pro aarch64 a Windows buildem; na Pi 3 zatím ověřený není.</p>
+</section>
+<section id="e-40">
+<h2><span class="n">40</span> Ensoniq <code>ensoniq</code></h2>
+<p class="meta"><b>Základ:</b> MAME esq5505 (68000 Musashi, ES5505 OTIS, ES5510 ESP, MC68681) · <b>Licence:</b> BSD-3 (MAME), MIT (Musashi) · <b>Hlasy:</b> 21, SD-1 32 má 32 · <b>Potřebuje:</b> ROM</p>
+<p>Syntezátory Ensoniq VFX (1989), VFX-SD, SD-1 a SD-1 32 (1991) s původním firmwarem. Program skládá až 6 vzorkovaných nebo syntetických vln („Transwave“) s filtry a obálkami; efektový procesor ESP přidává dozvuk, chorus a delay. Emuluje se celý stroj: procesor 68000, vzorkovací čip OTIS, DSP ESP a obvod DUART s MIDI a panelem. MIDI zpracuje firmware jako u originálu.</p>
+<p>Varianta je model, jehož ROM jsou na SD kartě, preset je jeden z 60 interních programů; jejich názvy engine čte z emulovaného displeje. Knoby posílají mod wheel, breath, foot a sustain, táhlo F9 hlasitost. ESP je výpočetně drahý (zátěž zhruba trojnásobná), proto je ve výchozím stavu vypnutý a programy hrají bez efektů. Chybí disketa a sekvencer modelů SD a nastavení se neukládají. Engine prošel host testem u všech čtyř modelů (náběh, názvy programů, ladění, zátěž bez ESP na PC asi 5 % reálného času), kontrolou překladu pro aarch64 a Windows buildem; na Pi 3 zatím ověřený není.</p>
 </section>
 <footer>Stav k 2026-12-14. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

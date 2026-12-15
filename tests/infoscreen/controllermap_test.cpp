@@ -24,9 +24,9 @@ int main()
 	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
 	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
 	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo"};
+	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Combo); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Ensoniq); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
@@ -246,6 +246,19 @@ int main()
 	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 109, 30), "Combo fader 8 -> CC 109 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Combo, nMessage) && nMessage == CCMessage(0, 11, 90), "Combo fader 9 -> CC 11 (got %08X)", nMessage);
+
+	// Ensoniq: knob 2 -> CC 2 (breath), knob 4 -> CC 64 (sustain), knob 5 a táhlo 1
+	// nepřiřazené, táhlo 9 -> hlasitost (CC 7)
+	nMessage = CCMessage(0, 21, 80);
+	CHECK(Map.Translate(TSynth::Ensoniq, nMessage) && nMessage == CCMessage(0, 2, 80), "Ensoniq knob 2 -> CC 2 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 127);
+	CHECK(Map.Translate(TSynth::Ensoniq, nMessage) && nMessage == CCMessage(0, 64, 127), "Ensoniq knob 4 -> CC 64 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 64);
+	CHECK(!Map.Translate(TSynth::Ensoniq, nMessage), "Ensoniq knob 5 is dropped");
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(!Map.Translate(TSynth::Ensoniq, nMessage), "Ensoniq fader 1 is dropped");
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::Ensoniq, nMessage) && nMessage == CCMessage(0, 7, 100), "Ensoniq fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// AudioPCI: knob 1 -> CC 1 (modulace), táhlo 9 -> hlasitost bicích (kanál 10)
 	nMessage = CCMessage(0, 20, 64);

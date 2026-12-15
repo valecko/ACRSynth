@@ -266,11 +266,20 @@ namespace
 		  CC(92, "Leslie mix"), CC(91, "Reverb"), CC(94, "Tuning")},
 		 {CC(102, "Stop 1"), CC(103, "Stop 2"), CC(104, "Stop 3"), CC(105, "Stop 4"), CC(106, "Stop 5"),
 		  CC(107, "Stop 6"), CC(108, "Stop 7"), CC(109, "Stop 8"), CC(11, "Expression")}},
+
+		// 39 Home Keys: profil je ve vlastní větvi enginu, při sloučení nahradit
+		{{N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 40 Ensoniq (VFX / VFX-SD / SD-1): knoby = výkonové ovladače firmwaru
+		// (mod wheel, breath, foot, sustain), F9 = hlasitost; vše jde na kanál 1
+		// firmwaru (obal přemapuje kanál)
+		{{CC(1, "Modulation"), CC(2, "Breath"), CC(4, "Foot"), CC(64, "Sustain"), N, N, N, N},
+		 {N, N, N, N, N, N, N, N, CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
-	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Combo) + 1,
+	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(TSynth::Ensoniq) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
 }
 

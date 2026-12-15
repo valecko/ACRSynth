@@ -47,6 +47,7 @@ se přepíná tlačítkem nebo SysExem.
 | 36 | **TG100** (`tg100`) | **GM modul Yamaha TG100** (1991): emulace celého stroje z MAME (BSD-3, v MAME „imperfect sound“) – CPU **H8/520** (H8/500) s původním firmwarem, zvukový čip **GEW8 / YMW258-F** (AWM, 28 hlasů) a efektový DSP **YM3413** (dozvuk); General MIDI, 16 kanálů, bicí na kanálu 10 | 28 | firmware a vzorky na SD |
 | 37 | **Pd** (`pd`) | **Pure Data** (libpd 0.16.1, pure-data 0.56-5, BSD-3): hraje **vlastní patche** `.pd` ze SD karty (jen vanilla objekty, bez externals a GUI); MIDI do patche přes `[notein]`, `[ctlin]`, `[bendin]`…, výstup `[dac~]`; podsložka = varianta (banka), patch = preset; 4 demo patche (subtraktivní, FM, pad s dozvukem `rev3~`, bicí) | podle patche (demo 8) | patche na SD (demo přibalené) |
 | 38 | **Combo** (`combo`) | **tranzistorové combo varhany** 60. let (vlastní kód): **Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC** – 12 generátorů horní oktávy s děliči (pásmově omezené obdélníky), tvarovací filtry spočítané z hodnot součástek ze schémat, rychlé klíčování s kliknutím, vibrato hlavních oscilátorů, předzesilovač s mírnou saturací, jednoduchý Leslie a dozvuk; model = varianta, registrace = preset | všechny klávesy | nic |
+| 40 | **Ensoniq** (`ensoniq`) | **Ensoniq VFX, VFX-SD, SD-1 a SD-1 32** (1989–1991): emulace celého stroje z MAME (BSD-3, „imperfect sound“) – CPU **68000** (Musashi) s původním firmwarem, vzorkovací čip **ES5505 OTIS** a efektový DSP **ES5510 ESP** (výchozí vypnutý kvůli zátěži); 60 interních programů s názvy z VFD; model = varianta, program = preset | 21 (SD-1 32: 32) | firmware a vzorky na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -126,7 +127,7 @@ s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm
 
 Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
 Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo.
+Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Ensoniq.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – SoundFont ve Windows, JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -215,6 +216,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | TG100 | modulace, panorama, expression, sustain, dozvuk (jen CC, které firmware TG100 zpracuje; CC 71–74 a chorus ignoruje) | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Pd | **beze změny CC 20–27** – význam určí patch (`[ctlin]`); demo: cutoff, rezonance, náběh, uvolnění, rozladění, dozvuk… | F1–F8 beze změny CC 70–77 (pro patch), **F9 hlasitost** (CC 7) |
 | Combo | rychlost vibrata, hloubka vibrata, jas, saturace (drive), rychlost Leslie (pomalu / rychle), mix Leslie, dozvuk, ladění ±50 centů | **F1–F8 rejstříky aktuálního modelu** (CC 102–109), **F9 expression** (CC 11) |
+| Ensoniq | mod wheel (CC 1), breath (CC 2), foot (CC 4), sustain (CC 64); zpracuje firmware podle programu | F9 hlasitost (CC 7) |
 
 ### Informační displej (`[lcd] info_screen`)
 
@@ -2218,6 +2220,66 @@ Presety jsou registrace aktuálního modelu (9–10 na model, např. „Full Ree
 >
 > Zátěž na PC je 35–53 ms CPU na 1 s zvuku (61 kláves, Leslie a dozvuk).
 > **Pi 3 neověřeno** (viz `TODO_COMBO.md`). Podrobnosti: `README_COMBO.md`.
+
+## 40 · Ensoniq (VFX / VFX-SD / SD-1 / SD-1 32)
+
+**Co to je:** syntezátory Ensoniq z let 1989–1991. Mají vzorkované a
+syntetické vlny („Transwave“), 6 vln na program, filtry, obálky a efektový
+procesor; 21 hlasů, SD-1 32 má 32. Číslo 39 patří enginu Home Keys.
+
+Emuluje se **celý stroj** podle MAME (`src/mame/ensoniq/esq5505.cpp`,
+BSD-3-Clause) s **původním firmwarem**:
+- CPU **68000** (Musashi z 86Box, MIT; druhá kopie s přejmenovanými symboly);
+- vzorkovací čip **ES5505 OTIS** (Aaron Giles), 29 762 Hz;
+- efektový DSP **ES5510 ESP** (Christian Brunschen): dozvuk, chorus, delay;
+- **MC68681 DUART**: MIDI, časovač, panel s VFD 2 × 40 znaků.
+
+MIDI jde jako u originálu do sériového vstupu, zpracuje ho firmware. Výstup se
+převzorkuje polyfázovým filtrem windowed-sinc. MAME vede všechny modely jako
+„imperfect sound“. Disketa a sekvencer modelů SD chybí, NVRAM se neukládá (po
+startu jsou v paměti tovární programy).
+
+**Potřebuje:** ROM ve složce `ensoniq/<model>/` na SD kartě (`[ensoniq]
+rom_path`), názvy jako v sadách MAME `vfx`, `vfxsd`, `sd1`, `sd132`; seznam je v
+`ensoniq/README.txt`. ROM se nepřibalují. Bez nich zůstane engine v menu jako
+`Missing Ensoniq ROMs` (`ROMs -> ensoniq/<mod>/`).
+
+**Varianta** = model, jehož ROM jsou na SD. Přepnutí znamená nový náběh firmwaru
+(~9 s emulovaného času, na PC 0,25 s, na Pi odhadem 2–3 s), mezitím ticho.
+
+**Preset** = jeden z 60 interních programů `INT0-1` až `INT9-6`. Názvy čte engine
+při náběhu z displeje. Program change vybírá program, čísla nad 59 se berou
+dokola.
+
+**MIDI:** všechny kanály se přemapují na základní kanál firmwaru 1 (`channel` =
+jen jeden kanál). SysEx jde do firmwaru beze změny.
+
+**Knoby / táhla:** K1 mod wheel, K2 breath, K3 foot, K4 sustain; F9 hlasitost.
+Zbytek nic.
+
+**Displej:**
+- řádek 1: banka, číslo a název programu;
+- řádek 2: model a počet znějících hlasů;
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[ensoniq]`:
+- `gain` (2,0);
+- `channel` (0 = všechny);
+- `model` (`auto`, `vfx`, `vfxsd`, `sd1`, `sd132`);
+- `effects` (`off`; ESP zhruba ztrojnásobí zátěž);
+- `rom_path` (`ensoniq`).
+
+**Výběr enginu SysExem:** `F0 7D 03 28 F7`.
+
+> **Stav (2026-12-15):** ověřeno host testem `tests/ensoniq` u všech 4 modelů:
+> - náběh firmwaru, obnova továrních programů, 60 názvů programů;
+> - program change vybere správný program (podtržení na VFD);
+> - A4 laděná, bez ořezu, s ESP i bez.
+>
+> Hotové jsou také kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
+> bez ESP ~5 % reálného času (SD-1 32 6–20 %), s ESP 13–29 %. Odhad pro Pi 3 je
+> bez ESP 35–65 % jádra, s ESP nereálné. **Pi 3 neověřeno** (viz
+> `TODO_ENSONIQ.md`). Podrobnosti: `README_ENSONIQ.md`.
 
 ---
 
