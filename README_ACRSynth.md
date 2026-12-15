@@ -1270,8 +1270,8 @@ omezení (rozsah, kroky hlasitosti, sdílený šum).
 „Krade“ = čip nemá samostatný kanál šumu, bicí použijí poslední tónový kanál a
 znějící notu na něm ukončí (noty ho dostanou až nakonec).
 
-**Presety (nástroje)** – čip ukáže jen ty, které umí (AY 12, SN76489 a SAA1099 10,
-POKEY 12, NES 13, Game Boy, SCC a HuC6280 16):
+**Presety (nástroje)** – čip ukáže jen ty, které umí (AY a YM 15, SN76489 10,
+SAA1099 12, POKEY 12, NES 15, Game Boy, SCC a HuC6280 16):
 
 | Preset | Zvuk | Čipy |
 |---|---|---|
@@ -1287,7 +1287,17 @@ POKEY 12, NES 13, Game Boy, SCC a HuC6280 16):
 | Saw Lead / Sine Flute / Organ | vlna pila / sinus s vibratem / varhanní vlna | Game Boy (kanál vlny), SCC, HuC6280 |
 | Buzzer Bass / Buzzer Tri | obálka AY jako zvukový průběh | AY-3-8910, YM2149 |
 | Poly4 Buzz Bass / Poly5 Metal | zkreslení POKEY | POKEY |
+| HW Pluck / HW Stutter | **hardwarová obálka čipu**: jeden pokles 250 ms / pokles opakovaný po 125 ms | AY a YM (jen kanál A, mono), SAA1099 (kanály 3 a 6), NES (2 pulzy) |
+| HW Swell | hardwarová obálka AY: náběh 500 ms a držení | AY-3-8910, YM2149 (jen kanál A, mono) |
 | Noise Drums | celá klávesnice = sada bicích (jako kanál 10) | všechny |
+
+Ostatní presety mají softwarovou obálku (hlasitost 240× za sekundu do registru
+čipu, jako přehrávače her), protože obálky čipů neumí sustain ani uvolnění po
+puštění klávesy a u AY je jedna pro celý čip. Presety *HW* nechají hlasitost na
+obálce čipu, po puštění klávesy přejdou na softwarové uvolnění. Na AY a NES hrají
+plnou hlasitostí (velocity ani CC 7 / 11 se neprojeví), SAA1099 je zesílí
+hlasitostí kanálu. SN76489, POKEY, SCC a HuC6280 obálku nemají, Game Boy ji
+používá vždy.
 
 **Tlačítka:** varianta = čip, preset = nástroj na **kanálu 1**. Každý MIDI kanál má
 vlastní nástroj (program change 0 … počet presetů − 1, vyšší se ignoruje), kanál 10

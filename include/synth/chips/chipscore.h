@@ -86,6 +86,8 @@ private:
 		float nDecayMs;   // hardwarová obálka (Game Boy)
 		float nSustain;
 		float nReleaseMs;
+		bool bReleased;   // tón se uvolňuje (obálka čipu přechází na softwarovou)
+		float nHwEnvMs;   // doba obálky čipu (AY, SAA, NES): náběh nebo pokles
 	};
 
 	enum TStage : uint8_t

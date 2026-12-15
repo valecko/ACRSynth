@@ -46,6 +46,9 @@ namespace
 		TBuzzTri, // AY: obálka jako trojúhelník
 		TPoly4,   // POKEY: 4bitový polynom (bzučivý bas)
 		TPoly5,   // POKEY: 5bitový polynom (kovový)
+		THwDecay, // hardwarová obálka čipu: jednou dolů (AY, SAA, NES)
+		THwRepeat, // hardwarová obálka čipu: opakovaně dolů (AY, SAA, NES)
+		THwSwell, // hardwarová obálka čipu: nahoru a držet (jen AY)
 		TDrums,   // celá klávesnice = sada bicích
 		TNoiseWave = 0xFE // SCC: náhodná vlna místo šumu
 	};
@@ -189,6 +192,7 @@ namespace
 
 	bool IsWaveTimbre(uint8_t nTimbre) { return nTimbre >= TTriangle && nTimbre <= TOrgan; }
 	bool IsPulseTimbre(uint8_t nTimbre) { return nTimbre <= TPulse12; }
+	bool IsHwTimbre(uint8_t nTimbre) { return nTimbre >= THwDecay && nTimbre <= THwSwell; }
 
 	// DMC vzorek kopáku pro NES (1bitová delta, 33 kHz, od $C000)
 	constexpr uint8_t DmcLength = 41; // $4013: 41 * 16 + 1 bajtů
@@ -237,6 +241,11 @@ namespace
 		{"Buzzer Tri",        TBuzzTri,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
 		{"Poly4 Buzz Bass",   TPoly4,    0, 300, 0.7f, 60, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
 		{"Poly5 Metal",       TPoly5,    0, 600, 0.3f, 120, 0.0f, 0.0f, 0, ArpNone,      0, 0.0f, 0, 0},
+		// hardwarová obálka: doba = náběh (Swell) nebo pokles; hlasitost dělá čip,
+		// softwarová obálka jen ukončí tón a po puštění klávesy dělá release
+		{"HW Pluck",          THwDecay,  0, 250, 0.0f, 50, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
+		{"HW Stutter",        THwRepeat, 0, 125, 1.0f, 80, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
+		{"HW Swell",          THwSwell,  500, 0, 1.0f, 200, 0.0f, 0.0f, 0, ArpNone,      0, 0.0f, 0, 0},
 		{"Noise Drums",       TDrums,    0, 0, 1.0f, 0, 0.0f, 0.0f, 0, ArpNone,          0, 0.0f, 0, 0},
 	};
 	static_assert(sizeof(Presets) / sizeof(Presets[0]) <= CChipsCore::MaxPresets, "MaxPresets too small");
@@ -379,15 +388,27 @@ bool CChipsCore::Supports(unsigned nChannel, uint8_t nTimbre) const
 	{
 		case AY8910:
 		case YM2149:
-			if (nTimbre == TBuzzSaw || nTimbre == TBuzzTri)
+			if (nTimbre == TBuzzSaw || nTimbre == TBuzzTri || IsHwTimbre(nTimbre))
 				return nChannel == 0; // jedna obálka na čip
 			return nTimbre == TSquare && nChannel < 3;
 		case SN76489: return nTimbre == TSquare && nChannel < 3;
-		case SAA1099: return nTimbre == TSquare && nChannel < 6;
+		case SAA1099:
+			// obálky jen na kanálech 2 a 5, takt obálky dává kanál 1 / 4
+			if (IsHwTimbre(nTimbre))
+				return nTimbre != THwSwell && (nChannel == 2 || nChannel == 5);
+			if (nChannel == 1 || nChannel == 4)
+			{
+				const TVoice& Next = m_Voices[nChannel + 1];
+				if (Next.Stage != Idle && !Next.bDrum && Next.pPreset && IsHwTimbre(Next.pPreset->nTimbre))
+					return false; // kanál je teď taktem obálky
+			}
+			return nTimbre == TSquare && nChannel < 6;
 		case Pokey: return (nTimbre == TSquare || nTimbre == TPoly4 || nTimbre == TPoly5) && nChannel < 2;
 		case NesApu:
 			if (nTimbre == TTriangle)
 				return nChannel == 2;
+			if (nTimbre == THwDecay || nTimbre == THwRepeat)
+				return nChannel < 2;
 			return IsPulseTimbre(nTimbre) && nChannel < 2;
 		case GameBoy:
 			if (IsWaveTimbre(nTimbre))
@@ -537,6 +558,8 @@ void CChipsCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 		return;
 	StartVoice(nVoice, nChannel, nNote, nVelocity, pPreset);
 	m_Voices[nVoice].bChordArp = pPreset->nArp == ArpChord;
+	if (m_nChip == SAA1099 && IsHwTimbre(pPreset->nTimbre))
+		m_Voices[nVoice - 1].Stage = Idle; // kanál 1 / 4 bude taktem obálky
 
 	// echo: zpožděná tišší kopie na volném kanálu (nekrade)
 	if (pPreset->nEchoMs)
@@ -798,6 +821,8 @@ void CChipsCore::TickVoice(unsigned nIndex, TOut& Out)
 	Out.nDecayMs = Preset.nDecayMs;
 	Out.nSustain = nPeak; // počáteční úroveň pro hardwarovou obálku (Game Boy)
 	Out.nReleaseMs = Preset.nReleaseMs;
+	Out.bReleased = Voice.Stage == Release;
+	Out.nHwEnvMs = Preset.nAttackMs ? Preset.nAttackMs : Preset.nDecayMs;
 	if (Preset.nSustain >= 0.5f || !Preset.nDecayMs)
 		Out.nDecayMs = 0.0f; // Game Boy: obálka čipu stojí
 }
@@ -1063,7 +1088,17 @@ void CChipsCore::ApplyAY(unsigned nChannel, const TOut& Out)
 			Write(13, Out.nTimbre == TBuzzSaw ? 0x08 : 0x0A);
 		WriteIfChanged(8 + nChannel, Out.nLevel > 0.05f ? 0x10 : 0);
 	}
-	else
+	else if (Out.bOn && IsHwTimbre(Out.nTimbre) && !Out.bReleased)
+	{
+		// obálka čipu řídí hlasitost (plná, bez velocity): 16 kroků za 256*E taktů
+		const int nPeriod = ClampInt(static_cast<int>(Out.nHwEnvMs / 1000.0f * m_nClock / 256.0f + 0.5f), 1, 0xFFFF);
+		WriteIfChanged(11, nPeriod & 0xFF);
+		WriteIfChanged(12, nPeriod >> 8);
+		if (Out.bTrigger)
+			Write(13, Out.nTimbre == THwDecay ? 0x09 : (Out.nTimbre == THwRepeat ? 0x08 : 0x0D));
+		WriteIfChanged(8 + nChannel, 0x10);
+	}
+	else // softwarová obálka (i uvolnění presetů s obálkou čipu)
 		WriteIfChanged(8 + nChannel, Out.bOn ? LogSteps(Out.nLevel, 3.0f, 15) : 0);
 }
 
@@ -1114,23 +1149,43 @@ void CChipsCore::ApplySAA(unsigned nChannel, const TOut& Out)
 {
 	const bool bTone = Out.bOn && Out.nFreq > 0.0f;
 	const bool bNoise = Out.bOn && Out.bNoise;
+	const bool bHwEnv = Out.bOn && IsHwTimbre(Out.nTimbre) && !Out.bReleased;
 
-	if (bTone)
+	// f = clock * 2^okt / (512 * (511 - n)): oktáva, kde 256 <= clock * 2^okt / (512 f) <= 511
+	auto SetFreq = [this](unsigned nCh, float nFreq)
 	{
-		// f = clock * 2^okt / (512 * (511 - n)): oktáva, kde 256 <= clock * 2^okt / (512 f) <= 511
 		int nOctave = 0;
-		float x = m_nClock / (512.0f * Out.nFreq);
+		float x = m_nClock / (512.0f * nFreq);
 		while (x < 256.0f && nOctave < 7)
 		{
 			x *= 2.0f;
 			++nOctave;
 		}
 		const int n = ClampInt(511 - static_cast<int>(x + 0.5f), 0, 255);
-		WriteIfChanged(0x08 + nChannel, static_cast<uint8_t>(n));
-		const uint32_t nReg = 0x10 + nChannel / 2;
+		WriteIfChanged(0x08 + nCh, static_cast<uint8_t>(n));
+		const uint32_t nReg = 0x10 + nCh / 2;
 		const uint8_t nOld = m_Shadow[nReg] == 0xFFFF ? 0 : static_cast<uint8_t>(m_Shadow[nReg]);
-		const uint8_t nNew = (nChannel & 1) ? (nOld & 0x0F) | (nOctave << 4) : (nOld & 0xF0) | nOctave;
+		const uint8_t nNew = (nCh & 1) ? (nOld & 0x0F) | (nOctave << 4) : (nOld & 0xF0) | nOctave;
 		WriteIfChanged(nReg, nNew);
+	};
+	if (bTone)
+		SetFreq(nChannel, Out.nFreq);
+
+	if (nChannel == 2 || nChannel == 5)
+	{
+		// obálka kanálu 2 / 5: krok při každém překlopení kanálu 1 / 4 (ten mlčí),
+		// 16 kroků = 8 period -> f = 8 / doba (nejpomaleji asi 0,26 s)
+		uint8_t nEnv = 0;
+		if (bHwEnv)
+		{
+			nEnv = Out.nTimbre == THwRepeat ? 0x86 : 0x84;
+			SetFreq(nChannel - 1, 8000.0f / Out.nHwEnvMs);
+		}
+		const uint32_t nReg = 0x18 + nChannel / 3;
+		if (Out.bTrigger && nEnv)
+			Write(nReg, nEnv); // zápis spustí obálku od začátku
+		else
+			WriteIfChanged(nReg, nEnv);
 	}
 	if (bNoise)
 	{
@@ -1147,8 +1202,9 @@ void CChipsCore::ApplySAA(unsigned nChannel, const TOut& Out)
 
 	const float nLeft = Out.nPan < 0.5f ? 1.0f : 2.0f * (1.0f - Out.nPan);
 	const float nRight = Out.nPan > 0.5f ? 1.0f : 2.0f * Out.nPan;
-	const int nL = Out.bOn ? LinSteps(Out.nLevel * nLeft, 15) : 0;
-	const int nR = Out.bOn ? LinSteps(Out.nLevel * nRight, 15) : 0;
+	const float nLevel = bHwEnv ? Out.nSustain : Out.nLevel; // s obálkou čipu bez softwarové obálky
+	const int nL = Out.bOn ? LinSteps(nLevel * nLeft, 15) : 0;
+	const int nR = Out.bOn ? LinSteps(nLevel * nRight, 15) : 0;
 	WriteIfChanged(nChannel, static_cast<uint8_t>((nR << 4) | nL));
 }
 
@@ -1207,12 +1263,23 @@ void CChipsCore::ApplyNes(unsigned nChannel, const TOut& Out)
 			return;
 		}
 		const uint8_t nDuty = Out.nTimbre == TPulse12 ? 0 : (Out.nTimbre == TPulse25 ? 1 : 2);
-		WriteIfChanged(nBase, static_cast<uint8_t>((nDuty << 6) | 0x30 | LinSteps(Out.nLevel, 15)));
+		uint8_t nLength = 0xF8; // délkový čítač stojí (bit 5 v $4000)
+		if (IsHwTimbre(Out.nTimbre) && !Out.bReleased)
+		{
+			// obálka APU (plná hlasitost, bez velocity): 16 kroků po (V+1)/240 s,
+			// bit 5 = opakování; bez opakování běží délkový čítač -> nejdelší (254)
+			const int nV = ClampInt(static_cast<int>(Out.nHwEnvMs * 240.0f / 16000.0f - 0.5f), 0, 15);
+			const bool bRepeat = Out.nTimbre == THwRepeat;
+			WriteIfChanged(nBase, static_cast<uint8_t>((nDuty << 6) | (bRepeat ? 0x20 : 0) | nV));
+			nLength = bRepeat ? 0xF8 : 0x08;
+		}
+		else
+			WriteIfChanged(nBase, static_cast<uint8_t>((nDuty << 6) | 0x30 | LinSteps(Out.nLevel, 15)));
 		const int nTimer = ClampInt(static_cast<int>(m_nClock / (16.0f * Out.nFreq) - 0.5f), 8, 2047);
 		WriteIfChanged(nBase + 2, nTimer & 0xFF);
-		// $4003 restartuje fázi: jen při novém tónu nebo změně horních bitů
-		if (Out.bTrigger || !m_bWasOn[nChannel] || m_Shadow[nBase + 3] != (0xF8 | (nTimer >> 8)))
-			Write(nBase + 3, static_cast<uint8_t>(0xF8 | (nTimer >> 8)));
+		// $4003 restartuje fázi (a obálku): jen při novém tónu nebo změně horních bitů
+		if (Out.bTrigger || !m_bWasOn[nChannel] || m_Shadow[nBase + 3] != (nLength | (nTimer >> 8)))
+			Write(nBase + 3, static_cast<uint8_t>(nLength | (nTimer >> 8)));
 	}
 	else if (nChannel == 2)
 	{

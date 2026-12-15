@@ -22,6 +22,11 @@
 - (2026-12-09) Program change mimo rozsah presetů čipu se ignoruje; pro hraní
   GM souborů by se hodilo mapování rodin GM na presety.
 
+- (2026-12-15) Presety *HW* (obálka čipu AY / SAA / NES): poslechem neověřeno;
+  na AY a NES bez dynamiky (obálka čipu jede vždy z plné hlasitosti). Šlo by
+  doplnit obálku SAA jako tremolo (opakovaný trojúhelník) a NES sweep čipu
+  místo softwarového (*Laser Zap*).
+
 ## new features
 - (2026-12-09) Další čipy z ACRComp: FM (ChipFm/ymfm: YM2413, YM2612, YM2151…) a
   řečové (TMS5220, SP0256, Votrax) – zatím mimo zadání. FM čipy zrealizovány

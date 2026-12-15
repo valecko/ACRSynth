@@ -552,6 +552,16 @@
     náhodná vlna přepisovaná každý takt. HuC6280: vlna jen do vypnutého kanálu
     (DDA bit vynuluje index). POKEY: dvojice kanálů 16 bitů 1,79 MHz, dělič pro
     polynomy nesoudělný s 15 / 31.
+  - Presety s hardwarovou obálkou (2026-12-15, barvy `THwDecay` / `THwRepeat` /
+    `THwSwell`, doba v `TOut::nHwEnvMs`, po puštění `TOut::bReleased` → softwarová
+    obálka): AY R11–R13 (tvar 0x09 / 0x08 / 0x0D, perioda E = doba × takt / 256),
+    jen kanál A. NES `$4000` bez konstantní hlasitosti (V = doba × 240 / 16 − 1,
+    bit 5 = opakování); bez opakování musí běžet délkový čítač, proto `$4003` s
+    indexem 1 (254 půlsnímků). SAA1099: obálka kanálu 2 / 5 krokuje při překlopení
+    kanálu 1 / 4 (emulace ChipSaa1099), ten mlčí a je taktem (f = 8 / doba, nejdéle
+    ~0,26 s); `Supports` ho po dobu tónu nepřidělí a `NoteOn` na něm notu ukončí.
+    Externí takt obálky SAA (zápis adresy) emulace neumí – zápis registru obálku
+    vždy vynuluje.
   - Výstup čipu int32 (~±12 000 na čip) × `Chips[].nGain` / 16384, horní propust
     20 Hz (AY je unipolární); po `SetChip` se filtr nastaví na klidovou úroveň čipu
     (NES DMC / Game Boy DAC by jinak klikly). Zisky čipů srovnané host testem na

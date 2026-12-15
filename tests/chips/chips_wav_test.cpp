@@ -9,6 +9,7 @@
 // Pro každý čip (variantu):
 // - ticho na začátku, každý preset zní (A4, akord), ladění A4 (autokorelace,
 //   +-2 %) u presetů bez arpeggia a sweepu, uvolnění do ticha
+// - presety s obálkou čipu (HW Pluck / Stutter / Swell): tvar hlasitosti v čase
 // - bicí na kanálu 10 (kopák, malý buben, hi-hat) zní
 // - pitch bend +2 půltóny (poměr kmitočtů)
 // - akord 4 not velocity 127 + bicí: špička < 1 (před limiterem obalu)
@@ -168,6 +169,55 @@ namespace
 
 	bool HasWord(const char* pName, const char* pWord) { return std::strstr(pName, pWord) != nullptr; }
 
+	// RMS stereo signálu v okně (sekundy)
+	float WindowRms(const std::vector<float>& S, float nFrom, float nTo)
+	{
+		const size_t a = static_cast<size_t>(nFrom * SampleRate) * 2, b = static_cast<size_t>(nTo * SampleRate) * 2;
+		double nSum = 0;
+		for (size_t i = a; i < b && i < S.size(); ++i)
+			nSum += S[i] * S[i];
+		return b > a ? static_cast<float>(std::sqrt(nSum / (b - a))) : 0.0f;
+	}
+
+	// Presety s hardwarovou obálkou: hlasitost musí v čase měnit čip
+	void TestHwEnvelopes(CChipsCore& Core)
+	{
+		for (unsigned p = 0; p < Core.GetPresetCount(); ++p)
+		{
+			const char* pName = Core.GetPresetName(p);
+			if (!HasWord(pName, "HW "))
+				continue;
+			Core.ShortMessage(Msg(0xC0, static_cast<uint8_t>(p)));
+			Core.ShortMessage(Msg(0x90, 69, 110));
+			const std::vector<float> S = Render(Core, 0.6f);
+			Core.ShortMessage(Msg(0x80, 69));
+			Render(Core, 0.5f);
+			if (HasWord(pName, "Pluck"))
+			{
+				const float a = WindowRms(S, 0.01f, 0.05f), b = WindowRms(S, 0.17f, 0.21f);
+				Check(a > 0.02f && b < a * 0.5f, "%-17s decays: rms %.3f -> %.3f", pName, a, b);
+			}
+			else if (HasWord(pName, "Stutter"))
+			{
+				// opakovaný pokles 125 ms: okna 10 ms mezi 0,1 a 0,6 s kolísají
+				float nMin = 1.0f, nMax = 0.0f;
+				for (float t = 0.1f; t < 0.59f; t += 0.01f)
+				{
+					const float r = WindowRms(S, t, t + 0.01f);
+					nMin = std::min(nMin, r);
+					nMax = std::max(nMax, r);
+				}
+				Check(nMax > 0.02f && nMin < nMax * 0.35f, "%-17s repeats: rms min %.3f, max %.3f", pName, nMin, nMax);
+			}
+			else
+			{
+				const float a = WindowRms(S, 0.01f, 0.05f), b = WindowRms(S, 0.52f, 0.58f);
+				Check(b > 0.02f && a < b * 0.5f, "%-17s swells: rms %.3f -> %.3f", pName, a, b);
+			}
+		}
+		Core.ShortMessage(Msg(0xC0, 0));
+	}
+
 	void TestChip(CChipsCore& Core, unsigned nChip, const std::string& OutDir, double& nWorstMs)
 	{
 		printf("== %s\n", CChipsCore::GetChipName(nChip));
@@ -209,6 +259,7 @@ namespace
 			Check(nChordPeak > 0.02f && Rms(S) < 1e-3f, "%-17s chord peak %.3f, release -> rms %.5f", pName, nChordPeak, Rms(S));
 		}
 		Core.ShortMessage(Msg(0xC0, 0));
+		TestHwEnvelopes(Core);
 
 		// bicí na kanálu 10
 		const uint8_t DrumKeys[] = {36, 38, 42, 46, 49, 45};
