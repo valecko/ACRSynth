@@ -220,6 +220,51 @@
  },
  "gallery": [
   {
+   "file": "img/photos/sampler/Akai-S1000.JPG",
+   "alt": {
+    "en": "Akai-S1000",
+    "cs": "Akai-S1000"
+   },
+   "credit": "DG3YEV, CC BY 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Akai-S1000.JPG"
+  },
+  {
+   "file": "img/photos/sampler/E-mu_ESI-32.jpg",
+   "alt": {
+    "en": "E-mu ESI-32",
+    "cs": "E-mu ESI-32"
+   },
+   "credit": "nourogg derivative work: Clusternote ( talk ), CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:E-mu_ESI-32.jpg"
+  },
+  {
+   "file": "img/photos/sampler/E-mu_Emulator_III.jpg",
+   "alt": {
+    "en": "E-mu Emulator III",
+    "cs": "E-mu Emulator III"
+   },
+   "credit": "copyright holder: Matt Friedman, CC BY 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:E-mu_Emulator_III.jpg"
+  },
+  {
+   "file": "img/photos/sampler/E-mu_e6400_Ultra_on_desk.jpg",
+   "alt": {
+    "en": "E-mu e6400 Ultra on desk",
+    "cs": "E-mu e6400 Ultra on desk"
+   },
+   "credit": "Darren Landrum derivative work: Clusternote ( talk ), CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:E-mu_e6400_Ultra_on_desk.jpg"
+  },
+  {
+   "file": "img/photos/sampler/Zo_Blade_s_Akai_S1000.jpg",
+   "alt": {
+    "en": "Zoë Blade's Akai S1000",
+    "cs": "Zoë Blade's Akai S1000"
+   },
+   "credit": "ZoeB, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Zo%C3%AB_Blade%27s_Akai_S1000.jpg"
+  },
+  {
    "svg": "img/sampler-1.svg",
    "alt": {
     "en": "Signal path: sample CD image, parser, 32-voice player",

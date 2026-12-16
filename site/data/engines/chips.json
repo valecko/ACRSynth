@@ -182,6 +182,60 @@
  },
  "gallery": [
   {
+   "file": "img/photos/chips/AY-3-8910_01.png",
+   "alt": {
+    "en": "AY-3-8910 01",
+    "cs": "AY-3-8910 01"
+   },
+   "credit": "CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:AY-3-8910_01.png"
+  },
+  {
+   "file": "img/photos/chips/Atari_POKEY_IC_part_C012294-31.jpg",
+   "alt": {
+    "en": "Atari POKEY IC part C012294-31",
+    "cs": "Atari POKEY IC part C012294-31"
+   },
+   "credit": "Multicherry, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Atari_POKEY_IC_part_C012294-31.jpg"
+  },
+  {
+   "file": "img/photos/chips/POKEY_chip_on_an_Atari_130XE_motherboard.jpg",
+   "alt": {
+    "en": "POKEY chip on an Atari 130XE motherboard",
+    "cs": "POKEY chip on an Atari 130XE motherboard"
+   },
+   "credit": "RodCastler, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:POKEY_chip_on_an_Atari_130XE_motherboard.jpg"
+  },
+  {
+   "file": "img/photos/chips/RP2A03E.jpg",
+   "alt": {
+    "en": "RP2A03E",
+    "cs": "RP2A03E"
+   },
+   "credit": "BABAX, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:RP2A03E.jpg"
+  },
+  {
+   "file": "img/photos/chips/SN76489_01.jpg",
+   "alt": {
+    "en": "SN76489 01",
+    "cs": "SN76489 01"
+   },
+   "credit": "Evan-Amos, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:SN76489_01.jpg"
+  },
+  {
+   "file": "img/photos/chips/YM2149_01.jpg",
+   "alt": {
+    "en": "YM2149 01",
+    "cs": "YM2149 01"
+   },
+   "credit": "Baz1521 at Japanese Wikipedia aka Yaca2671, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM2149_01.jpg"
+  },
+  {
    "svg": "img/chips-1.svg",
    "alt": {
     "en": "The nine emulated sound chips",

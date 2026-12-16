@@ -138,6 +138,15 @@
  },
  "gallery": [
   {
+   "file": "img/photos/amy/Yamaha_DX7_synthesizer_-_combined_image_with_diagonal_and_top_views.jpg",
+   "alt": {
+    "en": "Yamaha DX7 synthesizer - combined image with diagonal and top views",
+    "cs": "Yamaha DX7 synthesizer - combined image with diagonal and top views"
+   },
+   "credit": "Leo-setä Yamaha DX7 Table 4 f.jpg : iixorbiusii and Georgfotoart derivative work: Pittigri, CC BY 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_DX7_synthesizer_-_combined_image_with_diagonal_and_top_views.jpg"
+  },
+  {
    "svg": "img/amy-1.svg",
    "alt": {
     "en": "Three parts on three channels",

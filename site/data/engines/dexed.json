@@ -196,6 +196,42 @@
  },
  "gallery": [
   {
+   "file": "img/photos/dexed/YAMAHA_DX7.jpg",
+   "alt": {
+    "en": "YAMAHA DX7",
+    "cs": "YAMAHA DX7"
+   },
+   "credit": "Finnianhughes101, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YAMAHA_DX7.jpg"
+  },
+  {
+   "file": "img/photos/dexed/Yamaha_DX7_settings.jpg",
+   "alt": {
+    "en": "Yamaha DX7 settings",
+    "cs": "Yamaha DX7 settings"
+   },
+   "credit": "Leo-setä, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_DX7_settings.jpg"
+  },
+  {
+   "file": "img/photos/dexed/Yamaha_DX7_synthesizer_-_combined_image_with_diagonal_and_top_views.jpg",
+   "alt": {
+    "en": "Yamaha DX7 synthesizer - combined image with diagonal and top views",
+    "cs": "Yamaha DX7 synthesizer - combined image with diagonal and top views"
+   },
+   "credit": "Leo-setä Yamaha DX7 Table 4 f.jpg : iixorbiusii and Georgfotoart derivative work: Pittigri, CC BY 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_DX7_synthesizer_-_combined_image_with_diagonal_and_top_views.jpg"
+  },
+  {
+   "file": "img/photos/dexed/Yamaha_DX7_synthesizer_Museum_of_Making_Music.jpg",
+   "alt": {
+    "en": "Yamaha DX7 synthesizer, Museum of Making Music",
+    "cs": "Yamaha DX7 synthesizer, Museum of Making Music"
+   },
+   "credit": "doryfour, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_DX7_synthesizer,_Museum_of_Making_Music.jpg"
+  },
+  {
    "svg": "img/dexed-1.svg",
    "alt": {
     "en": "Six-operator FM: modulators and carriers",

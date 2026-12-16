@@ -182,6 +182,78 @@
  },
  "gallery": [
   {
+   "file": "img/photos/homekeys/Casio_CTK-530_Portable_Keyboard.jpg",
+   "alt": {
+    "en": "Casio CTK-530 Portable Keyboard",
+    "cs": "Casio CTK-530 Portable Keyboard"
+   },
+   "credit": "Εμμανουήλ Χρύσης from Ρόδος, Ελλάδα, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_CTK-530_Portable_Keyboard.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/Casio_Celviano_AP620.jpg",
+   "alt": {
+    "en": "Casio Celviano AP-620 (related model; the emulated one is the AP-10)",
+    "cs": "Casio Celviano AP-620 (příbuzný model; emulovaný je AP-10)"
+   },
+   "credit": "Kim2480, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_Celviano_AP620.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/YM2413_01.jpg",
+   "alt": {
+    "en": "YM2413 01",
+    "cs": "YM2413 01"
+   },
+   "credit": "Baz1521, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM2413_01.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/YM3812-F.jpg",
+   "alt": {
+    "en": "YM3812-F",
+    "cs": "YM3812-F"
+   },
+   "credit": "Zim 256, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM3812-F.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/Yamaha_PSS-170_keyboard_magic.jpg",
+   "alt": {
+    "en": "Yamaha PSS-170 keyboard magic",
+    "cs": "Yamaha PSS-170 keyboard magic"
+   },
+   "credit": "Aislinn Ritchie, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_PSS-170_keyboard_magic.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/Yamaha_PSS-170_rear.jpg",
+   "alt": {
+    "en": "Yamaha PSS-170 rear",
+    "cs": "Yamaha PSS-170 rear"
+   },
+   "credit": "César Rincón, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_PSS-170_rear.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/Yamaha_YM3812_audio_IC_decapsulated.jpg",
+   "alt": {
+    "en": "Yamaha YM3812 audio IC decapsulated",
+    "cs": "Yamaha YM3812 audio IC decapsulated"
+   },
+   "credit": "Olli Niemitalo, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_YM3812_audio_IC_decapsulated.jpg"
+  },
+  {
+   "file": "img/photos/homekeys/Yamaha_YM3812.jpg",
+   "alt": {
+    "en": "Yamaha YM3812 (OPL2) sound chip, related to the chips in Yamaha keyboards",
+    "cs": "Zvukový čip Yamaha YM3812 (OPL2), příbuzný čipům v klávesách Yamaha"
+   },
+   "credit": "Stonda~commonswiki, CC BY 2.5, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_YM3812.jpg"
+  },
+  {
    "svg": "img/homekeys-1.svg",
    "alt": {
     "en": "Signal path of the engine",

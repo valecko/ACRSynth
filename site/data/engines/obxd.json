@@ -202,6 +202,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/obxd/Oberheim_OB-X.jpg",
+   "alt": {
+    "en": "Oberheim OB-X",
+    "cs": "Oberheim OB-X"
+   },
+   "credit": "CPRdave at English Wikipedia, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Oberheim_OB-X.jpg"
+  },
+  {
+   "file": "img/photos/obxd/Oberheim_OBX-a_Front.jpg",
+   "alt": {
+    "en": "Oberheim OBX-a Front",
+    "cs": "Oberheim OBX-a Front"
+   },
+   "credit": "Alison Cassidy, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Oberheim_OBX-a_Front.jpg"
+  },
+  {
    "svg": "img/obxd-1.svg",
    "alt": {
     "en": "One OB-Xd voice",

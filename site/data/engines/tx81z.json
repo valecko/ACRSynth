@@ -210,6 +210,15 @@
  },
  "gallery": [
   {
+   "file": "img/photos/tx81z/Yamaha_TX816.jpg",
+   "alt": {
+    "en": "Yamaha TX816",
+    "cs": "Yamaha TX816"
+   },
+   "credit": "Alison Cassidy, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_TX816.jpg"
+  },
+  {
    "svg": "img/tx81z-1.svg",
    "alt": {
     "en": "4-operator FM voice with the TX81Z extensions",

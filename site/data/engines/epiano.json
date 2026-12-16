@@ -210,6 +210,15 @@
  },
  "gallery": [
   {
+   "file": "img/photos/epiano/Fender_Rhodes_Suitcase_88_electric_piano_CMHF.jpg",
+   "alt": {
+    "en": "Fender Rhodes Suitcase 88 electric piano, CMHF",
+    "cs": "Fender Rhodes Suitcase 88 electric piano, CMHF"
+   },
+   "credit": "Cliff, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Fender_Rhodes_Suitcase_88_electric_piano,_CMHF.jpg"
+  },
+  {
    "svg": "img/epiano-1.svg",
    "alt": {
     "en": "Signal path of the ePiano engine",

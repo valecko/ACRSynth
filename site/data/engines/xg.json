@@ -126,6 +126,33 @@
  },
  "gallery": [
   {
+   "file": "img/photos/xg/Yamaha_DB50XG_Sound_Daughter_Board_bottom_.jpg",
+   "alt": {
+    "en": "Yamaha DB50XG Sound Daughter Board (bottom)",
+    "cs": "Yamaha DB50XG Sound Daughter Board (bottom)"
+   },
+   "credit": "Chris Whytehead, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_DB50XG_Sound_Daughter_Board_(bottom).jpg"
+  },
+  {
+   "file": "img/photos/xg/Yamaha_DB50XG_daughterboard_1995.jpg",
+   "alt": {
+    "en": "Yamaha DB50XG daughterboard 1995",
+    "cs": "Yamaha DB50XG daughterboard 1995"
+   },
+   "credit": "Gona.eu, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_DB50XG_daughterboard_1995.jpg"
+  },
+  {
+   "file": "img/photos/xg/Yamaha_Sound_Daughter_Board_DB50XG.jpg",
+   "alt": {
+    "en": "Yamaha Sound Daughter Board DB50XG",
+    "cs": "Yamaha Sound Daughter Board DB50XG"
+   },
+   "credit": "Austriacus, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_Sound_Daughter_Board_DB50XG.jpg"
+  },
+  {
    "svg": "img/xg-1.svg",
    "alt": {
     "en": "Signal path of the emulated machine",

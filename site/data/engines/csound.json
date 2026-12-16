@@ -120,6 +120,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/csound/CsoundOrquesta.png",
+   "alt": {
+    "en": "CsoundOrquesta",
+    "cs": "CsoundOrquesta"
+   },
+   "credit": "El erno, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:CsoundOrquesta.png"
+  },
+  {
+   "file": "img/photos/csound/CsoundSineTable.png",
+   "alt": {
+    "en": "CsoundSineTable",
+    "cs": "CsoundSineTable"
+   },
+   "credit": "El erno, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:CsoundSineTable.png"
+  },
+  {
    "svg": "img/csound-1.svg",
    "alt": {
     "en": "Excerpt of a .csd instrument (principle)",

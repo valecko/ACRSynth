@@ -224,6 +224,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/theremin/Etherwave_Theremin_Kit.jpg",
+   "alt": {
+    "en": "Etherwave Theremin Kit",
+    "cs": "Etherwave Theremin Kit"
+   },
+   "credit": "Hutschi, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Etherwave_Theremin_Kit.jpg"
+  },
+  {
+   "file": "img/photos/theremin/Moog_Theremin_Bausatz.jpg",
+   "alt": {
+    "en": "Moog Theremin Bausatz",
+    "cs": "Moog Theremin Bausatz"
+   },
+   "credit": "CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Moog_Theremin_Bausatz.jpg"
+  },
+  {
    "svg": "img/theremin-1.svg",
    "alt": {
     "en": "Heterodyne principle of a theremin",

@@ -204,6 +204,42 @@
  },
  "gallery": [
   {
+   "file": "img/photos/mt32/Lapc-1.jpg",
+   "alt": {
+    "en": "Lapc-1",
+    "cs": "Lapc-1"
+   },
+   "credit": "No machine-readable author provided. Atarian~commonswiki assumed (based on copyright claim, CC BY-SA 2.5, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Lapc-1.jpg"
+  },
+  {
+   "file": "img/photos/mt32/MT_32.jpg",
+   "alt": {
+    "en": "MT 32",
+    "cs": "MT 32"
+   },
+   "credit": "en:User:Cloudschatze, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:MT_32.jpg"
+  },
+  {
+   "file": "img/photos/mt32/Roland_MT-32_Oldtype_Revision_1_PCB_View.jpg",
+   "alt": {
+    "en": "Roland MT-32 Oldtype Revision 1 PCB View",
+    "cs": "Roland MT-32 Oldtype Revision 1 PCB View"
+   },
+   "credit": "SirSilentBob, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_MT-32_Oldtype_Revision_1_PCB_View.jpg"
+  },
+  {
+   "file": "img/photos/mt32/Roland_MT-32.jpg",
+   "alt": {
+    "en": "Roland MT-32",
+    "cs": "Roland MT-32"
+   },
+   "credit": "Leo-setä, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_MT-32.jpg"
+  },
+  {
    "svg": "img/mt32-1.svg",
    "alt": {
     "en": "Schematic front panel of a sound module",

@@ -218,6 +218,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/vector/Sequential_Circuits_Prophet_VS.png",
+   "alt": {
+    "en": "Sequential Circuits Prophet VS",
+    "cs": "Sequential Circuits Prophet VS"
+   },
+   "credit": "Shalebridger, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Sequential_Circuits_Prophet_VS.png"
+  },
+  {
+   "file": "img/photos/vector/Wavesequence.svg",
+   "alt": {
+    "en": "Wavesequence",
+    "cs": "Wavesequence"
+   },
+   "credit": "Original uploader was JordanSealy at en.wikipedia derivative work: Shoulder-synth ( talk ), CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Wavesequence.svg"
+  },
+  {
    "svg": "img/vector-1.svg",
    "alt": {
     "en": "The vector 'diamond': four oscillators A-D mixed by an X/Y position",

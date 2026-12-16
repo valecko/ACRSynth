@@ -132,6 +132,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/ensoniq/Ensoniq_EPS-16_VFX_Sarlacc_Studios.jpg",
+   "alt": {
+    "en": "Ensoniq EPS-16+, VFX @ Sarlacc Studios",
+    "cs": "Ensoniq EPS-16+, VFX @ Sarlacc Studios"
+   },
+   "credit": "nourogg, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Ensoniq_EPS-16%2B,_VFX_@_Sarlacc_Studios.jpg"
+  },
+  {
+   "file": "img/photos/ensoniq/Ensoniq_VFX_angled_.jpg",
+   "alt": {
+    "en": "Ensoniq VFX (angled)",
+    "cs": "Ensoniq VFX (angled)"
+   },
+   "credit": "nourogg derivative work: Clusternote ( talk ), CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Ensoniq_VFX_(angled).jpg"
+  },
+  {
    "svg": "img/ensoniq-1.svg",
    "alt": {
     "en": "Signal path of the emulated machine",

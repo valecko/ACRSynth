@@ -128,6 +128,33 @@
  },
  "gallery": [
   {
+   "file": "img/photos/pd/A_simple_Pure_Data_patch.png",
+   "alt": {
+    "en": "A simple Pure Data patch",
+    "cs": "A simple Pure Data patch"
+   },
+   "credit": "Ghy201, CC BY 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:A_simple_Pure_Data_patch.png"
+  },
+  {
+   "file": "img/photos/pd/Pure_Data_with_many_patches_open_showing_netpd_project_.png",
+   "alt": {
+    "en": "Pure Data with many patches open (showing netpd project)",
+    "cs": "Pure Data with many patches open (showing netpd project)"
+   },
+   "credit": "Reduzent, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Pure_Data_with_many_patches_open_(showing_netpd_project).png"
+  },
+  {
+   "file": "img/photos/pd/Pure_Data-oscillator-simple.jpg",
+   "alt": {
+    "en": "Pure Data-oscillator-simple",
+    "cs": "Pure Data-oscillator-simple"
+   },
+   "credit": "uk:User:Юрій Булка, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Pure_Data-oscillator-simple.jpg"
+  },
+  {
    "svg": "img/pd-1.svg",
    "alt": {
     "en": "Principle of a Pd patch",

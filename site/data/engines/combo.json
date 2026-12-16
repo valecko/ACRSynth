@@ -230,6 +230,78 @@
  },
  "gallery": [
   {
+   "file": "img/photos/combo/Ace_Tone_TOP-1.jpg",
+   "alt": {
+    "en": "Ace Tone TOP-1",
+    "cs": "Ace Tone TOP-1"
+   },
+   "credit": "ghostdad derivative work: Clusternote, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Ace_Tone_TOP-1.jpg"
+  },
+  {
+   "file": "img/photos/combo/Ace_Tone_unknown_1.jpg",
+   "alt": {
+    "en": "Ace Tone unknown 1",
+    "cs": "Ace Tone unknown 1"
+   },
+   "credit": "Arief Wirawan, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Ace_Tone_unknown_1.jpg"
+  },
+  {
+   "file": "img/photos/combo/Farfisa_Combo_Compact_-_middle_octave_keys_effects_tone_booster_tabs.jpg",
+   "alt": {
+    "en": "Farfisa Combo Compact - middle octave keys & effects, tone, booster tabs",
+    "cs": "Farfisa Combo Compact - middle octave keys & effects, tone, booster tabs"
+   },
+   "credit": "Neil Voss, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Farfisa_Combo_Compact_-_middle_octave_keys_%26_effects,_tone,_booster_tabs.jpg"
+  },
+  {
+   "file": "img/photos/combo/Farfisa_Combo_Compact_-_middle_octave_keys_2.jpg",
+   "alt": {
+    "en": "Farfisa Combo Compact - middle octave keys 2",
+    "cs": "Farfisa Combo Compact - middle octave keys 2"
+   },
+   "credit": "Bryan, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Farfisa_Combo_Compact_-_middle_octave_keys_2.jpg"
+  },
+  {
+   "file": "img/photos/combo/Farfisa_Compact_-_Duo.jpg",
+   "alt": {
+    "en": "Farfisa Compact - Duo",
+    "cs": "Farfisa Compact - Duo"
+   },
+   "credit": "TheTankman, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Farfisa_Compact_-_Duo.jpg"
+  },
+  {
+   "file": "img/photos/combo/Farfisa_Compact_Deluxe_rear_.jpg",
+   "alt": {
+    "en": "Farfisa Compact Deluxe (rear)",
+    "cs": "Farfisa Compact Deluxe (rear)"
+   },
+   "credit": "Seamus Walsh from Paris, France derivative work: Clusternote ( talk ), CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Farfisa_Compact_Deluxe_(rear).jpg"
+  },
+  {
+   "file": "img/photos/combo/VOX_Super_Continental.jpg",
+   "alt": {
+    "en": "VOX Super Continental",
+    "cs": "VOX Super Continental"
+   },
+   "credit": "Michael Calore, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:VOX_Super_Continental.jpg"
+  },
+  {
+   "file": "img/photos/combo/Vox_Continental_Combo_Organ_1965.jpg",
+   "alt": {
+    "en": "Vox Continental Combo Organ 1965",
+    "cs": "Vox Continental Combo Organ 1965"
+   },
+   "credit": "Docrobbie, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Vox_Continental_Combo_Organ_1965.jpg"
+  },
+  {
    "svg": "img/combo-1.svg",
    "alt": {
     "en": "Signal path of the organ model",

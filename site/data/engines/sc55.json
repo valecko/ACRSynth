@@ -162,6 +162,33 @@
  },
  "gallery": [
   {
+   "file": "img/photos/sc55/Roland_SCB-55_daughterboard.jpg",
+   "alt": {
+    "en": "Roland SCB-55 daughterboard",
+    "cs": "Roland SCB-55 daughterboard"
+   },
+   "credit": "Gona.eu, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_SCB-55_daughterboard.jpg"
+  },
+  {
+   "file": "img/photos/sc55/Roland_SCB-55_on_Diamond_MX300.jpg",
+   "alt": {
+    "en": "Roland SCB-55 on Diamond MX300",
+    "cs": "Roland SCB-55 on Diamond MX300"
+   },
+   "credit": "The original uploader was Swaaye at English Wikipedia ., CC BY-SA 2.5, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_SCB-55_on_Diamond_MX300.jpg"
+  },
+  {
+   "file": "img/photos/sc55/Roland_SCC-1.jpg",
+   "alt": {
+    "en": "Roland SCC-1",
+    "cs": "Roland SCC-1"
+   },
+   "credit": "Austriacus, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_SCC-1.jpg"
+  },
+  {
    "svg": "img/sc55-1.svg",
    "alt": {
     "en": "Emulated hardware of the SC-55 engine",

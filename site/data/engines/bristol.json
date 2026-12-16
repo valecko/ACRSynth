@@ -216,6 +216,51 @@
  },
  "gallery": [
   {
+   "file": "img/photos/bristol/Minimoog_synthesizer.jpg",
+   "alt": {
+    "en": "Minimoog synthesizer",
+    "cs": "Minimoog synthesizer"
+   },
+   "credit": "Tiia Monto, CC BY 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Minimoog_synthesizer.jpg"
+  },
+  {
+   "file": "img/photos/bristol/Moog_Voyager_Yamaha_CS-15D_Dual_Channel_Synthesizer.jpg",
+   "alt": {
+    "en": "Moog Voyager, Yamaha CS-15D Dual Channel Synthesizer",
+    "cs": "Moog Voyager, Yamaha CS-15D Dual Channel Synthesizer"
+   },
+   "credit": "Louis Araujo from Berlin, Germany, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Moog_Voyager,_Yamaha_CS-15D_Dual_Channel_Synthesizer.jpg"
+  },
+  {
+   "file": "img/photos/bristol/Oberheim_OB-X.jpg",
+   "alt": {
+    "en": "Oberheim OB-X",
+    "cs": "Oberheim OB-X"
+   },
+   "credit": "CPRdave at English Wikipedia, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Oberheim_OB-X.jpg"
+  },
+  {
+   "file": "img/photos/bristol/Oberheim_OBX.jpg",
+   "alt": {
+    "en": "Oberheim OBX",
+    "cs": "Oberheim OBX"
+   },
+   "credit": "CPRdave, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Oberheim_OBX.jpg"
+  },
+  {
+   "file": "img/photos/bristol/Roland_JUNO-60.jpg",
+   "alt": {
+    "en": "Roland JUNO-60",
+    "cs": "Roland JUNO-60"
+   },
+   "credit": "Automaton399, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_JUNO-60.jpg"
+  },
+  {
    "svg": "img/bristol-1.svg",
    "alt": {
     "en": "The six emulated instruments",

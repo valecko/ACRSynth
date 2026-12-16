@@ -186,6 +186,15 @@
  },
  "gallery": [
   {
+   "file": "img/photos/imfc/IBM_music_feature_sound_card.JPG",
+   "alt": {
+    "en": "IBM music feature sound card",
+    "cs": "IBM music feature sound card"
+   },
+   "credit": "Raymangold22, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:IBM_music_feature_sound_card.JPG"
+  },
+  {
    "svg": "img/imfc-1.svg",
    "alt": {
     "en": "Architecture of the IBM Music Feature Card engine",

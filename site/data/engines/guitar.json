@@ -266,6 +266,78 @@
  },
  "gallery": [
   {
+   "file": "img/photos/guitar/00_Walden_D640T_acoustic_guitar.jpg",
+   "alt": {
+    "en": "00 Walden D640T acoustic guitar",
+    "cs": "00 Walden D640T acoustic guitar"
+   },
+   "credit": "Elmschrat, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:00_Walden_D640T_acoustic_guitar.jpg"
+  },
+  {
+   "file": "img/photos/guitar/1958_Fender_Stratocaster.jpg",
+   "alt": {
+    "en": "1958 Fender Stratocaster",
+    "cs": "1958 Fender Stratocaster"
+   },
+   "credit": "User:Lightburst, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:1958_Fender_Stratocaster.jpg"
+  },
+  {
+   "file": "img/photos/guitar/Acoustic_bass_guitar_1.jpg",
+   "alt": {
+    "en": "Acoustic bass guitar 1",
+    "cs": "Acoustic bass guitar 1"
+   },
+   "credit": "TenIslands, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Acoustic_bass_guitar_1.jpg"
+  },
+  {
+   "file": "img/photos/guitar/Archtop_guitar_-_make_unknown.jpg",
+   "alt": {
+    "en": "Archtop guitar - make unknown",
+    "cs": "Archtop guitar - make unknown"
+   },
+   "credit": "Andy Roberts, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Archtop_guitar_-_make_unknown.jpg"
+  },
+  {
+   "file": "img/photos/guitar/Bass_Guitar_body.jpg",
+   "alt": {
+    "en": "Bass Guitar body",
+    "cs": "Bass Guitar body"
+   },
+   "credit": "Takkk, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Bass_Guitar_body.jpg"
+  },
+  {
+   "file": "img/photos/guitar/Classical_Guitar_two_views.jpg",
+   "alt": {
+    "en": "Classical Guitar two views",
+    "cs": "Classical Guitar two views"
+   },
+   "credit": "Martin Möller, CC BY-SA 2.0 de, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Classical_Guitar_two_views.jpg"
+  },
+  {
+   "file": "img/photos/guitar/Fender_Broadcaster_1950_Fender_Telecaster_1953_EMP_Museum.jpg",
+   "alt": {
+    "en": "Fender Broadcaster (1950), Fender Telecaster (1953), EMP Museum",
+    "cs": "Fender Broadcaster (1950), Fender Telecaster (1953), EMP Museum"
+   },
+   "credit": "John Seb Barber, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Fender_Broadcaster_(1950),_Fender_Telecaster_(1953),_EMP_Museum.jpg"
+  },
+  {
+   "file": "img/photos/guitar/Fender_Stratocaster_004-2.jpg",
+   "alt": {
+    "en": "Fender Stratocaster 004-2",
+    "cs": "Fender Stratocaster 004-2"
+   },
+   "credit": "Stra2caster derivative work: Atlantictire ( talk ), Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Fender_Stratocaster_004-2.jpg"
+  },
+  {
    "svg": "img/guitar-1.svg",
    "alt": {
     "en": "Plucked string model (principle)",

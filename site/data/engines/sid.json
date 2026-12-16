@@ -194,6 +194,60 @@
  },
  "gallery": [
   {
+   "file": "img/photos/sid/C64_SID_Block_Diagram.svg",
+   "alt": {
+    "en": "C64 SID Block Diagram",
+    "cs": "C64 SID Block Diagram"
+   },
+   "credit": "Sven.petersen, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:C64_SID_Block_Diagram.svg"
+  },
+  {
+   "file": "img/photos/sid/MOS_Technologies_6581.jpg",
+   "alt": {
+    "en": "MOS Technologies 6581",
+    "cs": "MOS Technologies 6581"
+   },
+   "credit": "Nixdorf, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:MOS_Technologies_6581.jpg"
+  },
+  {
+   "file": "img/photos/sid/MOS_Technology_SID_6581.jpg",
+   "alt": {
+    "en": "MOS Technology SID 6581",
+    "cs": "MOS Technology SID 6581"
+   },
+   "credit": "mariom990, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:MOS_Technology_SID_6581.jpg"
+  },
+  {
+   "file": "img/photos/sid/MOS6581_chtaube061229.jpg",
+   "alt": {
+    "en": "MOS6581 chtaube061229",
+    "cs": "MOS6581 chtaube061229"
+   },
+   "credit": "Christian Taube, CC BY-SA 2.5, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:MOS6581_chtaube061229.jpg"
+  },
+  {
+   "file": "img/photos/sid/MOS6581.svg",
+   "alt": {
+    "en": "MOS6581",
+    "cs": "MOS6581"
+   },
+   "credit": "Bill Bertram, CC BY 2.5, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:MOS6581.svg"
+  },
+  {
+   "file": "img/photos/sid/SID_chips.jpg",
+   "alt": {
+    "en": "SID chips",
+    "cs": "SID chips"
+   },
+   "credit": "Taras Young, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:SID_chips.jpg"
+  },
+  {
    "svg": "img/sid-1.svg",
    "alt": {
     "en": "Architecture of the SID chip emulation",

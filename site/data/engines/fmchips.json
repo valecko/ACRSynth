@@ -212,6 +212,78 @@
  },
  "gallery": [
   {
+   "file": "img/photos/fmchips/SFG-01_00A.jpg",
+   "alt": {
+    "en": "SFG-01 00A",
+    "cs": "SFG-01 00A"
+   },
+   "credit": "Yaca2671, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:SFG-01_00A.jpg"
+  },
+  {
+   "file": "img/photos/fmchips/Y8950_01.jpg",
+   "alt": {
+    "en": "Y8950 01",
+    "cs": "Y8950 01"
+   },
+   "credit": "Yaca2671, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Y8950_01.jpg"
+  },
+  {
+   "file": "img/photos/fmchips/YM2151_02.jpg",
+   "alt": {
+    "en": "YM2151 02",
+    "cs": "YM2151 02"
+   },
+   "credit": "Yaca2671, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM2151_02.jpg"
+  },
+  {
+   "file": "img/photos/fmchips/YM2413_01.jpg",
+   "alt": {
+    "en": "YM2413 01",
+    "cs": "YM2413 01"
+   },
+   "credit": "Baz1521, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM2413_01.jpg"
+  },
+  {
+   "file": "img/photos/fmchips/YM2608_FMSynthesizerChip.jpg",
+   "alt": {
+    "en": "YM2608 FMSynthesizerChip",
+    "cs": "YM2608 FMSynthesizerChip"
+   },
+   "credit": "rance3, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM2608_FMSynthesizerChip.jpg"
+  },
+  {
+   "file": "img/photos/fmchips/YM2608B_01.jpg",
+   "alt": {
+    "en": "YM2608B 01",
+    "cs": "YM2608B 01"
+   },
+   "credit": "Yaca2671, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:YM2608B_01.jpg"
+  },
+  {
+   "file": "img/photos/fmchips/Yamaha_YM2203C.png",
+   "alt": {
+    "en": "Yamaha YM2203C",
+    "cs": "Yamaha YM2203C"
+   },
+   "credit": "Shiru at Russian Wikipedia, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_YM2203C.png"
+  },
+  {
+   "file": "img/photos/fmchips/Yamaha_YM2612_chip.jpg",
+   "alt": {
+    "en": "Yamaha YM2612 chip",
+    "cs": "Yamaha YM2612 chip"
+   },
+   "credit": "Baz1521 at Japanese Wikipedia, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Yamaha_YM2612_chip.jpg"
+  },
+  {
    "svg": "img/fmchips-1.svg",
    "alt": {
     "en": "The seven emulated Yamaha FM chips",

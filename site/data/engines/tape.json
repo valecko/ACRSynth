@@ -202,6 +202,33 @@
  },
  "gallery": [
   {
+   "file": "img/photos/tape/Inside_of_a_Mellotron.jpg",
+   "alt": {
+    "en": "Inside of a Mellotron",
+    "cs": "Inside of a Mellotron"
+   },
+   "credit": "Tobias Akerboom (at hutmeelz), CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Inside_of_a_Mellotron.jpg"
+  },
+  {
+   "file": "img/photos/tape/Leppin_Mellotron_M4000D.jpg",
+   "alt": {
+    "en": "Leppin Mellotron M4000D",
+    "cs": "Leppin Mellotron M4000D"
+   },
+   "credit": "Littlevillagemf, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Leppin_Mellotron_M4000D.jpg"
+  },
+  {
+   "file": "img/photos/tape/M400_Mellotron_Tape_Frame.jpg",
+   "alt": {
+    "en": "M400 Mellotron Tape Frame",
+    "cs": "M400 Mellotron Tape Frame"
+   },
+   "credit": "Walter Miles, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:M400_Mellotron_Tape_Frame.jpg"
+  },
+  {
    "svg": "img/tape-1.svg",
    "alt": {
     "en": "Tape keyboard principle: one tape per key",

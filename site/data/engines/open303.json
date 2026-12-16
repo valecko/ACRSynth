@@ -178,6 +178,33 @@
  },
  "gallery": [
   {
+   "file": "img/photos/open303/Roland_TB-303_Bass_Line_Computer_Controlled.jpg",
+   "alt": {
+    "en": "Roland TB-303 Bass Line Computer Controlled",
+    "cs": "Roland TB-303 Bass Line Computer Controlled"
+   },
+   "credit": "eternal jamzzzz, CC BY 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_TB-303_Bass_Line_Computer_Controlled.jpg"
+  },
+  {
+   "file": "img/photos/open303/Roland_TB-303_Panel.jpg",
+   "alt": {
+    "en": "Roland TB-303 Panel",
+    "cs": "Roland TB-303 Panel"
+   },
+   "credit": "Steve Sims, CC0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_TB-303_Panel.jpg"
+  },
+  {
+   "file": "img/photos/open303/TB303_Front_View.jpg",
+   "alt": {
+    "en": "TB303 Front View",
+    "cs": "TB303 Front View"
+   },
+   "credit": "Steve Sims, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:TB303_Front_View.jpg"
+  },
+  {
    "svg": "img/open303-1.svg",
    "alt": {
     "en": "Signal path of the TB-303 style voice",

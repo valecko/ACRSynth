@@ -1,0 +1,1103 @@
+<svg version="1.1" viewBox="0 0 3720 1150" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" font-family="Liberation Sans, Arial, Nimbus Sans L, Helvetica, sans-serif" font-weight="bold">
+<title>Casio CZ-101</title>
+<!--Made in https://inkscape.org/-->
+<defs>
+<linearGradient id="ax">
+<stop stop-color="#343434" offset="0"/>
+<stop stop-color="#202020" offset="0.04"/>
+<stop stop-color="#242424" offset="0.73"/>
+<stop stop-color="#202020" offset="0.97"/>
+<stop stop-color="#141414" offset="1"/>
+</linearGradient>
+<linearGradient id="ay">
+<stop stop-color="#515145" stop-opacity="0" offset="0"/>
+<stop stop-color="#515145" stop-opacity="0" offset="0.7"/>
+<stop stop-color="#515145" offset="1"/>
+</linearGradient>
+<linearGradient id="az">
+<stop stop-color="#515145" stop-opacity="0" offset="0"/>
+<stop stop-color="#515145" offset="1"/>
+</linearGradient>
+<linearGradient id="ap">
+<stop stop-color="#434541" offset="0"/>
+<stop stop-color="#090908" stop-opacity="0.95" offset="1"/>
+</linearGradient>
+<linearGradient id="do" x1="1809" x2="1809" y1="281" y2="207" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3e4f40" offset="0"/>
+<stop stop-color="#3e4f40" stop-opacity="0.89" offset="0.92"/>
+<stop stop-color="#131914" stop-opacity="0.87" offset="1"/>
+</linearGradient>
+<linearGradient id="dm" x1="126" x2="126" y1="815" y2="829" gradientUnits="userSpaceOnUse">
+<stop stop-color="#798979" offset="0"/>
+<stop stop-color="#222322" offset="0.14"/>
+<stop stop-color="#222322" offset="1"/>
+</linearGradient>
+<linearGradient id="dl" x1="127" x2="127" y1="838" y2="848" gradientUnits="userSpaceOnUse">
+<stop stop-color="#798979" offset="0"/>
+<stop stop-color="#343534" offset="0.15"/>
+<stop stop-color="#6a6d6a" offset="0.83"/>
+<stop stop-color="#2c302c" offset="1"/>
+</linearGradient>
+<linearGradient id="dk" x1="128.5" x2="128.5" y1="848" y2="857" gradientUnits="userSpaceOnUse">
+<stop stop-color="#798979" offset="0"/>
+<stop stop-color="#222322" offset="0.15"/>
+<stop stop-color="#222322" offset="0.83"/>
+<stop stop-color="#293329" offset="1"/>
+</linearGradient>
+<linearGradient id="dj" x1="128.5" x2="128.5" y1="905.2" y2="912" gradientUnits="userSpaceOnUse">
+<stop stop-color="#222322" offset="0"/>
+<stop stop-color="#222322" offset="0.8"/>
+<stop stop-color="#636c63" offset="1"/>
+</linearGradient>
+<radialGradient id="ci" cx="12.5" cy="-61.4" r="1.7" gradientTransform="matrix(18.9 0.2 -0.8 77.6 -155.6 3891.9)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2d2e2b" offset="0"/>
+<stop stop-color="#090908" stop-opacity="0.95" offset="1"/>
+</radialGradient>
+<linearGradient id="dg" x1="128.5" x2="128.5" y1="1009" y2="1022" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2f312a" offset="0"/>
+<stop stop-color="#4a4d43" stop-opacity="0.95" offset="0.73"/>
+<stop stop-color="#949889" offset="1"/>
+</linearGradient>
+<linearGradient id="df" x1="158" x2="161" y1="853.1" y2="853.1" gradientUnits="userSpaceOnUse">
+<stop stop-color="#171815" offset="0"/>
+<stop stop-color="#4a4d43" stop-opacity="0.95" offset="0.49"/>
+<stop stop-color="#393b34" offset="1"/>
+</linearGradient>
+<linearGradient id="de" x1="99" x2="96" y1="853.1" y2="853.1" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2f312a" offset="0"/>
+<stop stop-color="#54574c" stop-opacity="0.95" offset="0.34"/>
+<stop stop-color="#383932" offset="1"/>
+</linearGradient>
+<linearGradient id="ei" x1="3567.5" x2="3598.9" y1="936.3" y2="867" gradientUnits="userSpaceOnUse">
+<stop stop-color="#424742" offset="0"/>
+<stop stop-color="#737c73" offset="1"/>
+</linearGradient>
+<linearGradient id="eh" x1="3587.3" x2="3587.3" y1="911" y2="914.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0e0f0e" offset="0"/>
+<stop stop-color="#475247" offset="1"/>
+</linearGradient>
+<linearGradient id="eg" x1="1860" x2="1860" y1="1124" y2="128" gradientUnits="userSpaceOnUse">
+<stop stop-color="#343531" offset="0"/>
+<stop stop-color="#383935" offset="0.47"/>
+<stop stop-color="#3d3e3a" offset="1"/>
+</linearGradient>
+<linearGradient id="ef" x1="1863.4" x2="1863.4" y1="1133" y2="1137" gradientUnits="userSpaceOnUse">
+<stop stop-color="#515145" offset="0"/>
+<stop stop-color="#6f7368" offset="0.44"/>
+<stop stop-color="#616260" offset="1"/>
+</linearGradient>
+<linearGradient id="di" x1="128.7" x2="128.7" y1="443" y2="449.1" gradientUnits="userSpaceOnUse">
+<stop stop-color="#42453f" offset="0"/>
+<stop stop-color="#83887d" stop-opacity="0.93" offset="0.59"/>
+<stop stop-color="#42453f" stop-opacity="0.88" offset="1"/>
+</linearGradient>
+<linearGradient id="dq" x1="1495.7" x2="1495.7" y1="643.8" y2="664" gradientUnits="userSpaceOnUse">
+<stop stop-color="#383935" offset="0"/>
+<stop stop-color="#3a3b37" offset="0.85"/>
+<stop stop-color="#1b1b1a" offset="1"/>
+</linearGradient>
+<linearGradient id="dp" x1="3487.2" x2="3484.1" y1="906.9" y2="906.9" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2f312a" offset="0"/>
+<stop stop-color="#4a4d43" stop-opacity="0.95" offset="0.34"/>
+<stop stop-color="#949889" offset="1"/>
+</linearGradient>
+<linearGradient id="dh" x1="1497" x2="1497" y1="663.8" y2="674.9" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop stop-opacity="0.57" offset="0.22"/>
+<stop stop-color="#090909" stop-opacity="0" offset="1"/>
+</linearGradient>
+<linearGradient id="dd" x1="236" x2="241.8" y1="906.5" y2="906.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#343630" offset="0"/>
+<stop stop-color="#494b45" stop-opacity="0.95" offset="0.26"/>
+<stop stop-color="#888c7e" stop-opacity="0.99" offset="0.57"/>
+<stop offset="1"/>
+</linearGradient>
+<linearGradient id="dc" x1="72" x2="76" y1="320" y2="320" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3d3e3a" offset="0"/>
+<stop stop-color="#565850" stop-opacity="0.95" offset="0.5"/>
+<stop stop-color="#42433d" offset="1"/>
+</linearGradient>
+<linearGradient id="db" x1="91" x2="91" y1="199" y2="439" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0d0d0d" offset="0"/>
+<stop stop-color="#282926" stop-opacity="0.32" offset="0.13"/>
+<stop stop-color="#393b37" stop-opacity="0" offset="0.5"/>
+<stop stop-color="#151514" stop-opacity="0" offset="0.76"/>
+<stop stop-color="#0f100f" offset="1"/>
+</linearGradient>
+<linearGradient id="da" x1="165" x2="165" y1="439" y2="199" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0e0e0e" offset="0"/>
+<stop stop-color="#282926" stop-opacity="0.32" offset="0.13"/>
+<stop stop-color="#393b37" stop-opacity="0" offset="0.5"/>
+<stop stop-color="#151514" stop-opacity="0" offset="0.76"/>
+<stop stop-color="#090909" offset="1"/>
+</linearGradient>
+<linearGradient id="cz" x1="75" x2="90.5" y1="320" y2="320" gradientUnits="userSpaceOnUse" xlink:href="#ap"/>
+<linearGradient id="cy" x1="176" x2="183" y1="320" y2="320" gradientUnits="userSpaceOnUse">
+<stop stop-color="#090908" stop-opacity="0.95" offset="0"/>
+<stop stop-color="#434541" offset="1"/>
+</linearGradient>
+<linearGradient id="cx" x1="131" x2="131" y1="181" y2="194.4" gradientUnits="userSpaceOnUse" xlink:href="#ap"/>
+<linearGradient id="cw" x1="131" x2="131" y1="447" y2="443.4" gradientUnits="userSpaceOnUse" xlink:href="#ap"/>
+<radialGradient id="ch" cx="85.5" cy="347.5" r="7.7" gradientTransform="matrix(5.2 0.1 -0 13 -355.2 -4190.3)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#131312" offset="0"/>
+<stop stop-color="#151615" stop-opacity="0.33" offset="0.55"/>
+<stop stop-opacity="0" offset="1"/>
+</radialGradient>
+<linearGradient id="dv" x1="121" x2="121" y1="829" y2="837" gradientUnits="userSpaceOnUse">
+<stop stop-color="#798979" offset="0"/>
+<stop stop-color="#222322" offset="0.15"/>
+<stop stop-color="#222322" offset="0.83"/>
+<stop stop-color="#636c63" offset="1"/>
+</linearGradient>
+<linearGradient id="eb" x1="1873.5" x2="1873.5" y1="1133.1" y2="1066.2" gradientUnits="userSpaceOnUse">
+<stop stop-color="#515145" offset="0"/>
+<stop stop-color="#191a17" offset="0.34"/>
+<stop stop-color="#0f100e" offset="1"/>
+</linearGradient>
+<filter id="ff" x="-0.2" y="-0.2" width="1.5" height="1.3"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="fe" x="-0.1" y="-0.1" width="1.2" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="fd" x="-0.1" y="-0.1" width="1.2" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="fc" x="-0.2" y="-0.1" width="1.3" height="1.2"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="fb" x="-0.1" y="-0.1" width="1.3" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="fa" x="-0.3" y="-0.1" width="1.6" height="1.2"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="ez" x="-0.2" y="-0.1" width="1.4" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="ey" x="-0.2" y="-0.1" width="1.4" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="ex" x="-0.4" y="-0.1" width="1.7" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="ew" x="-0.4" y="-0.1" width="1.9" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="ev" x="-0.3" y="-0.1" width="1.6" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="eu" x="-0.3" y="-0.1" width="1.6" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="et" x="-0.3" y="-0.1" width="1.5" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="es" x="-0.2" y="-0.1" width="1.4" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="er" x="-0.1" y="-0.1" width="1.3" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="eq" x="-0.1" y="-0.1" width="1.2" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="ep" x="-0.1" y="-0.1" width="1.3" height="1.2"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="eo" x="-0.2" y="-0.1" width="1.4" height="1.2"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="en" x="-0.1" y="-0.1" width="1.2" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<filter id="em" x="-0.2" y="-0.1" width="1.4" height="1.1"><feGaussianBlur stdDeviation="0.73"/></filter>
+<linearGradient id="ds" x1="1800" x2="1800" y1="121" y2="118.4" gradientUnits="userSpaceOnUse">
+<stop stop-color="#171917" offset="0"/>
+<stop stop-color="#323432" offset="1"/>
+</linearGradient>
+<radialGradient id="ck" cx="6.4" cy="67" r="0.7" gradientTransform="matrix(15.6 -0.2 0.6 47.8 -130.4 -2227.6)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#989898" offset="0"/>
+<stop stop-color="#151515" offset="1"/>
+</radialGradient>
+<radialGradient id="cj" cx="7" cy="67.3" r="0.7" gradientTransform="matrix(27.2 -0.2 0.5 69.8 -199.2 -3702.8)" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop stop-color="#515151" offset="1"/>
+</radialGradient>
+<linearGradient id="dz" x1="353" x2="356" y1="1055.9" y2="1055.9" gradientUnits="userSpaceOnUse" xlink:href="#az"/>
+<linearGradient id="dy" x1="325" x2="376" y1="840" y2="834" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4f4f4f" offset="0"/>
+<stop stop-color="#727272" offset="0.41"/>
+<stop stop-color="#818181" offset="1"/>
+</linearGradient>
+<linearGradient id="dx" x1="325" x2="319" y1="966" y2="966" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop offset="0.43"/>
+<stop stop-color="#2a2a2a" stop-opacity="0" offset="1"/>
+</linearGradient>
+<linearGradient id="dw" x1="363" x2="359.8" y1="1104" y2="1104" gradientUnits="userSpaceOnUse" xlink:href="#az"/>
+<linearGradient id="dr" x1="127.8" x2="127.8" y1="198.9" y2="301.8" gradientUnits="userSpaceOnUse">
+<stop stop-color="#141413" offset="0"/>
+<stop stop-color="#1c1c19" offset="0.01"/>
+<stop stop-color="#1b1c1b" offset="0.02"/>
+<stop stop-color="#222320" offset="0.03"/>
+<stop stop-color="#212120" offset="0.05"/>
+<stop stop-color="#282926" offset="0.06"/>
+<stop stop-color="#242523" offset="0.07"/>
+<stop stop-color="#343632" offset="0.09"/>
+<stop stop-color="#242523" offset="0.1"/>
+<stop stop-color="#424441" offset="0.12"/>
+<stop stop-color="#242523" offset="0.14"/>
+<stop stop-color="#464844" offset="0.16"/>
+<stop stop-color="#242523" offset="0.17"/>
+<stop stop-color="#4e4f4c" offset="0.19"/>
+<stop stop-color="#242523" offset="0.21"/>
+<stop stop-color="#50544f" offset="0.23"/>
+<stop stop-color="#242523" offset="0.25"/>
+<stop stop-color="#545751" offset="0.27"/>
+<stop stop-color="#242523" offset="0.28"/>
+<stop stop-color="#555852" offset="0.31"/>
+<stop stop-color="#242523" offset="0.33"/>
+<stop stop-color="#545752" offset="0.35"/>
+<stop stop-color="#242523" offset="0.37"/>
+<stop stop-color="#585a55" offset="0.39"/>
+<stop stop-color="#242523" offset="0.41"/>
+<stop stop-color="#535650" offset="0.43"/>
+<stop stop-color="#242523" offset="0.46"/>
+<stop stop-color="#585a55" offset="0.48"/>
+<stop stop-color="#242523" offset="0.51"/>
+<stop stop-color="#5c5e59" offset="0.53"/>
+<stop stop-color="#242523" offset="0.56"/>
+<stop stop-color="#5c5f5a" offset="0.58"/>
+<stop stop-color="#242523" offset="0.62"/>
+<stop stop-color="#5d605a" offset="0.64"/>
+<stop stop-color="#242523" offset="0.67"/>
+<stop stop-color="#5e615b" offset="0.69"/>
+<stop stop-color="#242523" offset="0.72"/>
+<stop stop-color="#5c5f5a" offset="0.74"/>
+<stop stop-color="#242523" offset="0.78"/>
+<stop stop-color="#60635e" offset="0.8"/>
+<stop stop-color="#242523" offset="0.83"/>
+<stop stop-color="#5e605b" offset="0.86"/>
+<stop stop-color="#242523" offset="0.89"/>
+<stop stop-color="#62665f" offset="0.92"/>
+<stop stop-color="#242523" offset="0.95"/>
+<stop stop-color="#656861" offset="0.97"/>
+<stop stop-color="#242523" offset="1"/>
+</linearGradient>
+<linearGradient id="cv" x1="353" x2="353" y1="299" y2="346.2" gradientUnits="userSpaceOnUse" xlink:href="#ax"/>
+<radialGradient id="cg" cx="256" cy="1136" r="4" gradientTransform="matrix(-2.5 0 0 -2.5 898 3944)" gradientUnits="userSpaceOnUse" xlink:href="#ay"/>
+<linearGradient id="cu" x1="305" x2="305" y1="1114" y2="1111" gradientUnits="userSpaceOnUse">
+<stop stop-color="#515145" offset="0"/>
+<stop stop-color="#515145" stop-opacity="0" offset="1"/>
+</linearGradient>
+<linearGradient id="ct" x1="248" x2="251" y1="1096" y2="1096" gradientUnits="userSpaceOnUse">
+<stop stop-color="#515145" offset="0"/>
+<stop stop-color="#515145" stop-opacity="0" offset="1"/>
+</linearGradient>
+<linearGradient id="cs" x1="350" x2="350" y1="664" y2="677" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop stop-color="#242523" offset="0.62"/>
+<stop stop-color="#242523" offset="1"/>
+</linearGradient>
+<radialGradient id="cf" cx="321" cy="958.5" r="2.5" gradientTransform="matrix(-2.4 0 -0 -2.4 1095.4 3244.4)" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop offset="0.43"/>
+<stop stop-color="#080808" stop-opacity="0" offset="1"/>
+</radialGradient>
+<linearGradient id="cr" x1="353" x2="353" y1="679" y2="677" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop stop-color="#464646" offset="0.6"/>
+<stop stop-color="#282828" offset="1"/>
+</linearGradient>
+<linearGradient id="cq" x1="351" x2="351" y1="918" y2="920" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop stop-color="#a6a6a6" offset="0.53"/>
+<stop stop-color="#6f6f6f" offset="1"/>
+</linearGradient>
+<linearGradient id="cp" x1="351.3" x2="351.3" y1="944" y2="950" gradientUnits="userSpaceOnUse">
+<stop offset="0"/>
+<stop stop-color="#0c0c0c" offset="0.43"/>
+<stop stop-opacity="0" offset="1"/>
+</linearGradient>
+<radialGradient id="ce" cx="256" cy="1136" r="4" gradientTransform="matrix(2.5 0 0 -2.5 -294 3944)" gradientUnits="userSpaceOnUse" xlink:href="#ay"/>
+<linearGradient id="dn" x1="302" x2="302" y1="1114" y2="660" gradientUnits="userSpaceOnUse">
+<stop stop-color="#fbfbef" offset="0"/>
+<stop stop-color="#ddddd6" offset="0.82"/>
+<stop stop-color="#aaaaa6" offset="0.94"/>
+<stop stop-color="#6e6e6e" offset="1"/>
+</linearGradient>
+<linearGradient id="ee" x1="12.5" x2="-6" y1="1001.1" y2="922.1" gradientUnits="userSpaceOnUse">
+<stop stop-color="#232323" offset="0"/>
+<stop stop-color="#919191" offset="0.77"/>
+<stop stop-color="#515151" offset="1"/>
+</linearGradient>
+<filter id="fh" x="-0.2" y="-0.3" width="1.4" height="1.5"><feGaussianBlur stdDeviation="0.32"/></filter>
+<filter id="fg" x="-0.2" y="-0.3" width="1.4" height="1.7"><feGaussianBlur stdDeviation="0.61"/></filter>
+<linearGradient id="ed" x1="243" x2="249" y1="1123.2" y2="1121.2" gradientUnits="userSpaceOnUse">
+<stop stop-color="#494b45" offset="0"/>
+<stop stop-color="#0f100e" offset="1"/>
+</linearGradient>
+<linearGradient id="ec" x1="3435.6" x2="3435.6" y1="54.8" y2="90" gradientUnits="userSpaceOnUse" xlink:href="#ax"/>
+<linearGradient id="du" x1="28" x2="28" y1="974" y2="948" gradientUnits="userSpaceOnUse">
+<stop stop-color="#121212" offset="0"/>
+<stop stop-color="#696969" offset="0.77"/>
+<stop stop-color="#1a1a1a" offset="1"/>
+</linearGradient>
+<linearGradient id="dt" x1="128.5" x2="128.5" y1="857" y2="863" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2a332a" offset="0"/>
+<stop stop-color="#545b54" offset="0.15"/>
+<stop stop-color="#6a726a" offset="0.49"/>
+<stop stop-color="#5c635c" offset="0.83"/>
+<stop stop-color="#293329" offset="1"/>
+</linearGradient>
+<linearGradient id="ea" x1="643.5" x2="643.6" y1="366" y2="418" gradientUnits="userSpaceOnUse">
+<stop stop-color="#b4b4b4" offset="0"/>
+<stop stop-color="#dedede" offset="0.03"/>
+<stop stop-color="#a1a19e" offset="0.06"/>
+<stop stop-color="#9c9c9a" offset="0.94"/>
+<stop stop-color="#81817f" offset="0.96"/>
+<stop stop-color="#424242" offset="1"/>
+</linearGradient>
+</defs>
+<rect x="35" y="128" width="3650" height="996" ry="3" fill="url(#eg)"/>
+<rect id="bj" x="29" width="18" height="121" ry="5.7619" fill="#616761"/>
+<use transform="translate(3644)" xlink:href="#bj"/>
+<rect x="29" width="3662" height="10" ry="4" fill="#7c847c"/>
+<rect x="34" y="4" width="3650" height="116" ry="3" fill="#0f120f"/>
+<rect x="241" y="663" width="3243" height="400" fill="#0f100e"/>
+<use transform="matrix(-1 0 0 1 3720 0)" xlink:href="#ek"/>
+<g id="ek">
+<ellipse cx="11" cy="961" rx="11" ry="40" fill="url(#ck)"/>
+<ellipse cx="22" cy="961" rx="13" ry="40" fill="url(#cj)"/>
+<path d="m22 921c-12 4-10 76 0 80h-11c-11-5-13-76-1-80z" fill="url(#ee)"/>
+<path d="m27 974c-5 0-5-26 0-26h2v26z" fill="url(#du)"/>
+</g>
+<rect x="75" y="135" width="108" height="370" fill="#020202"/>
+<rect x="176" y="135" width="7" height="370" fill="url(#cy)"/>
+<rect x="75" y="135" width="15" height="370" fill="url(#cz)"/>
+<path d="m182 181-6 13.4-85.5 0.1-10.5-13.4z" fill="url(#cx)"/>
+<path d="m36 1121h3648v3l-3 26h-3642l-3-26z" fill="#60615b"/>
+<rect transform="scale(1,-1)" x="96" y="-1009" width="65" height="325" fill="url(#ci)"/>
+<rect x="120" y="746" width="21" height="225" ry=".61004" fill="#0a0a0a"/>
+<rect x="1537" y="128" width="586" height="239" fill="#0f100f"/>
+<rect x="1578" y="165" width="504" height="170" ry="4" fill="#5b72a0"/>
+<path id="u" d="m2546 210h227l19 32h-227z" fill="#5b72a0"/>
+<rect id="m" x="603" y="433" width="85" height="18" ry="1" fill="#5b72a0"/>
+<use transform="matrix(-1 0 0 1 3725 0)" xlink:href="#bi"/>
+<rect x="236" y="663" width="6" height="458" fill="url(#dd)"/>
+<path id="bi" d="m241 1063h15v70h-12l-3-12z" fill="url(#ed)"/>
+<rect x="244" y="1063" width="3237" height="70.3" fill="url(#eb)"/>
+<use transform="translate(3122)" xlink:href="#r"/>
+<g id="d">
+<rect x="603" y="364" width="84" height="56" ry="2" fill="#1a1a1a"/>
+<rect x="679" y="366" width="6" height="51" rx="2" ry="2" fill="#b4b4b4"/>
+<rect x="606" y="366" width="78" height="52" rx="2" ry="2" fill="url(#ea)"/>
+</g>
+<rect x="1580" y="167" width="500" height="166" ry="3" fill="#0f100f"/>
+<use transform="translate(88)" xlink:href="#m"/>
+<use transform="translate(176)" xlink:href="#m"/>
+<path id="ao" d="m3439 235 15 7h-15z" fill="#5b72a0"/>
+<use transform="translate(-0 28.4)" xlink:href="#rect2857"/>
+<use transform="translate(-0 90.9)" xlink:href="#rect2857"/>
+<use transform="translate(-0 148.4)" xlink:href="#rect2857"/>
+<rect x="1613" y="193" width="435" height="101" ry="3" fill="#807b7a"/>
+<rect x="1669" y="207" width="323" height="74" ry="1" fill="url(#do)"/>
+<rect x="96" y="1009" width="65" height="13" ry=".035247" fill="url(#dg)"/>
+<path d="m158 1009v-325h3v338z" fill="url(#df)"/>
+<path d="m99 1009v-325h-3v338z" fill="url(#de)"/>
+<path id="bh" d="m36 129v992l3 29-9-29c-0.8-2.6-1-4-1-7v-980c0-3 5-5 7-5z" fill="#616761"/>
+<rect x="1538" y="366" width="584" height="3" fill="#50514e"/>
+<path id="co" d="m207 168.2-9 144.8h20l-9-144.8zm1 15.4 7 126.5h-14z" fill="#f6f6ea"/>
+<rect x="3556" y="790" width="63" height="124" ry="5" fill="#0c0e0c"/>
+<g transform="rotate(-.8 1496.7 1023.3)">
+<rect x="3564" y="827" width="54" height="110" ry="4" fill="url(#ei)"/>
+<rect x="3567" y="830" width="48" height="104" ry="2.5" fill="#1a1e1a"/>
+<rect x="3573" y="839" width="36" height="15" fill="#9a4646"/>
+</g>
+<rect id="cb" x="3537" y="771" width="16" height="3" fill="#f6f6ea"/>
+<use transform="translate(47)" fill="#f6f6ea" xlink:href="#cb"/>
+<rect x="3540" y="768" width="10" height="6" ry="1" fill="#f6f6ea"/>
+<rect id="cd" x="90" y="302" width="76" height="15" fill="#242523"/>
+<use transform="translate(0 18)" xlink:href="#cd"/>
+<path id="cc" d="m90 302h76l3.7-102.3h-74z" fill="url(#dr)"/>
+<use transform="matrix(1 0 0 -1 -0 637)" xlink:href="#cc"/>
+<path d="m165.9 199h5.1c-3.6 104.3-2.6 133.6 0 240h-5c-3.3-106.4-3.5-135.5-0.1-240z" fill="#6a6f67"/>
+<rect x="72" y="135" width="4" height="370" fill="url(#dc)"/>
+<rect x="46" y="196" width="44.5" height="250" fill="url(#ch)"/>
+<path d="m94 199h5c-4 18-6 66-6 120s3 95 6 120h-5c-3-25-6-51-6-120s3-102 6-120z" fill="#6a6f67"/>
+<path d="m1811 447c-7 0-8-23-13-23s-6 23-13 23c-2 0-2-1.4-1-2 5-2.9 7-24 14-24s8 21 14 24c1 0.5 0 2-1 2z" fill="#e6cc32"/>
+<path d="m1848 445c0-8 5-20 16.5-20 1.5 0 1.5-3 0-3-13.5 0-19.5 13-19.5 23 0 2 3 2 3 0z" fill="#e6cc32"/>
+<path id="w" d="m1914 445c-1 0-2 3 0 3 4 0 3-9 4-22 1 13 0 22 4 22 2 0 1-3 0-3-2 0 0-22-4-22s-2 22-4 22z" fill="#e6cc32"/>
+<path d="m3555 987c12 39 16 90 23 134h-2c-5-46-10-85-21-134z" fill="#fbfaf0" opacity=".2"/>
+<path d="m3578 1123c1 0 1-1 0-2h-2c-2 2 1 2 2 2z" fill="#fbfaf0" opacity=".4"/>
+<path d="m80 447h102v2.4h-102z" fill="url(#di)"/>
+<path d="m757.3 53a15 15 0 0 0-15 15 15 15 0 0 0 15 15 15 15 0 0 0 15-15 15 15 0 0 0-15-15zm0 3a12 12 0 0 1 12 12 12 12 0 0 1-12 12 12 12 0 0 1-12-12 12 12 0 0 1 12-12z" fill="#e6cc32"/>
+<g fill="#fafaf9">
+<path d="m256 55c0-11 8-11 30-11s30 0 30 10l0 8h-16v-2c0-2-1-3-4-3 0 0-13.3 0-20 0-3 0-4 1-4 3v15c0 2 1 3 4 3h20c3 0 4-1 4-3v-4h16l-0 11c-0 10-8 10-30 10s-30 0-30-10z"/>
+<path d="m343 71h16l-8-15zm-27 21 24-48h22l24 48h-17l-5-9h-27l-5 9z"/>
+<path d="m386 76.1 15-0.1v2c0 1 1 2 2 2h23c1.6 0 2-1.1 2-2v-3c0-2.1-1.4-2-3-2h-24c-9 0-15-6-15-10.8v-8.8c0-9.5 7.6-9.5 28-9.5s29-0 29 10v5h-15v-2c0-1.2-0.3-2-4-2h-20c-2.6 0-3 0.7-3 2v3c0 0.9 0.6 2 2 2h25c9 0 15 2 15 8v12c0 10-8 10-29 10s-28 0-28-10l0-5.9z"/>
+<path d="m503 44c-26 0-32 0-32 9v29c0 10 7 10 32 10s33 0 33-10v-29c0-9-7-9-33-9zm-12 13h24c2.9 0 5 2.1 5 5v12c0 2.9-2.1 5-5 5h-24c-2.9 0-5-2.1-5-5v-12c0-2.9 2.1-5 5-5z"/>
+<rect x="449" y="44" width="16" height="48"/>
+</g>
+<g fill="#e6cc32">
+<path d="m757 42a26 26 0 0 0-26 26 26 26 0 0 0 26 26 26 26 0 0 0 26-26 26 26 0 0 0-26-26zm0 3a23 23 0 0 1 23 23 23 23 0 0 1-23 23 23 23 0 0 1-23-23 23 23 0 0 1 23-23z"/>
+<path d="m643 44v11h23l-24 27v10h42v-12h-25l24-27v-9zm3 3h34v5l-28 31h29v6h-36v-6l28-31h-27z"/>
+<path id="bk" d="m706 44v11h6v37h13.9v-48zm3 3h14v42h-8v-37h-6z" fill="#e6cc32"/>
+<path d="m687 63v11h17v-11zm3 3h11v5h-11z"/>
+<use transform="translate(80)" xlink:href="#bk"/>
+<path d="m613 42a26 26 0 0 0-26 26 26 26 0 0 0 26 26 26 26 0 0 0 25-19h-15.3a12 12 0 0 1-9.7 5 12 12 0 0 1-12-12 12 12 0 0 1 12-12 12 12 0 0 1 9.8 5h15.3a26 26 0 0 0-25-19zm0 3a23 23 0 0 1 20.7 13h-9.5a15 15 0 0 0-11.2-5 15 15 0 0 0-15 15 15 15 0 0 0 15 15 15 15 0 0 0 11.1-5h9.5a23 23 0 0 1-20.7 13 23 23 0 0 1-23-23 23 23 0 0 1 23-23z"/>
+</g>
+<rect x="2122" y="129" width="1560" height="3" fill="#666c66"/>
+<rect x="1535" y="129" width="6" height="240" fill="#4f554f"/>
+<rect x="36" y="129" width="1502" height="3" fill="#7c847c"/>
+<rect x="239" y="626" width="1287" height="18" ry="1" fill="#5b72a0"/>
+<rect x="1538" y="125" width="584" height="2" fill="#0f100f"/>
+<use transform="matrix(-1 0 0 1 3720 0)" xlink:href="#bh"/>
+<rect x="244" y="1133" width="3237" height="4" fill="url(#ef)"/>
+<rect x="3484" y="664" width="3" height="457" fill="url(#dp)"/>
+<path d="m80 160h102l3.3-25h-112.3z" fill="#4f524b"/>
+<path d="m80 181h102v-22h-102z" fill="#3f423c"/>
+<path d="m80 473h102l1 32-111-0z" fill="#5b5d55"/>
+<path d="m80 449h102v24h-102z" fill="#42453f"/>
+<path d="m94 199h5c-4 18-6 66-6 120s3 95 6 120h-5c-3-25-6-51-6-120s3-102 6-120z" fill="url(#db)"/>
+<path d="m165.9 199h5.1c-3.6 104.3-2.6 133.6 0 240h-5c-3.3-106.4-3.5-135.5-0.1-240z" fill="url(#da)"/>
+<path d="m182 447-6-3.6-85.5-0-10.5 3.6z" fill="url(#cw)"/>
+<use transform="matrix(1 0 0 -1 0 637)" xlink:href="#co"/>
+<g transform="rotate(1.314,128.5,863.5)">
+<rect x="106" y="905" width="45" height="7" fill="url(#dj)"/>
+<rect x="106" y="848" width="45" height="9" fill="url(#dk)"/>
+<path d="m103 838 3 10h45l3-10z" fill="url(#dl)"/>
+<rect id="j" x="106" y="857" width="45" height="6" fill="url(#dt)"/>
+<use transform="translate(0 42)" xlink:href="#j"/>
+<use transform="translate(0 36)" xlink:href="#j"/>
+<use transform="translate(0 30)" xlink:href="#j"/>
+<use transform="translate(0 24)" xlink:href="#j"/>
+<use transform="translate(0 18)" xlink:href="#j"/>
+<use transform="translate(0 12)" xlink:href="#j"/>
+<use transform="translate(0 6)" xlink:href="#j"/>
+<rect x="103" y="815" width="51" height="14" fill="url(#dm)"/>
+<rect x="103" y="829" width="51" height="9" fill="url(#dv)"/>
+</g>
+<rect id="br" x="234" y="139" width="4" height="480" fill="#f6f6ea"/>
+<use transform="translate(324)" xlink:href="#br"/>
+<rect x="355" y="481" width="94" height="4" fill="#f6f6ea"/>
+<rect x="352" y="481" width="4" height="19" fill="#f6f6ea"/>
+<rect id="g" x="311" y="588" width="4" height="16" fill="#f6f6ea"/>
+<rect id="bo" x="315" y="600" width="36" height="4" fill="#f6f6ea"/>
+<use transform="translate(156)" fill="#f6f6ea" xlink:href="#bo"/>
+<use transform="translate(196)" fill="#f6f6ea" xlink:href="#g"/>
+<rect id="ag" x="704" y="595" width="4" height="10" fill="#f6f6ea"/>
+<rect x="662" y="601" width="158" height="4" fill="#f6f6ea"/>
+<use transform="translate(112)" fill="#f6f6ea" xlink:href="#ag"/>
+<rect x="606" y="460" width="842" height="4" fill="#f6f6ea"/>
+<rect x="821" y="314" width="175" height="4" fill="#f6f6ea"/>
+<use transform="translate(117 -287)" xlink:href="#ag"/>
+<use transform="translate(222 -287)" xlink:href="#ag"/>
+<rect id="bn" x="1585" y="483" width="65" height="4" fill="#f6f6ea"/>
+<use id="ae" transform="translate(1274 -105)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(135)" fill="#f6f6ea" xlink:href="#bn"/>
+<use transform="translate(196)" fill="#f6f6ea" xlink:href="#ae"/>
+<use transform="translate(292)" fill="#f6f6ea" xlink:href="#ae"/>
+<use transform="translate(486)" fill="#f6f6ea" xlink:href="#ae"/>
+<rect id="bm" x="1877" y="483" width="59" height="4" fill="#f6f6ea"/>
+<use transform="translate(139)" fill="#f6f6ea" xlink:href="#bm"/>
+<g id="el">
+<rect x="3404" y="54" width="65" height="6.7" rx="2.55" ry="2.22" fill="#252525"/>
+<rect x="3403" y="56" width="5" height="33" rx="1" ry="1" fill="#161616"/>
+<rect x="3403" y="84.1" width="64" height="6.7" rx="2.55" ry="2.22" fill="#171717"/>
+<rect x="3465" y="55" width="4" height="34" rx="2.55" ry="2.22" fill="#333"/>
+<rect x="3404" y="55" width="64" height="35" rx="2" ry="2" fill="url(#ec)"/>
+</g>
+<use transform="matrix(0.8 0 0 -0.8 2042.6 500.4)" xlink:href="#q"/>
+<use transform="translate(114)" xlink:href="#el"/>
+<use transform="matrix(0.8 0 0 0.8 2156 -355.8)" xlink:href="#q"/>
+<rect id="bl" x="2163" y="201" width="50" height="4" fill="#f6f6ea"/>
+<use transform="translate(148)" fill="#f6f6ea" xlink:href="#bl"/>
+<use transform="translate(1852 -387)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(2046 -387)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(2046 -250)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(1852 -250)" fill="#f6f6ea" xlink:href="#g"/>
+<rect id="bb" x="2163" y="338" width="45" height="4" fill="#f6f6ea"/>
+<use transform="translate(153)" fill="#f6f6ea" xlink:href="#bb"/>
+<g id="a">
+<rect x="452" y="266" width="29" height="14" ry="1" fill="#1f1f1d"/>
+<rect x="453" y="265" width="29" height="14" ry="1" fill="#090404"/>
+<rect x="454" y="266" width="27" height="12" ry="1" fill="#773434"/>
+<rect x="454.3" y="266.5" width="26" height="11.2" ry="1" fill="#4c1717"/>
+</g>
+<use transform="translate(0 210)" xlink:href="#a"/>
+<use transform="translate(238.7 -75)" xlink:href="#a"/>
+<use transform="translate(349 -76.3)" xlink:href="#a"/>
+<use transform="translate(460 -76.3)" xlink:href="#a"/>
+<use transform="translate(178 70)" xlink:href="#a"/>
+<use transform="translate(266 70)" xlink:href="#a"/>
+<use transform="translate(354 70)" xlink:href="#a"/>
+<use transform="translate(442 70)" xlink:href="#a"/>
+<use transform="translate(530 70)" xlink:href="#a"/>
+<use transform="translate(618 70)" xlink:href="#a"/>
+<use transform="translate(706 70)" xlink:href="#a"/>
+<use transform="translate(794 70)" xlink:href="#a"/>
+<use transform="translate(793.5 -73.8)" xlink:href="#a"/>
+<use transform="translate(238 210)" xlink:href="#a"/>
+<use transform="translate(349 210)" xlink:href="#a"/>
+<use transform="translate(2149)" xlink:href="#a"/>
+<use transform="translate(2238)" xlink:href="#a"/>
+<use transform="translate(2393)" xlink:href="#a"/>
+<use transform="translate(2482)" xlink:href="#a"/>
+<use transform="translate(2631)" xlink:href="#a"/>
+<use transform="translate(2720)" xlink:href="#a"/>
+<use transform="translate(2149 210)" xlink:href="#a"/>
+<use transform="translate(2238 210)" xlink:href="#a"/>
+<use transform="translate(2393 210)" xlink:href="#a"/>
+<use transform="translate(2482 210)" xlink:href="#a"/>
+<use transform="translate(2631 210)" xlink:href="#a"/>
+<use transform="translate(2720 210)" xlink:href="#a"/>
+<use transform="translate(2989 210)" xlink:href="#a"/>
+<use transform="translate(3105 210)" xlink:href="#a"/>
+<use transform="translate(3036)" xlink:href="#a"/>
+<use transform="translate(3080)" xlink:href="#a"/>
+<use transform="translate(3125)" xlink:href="#a"/>
+<use transform="translate(3170)" xlink:href="#a"/>
+<use transform="translate(3119.7 463)" xlink:href="#a"/>
+<use transform="translate(907.5 -72)" xlink:href="#c"/>
+<rect id="al" x="1231.5" y="234" width="59" height="33" ry="1.6" fill="#9a4646"/>
+<use transform="translate(907.5 212)" xlink:href="#c"/>
+<use transform="translate(0 284)" xlink:href="#al"/>
+<use transform="translate(1909 212)" xlink:href="#c"/>
+<use transform="translate(1001.5 284)" xlink:href="#al"/>
+<use transform="translate(3216 -1)" xlink:href="#c"/>
+<use transform="translate(2308.5 72)" xlink:href="#al"/>
+<use transform="translate(1389 212)" xlink:href="#c"/>
+<path id="q" d="m1742.5 517-19.5 34h39zm0 5.5 14.5 25.5h-29z" fill="#f8f5ea"/>
+<use transform="translate(1274 212)" xlink:href="#c"/>
+<use transform="matrix(1 0 0 -1 -115 1069)" xlink:href="#q"/>
+<use transform="translate(1566 212)" xlink:href="#c"/>
+<use transform="rotate(-90,1829,448)" xlink:href="#q"/>
+<use transform="translate(1679 212)" xlink:href="#c"/>
+<use transform="rotate(90,1889.5,681.5)" xlink:href="#q"/>
+<use transform="translate(1852 -72)" xlink:href="#c"/>
+<use transform="matrix(1 0 0 -1 463.1 785)" xlink:href="#q"/>
+<use transform="translate(1965 -72)" xlink:href="#c"/>
+<use transform="translate(576 -284)" xlink:href="#q"/>
+<rect x="3587" y="763" width="10" height="10" ry="1" fill="#f6f6ea"/>
+<rect id="by" x="3414" y="600" width="41" height="4" fill="#f6f6ea"/>
+<use transform="translate(3103)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(3300)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(160)" fill="#f6f6ea" xlink:href="#by"/>
+<rect x="3472" y="480" width="85" height="4" fill="#f6f6ea"/>
+<rect x="3588" y="480" width="79" height="4" fill="#f6f6ea"/>
+<rect id="av" x="3608" y="270" width="14" height="4" fill="#f6f6ea"/>
+<rect x="3653" y="270" width="14" height="4" fill="#f6f6ea"/>
+<rect x="3663" y="270" width="4" height="214" fill="#f6f6ea"/>
+<use transform="translate(88)" xlink:href="#d"/>
+<use transform="translate(176)" xlink:href="#d"/>
+<use transform="translate(264)" xlink:href="#d"/>
+<use transform="translate(352)" xlink:href="#d"/>
+<use transform="translate(440)" xlink:href="#d"/>
+<use transform="translate(528)" xlink:href="#d"/>
+<use transform="translate(616)" xlink:href="#d"/>
+<use transform="translate(757)" xlink:href="#d"/>
+<use transform="translate(1823 -70)" xlink:href="#d"/>
+<use transform="translate(1823 143)" xlink:href="#d"/>
+<use transform="translate(1971 -70)" xlink:href="#d"/>
+<use transform="translate(2060 -70)" xlink:href="#d"/>
+<use transform="translate(2215 -70)" xlink:href="#d"/>
+<use transform="translate(2304 -70)" xlink:href="#d"/>
+<use transform="translate(2453 -70)" xlink:href="#d"/>
+<use transform="translate(2542 -70)" xlink:href="#d"/>
+<use transform="translate(2717 -70)" xlink:href="#d"/>
+<use transform="translate(1971 143)" xlink:href="#d"/>
+<use transform="translate(2060 143)" xlink:href="#d"/>
+<use transform="translate(2215 143)" xlink:href="#d"/>
+<use transform="translate(2304 143)" xlink:href="#d"/>
+<use transform="translate(2453 143)" xlink:href="#d"/>
+<use transform="translate(2542 143)" xlink:href="#d"/>
+<use transform="translate(264)" xlink:href="#m"/>
+<use transform="translate(352)" xlink:href="#m"/>
+<use transform="translate(440)" xlink:href="#m"/>
+<use transform="translate(528)" xlink:href="#m"/>
+<use transform="translate(616)" xlink:href="#m"/>
+<rect x="1307" y="433" width="138" height="18" ry="1" fill="#5b72a0"/>
+<use transform="matrix(1 0 0 -1 -1457 833)" opacity=".5" xlink:href="#cm"/>
+<rect id="ak" x="2200" y="477" width="125" height="2" fill="#5b72a0"/>
+<rect id="ca" x="1198.1" y="177.7" width="2" height="145" fill="#5b72a0"/>
+<use transform="translate(-1001.9 -156.3)" xlink:href="#ak"/>
+<use transform="translate(123)" xlink:href="#ca"/>
+<use transform="translate(-1001.9 -299.3)" xlink:href="#ak"/>
+<rect id="bz" x="2200" y="477" width="2" height="122" fill="#5b72a0"/>
+<rect id="e" x="1555" y="403" width="2" height="51" fill="#5b72a0"/>
+<rect x="1556" y="452" width="548" height="2" fill="#5b72a0"/>
+<use transform="translate(548)" xlink:href="#e"/>
+<use transform="translate(68.5)" xlink:href="#e"/>
+<use transform="translate(137)" xlink:href="#e"/>
+<use transform="translate(205.5)" xlink:href="#e"/>
+<use transform="translate(274)" xlink:href="#e"/>
+<use transform="translate(342.5)" xlink:href="#e"/>
+<use transform="translate(411)" xlink:href="#e"/>
+<use transform="translate(479.5)" xlink:href="#e"/>
+<use transform="translate(0 120)" xlink:href="#ak"/>
+<use transform="translate(123)" xlink:href="#bz"/>
+<rect id="bx" x="3302" y="264" width="119" height="2" fill="#5b72a0"/>
+<rect id="bw" x="3302" y="264" width="2" height="132" fill="#5b72a0"/>
+<use transform="translate(0 130)" xlink:href="#bx"/>
+<use transform="translate(117)" xlink:href="#bw"/>
+<rect id="aj" x="2405" y="239" width="125" height="3" fill="#5b72a0"/>
+<use transform="translate(240)" xlink:href="#u"/>
+<use transform="translate(480)" xlink:href="#u"/>
+<use transform="matrix(1 0 0 -1 0 660)" xlink:href="#u"/>
+<use transform="matrix(1 0 0 -1 240 660)" xlink:href="#u"/>
+<use transform="matrix(1 0 0 -1 480 660)" xlink:href="#u"/>
+<rect id="bv" x="2405" y="239" width="3" height="361" fill="#5b72a0"/>
+<use transform="translate(0 358)" xlink:href="#aj"/>
+<use transform="translate(122)" xlink:href="#bv"/>
+<rect id="ai" x="2532" y="328" width="3" height="85" fill="#5b72a0"/>
+<use transform="translate(15 -33)" xlink:href="#ai"/>
+<use transform="translate(5 -11)" xlink:href="#ai"/>
+<use transform="translate(10 -22)" xlink:href="#ai"/>
+<rect x="2552" y="239" width="3" height="182" fill="#5b72a0"/>
+<use transform="translate(147)" xlink:href="#aj"/>
+<use transform="translate(147 179)" xlink:href="#aj"/>
+<rect id="bu" x="3270" y="239" width="169" height="3" fill="#5b72a0"/>
+<rect id="bt" x="3285" y="239" width="3" height="60" fill="#5b72a0"/>
+<rect id="ah" x="3285" y="296" width="19" height="3" fill="#5b72a0"/>
+<use transform="translate(0 179)" xlink:href="#bu"/>
+<use transform="translate(0 122)" xlink:href="#bt"/>
+<use transform="translate(0 65)" xlink:href="#ah"/>
+<use transform="translate(136)" xlink:href="#ah"/>
+<use transform="translate(0 57)" xlink:href="#ao"/>
+<use transform="translate(136 65)" xlink:href="#ah"/>
+<use transform="translate(0 122)" xlink:href="#ao"/>
+<use transform="translate(0 179)" xlink:href="#ao"/>
+<use transform="translate(788 -366)" fill="none" xlink:href="#e"/>
+<rect x="2343" y="86" width="246" height="2" fill="#5b72a0"/>
+<use transform="translate(849 -366)" xlink:href="#e"/>
+<use transform="translate(910 -366)" xlink:href="#e"/>
+<use transform="translate(971 -366)" xlink:href="#e"/>
+<use transform="translate(1032 -366)" xlink:href="#e"/>
+<rect id="v" x="2678" y="11" width="2" height="102" fill="#5b72a0"/>
+<rect id="h" x="2678" y="112" width="172" height="2" fill="#5b72a0"/>
+<use transform="translate(0 -17)" xlink:href="#h"/>
+<use transform="translate(0 -101)" xlink:href="#h"/>
+<use transform="translate(0 -89)" xlink:href="#h"/>
+<use transform="translate(0 -77)" xlink:href="#h"/>
+<use transform="translate(0 -65)" xlink:href="#h"/>
+<use transform="translate(0 -53)" xlink:href="#h"/>
+<use transform="translate(0 -41)" xlink:href="#h"/>
+<use transform="translate(0 -29)" xlink:href="#h"/>
+<use transform="translate(170)" xlink:href="#v"/>
+<use transform="translate(113)" xlink:href="#v"/>
+<use transform="translate(57)" xlink:href="#v"/>
+<path d="m2779 84c0 10-17 12-17-2 0-10-11-8-11-2 0 2-3 2-3 0 0-10 17-12 17 2 0 10 11 8 11 2 0-2 3-2 3 0z" fill="#f6f6ea"/>
+<rect id="f" x="2615" y="245" width="4" height="19" fill="#f6f6ea"/>
+<use transform="translate(88)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(243)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(332)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(481)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(570)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(0 210)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(88 210)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(243 210)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(332 210)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(481 210)" fill="#f6f6ea" xlink:href="#f"/>
+<use transform="translate(570 210)" fill="#f6f6ea" xlink:href="#f"/>
+<rect id="l" x="2869" y="112" width="282.7" height="2" fill="#5b72a0"/>
+<use transform="translate(0 -17)" xlink:href="#l"/>
+<rect x="2869" y="83" width="134" height="2" fill="#5b72a0"/>
+<use transform="translate(0 -41)" xlink:href="#l"/>
+<use transform="translate(0 -53)" xlink:href="#l"/>
+<use transform="translate(0 -65)" xlink:href="#l"/>
+<use transform="translate(0 -77)" xlink:href="#l"/>
+<use transform="translate(0 -89)" xlink:href="#l"/>
+<use transform="translate(0 -101)" xlink:href="#l"/>
+<rect x="3040" y="83" width="111.7" height="2" fill="#5b72a0"/>
+<path d="m3150 87v4h-1l-49-50-20 24-6-31 2.8-2.6 5.2 25.6 18-21s42.7 43.1 50 51z" fill="#e6cc32"/>
+<path d="m2908 16-37 72v4h1l38-73 7 23 37 9 10 34 38-49v-5l-37 47-9-30-37-9-7-23z" fill="#e6cc32"/>
+<path id="cl" d="m3041 76h-30l-5 8 5 8h30z" fill="#5b72a0"/>
+<rect x="3002" y="40" width="2" height="53" fill="#bcbcac"/>
+<rect id="bs" x="3002" y="14" width="2" height="14" fill="#bcbcac"/>
+<use transform="translate(71)" xlink:href="#bs"/>
+<rect x="3073" y="47" width="2" height="46" fill="#bcbcac"/>
+<use transform="translate(147)" xlink:href="#cl"/>
+<rect transform="rotate(-45)" x="1618.3" y="1709.7" width="16" height="3" ry="1.5" fill="#e6cc32"/>
+<rect transform="rotate(-45)" x="1631.3" y="1738.7" width="16" height="3" ry="1.5" fill="#e6cc32"/>
+<rect transform="rotate(45)" x="1709.7" y="-1634.3" width="32" height="3" ry="1.5" fill="#e6cc32"/>
+<rect id="bq" transform="rotate(26)" x="2250.9" y="-1037.2" width="42" height="3" ry="1.5" fill="#e6cc32"/>
+<rect id="y" x="2477" y="55" width="3" height="20" ry="1.5" fill="#e6cc32"/>
+<rect id="bp" transform="rotate(90)" x="55" y="-2559" width="3" height="22" ry="1.5" fill="#e6cc32"/>
+<use transform="translate(60)" fill="#e6cc32" xlink:href="#y"/>
+<use transform="translate(79)" fill="#e6cc32" xlink:href="#y"/>
+<use transform="translate(19 17)" fill="#e6cc32" xlink:href="#bp"/>
+<use transform="translate(98)" fill="#e6cc32" xlink:href="#y"/>
+<use transform="translate(-26)" fill="#e6cc32" xlink:href="#y"/>
+<use transform="matrix(-1 0 0 1 4931 0)" fill="#e6cc32" xlink:href="#bq"/>
+<g fill="#5b72a0" font-size="20px">
+<text x="1710" y="329">DIGITAL SYNTHESIZER</text>
+</g>
+<rect x="2749" y="18" width="3" height="15" ry="1.5" fill="#f6f6ea"/>
+<rect transform="rotate(26)" x="2479.2" y="-1189.7" width="31" height="3" ry="1.5" fill="#f6f6ea"/>
+<rect transform="rotate(45)" x="1979.2" y="-1917" width="3" height="12" ry="1.5" fill="#f6f6ea"/>
+<rect transform="rotate(45)" x="1979.2" y="-1917" width="26" height="3" ry="1.5" fill="#f6f6ea"/>
+<rect transform="rotate(45)" x="2002.2" y="-1926" width="3" height="12" ry="1.5" fill="#f6f6ea"/>
+<rect id="ab" x="3006" y="31" width="12" height="3" ry=".5" fill="#e6cc32"/>
+<use transform="translate(15)" fill="#e6cc32" xlink:href="#ab"/>
+<use transform="translate(30)" fill="#e6cc32" xlink:href="#ab"/>
+<use transform="translate(45)" fill="#e6cc32" xlink:href="#ab"/>
+<use transform="matrix(0.9 0 0 1 360.6 0)" fill="#e6cc32" xlink:href="#ab"/>
+<rect id="o" x="1573" y="422" width="3" height="25" ry="1.5" fill="#e6cc32"/>
+<use transform="translate(70)" fill="#e6cc32" xlink:href="#o"/>
+<use transform="translate(88)" fill="#e6cc32" xlink:href="#o"/>
+<rect transform="rotate(35)" x="1531.2" y="-557.7" width="42" height="3" ry="1.5" fill="#e6cc32"/>
+<rect id="aw" x="1643" y="422" width="21" height="3" ry="1.5" fill="#e6cc32"/>
+<use transform="translate(18 22)" fill="#e6cc32" xlink:href="#aw"/>
+<use transform="rotate(9,1642,1304)" fill="#e6cc32" xlink:href="#o"/>
+<use transform="rotate(-9,1645.5,-457)" fill="#e6cc32" xlink:href="#o"/>
+<rect x="1715.1" y="444" width="32" height="3" ry="1.5" fill="#e6cc32"/>
+<use transform="rotate(9,1676,1733)" fill="#e6cc32" xlink:href="#o"/>
+<use transform="rotate(-9,1679,-886)" fill="#e6cc32" xlink:href="#o"/>
+<use transform="translate(290)" fill="#e6cc32" xlink:href="#o"/>
+<use transform="translate(220 22)" fill="#e6cc32" xlink:href="#aw"/>
+<path id="cn" d="m1922 445c-1 0-2 3 0 3 4 0 2.5-4 3.5-17 1 13-0.5 17 3.5 17 2 0 1-3 0-3-2 0 0-17-3.5-17s-1.5 17-3.5 17z" fill="#e6cc32"/>
+<use transform="translate(152)" xlink:href="#cn"/>
+<path id="an" d="m1929 445c-1 0-2 3 0 3 3 0 2-1.5 3-12.5 1 11 0 12.5 3 12.5 2 0 1-3 0-3-1.4 0 0.5-12.5-3-12.5s-1.6 12.5-3 12.5z" fill="#e6cc32"/>
+<use transform="translate(59)" xlink:href="#an"/>
+<use transform="translate(80)" xlink:href="#w"/>
+<use transform="translate(88)" xlink:href="#w"/>
+<use transform="translate(81)" xlink:href="#an"/>
+<path d="m1935 445c-1 0-2 3 0 3 3 0 2.6-8.2 3-8.2s0 8.2 3 8.2c2 0 1-3 0-3-1.4 0 0-8.2-3-8.2s-1.6 8.2-3 8.2z" fill="#e6cc32"/>
+<path id="am" d="m1941 445c-1 0-2 3 0 3 2.6 0 2.4-4.2 3-4.2s0.4 4.2 3 4.2c2 0 1-3 0-3-1.4 0 0-4.2-3-4.2s-1.6 4.2-3 4.2z" fill="#e6cc32"/>
+<use transform="translate(41)" xlink:href="#am"/>
+<use transform="translate(75)" xlink:href="#am"/>
+<use transform="translate(136)" xlink:href="#w"/>
+<use transform="translate(144)" xlink:href="#w"/>
+<use transform="translate(152)" xlink:href="#w"/>
+<use transform="translate(152)" fill="#e6cc32" xlink:href="#an"/>
+<use transform="translate(146)" fill="#e6cc32" xlink:href="#am"/>
+<path d="m1947 445c-1 0-2 3 0 3 2.6 0 2-1 3-1s0.4 1 3 1c2 0 2-3 0-3-1.4 0-1-1-3-1s-1.6 1-3 1z" fill="#e6cc32"/>
+<use transform="translate(3090 -558)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(3270.2 -558)" fill="#f6f6ea" xlink:href="#g"/>
+<use transform="translate(-207 -240)" fill="#f6f6ea" xlink:href="#av"/>
+<use transform="translate(-36.8 -240)" fill="#f6f6ea" xlink:href="#av"/>
+<g id="c">
+<rect x="311" y="295" width="85" height="55" ry="2" fill="#141414"/>
+<rect x="315.8" y="298" width="76.2" height="9" ry="3" fill="#252525"/>
+<rect x="315" y="300.4" width="6" height="44.6" ry="3" fill="#161616"/>
+<rect x="315" y="338" width="76" height="9" ry="3" fill="#171717"/>
+<rect x="386" y="300" width="6" height="45" ry="3" fill="#333"/>
+<rect x="316" y="299.2" width="75" height="47" ry="3" fill="url(#cv)"/>
+</g>
+<use transform="translate(115)" xlink:href="#c"/>
+<use transform="translate(0 212)" xlink:href="#c"/>
+<use transform="translate(115 212)" xlink:href="#c"/>
+<use transform="translate(353 -72)" xlink:href="#c"/>
+<use transform="translate(464 -72)" xlink:href="#c"/>
+<use transform="translate(575 -72)" xlink:href="#c"/>
+<use transform="translate(353 212)" xlink:href="#c"/>
+<use transform="translate(464 212)" xlink:href="#c"/>
+<use transform="translate(575 212)" xlink:href="#c"/>
+<use transform="translate(1049 212)" xlink:href="#c"/>
+<use transform="translate(1852 65)" xlink:href="#c"/>
+<use transform="translate(1965 65)" xlink:href="#c"/>
+<use transform="translate(3103 212)" xlink:href="#c"/>
+<use transform="translate(3219 212)" xlink:href="#c"/>
+<g id="b">
+<g id="s">
+<rect id="ac" x="1672" y="213" width="3" height="4" ry=".6" fill="#434a44"/>
+<use transform="translate(3.6)" xlink:href="#ac"/>
+<use transform="translate(7.2)" xlink:href="#ac"/>
+<use transform="translate(10.8)" xlink:href="#ac"/>
+<use transform="translate(14.4)" xlink:href="#ac"/>
+</g>
+<use transform="translate(0 4.4)" xlink:href="#s"/>
+<use transform="translate(0 8.8)" xlink:href="#s"/>
+<use transform="translate(0 13.2)" xlink:href="#s"/>
+<use transform="translate(0 17.6)" xlink:href="#s"/>
+<use transform="translate(0 22)" xlink:href="#s"/>
+<use transform="translate(0 26.4)" xlink:href="#s"/>
+</g>
+<use transform="translate(19.6)" xlink:href="#b"/>
+<use transform="translate(39.8)" xlink:href="#b"/>
+<use transform="translate(59.8)" xlink:href="#b"/>
+<use transform="translate(79.8)" xlink:href="#b"/>
+<use transform="translate(99.8)" xlink:href="#b"/>
+<use transform="translate(119.8)" xlink:href="#b"/>
+<use transform="translate(139.8)" xlink:href="#b"/>
+<use transform="translate(159.8)" xlink:href="#b"/>
+<use transform="translate(179.8)" xlink:href="#b"/>
+<use transform="translate(199.8)" xlink:href="#b"/>
+<use transform="translate(219.8)" xlink:href="#b"/>
+<use transform="translate(239.8)" xlink:href="#b"/>
+<use transform="translate(259.8)" xlink:href="#b"/>
+<use transform="translate(279.8)" xlink:href="#b"/>
+<use transform="translate(299.8)" xlink:href="#b"/>
+<use transform="translate(0 34)" xlink:href="#b"/>
+<use transform="translate(19.6 34)" xlink:href="#b"/>
+<use transform="translate(39.8 34)" xlink:href="#b"/>
+<use transform="translate(59.8 34)" xlink:href="#b"/>
+<use transform="translate(79.8 34)" xlink:href="#b"/>
+<use transform="translate(99.8 34)" xlink:href="#b"/>
+<use transform="translate(119.8 34)" xlink:href="#b"/>
+<use transform="translate(139.8 34)" xlink:href="#b"/>
+<use transform="translate(159.8 34)" xlink:href="#b"/>
+<use transform="translate(179.8 34)" xlink:href="#b"/>
+<use transform="translate(199.8 34)" xlink:href="#b"/>
+<use transform="translate(219.8 34)" xlink:href="#b"/>
+<use transform="translate(239.8 34)" xlink:href="#b"/>
+<use transform="translate(259.8 34)" xlink:href="#b"/>
+<use transform="translate(279.8 34)" xlink:href="#b"/>
+<use transform="translate(299.8 34)" xlink:href="#b"/>
+<g id="aq">
+<rect id="r" x="248" y="652" width="108" height="462" ry="10" fill="url(#dn)"/>
+<rect id="aa" x="248" y="664" width="8" height="440" fill="url(#ct)"/>
+<path id="p" d="m248 1104c0 6 4 10 10 10v-10z" fill="url(#cg)"/>
+<rect id="n" x="258" y="1108" width="88" height="6" fill="url(#cu)"/>
+<rect id="z" x="348" y="946.8" width="8" height="157.2" fill="url(#dz)"/>
+<use transform="translate(111.8)" xlink:href="#r"/>
+<use transform="translate(223.2)" xlink:href="#r"/>
+<use transform="translate(334.8)" xlink:href="#r"/>
+<use transform="translate(446.2)" xlink:href="#r"/>
+<use transform="translate(557.8)" xlink:href="#r"/>
+<use transform="translate(669.4)" xlink:href="#r"/>
+<g id="ad">
+<rect x="325" y="664" width="51" height="280" fill="url(#dy)"/>
+<rect id="fj" x="319" y="664" width="6" height="280" fill="url(#dx)"/>
+<use transform="matrix(-1 0 0 1 701 -0)" xlink:href="#fj"/>
+<rect x="325" y="944" width="51" height="6" fill="url(#cp)"/>
+<path id="fi" d="m325 664 8 14v240l-8 26z" fill="#2c2c2c"/>
+<use transform="matrix(-1 0 0 1 701 0)" xlink:href="#fi"/>
+<rect x="335" y="678" width="31" height="242"/>
+<path d="m327 664h47l-8 14h-31z" fill="url(#cs)"/>
+<path d="m327 944h47l-8-26h-31z" fill="#6f6f6f"/>
+<path id="fk" d="m319 944a6 6 0 0 0 6 6v-6z" fill="url(#cf)"/>
+<use transform="matrix(-1 0 0 1 701 0)" xlink:href="#fk"/>
+<rect x="335" y="677" width="31" height="2" fill="url(#cr)"/>
+<rect x="335" y="918" width="31" height="2" fill="url(#cq)"/>
+</g>
+<use transform="translate(128)" xlink:href="#ad"/>
+<use transform="translate(330)" xlink:href="#ad"/>
+<use transform="translate(455)" xlink:href="#ad"/>
+<use transform="translate(581)" xlink:href="#ad"/>
+<use transform="translate(111.8)" xlink:href="#z"/>
+<use transform="translate(111.8)" xlink:href="#p"/>
+<use transform="translate(223.2)" xlink:href="#p"/>
+<use transform="translate(334.8)" xlink:href="#p"/>
+<use transform="translate(446.2)" xlink:href="#p"/>
+<use transform="translate(111.8)" xlink:href="#n"/>
+<use transform="translate(223.2)" xlink:href="#n"/>
+<use transform="translate(334.8)" xlink:href="#n"/>
+<use transform="translate(446.2)" xlink:href="#n"/>
+<use transform="translate(557.8)" xlink:href="#n"/>
+<use transform="translate(669.4)" xlink:href="#n"/>
+<path id="i" d="m356 1104c0 6-4 10-10 10v-10z" fill="url(#ce)"/>
+<use transform="translate(334.8)" xlink:href="#aa"/>
+<use id="ba" transform="matrix(-1 0 0 1 827.2 0)" xlink:href="#aa"/>
+<use transform="translate(111.8)" xlink:href="#i"/>
+<use transform="translate(223.2)" xlink:href="#i"/>
+<use transform="translate(334.8)" xlink:href="#i"/>
+<use transform="translate(446.2)" xlink:href="#i"/>
+<use transform="translate(557.8)" xlink:href="#i"/>
+<use transform="translate(669.4)" xlink:href="#i"/>
+<use transform="translate(557.8)" xlink:href="#p"/>
+<use transform="translate(669.4)" xlink:href="#p"/>
+<use transform="translate(334.8)" xlink:href="#z"/>
+<use transform="translate(446.2)" xlink:href="#z"/>
+<use transform="translate(557.8)" xlink:href="#z"/>
+<use transform="matrix(-1 0 0 1 1273.4 0)" xlink:href="#aa"/>
+<rect id="x" x="359.8" y="946.8" width="8" height="157.2" fill="url(#dw)"/>
+<use transform="translate(111.4)" xlink:href="#x"/>
+<use transform="translate(334.4)" xlink:href="#x"/>
+<use transform="translate(446)" xlink:href="#x"/>
+<use transform="translate(557.6)" xlink:href="#x"/>
+</g>
+<use transform="translate(3122)" xlink:href="#aa"/>
+<use transform="translate(2898.8)" xlink:href="#ba"/>
+<use transform="translate(3122)" xlink:href="#p"/>
+<use transform="translate(3122)" xlink:href="#i"/>
+<use transform="translate(3122)" xlink:href="#n"/>
+<use transform="translate(780.6)" xlink:href="#aq"/>
+<use transform="translate(1561)" xlink:href="#aq"/>
+<use transform="translate(2341.6)" xlink:href="#aq"/>
+<rect x="238" y="644" width="3245" height="20" fill="url(#dq)"/>
+<g fill="#12120f" fill-opacity=".98909">
+<path d="m1140 920h4l-3 25h-4z" filter="url(#em)" opacity=".658"/>
+<path d="m474.2 920h3.8l-6 25h-4z" filter="url(#en)" opacity=".658"/>
+<path d="m696 920 2 6-4 19h-3z" filter="url(#eo)" opacity=".658"/>
+<path d="m364 920h2l1 2-7 24h-4z" filter="url(#ep)" opacity=".658"/>
+<path d="m807 920h4l-5 26h-4z" filter="url(#eq)" opacity=".658"/>
+<path d="m918 920h4l-4 26h-4z" filter="url(#er)" opacity=".658"/>
+<path d="m1251 920h4l-3 25h-4z" filter="url(#es)" opacity=".658"/>
+<path d="m1472 920h4l-1 25h-4z" filter="url(#et)" opacity=".658"/>
+<path d="m1584 920h4l-1.6 25h-4z" filter="url(#eu)" opacity=".658"/>
+<path d="m1695 924 1-4h3l-1 25h-4z" filter="url(#ev)" opacity=".658"/>
+<path d="m1916 920h4l1 25h-4z" filter="url(#ew)" opacity=".658"/>
+<path d="m2027 920h4l1 25h-4z" filter="url(#ex)" opacity=".658"/>
+<path d="m2249 920h4l2 25h-4z" filter="url(#ey)" opacity=".658"/>
+<path d="m2360 920h4l3 25h-4z" filter="url(#ez)" opacity=".658"/>
+<path d="m2473 932 2-8 3 22h-3z" filter="url(#fa)" opacity=".658"/>
+<path d="m2693 920h4l4 26h-4z" filter="url(#fb)" opacity=".658"/>
+<path d="m2804 920h4l4.6 25.8h-4z" filter="url(#fc)" opacity=".658"/>
+<path d="m3025.8 920h4l5.7 24.8h-4z" filter="url(#fd)" opacity=".658"/>
+<path d="m3136.5 920h4l6.5 24.8h-4z" filter="url(#fe)" opacity=".658"/>
+<path d="m3252 936 2-6 4.4 15.2h-4z" filter="url(#ff)" opacity=".658"/>
+</g>
+<use transform="translate(191)" xlink:href="#v"/>
+<use transform="translate(471.7)" xlink:href="#v"/>
+<rect x="36" y="120" width="3648" height="9" fill="#20211f"/>
+<path d="m34.6 118.8 3649-0.4-0.6 2.6h-3647z" fill="url(#ds)"/>
+<rect x="1548" y="626" width="568" height="18" ry="1" fill="#5b72a0"/>
+<rect x="2134" y="626" width="1520" height="18" ry="1" fill="#5b72a0"/>
+<g id="ej">
+<rect id="au" x="69" y="726" width="17" height="4" fill="#f6f6ea"/>
+<rect id="k" x="69" y="743" width="17" height="2" fill="#f6f6ea"/>
+<use transform="translate(0 84)" xlink:href="#au"/>
+<use transform="translate(0 168)" xlink:href="#au"/>
+<use transform="translate(0 16.8)" xlink:href="#k"/>
+<use transform="translate(0 33.6)" xlink:href="#k"/>
+<use transform="translate(0 50.4)" xlink:href="#k"/>
+<use transform="translate(0 84)" xlink:href="#k"/>
+<use transform="translate(0 100.8)" xlink:href="#k"/>
+<use transform="translate(0 117.6)" xlink:href="#k"/>
+<use transform="translate(0 134.4)" xlink:href="#k"/>
+</g>
+<use transform="matrix(2 0 0 1 33 0)" xlink:href="#ej"/>
+<rect x="3557" y="911" width="61" height="3" fill="url(#eh)"/>
+<rect x="1538" y="369" width="3" height="294.9" fill="#2a2b28"/>
+<rect x="1535" y="369" width="3" height="293" fill="#323331"/>
+<rect x="2119" y="369" width="3" height="293" fill="#323331"/>
+<rect x="2122" y="369" width="3" height="294.9" fill="#2b2b2a"/>
+<rect x="2119" y="129" width="3" height="240" fill="#323331"/>
+<rect x="2122" y="132" width="3" height="237" fill="#272927"/>
+<path d="m243.8 664v10.9h3237.6l0.1-0v-11l-0.1-0z" fill="url(#dh)"/>
+<rect x="1387" y="436" width="29" height="14" ry="1" fill="#1f1f1d"/>
+<rect x="1388" y="435" width="29" height="14" ry="1" fill="#090404"/>
+<rect x="1389" y="436" width="27" height="12" ry="1" fill="#366e3a"/>
+<rect x="1389.3" y="436.5" width="26" height="11.2" ry="1" fill="#174615"/>
+<path id="cm" d="m1544.6 365.4c-0.6 0.6-1.8 0.4-2.6-0.4-0.6-0.6-1-1.6-0.6-2 0.6-0.6 1.4 0.8 1.6 1 1 1 2.2 0.8 1.6 1.4z" fill="#fbfaf0" fill-opacity=".66871" filter="url(#fh)"/>
+<path id="ar" d="m3318.1 681.3c-1.3 0.9-4 0.6-5.7-0.6-1.3-0.9-2.2-2.4-1.3-3 1.3-0.9 3.1 1.2 3.5 1.5 2.2 1.5 4.9 1.2 3.5 2.1z" fill="#414032" filter="url(#fg)"/>
+<use transform="translate(-2880)" xlink:href="#ar"/>
+<use transform="translate(136 -556)" xlink:href="#ar"/>
+<g fill="#000000" font-size="12px">
+<text x="3011" y="88.6">SUS</text>
+<text x="3158" y="88.6">END</text>
+</g>
+<g fill="#000000" font-size="26px">
+<text x="637" y="401">1</text>
+<text x="1166" y="401">7</text>
+<text x="1078" y="401">6</text>
+<text x="990" y="401">5</text>
+<text x="902" y="401">4</text>
+<text x="814" y="401">3</text>
+<text x="725" y="401">2</text>
+<text x="1254" y="401">8</text>
+</g>
+<g fill="#000000" font-size="16px">
+<text x="1369.8" y="398.1">SELECT</text>
+</g>
+<g fill="#31322f" font-size="26px">
+<text x="2616" y="236" fill="#31322f" font-size="26px" id="bf">DCO</text>
+<text x="2695" y="236" fill="#31322f" font-size="26px" id="at">1</text>
+<text x="2860" y="235" fill="#31322f" font-size="26px" id="bd">DCW</text>
+<text x="3098" y="235" fill="#31322f" font-size="26px" id="bc">DCA</text>
+<text x="2695.1" y="444" fill="#31322f" font-size="26px" id="as">2</text>
+</g>
+<use transform="translate(244)" xlink:href="#at"/>
+<use transform="translate(480)" xlink:href="#at"/>
+<use transform="translate(0 208)" fill="#31322f" xlink:href="#bf"/>
+<use transform="translate(240)" xlink:href="#as"/>
+<use transform="translate(478)" xlink:href="#as"/>
+<use transform="translate(0 208)" fill="#31322f" xlink:href="#bd"/>
+<use transform="translate(0 208)" xlink:href="#bc"/>
+<g fill="#31322f" font-size="20px">
+<text x="640" y="449">9</text>
+<text x="722" y="449">10</text>
+<text x="811" y="449">11</text>
+<text x="898" y="449">12</text>
+<text x="986" y="449">13</text>
+<text x="1074" y="449">14</text>
+<text x="1162" y="449">15</text>
+<text x="1250" y="449">16</text>
+</g>
+<g fill="#e6cc32" font-size="18px">
+<text x="1585" y="416">1</text>
+<text x="1654" y="416">2</text>
+<text x="1722" y="416">3</text>
+<text x="1791" y="416">4</text>
+<text x="1859" y="416">5</text>
+<text x="1928" y="416">6</text>
+<text x="1996" y="416">7</text>
+<text x="2065" y="416">8</text>
+</g>
+<g fill="#e6cc32" font-size="20px">
+<text x="374" y="159">EFFECT</text>
+<text x="974" y="159">PROGRAMMER</text>
+<text x="68" y="562">PITCH BEND</text>
+<text x="86" y="1051">VOLUME</text>
+<text x="1770" y="615">DATA ENTRY</text>
+<text x="2841" y="159">PARAMETER</text>
+<text x="3418" y="38">MASTER TUNE</text>
+<text x="3552" y="958">POWER</text>
+</g>
+<g fill="#e6cc32" font-size="12px">
+<text x="2372" y="49">1</text>
+<text x="2432.6" y="49">2</text>
+<text x="2494" y="49">3</text>
+<text x="2554" y="49">4</text>
+<text x="3078" y="94">KEY OFF</text>
+<text x="2879" y="94">KEY ON</text>
+</g>
+<g fill="#e6cc32" font-size="10px">
+<text x="2949" y="68.6">4</text>
+<text x="3094.6" y="57.2">7</text>
+<text x="2875.2" y="66.4">1</text>
+<text x="2919" y="29.8">2</text>
+<text x="2925.6" y="53.8">3</text>
+<text x="2978" y="49.6">5</text>
+<text x="3127.6" y="64.2">8</text>
+<text x="3081" y="47.2">6</text>
+</g>
+<g fill="#f5f5e9" font-size="16px">
+<text x="335" y="585">TIME</text>
+<text x="330" y="374">BEND</text>
+<text x="324" y="389">RANGE</text>
+<text x="433" y="374">VIBRATO</text>
+<text x="433" y="389" fill="#f5f5e9" id="bg" font-size="16px">ON / OFF</text>
+<text x="608" y="608">MONO</text>
+<text x="684" y="585">SOLO</text>
+<text x="775" y="585">TONE MIX</text>
+<text x="879" y="585">KEY TRANSPOSE</text>
+<text x="1235" y="585">WRITE</text>
+<text x="1384" y="585">MIDI</text>
+<text x="1209" y="300">COMPARE</text>
+<text x="1238" y="316">/RECALL</text>
+<text x="672" y="304">PRESET</text>
+<text x="776" y="304">INTERNAL</text>
+<text x="880" y="304">CARTRIDGE</text>
+<text x="1004" y="321">MEMORY</text>
+<text x="1659" y="490">VALUE</text>
+<text x="1941" y="490">CURSOR</text>
+<text x="2222" y="208" dx="0">ENV STEP</text>
+<text x="2180" y="304">DOWN</text>
+<text x="2307" y="304">UP</text>
+<text x="2217" y="346">ENV POINT</text>
+<text x="2171" y="441">SUSTAIN</text>
+<text x="2301" y="441">END</text>
+<text x="2221" y="585">INITIALIZE</text>
+<text x="2432" y="378">VIBRATO</text>
+<text x="2435" y="585">OCTAVE</text>
+<text x="2566" y="378" fill="#f5f5e9" font-size="16px" id="be">WAVE FORM</text>
+<text x="2688" y="378" fill="#f5f5e9" font-size="16px" id="t">ENV</text>
+<text x="2806" y="378" fill="#f5f5e9" font-size="16px" id="af">KEY FOLLOW</text>
+<text x="3329" y="378">DETUNE</text>
+<text x="3498" y="262">1</text>
+<text x="3542" y="262">2</text>
+<text x="3578" y="262">1+2'</text>
+<text x="3622" y="262">1+1'</text>
+<text x="3517" y="378">LINE SELECT</text>
+<text x="3436" y="584">RING</text>
+<text x="3547" y="584">NOISE</text>
+<text x="3460" y="608">MODULATION</text>
+<text x="3555" y="774">ON</text>
+<text x="3603" y="774">OFF</text>
+<text x="197" y="159">UP</text>
+<text x="355" y="608">PORTAMENTO</text>
+<text x="2702.7" y="88.8">0</text>
+</g>
+<use transform="translate(0 196)" xlink:href="#bg"/>
+<use transform="translate(0 210)" xlink:href="#be"/>
+<use transform="translate(0 210)" xlink:href="#t"/>
+<use transform="translate(244)" xlink:href="#t"/>
+<use transform="translate(482)" xlink:href="#t"/>
+<use transform="translate(244 210)" xlink:href="#t"/>
+<use transform="translate(482 210)" xlink:href="#t"/>
+<use transform="translate(238)" xlink:href="#af"/>
+<use transform="translate(0 210)" xlink:href="#af"/>
+<use transform="translate(238 210)" xlink:href="#af"/>
+<g fill="#f5f5e9" font-size="14px">
+<text x="1788" y="396">WAVE FORM</text>
+<text x="172" y="710">MAX</text>
+<text x="174" y="924">MIN</text>
+<text x="1610" y="585">SAVE</text>
+<text x="1722" y="585">LOAD</text>
+<text x="2972" y="110">ENVELOPE</text>
+<text x="184" y="484">DOWN</text>
+<text x="2686" y="29">6 OCT</text>
+<text x="2685" y="110">PITCH</text>
+<text x="2743" y="110">WAVE</text>
+<text x="2804" y="29">MAX</text>
+<text x="2804" y="110">AMP</text>
+<text x="2806" y="89">MIN</text>
+</g>
+<g fill="#f5f5e9" font-size="24px">
+<text x="3455" y="250">1</text>
+<text x="3455" y="306">1'</text>
+<text x="3455" y="370">2'</text>
+<text x="3455" y="430">2</text>
+</g>
+<g fill="#f5f5e9" font-size="12px">
+<text x="2415" y="110">VIBRATO WAVE</text>
+<text x="3078" y="27">AFTER ENV</text>
+<text x="3013" y="27">SUSTAIN</text>
+</g>
+</svg>

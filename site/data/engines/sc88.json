@@ -132,6 +132,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/sc88/Roland_SC-88.jpg",
+   "alt": {
+    "en": "Roland SC-88",
+    "cs": "Roland SC-88"
+   },
+   "credit": "Phanoo, Public domain, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_SC-88.jpg"
+  },
+  {
+   "file": "img/photos/sc88/Roland_SC-88Pro.jpg",
+   "alt": {
+    "en": "Roland SC-88Pro",
+    "cs": "Roland SC-88Pro"
+   },
+   "credit": "Darklanlan, CC BY 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Roland_SC-88Pro.jpg"
+  },
+  {
    "svg": "img/sc88-1.svg",
    "alt": {
     "en": "Signal path of the emulated module",

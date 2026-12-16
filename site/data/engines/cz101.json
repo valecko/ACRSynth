@@ -202,6 +202,60 @@
  },
  "gallery": [
   {
+   "file": "img/photos/cz101/CZ-1000_DJX_Sarlacc_Studios.jpg",
+   "alt": {
+    "en": "CZ-1000 & DJX @ Sarlacc Studios",
+    "cs": "CZ-1000 & DJX @ Sarlacc Studios"
+   },
+   "credit": "nourogg, CC BY-SA 2.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:CZ-1000_%26_DJX_@_Sarlacc_Studios.jpg"
+  },
+  {
+   "file": "img/photos/cz101/Casio_CZ_parameter_panel_CZ-1_.jpg",
+   "alt": {
+    "en": "Casio CZ parameter panel (CZ-1)",
+    "cs": "Casio CZ parameter panel (CZ-1)"
+   },
+   "credit": "Casio_CZ-1_+_Computer_Stuff_(1).jpg : Cameron Parkins from Los Angeles, CA, USA Casio_CZ-1, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_CZ_parameter_panel_(CZ-1).jpg"
+  },
+  {
+   "file": "img/photos/cz101/Casio_CZ_wave_forms_CZ-1_.jpg",
+   "alt": {
+    "en": "Casio CZ wave forms (CZ-1)",
+    "cs": "Casio CZ wave forms (CZ-1)"
+   },
+   "credit": "* Casio_CZ-1_+_Computer_Stuff_(1).jpg : Cameron Parkins from Los Angeles, CA, USA Casio_CZ, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_CZ_wave_forms_(CZ-1).jpg"
+  },
+  {
+   "file": "img/photos/cz101/Casio_CZ-101_angled.jpg",
+   "alt": {
+    "en": "Casio CZ-101 angled",
+    "cs": "Casio CZ-101 angled"
+   },
+   "credit": "helloitabot Adam (Jupiter's Ring) @ Coachella 2008.jpg : Scott Penner derivative work: Cas, CC BY-SA 3.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_CZ-101_angled.jpg"
+  },
+  {
+   "file": "img/photos/cz101/Casio_CZ-101.jpg",
+   "alt": {
+    "en": "Casio CZ-101",
+    "cs": "Casio CZ-101"
+   },
+   "credit": "Neilvance, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_CZ-101.jpg"
+  },
+  {
+   "file": "img/photos/cz101/Casio_CZ-101.svg",
+   "alt": {
+    "en": "Casio CZ-101",
+    "cs": "Casio CZ-101"
+   },
+   "credit": "Tom Cowap, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Casio_CZ-101.svg"
+  },
+  {
    "svg": "img/cz101-1.svg",
    "alt": {
     "en": "Signal path of the engine",

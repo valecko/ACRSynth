@@ -182,6 +182,24 @@
  },
  "gallery": [
   {
+   "file": "img/photos/audiopci/Ensoniq_ES1370_1.jpg",
+   "alt": {
+    "en": "Ensoniq ES1370 1",
+    "cs": "Ensoniq ES1370 1"
+   },
+   "credit": "Mister rf, CC BY-SA 4.0, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Ensoniq_ES1370_1.jpg"
+  },
+  {
+   "file": "img/photos/audiopci/Soundblaster_CT4810.jpg",
+   "alt": {
+    "en": "Soundblaster CT4810",
+    "cs": "Soundblaster CT4810"
+   },
+   "credit": "Thiemo Schuff, CC BY-SA 3.0 de, Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Soundblaster_CT4810.jpg"
+  },
+  {
    "svg": "img/audiopci-1.svg",
    "alt": {
     "en": "Signal path: ECW bank, parser, 32-voice player",
