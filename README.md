@@ -27,26 +27,56 @@ Only one engine runs at a time and it gets the whole CPU and all of the RAM. Eng
 
 ## Engines
 
+<!-- ENGINES:START -->
 | # | Engine | What it is | Needs |
 |---|---|---|---|
-| 0 | MT-32 | Roland MT-32 / CM-32L (Munt) | ROM |
-| 1 | SoundFont | General MIDI from SoundFonts (FluidSynth) | `.sf2` |
-| 2 | Hammond | Tonewheel organ with Leslie (setBfree) | - |
-| 3 | DX7 | Yamaha DX7, 6-operator FM (Synth_Dexed) | - |
-| 4 | OPL3 | AdLib / Sound Blaster General MIDI (ymfm) | - |
-| 5-8 | MiniSynth, Open303, Plaits, AMY | virtual analog, TB-303, Mutable Instruments Plaits, Juno-6 + DX7 | - |
-| 9 | JV-880 | Roland JV-880 (local build only, see licences) | ROM |
-| 10-17 | Physical, ePiano, STK, Aeolus, JX10, OB-Xd, Piano, IMFC | physical models, Rhodes, STK, pipe organ, mda JX10, OB-X(a), piano, IBM Music Feature Card | - |
-| 18-20 | SC-55, SoundScape, OPL4 | Roland Sound Canvas, Ensoniq SoundScape, Yamaha OPL4 | ROM |
-| 21-23 | SID, Chips, Theremin | C64 SID, 8-bit chips (AY, SN76489, POKEY, NES, GB, SCC...), theremin | - |
-| 24-25 | Sampler, AudioPCI | Akai / E-mu disk images, Ensoniq AudioPCI banks | your data |
-| 26-33 | FM Chips, Granular, Vector, Faust, Tape, Bristol, TX81Z, CZ-101 | Yamaha FM chips, grains, Prophet VS-style vector synthesis, Faust models, Mellotron, Bristol analogs, TX81Z / FB-01, Casio CZ | - / your data |
-| 34-36 | GZ-70SP, XG, TG100 | Casio / Yamaha GM and XG modules (MAME) | ROM |
-| 37-38 | Pd, Combo | Pure Data patches, transistor combo organs | - |
-| 39-41 | Home Keys, Ensoniq, SC-88 | home keyboards, Ensoniq VFX / SD-1, Roland SC-88 (Windows only) | ROM |
-| 42-43 | Guitar, Csound | physical guitar model, Csound 7 instruments | - |
+| 0 | [MT-32](https://synth.acrnet.eu/en/engines/mt32.html) | Roland MT-32 / CM-32L emulation (Munt) | ROM |
+| 1 | [SoundFont](https://synth.acrnet.eu/en/engines/soundfont.html) | General MIDI from SoundFonts (FluidSynth), SoundFont groups appear as further engines | .sf2 |
+| 2 | [Hammond](https://synth.acrnet.eu/en/engines/hammond.html) | Tonewheel organ with Leslie (setBfree) | - |
+| 3 | [DX7](https://synth.acrnet.eu/en/engines/dexed.html) | Yamaha DX7, 6 operators (Synth_Dexed) | - (optional .syx) |
+| 4 | [OPL3](https://synth.acrnet.eu/en/engines/opl3.html) | General MIDI on the Yamaha OPL3 - AdLib / Sound Blaster (ymfm) | - |
+| 5 | [MiniSynth](https://synth.acrnet.eu/en/engines/minisynth.html) | Polyphonic virtual analog (MiniSynth Pi) | - |
+| 6 | [Open303](https://synth.acrnet.eu/en/engines/open303.html) | TB-303 style bass synthesizer | - |
+| 7 | [Plaits](https://synth.acrnet.eu/en/engines/plaits.html) | Mutable Instruments Plaits, 24 models | - |
+| 8 | [AMY](https://synth.acrnet.eu/en/engines/amy.html) | Juno-6 + DX7 + GM drums | - |
+| 9 | [JV-880](https://synth.acrnet.eu/en/engines/jv880.html) | Roland JV-880 (Mini-JV880), local build only | ROM |
+| 10 | [Physical](https://synth.acrnet.eu/en/engines/physical.html) | Bowed, blown, struck and plucked models (MI Elements + Rings) | - |
+| 11 | [ePiano](https://synth.acrnet.eu/en/engines/epiano.html) | Fender Rhodes electric piano (after mda ePiano) | - |
+| 12 | [STK](https://synth.acrnet.eu/en/engines/stk.html) | 20 instruments of the Synthesis ToolKit | - |
+| 13 | [Aeolus](https://synth.acrnet.eu/en/engines/aeolus.html) | Pipe organ, 18 stops (Aeolus) | - |
+| 14 | [JX10](https://synth.acrnet.eu/en/engines/jx10.html) | Polysynth after mda JX10, 52 programs | - |
+| 15 | [OB-Xd](https://synth.acrnet.eu/en/engines/obxd.html) | Oberheim OB-X / OB-Xa, 64 programs | - |
+| 16 | [Piano](https://synth.acrnet.eu/en/engines/piano.html) | Acoustic piano (after mda Piano) | - |
+| 17 | [IMFC](https://synth.acrnet.eu/en/engines/imfc.html) | IBM Music Feature Card / Yamaha FB-01 (Sierra games) | - |
+| 18 | [SC-55](https://synth.acrnet.eu/en/engines/sc55.html) | Roland Sound Canvas SC-55 / mk2 / CM-300 (Nuked-SC55) | ROM |
+| 19 | [SoundScape](https://synth.acrnet.eu/en/engines/soundscape.html) | Ensoniq SoundScape S-2000 card (86Box) | ROM |
+| 20 | [OPL4](https://synth.acrnet.eu/en/engines/opl4.html) | General MIDI on the Yamaha OPL4 with the YRW801 ROM | ROM |
+| 21 | [SID](https://synth.acrnet.eu/en/engines/sid.html) | Commodore 64, MOS 6581 / 8580 (reSIDfp) | - |
+| 22 | [Chips](https://synth.acrnet.eu/en/engines/chips.html) | 8-bit chips: AY, SN76489, POKEY, NES, Game Boy, SCC... | - |
+| 23 | [Theremin](https://synth.acrnet.eu/en/engines/theremin.html) | Monophonic theremin with glissando and vibrato | - |
+| 24 | [Sampler](https://synth.acrnet.eu/en/engines/sampler.html) | Akai S1000/S3000 and E-mu EIII/EIV CD and disk images | disk images |
+| 25 | [AudioPCI](https://synth.acrnet.eu/en/engines/audiopci.html) | Ensoniq AudioPCI / SB PCI64 GM wavetable | ECW banks |
+| 26 | [FM Chips](https://synth.acrnet.eu/en/engines/fmchips.html) | Yamaha FM chips: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950 | - |
+| 27 | [Granular](https://synth.acrnet.eu/en/engines/granular.html) | Grain cloud (MI Beads) from built-in sources or WAV files | - |
+| 28 | [Vector](https://synth.acrnet.eu/en/engines/vector.html) | Prophet VS / Wavestation style wave sequencing | - |
+| 29 | [Faust](https://synth.acrnet.eu/en/engines/faust.html) | Strings, winds, brass, bells and guitars (Faust physical models) | - |
+| 30 | [Tape](https://synth.acrnet.eu/en/engines/tape.html) | Mellotron / Chamberlin tape keyboard | WAV sets |
+| 31 | [Bristol](https://synth.acrnet.eu/en/engines/bristol.html) | Minimoog, Voyager, Prophet-5, OB-X, Juno-60, Odyssey (Bristol) | - |
+| 32 | [TX81Z](https://synth.acrnet.eu/en/engines/tx81z.html) | Yamaha TX81Z / DX11 (OPZ) and FB-01 (OPP) | - (optional .syx) |
+| 33 | [CZ-101](https://synth.acrnet.eu/en/engines/cz101.html) | Casio CZ-101 / CZ-1000 (uPD933 chip from MAME) | - (optional .syx) |
+| 34 | [GZ-70SP](https://synth.acrnet.eu/en/engines/gz70sp.html) | Casio GZ-70SP GM module (MAME) | ROM |
+| 35 | [XG](https://synth.acrnet.eu/en/engines/xg.html) | Yamaha DB50XG / MU10 / MU50 (MAME) | ROM |
+| 36 | [TG100](https://synth.acrnet.eu/en/engines/tg100.html) | Yamaha TG100 GM module (MAME) | ROM |
+| 37 | [Pd](https://synth.acrnet.eu/en/engines/pd.html) | Pure Data patches loaded from the SD card (libpd), 4 demo patches | - |
+| 38 | [Combo](https://synth.acrnet.eu/en/engines/combo.html) | Transistor combo organs: Vox Continental, Farfisa Compact, Ace Tone, Yamaha YC | - |
+| 39 | [Home Keys](https://synth.acrnet.eu/en/engines/homekeys.html) | Home keyboards Casio CTK-551 / CTK-601 / CTK-630 / CTK-530 / AP-10 and Yamaha PSR-11 / PSS-170 / PSR-150 and the GEW7 family, via the key matrix (MAME) | ROM |
+| 40 | [Ensoniq](https://synth.acrnet.eu/en/engines/ensoniq.html) | Ensoniq VFX, VFX-SD, SD-1 and SD-1 32 running the original firmware | ROM |
+| 41 | [SC-88](https://synth.acrnet.eu/en/engines/sc88.html) | Roland SC-88 / SC-88Pro GS modules (H8/510 + XP + LSP, MAME); Windows only | ROM |
+| 42 | [Guitar](https://synth.acrnet.eu/en/engines/guitar.html) | Physical guitar model: acoustic, archtop, electric (single coil, humbucker, piezo) and bass; strings, pick, body, pickups, amp | - |
+| 43 | [Csound](https://synth.acrnet.eu/en/engines/csound.html) | Instruments written in Csound 7 (.csd files from the SD card), 5 demos | - |
+<!-- ENGINES:END -->
 
-Full list with descriptions: [website](https://synth.acrnet.eu/) or [docs/PREHLED_ENGINU.html](docs/PREHLED_ENGINU.html).
+Each engine has its own page on the [website](https://synth.acrnet.eu/) (controls, variants, ROMs, credits); Czech overview: [docs/PREHLED_ENGINU.html](docs/PREHLED_ENGINU.html).
 
 ## ROMs and non-free data
 
