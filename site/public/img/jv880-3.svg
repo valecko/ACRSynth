@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Licence note: local build only">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Local build only</text>
+<rect x="25" y="60" width="195" height="60" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="122.5" y="87.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Mini-JV880 emulator</text>
+<text x="122.5" y="103.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Nuked-SC55 licence</text>
+<rect x="260" y="60" width="195" height="60" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="357.5" y="87.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">GPLv3 release</text>
+<text x="357.5" y="103.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">without JV-880</text>
+<text x="240" y="155" font-size="12" fill="#ff9f6b" text-anchor="middle" font-weight="normal">Non-commercial licence: not GPL-compatible</text>
+<text x="240" y="178" font-size="12" fill="#eef2f8" text-anchor="middle" font-weight="normal">Built only locally with JV880=1, never distributed</text>
+<text x="240" y="205" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">No ROMs are part of ACRSynth</text>
+</g></svg>

@@ -1,0 +1,150 @@
+{
+ "n": 35,
+ "id": "xg",
+ "name": "XG",
+ "en": {
+  "summary": "Whole-machine emulation of the Yamaha DB50XG, MU10 and MU50 XG modules with their original firmware.",
+  "what": [
+   "XG sound modules from 1995: the DB50XG sound-card daughterboard and the desktop modules MU10 and MU50. All share the SWP00 sound chip (AWM2, 32 voices, filter, reverb, chorus and variation effect) and the same 4 MB wave ROM; they differ in firmware and controls. XG and GM messages and SysEx (XG System On, GM reset, XG parameters) are handled by the firmware.",
+   "The variant (button 1) is the model for which firmware is present on the SD card; the preset is the GM program on channel 1 (128 GM names). Switching the variant reloads the ROMs and restarts the firmware: DB50XG and MU10 take about 0.1 s, the MU50 about 7 s of emulated time."
+  ],
+  "origin": [
+   "The whole machine is emulated after MAME (src/mame/yamaha/ymmu10.cpp, ymmu50.cpp and src/devices/sound/swp00.cpp, BSD-3-Clause): Hitachi H8/300H CPU (H83002 at 12 MHz, MU50 H83003 at 10 MHz; Olivier Galibert) running the original firmware. The 44.1 kHz chip output is converted by a polyphase windowed-sinc resampler. Status: host-tested for all three models (firmware boot, XG System On, A4 = 440 Hz +/- 1.5 Hz, program change, drums, pan, 16 voices); about 90-160 ms CPU per second of audio on a PC; NOT verified on the Raspberry Pi 3."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulation",
+    "K2 (CC 21) pan",
+    "K3 (CC 22) reverb",
+    "K4 (CC 23) chorus",
+    "K5 (CC 24) brightness",
+    "K6 (CC 25) resonance",
+    "K7 (CC 26) attack",
+    "K8 (CC 27) release (GM / XG CC sent to the firmware)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 78) drums (channel 10)"
+   ],
+   "cc": [
+    [
+     "GM / XG messages",
+     "Handled by the original firmware"
+    ],
+    [
+     "program change",
+     "GM program on channel 1"
+    ]
+   ],
+   "variants": [
+    "DB50XG",
+    "MU10",
+    "MU50 (only the models whose firmware is on the SD card appear)"
+   ],
+   "buttons": "Button 1 selects the model (variant) and then the GM program (preset); buttons 3/4 move down/up. OLED line 1: program number and name, line 2: model and sounding voices.",
+   "rom": "ROM is required and is not included. Put it into xg/ on the SD card ([xg] rom_path), file names as in MAME: DB50XG firmware xr253a0.ic7 (CRC32 6c2a2c49) + wave xq730b0.ic9 and xq731b0.ic10; MU10 firmware xs289a0.ic07 (6438c5a7) + wave xr709a0.ic11; MU50 firmware xr174c0.ic7 (902520a4) + wave xq057c0.ic18 and xq058c0.ic19. Firmware is 512 KB, the wave ROM 4 MB in total; one wave ROM set is enough for all models. Without ROM the engine stays in the menu as 'Missing XG ROMs'.",
+   "notes": [
+    "Settings in [xg]: gain (4.0 - the chip is quiet), model (auto = first model with ROM, db50xg, mu10, mu50), rom_path (xg).",
+    "Engine selection by SysEx: F0 7D 03 23 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Yamaha XG machines (MU10, MU50), SWP00 chip",
+    "Olivier Galibert and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Yamaha DB50XG / MU10 / MU50 / XG",
+    "Yamaha Corporation (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace celého stroje modulů Yamaha XG DB50XG, MU10 a MU50 s původním firmwarem.",
+  "what": [
+   "Moduly XG z roku 1995: zvuková karta DB50XG (dceřiná deska) a stolní moduly MU10 a MU50. Všechny mají stejný čip SWP00 (AWM2, 32 hlasů, filtr, dozvuk, chorus a variační efekt) a stejnou 4MB vlnovou ROM, liší se firmwarem a ovládáním. Zprávy XG / GM a SysEx (XG System On, GM reset, parametry XG) zpracuje firmware.",
+   "Varianta (tlačítko 1) je model, pro který je na SD kartě firmware; preset je GM program na kanálu 1 (128 názvů GM). Přepnutí varianty znamená nové načtení ROM a náběh firmwaru: DB50XG a MU10 ~0,1 s, MU50 ~7 s emulovaného času."
+  ],
+  "origin": [
+   "Celý stroj se emuluje podle MAME (src/mame/yamaha/ymmu10.cpp, ymmu50.cpp a src/devices/sound/swp00.cpp, BSD-3-Clause): CPU Hitachi H8/300H (H83002 na 12 MHz, MU50 H83003 na 10 MHz; Olivier Galibert) s původním firmwarem. Výstup čipu (44,1 kHz) se převzorkuje polyfázovým filtrem windowed-sinc. Stav: ověřeno host testem pro všechny tři modely (náběh firmwaru, XG System On, A4 = 440 Hz +/- 1,5 Hz, program change, bicí, panorama, 16 hlasů); na PC ~90-160 ms CPU na 1 s zvuku; NEOVĚŘENO na Raspberry Pi 3."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) dozvuk",
+    "K4 (CC 23) chorus",
+    "K5 (CC 24) jas",
+    "K6 (CC 25) rezonance",
+    "K7 (CC 26) náběh",
+    "K8 (CC 27) uvolnění (CC GM / XG pro firmware)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 78) bicí (kanál 10)"
+   ],
+   "cc": [
+    [
+     "zprávy GM / XG",
+     "Zpracuje původní firmware"
+    ],
+    [
+     "program change",
+     "GM program na kanálu 1"
+    ]
+   ],
+   "variants": [
+    "DB50XG",
+    "MU10",
+    "MU50 (v menu jsou jen modely, jejichž firmware je na SD kartě)"
+   ],
+   "buttons": "Tlačítko 1 volí model (variantu) a pak GM program (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED řádek 1: číslo a název programu, řádek 2: model a znějící hlasy.",
+   "rom": "ROM je potřeba a není přibalená. Patří do xg/ na SD kartě ([xg] rom_path), názvy souborů jako v MAME: DB50XG firmware xr253a0.ic7 (CRC32 6c2a2c49) + vlnová xq730b0.ic9 a xq731b0.ic10; MU10 firmware xs289a0.ic07 (6438c5a7) + vlnová xr709a0.ic11; MU50 firmware xr174c0.ic7 (902520a4) + vlnová xq057c0.ic18 a xq058c0.ic19. Firmware má 512 KB, vlnová ROM celkem 4 MB; jedna sada vlnové ROM stačí pro všechny modely. Bez ROM zůstane engine v menu jako 'Missing XG ROMs'.",
+   "notes": [
+    "Nastavení v [xg]: gain (4,0 - čip je tichý), model (auto = první model s ROM, db50xg, mu10, mu50), rom_path (xg).",
+    "Výběr enginu SysExem: F0 7D 03 23 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Stroje Yamaha XG (MU10, MU50), čip SWP00",
+    "Olivier Galibert a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Yamaha DB50XG / MU10 / MU50 / XG",
+    "Yamaha Corporation (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/xg-1.svg",
+   "alt": {
+    "en": "Signal path of the emulated machine",
+    "cs": "Signálová cesta emulovaného stroje"
+   }
+  },
+  {
+   "svg": "img/xg-2.svg",
+   "alt": {
+    "en": "The three emulated models (placeholder for photos)",
+    "cs": "Tři emulované modely (zástupný obrázek za fotky)"
+   }
+  },
+  {
+   "svg": "img/xg-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

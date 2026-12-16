@@ -1,0 +1,146 @@
+{
+ "n": 36,
+ "id": "tg100",
+ "name": "TG100",
+ "en": {
+  "summary": "Whole-machine emulation of the Yamaha TG100 General MIDI module with its original firmware.",
+  "what": [
+   "A General MIDI module from 1991 with 28 AWM voices, 16 channels, drums on channel 10 and an effects processor with reverb. MIDI goes into the emulated serial input and the firmware handles GM messages itself.",
+   "The preset is the GM program on channel 1 (128 GM names); program changes from MIDI are tracked. There are no variants."
+  ],
+  "origin": [
+   "The whole machine is emulated after MAME (src/mame/yamaha/tg100.cpp, BSD-3-Clause) with the original firmware: Hitachi H8/520 CPU (H8/500 at 10 MHz; R. Belmont, AJR, Olivier Galibert), the GEW8 / YMW258-F sound chip (MultiPCM, 28 voices, 12-bit samples, 41.96 kHz), the YM3413 effects DSP (superctr) and a 93C46 EEPROM. A polyphase windowed-sinc resampler converts to the output rate. MAME lists the TG100 as 'imperfect sound', so the sound may differ from the original. Status: host-tested (firmware boot, A4 = 440 Hz, program change, drums, pan, 16 voices, CC handling); about 110-120 ms CPU per second of audio on a PC; NOT verified on the Raspberry Pi 3."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulation",
+    "K2 (CC 21) pan",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) sustain",
+    "K5 (CC 24) reverb",
+    "K6-K8 unused"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 78) drums (channel 10)"
+   ],
+   "cc": [
+    [
+     "1, 7, 10, 11, 64, 91",
+     "Processed by the TG100 firmware (verified by host test)"
+    ],
+    [
+     "71-74, 93",
+     "Ignored by the TG100 (filter, envelope, chorus)"
+    ],
+    [
+     "program change",
+     "GM program on channel 1"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the GM program (preset), buttons 3/4 move down/up. OLED line 1: program number and name, line 2: TG100 and sounding voices.",
+   "rom": "ROM is required and is not included. Put two files into tg100/ on the SD card ([tg100] rom_path), names as in MAME: xk731c0.ic4 (firmware, 131,072 bytes, CRC32 8fb6139c) and xk992a0.ic6 (samples, 2,097,152 bytes, CRC32 01dc6954). Without them the engine stays in the menu as 'Missing TG100 ROMs'. A file of the wrong size is refused ('Wrong TG100 ROM size'); the right size with another CRC is tried with a log warning.",
+   "notes": [
+    "Settings in [tg100]: gain (2.0), rom_path (tg100).",
+    "Engine selection by SysEx: F0 7D 03 24 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Yamaha TG100 machine, GEW8, YM3413, H8/500 core",
+    "R. Belmont, AJR, Olivier Galibert, superctr and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Yamaha TG100",
+    "Yamaha Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace celého stroje Yamaha TG100, modulu General MIDI, s původním firmwarem.",
+  "what": [
+   "Modul General MIDI z roku 1991 s 28 hlasy AWM, 16 kanály, bicími na kanálu 10 a efektovým procesorem s dozvukem. MIDI jde do emulovaného sériového vstupu a GM zprávy zpracuje firmware.",
+   "Preset je GM program na kanálu 1 (128 názvů GM), program change z MIDI se sleduje. Varianty nejsou."
+  ],
+  "origin": [
+   "Celý stroj se emuluje podle MAME (src/mame/yamaha/tg100.cpp, BSD-3-Clause) s původním firmwarem: CPU Hitachi H8/520 (H8/500 na 10 MHz; R. Belmont, AJR, Olivier Galibert), zvukový čip GEW8 / YMW258-F (MultiPCM, 28 hlasů, 12bitové vzorky, 41,96 kHz), efektový DSP YM3413 (superctr) a EEPROM 93C46. Polyfázový filtr windowed-sinc převzorkuje na výstupní kmitočet. MAME vede TG100 jako 'imperfect sound', zvuk se tedy může lišit od originálu. Stav: ověřeno host testem (náběh firmwaru, A4 = 440 Hz, program change, bicí, panorama, 16 hlasů, zpracování CC); na PC ~110-120 ms CPU na 1 s zvuku; NEOVĚŘENO na Raspberry Pi 3."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) sustain",
+    "K5 (CC 24) dozvuk",
+    "K6-K8 nic"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 78) bicí (kanál 10)"
+   ],
+   "cc": [
+    [
+     "1, 7, 10, 11, 64, 91",
+     "Zpracuje firmware TG100 (ověřeno host testem)"
+    ],
+    [
+     "71-74, 93",
+     "TG100 je ignoruje (filtr, obálka, chorus)"
+    ],
+    [
+     "program change",
+     "GM program na kanálu 1"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí GM program (preset), tlačítka 3/4 posouvají dolů/nahoru. OLED řádek 1: číslo a název programu, řádek 2: TG100 a znějící hlasy.",
+   "rom": "ROM je potřeba a není přibalená. Dva soubory patří do tg100/ na SD kartě ([tg100] rom_path), názvy jako v MAME: xk731c0.ic4 (firmware, 131 072 B, CRC32 8fb6139c) a xk992a0.ic6 (vzorky, 2 097 152 B, CRC32 01dc6954). Bez nich zůstane engine v menu jako 'Missing TG100 ROMs'. Soubor se špatnou velikostí se odmítne ('Wrong TG100 ROM size'); správná velikost s jiným CRC se zkusí s varováním v logu.",
+   "notes": [
+    "Nastavení v [tg100]: gain (2,0), rom_path (tg100).",
+    "Výběr enginu SysExem: F0 7D 03 24 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Stroj Yamaha TG100, GEW8, YM3413, jádro H8/500",
+    "R. Belmont, AJR, Olivier Galibert, superctr a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Yamaha TG100",
+    "Yamaha Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/tg100-1.svg",
+   "alt": {
+    "en": "Signal path of the emulated machine",
+    "cs": "Signálová cesta emulovaného stroje"
+   }
+  },
+  {
+   "svg": "img/tg100-2.svg",
+   "alt": {
+    "en": "TG100 data card (placeholder for a photo)",
+    "cs": "Štítek TG100 (zástupný obrázek za fotku)"
+   }
+  },
+  {
+   "svg": "img/tg100-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

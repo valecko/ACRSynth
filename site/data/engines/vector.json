@@ -1,0 +1,242 @@
+{
+ "n": 28,
+ "id": "vector",
+ "name": "Vector",
+ "en": {
+  "summary": "Vector synthesis in the style of the Sequential Prophet VS and Korg Wavestation, with a wave-sequence mode.",
+  "what": [
+   "Vector synthesis in the style of the Sequential Prophet VS (1986) and the Korg Wavestation. Each voice has four oscillators A-D with single-cycle waves, mixed by an X/Y position in the VS 'diamond': A left, B top, C right, D bottom, all four equal in the middle. The position is the sum of the preset's vector envelope, the joystick (knobs X/Y), the mod wheel (towards C), aftertouch (towards B) and an LFO that circles around the centre.",
+   "After that come a 4-pole resonant low-pass filter with an envelope (as in the VS), an ADSR VCA and a stereo chorus. The vector envelope has points 0-4 with transition times, may loop while the key is held, and goes to point 4 on release. The 'vector rate' knob scales the whole envelope and the wave sequences (1/4x to 4x).",
+   "32 own waves (Sine, Triangle, Saw, Square, Pulse, Organ, Clarinet, Vox A/E/I/O/U, Glass, Bell, Digital, Metal, Brass, Strings, Reed, Clav, Bass, Quint, Comb, Air, Pad, Spectral, Grit ...) are generated additively at start with octave mipmaps, so there is no aliasing."
+  ],
+  "origin": [
+   "Own code without ROM: no open emulation of the Prophet VS or Wavestation exists. The engine is written for ACRSynth and follows the published concept of vector mixing and wave sequencing; it does not use any original waves or firmware."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) vector X (CC 16, 64 = centre)",
+    "K2 (CC 21) vector Y (CC 17, 64 = centre)",
+    "K3 (CC 22) cutoff (CC 74)",
+    "K4 (CC 23) resonance (CC 71)",
+    "K5 (CC 24) vector / wave sequence rate (CC 18, 64 = as in the preset)",
+    "K6 (CC 25) attack (CC 73)",
+    "K7 (CC 26) release (CC 72)",
+    "K8 (CC 27) LFO rate (CC 76, 0.05-20 Hz)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) filter envelope (CC 79, 0-8 octaves)",
+    "F4 (CC 73) decay (CC 75)",
+    "F5 (CC 74) chorus (CC 93)",
+    "F6 (CC 75) LFO on vector (CC 19)",
+    "F7 (CC 76) vibrato (CC 77, 0-50 cents)"
+   ],
+   "cc": [
+    [
+     "16 / 17",
+     "Joystick X / Y (64 = centre, added to the vector envelope)"
+    ],
+    [
+     "18",
+     "Vector envelope and wave-sequence rate"
+    ],
+    [
+     "74 / 71",
+     "Cutoff / resonance"
+    ],
+    [
+     "73 / 75 / 72",
+     "Attack / decay (VCA and filter) / release"
+    ],
+    [
+     "76 / 19 / 77",
+     "LFO rate / LFO on vector (circle) / vibrato"
+    ],
+    [
+     "79",
+     "Filter envelope depth"
+    ],
+    [
+     "93",
+     "Chorus"
+    ],
+    [
+     "1",
+     "Mod wheel (X axis)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "channel aftertouch",
+     "Y axis"
+    ],
+    [
+     "program change",
+     "Preset of the current mode; knobs return to the preset values"
+    ]
+   ],
+   "variants": [
+    "Vector VS: 14 presets - VS Pad, Glass Choir, Evolution, Vox Sweep, Digital Bell, VS Bass, Brass Vector, Strings Vector, Spin Pad, Organ Morph, Glass Harp, Metal Drift, Pluck Vector, Air Voices",
+    "Wave sequence: oscillators A and C play Wavestation-style wave sequences (step = wave, transposition, length, crossfade, loop); 8 presets - Glass Steps, Vowel Morph, Digi Arp, Organ Pulse, Bass Seq, Spectral Drift, Gamelan, Pulse Rhythm"
+   ],
+   "buttons": "Button 1 selects the mode (variant) and the preset; buttons 3/4 move down/up. The OLED shows the preset name, below it the mode (VS / WaveSeq) and the vector position of the last note (X+0 Y-9, -9 to +9).",
+   "rom": "No ROM and no files are needed.",
+   "notes": [
+    "8 voices (voices 1-8), velocity sets loudness and filter envelope depth (per preset), pitch bend +-2 semitones.",
+    "Config: [vector] gain, voices, channel (0 = all), pitch_bend_range, mode (vs / wavesequence), preset.",
+    "Unverified on hardware: Raspberry Pi 3 load (PC test: 15-24 ms of CPU per second of audio with 8 voices; estimate 10-25 % of a core)."
+   ]
+  },
+  "credits": [
+   [
+    "Vector engine (DSP, waves, presets)",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Prophet VS, Wavestation",
+    "Sequential, Korg (instruments whose concept the engine follows)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Vektorová syntéza ve stylu Sequential Prophet VS a Korg Wavestation s režimem řad vln.",
+  "what": [
+   "Vektorová syntéza ve stylu Sequential Prophet VS (1986) a Korg Wavestation. Každý hlas má 4 oscilátory A–D s jednocyklovými vlnami a mísí je podle polohy X/Y v „diamantu“ VS: A vlevo, B nahoře, C vpravo, D dole, ve středu všechny čtyři stejně. Poloha se skládá z obálky vektoru presetu, joysticku (knoby X/Y), mod wheelu (posun k C), aftertouche (posun k B) a LFO, které krouží kolem středu.",
+   "Dál následuje 4pólová rezonanční dolní propust s obálkou (jako VS), VCA s ADSR a stereo chorus. Obálka vektoru má body 0–4 s časy přechodu, při držení klávesy se může opakovat a po puštění jde do bodu 4. Knob „vector rate“ zrychlí / zpomalí celou obálku i řady vln (¼× až 4×).",
+   "32 vlastních vln (Sine, Triangle, Saw, Square, Pulse, Organ, Clarinet, Vox A/E/I/O/U, Glass, Bell, Digital, Metal, Brass, Strings, Reed, Clav, Bass, Quint, Comb, Air, Pad, Spectral, Grit …) se generuje aditivně při startu s mipmapami po oktávách, takže nevzniká aliasing."
+  ],
+  "origin": [
+   "Vlastní kód bez ROM: otevřená emulace Prophetu VS ani Wavestation neexistuje. Engine je napsaný pro ACRSynth podle zveřejněného principu vektorového míchání a řad vln; nepoužívá žádné originální vlny ani firmware."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) vektor X (CC 16, 64 = střed)",
+    "K2 (CC 21) vektor Y (CC 17, 64 = střed)",
+    "K3 (CC 22) cutoff (CC 74)",
+    "K4 (CC 23) rezonance (CC 71)",
+    "K5 (CC 24) rychlost vektoru / řad vln (CC 18, 64 = jako v presetu)",
+    "K6 (CC 25) náběh (CC 73)",
+    "K7 (CC 26) uvolnění (CC 72)",
+    "K8 (CC 27) rychlost LFO (CC 76, 0,05–20 Hz)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) obálka filtru (CC 79, 0–8 oktáv)",
+    "F4 (CC 73) pokles (CC 75)",
+    "F5 (CC 74) chorus (CC 93)",
+    "F6 (CC 75) LFO na vektor (CC 19)",
+    "F7 (CC 76) vibrato (CC 77, 0–50 centů)"
+   ],
+   "cc": [
+    [
+     "16 / 17",
+     "Joystick X / Y (64 = střed, přičte se k obálce vektoru)"
+    ],
+    [
+     "18",
+     "Rychlost obálky vektoru a řad vln"
+    ],
+    [
+     "74 / 71",
+     "Cutoff / rezonance"
+    ],
+    [
+     "73 / 75 / 72",
+     "Náběh / pokles (VCA i filtr) / uvolnění"
+    ],
+    [
+     "76 / 19 / 77",
+     "Rychlost LFO / LFO na vektor (kruh) / vibrato"
+    ],
+    [
+     "79",
+     "Hloubka obálky filtru"
+    ],
+    [
+     "93",
+     "Chorus"
+    ],
+    [
+     "1",
+     "Mod wheel (osa X)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "channel aftertouch",
+     "Osa Y"
+    ],
+    [
+     "program change",
+     "Preset aktuálního režimu; knoby se vrátí na hodnoty presetu"
+    ]
+   ],
+   "variants": [
+    "Vector VS: 14 presetů – VS Pad, Glass Choir, Evolution, Vox Sweep, Digital Bell, VS Bass, Brass Vector, Strings Vector, Spin Pad, Organ Morph, Glass Harp, Metal Drift, Pluck Vector, Air Voices",
+    "Wave sequence: oscilátory A a C hrají řady vln ve stylu Wavestation (krok = vlna, transpozice, délka, crossfade, smyčka); 8 presetů – Glass Steps, Vowel Morph, Digi Arp, Organ Pulse, Bass Seq, Spectral Drift, Gamelan, Pulse Rhythm"
+   ],
+   "buttons": "Tlačítko 1 vybírá režim (varianta) a preset; tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název presetu, pod ním režim (VS / WaveSeq) a polohu vektoru naposledy zahrané noty (X+0 Y-9, −9 až +9).",
+   "rom": "Žádné ROM ani soubory nejsou potřeba.",
+   "notes": [
+    "8 hlasů (voices 1–8), velocity určuje hlasitost a hloubku obálky filtru (podle presetu), pitch bend ±2 půltóny.",
+    "Nastavení: [vector] gain, voices, channel (0 = všechny), pitch_bend_range, mode (vs / wavesequence), preset.",
+    "Neověřeno na desce: zátěž Raspberry Pi 3 (test na PC: 15–24 ms CPU na 1 s zvuku s 8 hlasy; odhad 10–25 % jádra)."
+   ]
+  },
+  "credits": [
+   [
+    "Engine Vector (DSP, vlny, presety)",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Prophet VS, Wavestation",
+    "Sequential, Korg (nástroje, jejichž princip engine sleduje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/vector-1.svg",
+   "alt": {
+    "en": "The vector 'diamond': four oscillators A-D mixed by an X/Y position",
+    "cs": "„Diamant“ vektoru: čtyři oscilátory A–D mísené podle polohy X/Y"
+   }
+  },
+  {
+   "svg": "img/vector-2.svg",
+   "alt": {
+    "en": "Signal path of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  },
+  {
+   "svg": "img/vector-3.svg",
+   "alt": {
+    "en": "Keyboard controls: vector X/Y, cutoff, resonance, vector rate, envelope, LFO",
+    "cs": "Ovládání z klávesnice: vektor X/Y, cutoff, rezonance, rychlost vektoru, obálka, LFO"
+   }
+  }
+ ]
+}

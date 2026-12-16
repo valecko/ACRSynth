@@ -1,0 +1,144 @@
+{
+ "n": 43,
+ "id": "csound",
+ "name": "Csound",
+ "en": {
+  "summary": "Plays your own instruments written as Csound 7 .csd text files from the SD card.",
+  "what": [
+   "Plays instruments written in the Csound language as .csd text files on the SD card; an instrument can be edited in a text editor without rebuilding the kernel (similar to patches in the Pd engine). MIDI goes into Csound (massign, cpsmidi, ampmidi, ctrl7, pchbend ...). Program change selects the preset and is not passed to Csound; SysEx is dropped.",
+   "Knobs K1-K8 and faders F1-F8 set the control channels k1-k8 and f1-f8 (chnget, range 0-1) and also arrive in Csound as CC 20-27 / 70-77. F9 (CC 7) is the engine volume. The engine overrides sr in the .csd with the output rate. Csound opens no files, devices or network: file opcodes, Python, Tcl/Tk and plugins are not available."
+  ],
+  "origin": [
+   "The engine embeds the Csound 7.0.0 library (LGPL-2.1-or-later) unchanged and without plugins. The bundled demo instruments are ACRSynth's own work. Status: host-tested (all 5 demo .csd compile, play and fall silent, no clicks, pluck tuned A3 = 220.00 Hz, a faulty .csd does not stop the engine); load 2-7.5 % of a core for 8 voices on a PC (the reverb pad is the heaviest); aarch64 compile check done (about 2.9 MB of code) but the Pi kernel was NOT built and the Raspberry Pi 3 is NOT verified."
+  ],
+  "controls": {
+   "knobs": [
+    "K1-K8 (CC 20-27) set channels k1-k8 and are also sent as CC; their meaning is defined by the .csd (described in each file's header; demo: cutoff, resonance, filter envelope, attack, release, detune ...)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) set channels f1-f8 and are also sent as CC",
+    "F9 (CC 7) engine volume"
+   ],
+   "cc": [
+    [
+     "all MIDI",
+     "Delivered to Csound (massign, cpsmidi, ampmidi, ctrl7, pchbend ...)"
+    ],
+    [
+     "program change",
+     "Selects the preset (wraps), not sent to Csound"
+    ],
+    [
+     "64, pitch bend",
+     "Demo instruments: sustain pedal, +/- 2 semitone bend"
+    ]
+   ],
+   "variants": [
+    "One variant per sub-folder csound/<bank>/. Demo banks: drums (drum_kit, GM note numbers) and synth (fm_epiano, pad_strings with reverbsc reverb, pluck_guitar with streson, subtractive)"
+   ],
+   "buttons": "Button 1 selects the bank (variant); buttons 3/4 select the .csd file (preset). OLED line 1: preset name, line 2: bank and number of voices (channel 'voices').",
+   "rom": "No ROM needed. The .csd files live in csound/<bank>/ on the SD card ([csound] path).",
+   "notes": [
+    "Settings in [csound]: gain (1.0), path (csound), bank and preset (after start; empty = first).",
+    "Switching a preset compiles the file (about 7 ms on a PC).",
+    "Engine selection by SysEx: F0 7D 03 2B F7.",
+    "Writing your own instruments: README_CSOUND.md."
+   ]
+  },
+  "credits": [
+   [
+    "Csound 7.0.0",
+    "Barry Vercoe, John ffitch and the Csound developers",
+    "LGPL-2.1-or-later",
+    "https://csound.com"
+   ],
+   [
+    "Demo instruments (drum_kit, fm_epiano, pad_strings, pluck_guitar, subtractive)",
+    "ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Hraje vaše vlastní nástroje napsané jako textové soubory Csound 7 (.csd) ze SD karty.",
+  "what": [
+   "Hraje nástroje napsané v jazyce Csound jako textové soubory .csd na SD kartě; nástroj lze upravit v textovém editoru bez překladu kernelu (podobně jako patche v enginu Pd). MIDI jde do Csoundu (massign, cpsmidi, ampmidi, ctrl7, pchbend ...). Program change vybírá preset a do Csoundu nejde; SysEx se zahazuje.",
+   "Knoby K1-K8 a táhla F1-F8 nastaví řídicí kanály k1-k8 a f1-f8 (chnget, rozsah 0-1) a jdou do Csoundu i jako CC 20-27 / 70-77. F9 (CC 7) je hlasitost enginu. Engine přebije sr v .csd frekvencí výstupu. Csound neotevírá soubory, zařízení ani síť: opcody se soubory, Python, Tcl/Tk a pluginy nejsou."
+  ],
+  "origin": [
+   "Engine obsahuje knihovnu Csound 7.0.0 (LGPL-2.1-or-later) beze změn a bez pluginů. Přibalené demo nástroje jsou vlastní práce ACRSynthu. Stav: ověřeno host testem (všech 5 demo .csd se přeloží, hraje a utichne, bez kliků, pluck laděný A3 = 220,00 Hz, chybný .csd engine nezastaví); zátěž na PC 2-7,5 % jádra na 8 hlasů (nejvíc pad s dozvukem); kontrola překladu pro aarch64 hotová (~2,9 MB kódu), ale kernel pro Pi se NESTAVĚL a Raspberry Pi 3 je NEOVĚŘENO."
+  ],
+  "controls": {
+   "knobs": [
+    "K1-K8 (CC 20-27) nastaví kanály k1-k8 a jdou i jako CC; význam určí .csd (popis v hlavičce každého souboru; demo: cutoff, rezonance, obálka filtru, náběh, uvolnění, rozladění ...)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) nastaví kanály f1-f8 a jdou i jako CC",
+    "F9 (CC 7) hlasitost enginu"
+   ],
+   "cc": [
+    [
+     "všechno MIDI",
+     "Doručí se Csoundu (massign, cpsmidi, ampmidi, ctrl7, pchbend ...)"
+    ],
+    [
+     "program change",
+     "Vybere preset (dokola), do Csoundu nejde"
+    ],
+    [
+     "64, pitch bend",
+     "Demo nástroje: sustain pedál, ohyb +/- 2 půltóny"
+    ]
+   ],
+   "variants": [
+    "Jedna varianta na podsložku csound/<banka>/. Demo banky: drums (drum_kit, GM čísla not) a synth (fm_epiano, pad_strings s dozvukem reverbsc, pluck_guitar se streson, subtractive)"
+   ],
+   "buttons": "Tlačítko 1 volí banku (variantu); tlačítka 3/4 volí soubor .csd (preset). OLED řádek 1: název presetu, řádek 2: banka a počet hlasů (kanál 'voices').",
+   "rom": "ROM není potřeba. Soubory .csd jsou v csound/<banka>/ na SD kartě ([csound] path).",
+   "notes": [
+    "Nastavení v [csound]: gain (1,0), path (csound), bank a preset (po startu; prázdné = první).",
+    "Přepnutí presetu = kompilace souboru (~7 ms na PC).",
+    "Výběr enginu SysExem: F0 7D 03 2B F7.",
+    "Psaní vlastních nástrojů: README_CSOUND.md."
+   ]
+  },
+  "credits": [
+   [
+    "Csound 7.0.0",
+    "Barry Vercoe, John ffitch a vývojáři Csoundu",
+    "LGPL-2.1-or-later",
+    "https://csound.com"
+   ],
+   [
+    "Demo nástroje (drum_kit, fm_epiano, pad_strings, pluck_guitar, subtractive)",
+    "ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/csound-1.svg",
+   "alt": {
+    "en": "Excerpt of a .csd instrument (principle)",
+    "cs": "Ukázka nástroje .csd (princip)"
+   }
+  },
+  {
+   "svg": "img/csound-2.svg",
+   "alt": {
+    "en": "Signal path of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  },
+  {
+   "svg": "img/csound-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="IMFC four operator FM voice">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a830"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#1d2733"/>
+<g font-family="sans-serif" text-anchor="middle">
+<text x="240" y="24" font-size="15" fill="#f0a830" text-anchor="middle" font-weight="bold">IMFC: 4-operator FM voice (schematic)</text>
+<rect x="40" y="90" width="70" height="44" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="75.0" y="115.8" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">OP1 mod</text>
+<line x1="112" y1="112" x2="138" y2="112" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<rect x="140" y="90" width="70" height="44" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="175.0" y="115.8" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">OP2 mod</text>
+<line x1="212" y1="112" x2="238" y2="112" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<rect x="240" y="90" width="70" height="44" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="275.0" y="115.8" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">OP3 mod</text>
+<line x1="312" y1="112" x2="338" y2="112" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<rect x="340" y="90" width="70" height="44" rx="6" fill="#4a3a1c" stroke="#f0a830" stroke-width="1.5"/>
+<text x="375.0" y="115.8" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">OP4 carrier</text>
+<line x1="374" y1="112" x2="440" y2="112" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<text x="240" y="170" font-size="11" fill="#9fb3c8" text-anchor="middle" font-weight="normal">operators can be wired in different ways (algorithms); wiring shown is only an example</text>
+<text x="240" y="196" font-size="11" fill="#9fb3c8" text-anchor="middle" font-weight="normal">8 voices per chip, voice data = 4 operators + LFO + envelopes</text>
+</g></svg>

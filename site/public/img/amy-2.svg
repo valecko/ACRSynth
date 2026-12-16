@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Oscillators, filter and envelopes inside AMY">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">AMY voice building blocks</text>
+<rect x="20.0" y="70" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="69.75" y="95.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Oscillators</text>
+<text x="69.75" y="111.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">saw, pulse, FM</text>
+<line x1="120.5" y1="98.0" x2="132.5" y2="98.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="133.5" y="70" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="183.25" y="95.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Filter</text>
+<text x="183.25" y="111.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">LP / BP / HP</text>
+<line x1="234.0" y1="98.0" x2="246.0" y2="98.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="247.0" y="70" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="296.75" y="95.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Envelopes</text>
+<text x="296.75" y="111.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">per voice</text>
+<line x1="347.5" y1="98.0" x2="359.5" y2="98.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="360.5" y="70" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="410.25" y="102.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Mix</text>
+<text x="240" y="160" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Voices: Juno-6 style 6, DX7 style 6</text>
+<text x="240" y="185" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">(juno_voices / dx7_voices in the config)</text>
+</g></svg>

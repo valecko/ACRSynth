@@ -1,0 +1,210 @@
+{
+ "n": 17,
+ "id": "imfc",
+ "name": "IMFC",
+ "en": {
+  "summary": "IBM Music Feature Card (1987): Yamaha FB-01 FM sound module with firmware port, as used by Sierra games.",
+  "what": [
+   "A 4-operator FM sound module with 8 voices (Yamaha YM2164 'OPP' chip) controlled by the card's Z80 firmware, which manages 8 instruments, configurations and voice banks. MIDI goes straight into the firmware interpreter as if from the card's MIDI IN.",
+   "The 8 instruments of the card share the 8 chip voices; the configuration (17 single, 18 mono 8, 19 dual, 20 split, user 1-16) sets how many notes, MIDI channel, key range and voice each gets. Voice banks: rom1-rom5 with 48 voices each (240 in total) and two user banks. Mono 8 plays one note on each of channels 1-8, as Sierra games do."
+  ],
+  "origin": [
+   "The firmware is a C++ port of the IMFC Z80 firmware by Loris Chiocca from DOSBox Staging (GPL-2.0-or-later); the preset tables including the 240 voices are in that code (no ROM). The YM2164 chip is emulated with ymfm (BSD-3-Clause). ACRSynth fixed the pitch bend (the DOSBox port bent only a few cents) and enabled the YM timers so portamento works."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) Modulation",
+    "K2 (CC 2) Breath",
+    "K3 (CC 4) Foot",
+    "K4 (CC 5) Portamento time",
+    "K5 (CC 10) Pan",
+    "K6 (CC 65) Portamento"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 on MIDI channels 1-8) channel volumes, F9 (CC 78 slot) drums volume on channel 10 - a GM mixer"
+   ],
+   "cc": [
+    [
+     "program change 0-47",
+     "Voice from the instrument's bank"
+    ],
+    [
+     "velocity",
+     "Loudness (sensitivity per voice)"
+    ],
+    [
+     "1 / 2 / 4",
+     "Mod wheel / breath / foot (LFO depth per voice)"
+    ],
+    [
+     "5 / 65",
+     "Portamento time / portamento on (127) and off (0)"
+    ],
+    [
+     "7 / 10",
+     "Volume / pan"
+    ],
+    [
+     "64 / 66",
+     "Sustain / sostenuto"
+    ],
+    [
+     "123 / 126 / 127",
+     "All notes off / mono / poly"
+    ],
+    [
+     "SysEx F0 43 75 ...",
+     "Yamaha SysEx: node and instrument parameters, voices, configuration (IMFC / FB-01 format)"
+    ],
+    [
+     "pitch bend / aftertouch",
+     "Range and effect per voice"
+    ]
+   ],
+   "variants": [
+    "Variant = voice bank: rom1-rom5 (48 voices each), user 1, user 2 (RAM, copy of rom1 at power-on, filled by SysEx).",
+    "Configuration: [imfc] configuration 1-20 (17 single is default); also switchable by SysEx F0 43 75 00 10 22 nn F7 (nn = 0-19)."
+   ],
+   "buttons": "Variant (button 1) = bank, preset = voice in the bank (48) for instrument 1 of the active configuration. In dual / split the second instrument keeps its voice; a program change on channel 1 changes both.",
+   "rom": "No ROM needed - presets and all 240 voices are in the code.",
+   "notes": [
+    "Differences from the card: nothing is sent back (no MIDI OUT, no PC interface); active sensing (FE) is ignored; a whole voice bank by SysEx (about 6.3 KB) does not fit the 4,104-byte SysEx buffer on the Pi, single voices and parameters do.",
+    "Settings: [imfc] gain (1.0), configuration (17), bank (0 = per configuration, 1-5 rom1-rom5, 6-7 user), program (0 = per configuration, 1-48). PC: about 35-60 ms CPU per second of audio with 8 voices; Pi 3 unverified."
+   ]
+  },
+  "credits": [
+   [
+    "IMFC firmware port",
+    "Loris Chiocca (in DOSBox Staging)",
+    "GPL-2.0-or-later",
+    "https://github.com/dosbox-staging/dosbox-staging"
+   ],
+   [
+    "ymfm (YM2164 / OPP emulation)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "IBM Music Feature Card / Yamaha FB-01",
+    "IBM / Yamaha (the emulated hardware)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "IBM Music Feature Card (1987): FM modul Yamaha FB-01 s portem firmwaru, známý ze her Sierra.",
+  "what": [
+   "4operátorový FM zvukový modul s 8 hlasy (čip Yamaha YM2164 'OPP') řízený firmwarem Z80 karty, který spravuje 8 nástrojů, konfigurace a banky hlasů. MIDI jde přímo do interpretu firmwaru, jako by přišlo z MIDI IN karty.",
+   "8 nástrojů karty sdílí 8 hlasů čipu; konfigurace (17 single, 18 mono 8, 19 dual, 20 split, uživatelské 1-16) určuje počet not, MIDI kanál, rozsah kláves a hlas každého nástroje. Banky hlasů: rom1-rom5 po 48 hlasech (celkem 240) a dvě uživatelské. Mono 8 hraje po jedné notě na každém z kanálů 1-8, jako hry Sierra."
+  ],
+  "origin": [
+   "Firmware je C++ port firmwaru Z80 karty IMFC od Lorise Chiocca z DOSBox Staging (GPL-2.0-or-later); tabulky presetů včetně 240 hlasů jsou přímo v kódu (žádná ROM). Čip YM2164 emuluje ymfm (BSD-3-Clause). ACRSynth opravil pitch bend (port v DOSBoxu ohýbal jen o pár centů) a zapnul časovače YM, takže funguje portamento."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) modulace",
+    "K2 (CC 2) dech",
+    "K3 (CC 4) pedál foot",
+    "K4 (CC 5) čas portamenta",
+    "K5 (CC 10) panorama",
+    "K6 (CC 65) portamento"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 na MIDI kanálech 1-8) hlasitosti kanálů, F9 hlasitost bicích na kanálu 10 - mixpult GM"
+   ],
+   "cc": [
+    [
+     "program change 0-47",
+     "Hlas z banky nástroje"
+    ],
+    [
+     "velocity",
+     "Hlasitost (citlivost podle hlasu)"
+    ],
+    [
+     "1 / 2 / 4",
+     "Modulační kolo / breath / foot (hloubka LFO podle hlasu)"
+    ],
+    [
+     "5 / 65",
+     "Čas portamenta / portamento zap (127) a vyp (0)"
+    ],
+    [
+     "7 / 10",
+     "Hlasitost / panorama"
+    ],
+    [
+     "64 / 66",
+     "Sustain / sostenuto"
+    ],
+    [
+     "123 / 126 / 127",
+     "All notes off / mono / poly"
+    ],
+    [
+     "SysEx F0 43 75 ...",
+     "Yamaha SysEx: parametry uzlu a nástrojů, hlasy, konfigurace (formát IMFC / FB-01)"
+    ],
+    [
+     "pitch bend / aftertouch",
+     "Rozsah a účinek podle hlasu"
+    ]
+   ],
+   "variants": [
+    "Varianta = banka hlasů: rom1-rom5 (po 48 hlasech), user 1, user 2 (RAM, po zapnutí kopie rom1, plní se SysExem).",
+    "Konfigurace: [imfc] configuration 1-20 (výchozí 17 single); přepíná i SysEx F0 43 75 00 10 22 nn F7 (nn = 0-19)."
+   ],
+   "buttons": "Varianta (tlačítko 1) = banka, preset = hlas v bance (48) pro nástroj 1 aktivní konfigurace. V dual / split druhý nástroj hlas nemění; program change na kanálu 1 změní oba.",
+   "rom": "ROM není potřeba - presety i všech 240 hlasů je v kódu.",
+   "notes": [
+    "Odchylky od karty: nic se neposílá zpět (MIDI OUT ani rozhraní PC nejsou); aktivní snímání (FE) se ignoruje; celá banka hlasů SysExem (asi 6,3 kB) se na Pi nevejde do bufferu SysEx (4 104 B), jednotlivé hlasy a parametry ano.",
+    "Nastavení: [imfc] gain (1,0), configuration (17), bank (0 = podle konfigurace, 1-5 rom1-rom5, 6-7 user), program (0 = podle konfigurace, 1-48). PC: asi 35-60 ms CPU na 1 s zvuku při 8 hlasech; Pi 3 neověřeno (unverified)."
+   ]
+  },
+  "credits": [
+   [
+    "IMFC firmware port",
+    "Loris Chiocca (in DOSBox Staging)",
+    "GPL-2.0-or-later",
+    "https://github.com/dosbox-staging/dosbox-staging"
+   ],
+   [
+    "ymfm (YM2164 / OPP emulation)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "IBM Music Feature Card / Yamaha FB-01",
+    "IBM / Yamaha (emulovaný hardware)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/imfc-1.svg",
+   "alt": {
+    "en": "Architecture of the IBM Music Feature Card engine",
+    "cs": "Architektura enginu IBM Music Feature Card"
+   }
+  },
+  {
+   "svg": "img/imfc-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping (faders = channel volumes)",
+    "cs": "Mapování knobů a táhel (táhla = hlasitosti kanálů)"
+   }
+  },
+  {
+   "svg": "img/imfc-3.svg",
+   "alt": {
+    "en": "Four-operator FM voice (schematic)",
+    "cs": "Čtyřoperátorový FM hlas (schéma)"
+   }
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "n": 19,
+ "id": "soundscape",
+ "name": "SoundScape",
+ "en": {
+  "summary": "Emulation of the Ensoniq SoundScape S-2000 General MIDI card (1994) running its original firmware.",
+  "what": [
+   "The card plays General MIDI with 32 voices, drums on channel 10, and no effects (reverb came with the later SoundScape Elite). The engine runs the original firmware on the emulated 68EC000 processor with the ODIE gate array and the OTTO ES5506 wavetable chip playing from the 2 MB sample ROM.",
+   "The firmware is uploaded to the card the same way as in the Linux ALSA driver: the bootblock scope.cod identifies the code version from the ROM, then sndscape.co<version> is loaded. MIDI goes in through the card's MPU-401 port. The firmware decides what it accepts; the knobs send the basic GM controllers (modulation, pan, expression, sustain)."
+  ],
+  "origin": [
+   "The emulation comes from 86Box (snd_sscape.c, GPL-2.0-or-later): ODIE gate array, Musashi 68000 core (MIT) and the ES5506 chip ported from MAME (BSD-3-Clause). The firmware loading follows sound/isa/sscape.c of the Linux kernel (GPL-2.0-or-later)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) Modulation",
+    "K2 (CC 10) Pan",
+    "K3 (CC 11) Expression",
+    "K4 (CC 64) Sustain"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 on MIDI channels 1-8) channel volumes, F9 (CC 78 slot) drums volume on channel 10 - a GM mixer"
+   ],
+   "cc": [
+    [
+     "program change",
+     "128 GM programs on channel 1"
+    ],
+    [
+     "1 / 10 / 11 / 64",
+     "Modulation / pan / expression / sustain"
+    ],
+    [
+     "all other messages",
+     "Passed unchanged to the card firmware (16 GM channels, controllers, pitch bend, SysEx)"
+    ]
+   ],
+   "variants": [
+    "No variants: one card, one firmware."
+   ],
+   "buttons": "Preset = program on channel 1 (128 GM programs, names from the GM table). The OLED shows the program, below it 'SoundScape S-2000' and the output level.",
+   "rom": "Not included - copy your own files into the soundscape/ folder on the SD card ([soundscape] rom_path; on Windows next to the executable). Required: ensoniq.2m (the 2 MB sample ROM, exactly 2,097,152 bytes, the same file as in 86Box roms/sound/ensoniq/soundscape/) and at least one of sndscape.co0 ... sndscape.co4 / sndscape.cod (processor code from the official Ensoniq driver). Recommended: scope.cod (256 B bootblock) so the right code version is chosen. File names are case-insensitive. Without them the engine stays off ('SoundScape init failed') and the other engines keep working.",
+   "notes": [
+    "Load: the emulation runs all the time (68000 at 8 MHz, OTTO at 31.25 kHz with 32 voices, resampled). PC (Docker): about 45-55 ms CPU per second of audio with the original firmware, measured without the sample ROM. Sound with the ROM and the Pi 3 are unverified.",
+    "Settings: [soundscape] gain (1.0), rom_path (soundscape)."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (snd_sscape.c, ODIE, MPU-401)",
+    "86Box contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "Musashi (68000 core)",
+    "Karl Stenerud",
+    "MIT",
+    "https://github.com/kstenerud/Musashi"
+   ],
+   [
+    "ES5506 (OTTO) emulation, via 86Box",
+    "MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Linux sound/isa/sscape.c (firmware loading reference)",
+    "Linux kernel contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/torvalds/linux"
+   ],
+   [
+    "Ensoniq SoundScape S-2000",
+    "Ensoniq (the emulated card; ROM and firmware are not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace GM zvukové karty Ensoniq SoundScape S-2000 (1994) s původním firmwarem.",
+  "what": [
+   "Karta hraje General MIDI s 32 hlasy, bicí na kanálu 10 a bez efektů (dozvuk měla až SoundScape Elite). Engine spouští originální firmware na emulovaném procesoru 68EC000 s hradlovým polem ODIE a wavetable čipem OTTO ES5506, který hraje ze vzorkové ROM 2 MB.",
+   "Firmware se do karty nahrává stejně jako v ovladači Linux ALSA: bootblock scope.cod podle ROM určí verzi kódu a nahraje se sndscape.co<verze>. MIDI jde přes port MPU-401 karty. Firmware sám rozhoduje, co přijímá; knoby posílají základní CC GM (modulace, panorama, expression, sustain)."
+  ],
+  "origin": [
+   "Emulace pochází z 86Boxu (snd_sscape.c, GPL-2.0-or-later): hradlové pole ODIE, jádro 68000 Musashi (MIT) a čip ES5506 portovaný z MAME (BSD-3-Clause). Nahrání firmwaru vychází z ovladače sound/isa/sscape.c v Linuxu (GPL-2.0-or-later)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) modulace",
+    "K2 (CC 10) panorama",
+    "K3 (CC 11) expression",
+    "K4 (CC 64) sustain"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 na MIDI kanálech 1-8) hlasitosti kanálů, F9 hlasitost bicích na kanálu 10 - mixpult GM"
+   ],
+   "cc": [
+    [
+     "program change",
+     "128 programů GM na kanálu 1"
+    ],
+    [
+     "1 / 10 / 11 / 64",
+     "Modulace / panorama / expression / sustain"
+    ],
+    [
+     "all other messages",
+     "Beze změny do firmwaru karty (16 kanálů GM, kontrolery, pitch bend, SysEx)"
+    ]
+   ],
+   "variants": [
+    "Varianty nejsou: jedna karta, jeden firmware."
+   ],
+   "buttons": "Preset = program na kanálu 1 (128 programů GM, názvy z tabulky GM). OLED ukazuje program a pod ním 'SoundScape S-2000' a úroveň výstupu.",
+   "rom": "Není součástí - vlastní soubory nahrajte do složky soundscape/ na SD kartě ([soundscape] rom_path; ve Windows vedle programu). Nutné: ensoniq.2m (vzorková ROM 2 MB, přesně 2 097 152 B, stejný soubor jako v 86Boxu roms/sound/ensoniq/soundscape/) a aspoň jeden ze sndscape.co0 ... sndscape.co4 / sndscape.cod (kód procesoru z oficiálního ovladače Ensoniq). Doporučeno: scope.cod (bootblock 256 B), aby se vybrala správná verze kódu. Na velikosti písmen nezáleží. Bez nich engine zůstane vypnutý ('SoundScape init failed') a ostatní enginy hrají dál.",
+   "notes": [
+    "Zátěž: emulace běží pořád (68000 na 8 MHz, OTTO na 31,25 kHz při 32 hlasech, převzorkováno). PC (Docker): asi 45-55 ms CPU na 1 s zvuku s originálním firmwarem, měřeno bez vzorkové ROM. Zvuk s ROM a Pi 3 neověřeny (unverified).",
+    "Nastavení: [soundscape] gain (1,0), rom_path (soundscape)."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (snd_sscape.c, ODIE, MPU-401)",
+    "86Box contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "Musashi (68000 core)",
+    "Karl Stenerud",
+    "MIT",
+    "https://github.com/kstenerud/Musashi"
+   ],
+   [
+    "ES5506 (OTTO) emulation, via 86Box",
+    "MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Linux sound/isa/sscape.c (firmware loading reference)",
+    "Linux kernel contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/torvalds/linux"
+   ],
+   [
+    "Ensoniq SoundScape S-2000",
+    "Ensoniq (emulovaná karta; ROM a firmware nejsou součástí)",
+    "ochranná známka a autorská práva vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/soundscape-1.svg",
+   "alt": {
+    "en": "Architecture of the emulated SoundScape S-2000",
+    "cs": "Architektura emulované karty SoundScape S-2000"
+   }
+  },
+  {
+   "svg": "img/soundscape-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping (GM mixer)",
+    "cs": "Mapování knobů a táhel (mixpult GM)"
+   }
+  },
+  {
+   "svg": "img/soundscape-3.svg",
+   "alt": {
+    "en": "Files the user supplies and the boot sequence",
+    "cs": "Soubory dodané uživatelem a postup zavedení"
+   }
+  }
+ ]
+}

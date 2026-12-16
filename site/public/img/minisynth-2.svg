@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="ADSR amplitude envelope">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Envelope: attack, decay, sustain, release</text>
+<polyline points="60.0,180.0 114.0,70.0 186.0,114.0 312.0,114.0 420.0,180.0" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="60" y1="180" x2="420" y2="180" stroke="#aab6c8" stroke-width="1"/>
+<text x="85.2" y="194" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">A</text>
+<text x="150.0" y="194" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">D</text>
+<text x="247.20000000000002" y="194" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">S</text>
+<text x="366.0" y="194" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R</text>
+<text x="240" y="215" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">applied to the filter and to the amplifier</text>
+</g></svg>

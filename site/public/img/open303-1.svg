@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Signal path of the TB-303 style bass voice">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">TB-303 style voice</text>
+<rect x="20.0" y="60" width="137.33333333333334" height="60" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="88.66666666666667" y="87.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Oscillator</text>
+<text x="88.66666666666667" y="103.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">saw / square</text>
+<line x1="158.33333333333334" y1="90.0" x2="170.33333333333334" y2="90.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="171.33333333333334" y="60" width="137.33333333333334" height="60" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="240.0" y="87.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Filter</text>
+<text x="240.0" y="103.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">diode ladder, resonant</text>
+<line x1="309.6666666666667" y1="90.0" x2="321.6666666666667" y2="90.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="322.6666666666667" y="60" width="137.33333333333334" height="60" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="391.33333333333337" y="87.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Amp</text>
+<text x="391.33333333333337" y="103.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">accent + decay</text>
+<text x="240" y="165" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Cutoff, resonance, env mod and decay shape the squelch</text>
+<text x="240" y="190" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">Monophonic, sound design in 6 presets</text>
+</g></svg>

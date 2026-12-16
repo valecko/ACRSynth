@@ -1,0 +1,142 @@
+{
+ "n": 9,
+ "id": "jv880",
+ "name": "JV-880",
+ "en": {
+  "summary": "Roland JV-880 emulation running the original firmware (Mini-JV880). Local build only.",
+  "what": [
+   "Emulates the Roland JV-880 sample-based synthesizer module (1992), including its own firmware: the emulator runs the original processor and sound chip from your ROM dumps, so it plays like a real JV-880 - 64 internal patches, two preset banks, Performance mode (multitimbral, 8 parts + drums) and effects.",
+   "After power-on it is in Performance mode; the part MIDI channels are set by the Performance. Patch edits are kept only in emulated memory until restart."
+  ],
+  "origin": [
+   "The engine is Mini-JV880 by giulioz, which is based on Nuked-SC55 by nukeykt. Its licence forbids commercial use and is not compatible with the GPL, so this engine is available only in a local build (make JV880=1) and any kernel or program containing it must never be distributed. Released ACRSynth builds are made without it."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Modulation",
+    "K2 (CC 21) Pan",
+    "K3 (CC 22) Reverb send",
+    "K4 (CC 23) Chorus send",
+    "K5 (CC 24) Expression"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 78) drums volume (channel 10)"
+   ],
+   "cc": [
+    [
+     "all",
+     "Everything goes unchanged to the emulated JV-880: channels, program change, controllers, Roland SysEx per the JV-880 MIDI implementation"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the engine; buttons 3/4 act as the PATCH / PERFORM button of the front panel. The display mirrors the JV-880 display (cut to the OLED width).",
+   "rom": "ROM needed, not distributed and never part of the project. Copy your own JV-880 ROM dumps to the jv880/ folder: jv880_rom1.bin (32 KB), jv880_rom2.bin (256 KB, firmware 1.0.0), jv880_waverom1.bin and jv880_waverom2.bin (2 MB each). jv880_nvram.bin is optional; without it the engine runs Utility - Factory preset on the first start and saves the file.",
+   "notes": [
+    "Licence: local build only, because of the Mini-JV880 / Nuked-SC55 licence (non-commercial, cannot be redistributed). Do not share binaries containing this engine.",
+    "Performance: about 0.23 s CPU per 1 s of audio on a PC. Unverified on the Raspberry Pi 3 - it may not keep up.",
+    "Setting: [jv880] gain (1.0)."
+   ]
+  },
+  "credits": [
+   [
+    "Mini-JV880",
+    "giulioz",
+    "Nuked-SC55 licence (non-commercial, not GPL-compatible)",
+    "https://github.com/giulioz/mini-jv880"
+   ],
+   [
+    "Nuked-SC55",
+    "nukeykt",
+    "Nuked-SC55 licence for the emulator core used here: no commercial use",
+    "https://github.com/nukeykt/Nuked-SC55"
+   ],
+   [
+    "Roland JV-880",
+    "Roland Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace Roland JV-880 s originálním firmwarem (Mini-JV880). Jen lokální build.",
+  "what": [
+   "Emuluje vzorkový syntezátorový modul Roland JV-880 (1992) včetně jeho vlastního firmwaru: emulátor spouští originální procesor a zvukový čip z vašich ROM, takže hraje jako skutečný JV-880 - 64 vnitřních patchů, dvě banky presetů, režim Performance (multitimbrální, 8 částí + bicí) a efekty.",
+   "Po zapnutí je v režimu Performance; MIDI kanály částí určuje Performance. Změny patchů zůstávají jen v emulované paměti do restartu."
+  ],
+  "origin": [
+   "Engine je Mini-JV880 od giulioz, postavený na Nuked-SC55 od nukeykt. Jeho licence zakazuje komerční použití a není slučitelná s GPL, proto je engine jen v lokálním buildu (make JV880=1) a kernel ani program, který ho obsahuje, se nikdy nesmí šířit. Vydané buildy ACRSynth se dělají bez něj."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) send dozvuku",
+    "K4 (CC 23) send chorusu",
+    "K5 (CC 24) expression"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 78) hlasitost bicích (kanál 10)"
+   ],
+   "cc": [
+    [
+     "vše",
+     "Vše jde beze změny do emulovaného JV-880: kanály, program change, kontrolery, Roland SysEx podle MIDI implementace JV-880"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 vybírá engine; tlačítka 3/4 fungují jako tlačítko PATCH / PERFORM předního panelu. Displej zrcadlí displej JV-880 (zkrácený na šířku OLED).",
+   "rom": "ROM je potřeba, nešíří se a nikdy není součástí projektu. Vlastní dumpy ROM JV-880 nahrajte do složky jv880/: jv880_rom1.bin (32 KB), jv880_rom2.bin (256 KB, firmware 1.0.0), jv880_waverom1.bin a jv880_waverom2.bin (po 2 MB). jv880_nvram.bin je volitelný; bez něj engine při prvním startu provede Utility - Factory preset a soubor uloží.",
+   "notes": [
+    "Licence: jen lokální build kvůli licenci Mini-JV880 / Nuked-SC55 (nekomerční, nelze šířit). Binárky obsahující tento engine nesdílejte.",
+    "Výkon: asi 0,23 s CPU na 1 s zvuku na PC. Na Raspberry Pi 3 neověřeno - může nestíhat.",
+    "Nastavení: [jv880] gain (1,0)."
+   ]
+  },
+  "credits": [
+   [
+    "Mini-JV880",
+    "giulioz",
+    "licence Nuked-SC55 (nekomerční, neslučitelná s GPL)",
+    "https://github.com/giulioz/mini-jv880"
+   ],
+   [
+    "Nuked-SC55",
+    "nukeykt",
+    "licence Nuked-SC55 pro zde použité jádro emulátoru: bez komerčního použití",
+    "https://github.com/nukeykt/Nuked-SC55"
+   ],
+   [
+    "Roland JV-880",
+    "Roland Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/jv880-1.svg",
+   "alt": {
+    "en": "Architecture of the JV-880 emulation",
+    "cs": "Architektura emulace JV-880"
+   }
+  },
+  {
+   "svg": "img/jv880-2.svg",
+   "alt": {
+    "en": "Performance: 8 parts and a rhythm part",
+    "cs": "Performance: 8 částí a rytmická část"
+   }
+  },
+  {
+   "svg": "img/jv880-3.svg",
+   "alt": {
+    "en": "Local build only, no distribution",
+    "cs": "Jen lokální build, bez šíření"
+   }
+  }
+ ]
+}

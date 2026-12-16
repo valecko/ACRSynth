@@ -1,0 +1,226 @@
+{
+ "n": 15,
+ "id": "obxd",
+ "name": "OB-Xd",
+ "en": {
+  "summary": "Oberheim OB-X / OB-Xa style analog polysynth with per-voice variation and 64 factory patches.",
+  "what": [
+   "Each voice has two oscillators (sawtooth, pulse with PWM, triangle, hard sync, cross modulation, pitch envelope), noise, a per-voice filter - 12 dB multimode (low -> band -> high pass) or 24 dB (4 to 1 poles) - with its own envelope, an amplitude envelope, an LFO (sine / square / S&H to pitch, filter, PWM), vibrato from the mod wheel, glide, mono and unison.",
+   "Every voice differs slightly ('slop': detune, filter, envelopes, level) and has its own stereo position, which gives the analog character. The 64 programs (brass, pads, strings, keys, leads, basses, plucks, organs, bells, effects) are OB-Xf factory patches converted to OB-Xd parameters. The engine is the most CPU-hungry one: default polyphony is 6 (max 8)."
+  ],
+  "origin": [
+   "The DSP is OB-Xd 2.10 (Filatov Vadim '2DaT', released by discoDSP / George Reales, GPL-3.0). Programs come from OB-Xf, the successor project by the Surge Synth Team (code GPL-3.0, factory patches CC0), converted by tests/obxd/gen_programs.py; features OB-Xd lacks (second LFO, ring modulation, Xpander filter, envelope-shape, noise colour) are dropped."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Cutoff",
+    "K2 (CC 71) Resonance",
+    "K3 (CC 79) Filter env",
+    "K4 (CC 5) Glide",
+    "K5 (CC 73) Attack",
+    "K6 (CC 75) Decay",
+    "K7 (CC 72) Release",
+    "K8 (CC 76) LFO rate"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression",
+    "F3 (CC 72) LFO depth",
+    "F4 (CC 73) Osc2 detune",
+    "F5 (CC 74) Vibrato"
+   ],
+   "cc": [
+    [
+     "program change 0-63",
+     "Program 1-64"
+    ],
+    [
+     "velocity",
+     "Per program: loudness and / or filter opening"
+    ],
+    [
+     "1",
+     "Vibrato depth (mod wheel)"
+    ],
+    [
+     "74 / 71 / 79",
+     "Filter cutoff / resonance / envelope depth"
+    ],
+    [
+     "5",
+     "Glide (portamento)"
+    ],
+    [
+     "73 / 75 / 72",
+     "Amp envelope attack / decay / release"
+    ],
+    [
+     "76 / 78",
+     "LFO rate / depth"
+    ],
+    [
+     "94",
+     "Oscillator 2 detune"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range semitones (some programs oscillator 2 only)"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects engine/variant/preset; buttons 3/4 move down/up through the presets. The OLED always shows the preset name.",
+   "rom": "No ROM needed.",
+   "notes": [
+    "CC 5, 71-79 and 94 change a parameter of the current program; a program change restores them. When voices run out, most programs steal the oldest note; the others favour the lowest note (like the OB-X).",
+    "MIDI channel: [obxd] channel (0 = all). Settings: gain (1.0), polyphony (6, max 8), program (1-64), pitch_bend_range (2).",
+    "PC: about 8 ms CPU per voice per second of audio (6 voices 40-55 ms). Pi 3: the README estimates 7-10x more, i.e. 30-50 % of one core for 6 voices - unverified; the engine logs 'Render load' every 10 s."
+   ]
+  },
+  "credits": [
+   [
+    "OB-Xd 2.10 (DSP)",
+    "Filatov Vadim '2DaT', George Reales / discoDSP",
+    "GPL-3.0",
+    "https://github.com/Wasted-Audio/OB-Xd"
+   ],
+   [
+    "OB-Xf (factory patches)",
+    "Surge Synth Team",
+    "code GPL-3.0, patches CC0",
+    "https://github.com/surge-synthesizer/OB-Xf"
+   ],
+   [
+    "Oberheim OB-X / OB-Xa",
+    "Oberheim (the instruments imitated)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Analogový polysyntezátor ve stylu Oberheim OB-X / OB-Xa s variací hlasů a 64 továrními patchi.",
+  "what": [
+   "Každý hlas má dva oscilátory (pila, puls s PWM, trojúhelník, hard sync, křížová modulace, obálka na výšku), šum, filtr na hlas - 12 dB multimode (dolní -> pásmová -> horní propust) nebo 24 dB (4 až 1 pól) - s vlastní obálkou, obálku hlasitosti, LFO (sinus / čtverec / S&H na výšku, filtr, PWM), vibrato z mod wheelu, glide, mono a unison.",
+   "Každý hlas se trochu liší ('slop': rozladění, filtr, obálky, hlasitost) a má svou polohu ve stereu, odtud analogový charakter. 64 programů (dechy, plochy, smyčce, klávesy, sóla, basy, plucky, varhany, zvonky, efekty) jsou tovární patche OB-Xf převedené na parametry OB-Xd. Je to nejnáročnější engine: výchozí polyfonie je 6 (max 8)."
+  ],
+  "origin": [
+   "DSP je OB-Xd 2.10 (Filatov Vadim '2DaT', vydal discoDSP / George Reales, GPL-3.0). Programy pocházejí z OB-Xf, nástupce od Surge Synth Team (kód GPL-3.0, tovární patche CC0), převedené skriptem tests/obxd/gen_programs.py; funkce, které OB-Xd nemá (druhé LFO, ring modulace, filtr Xpander, tvar obálky, barva šumu), se vynechávají."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) cutoff",
+    "K2 (CC 71) rezonance",
+    "K3 (CC 79) obálka filtru",
+    "K4 (CC 5) glide",
+    "K5 (CC 73) náběh",
+    "K6 (CC 75) pokles",
+    "K7 (CC 72) uvolnění",
+    "K8 (CC 76) rychlost LFO"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression",
+    "F3 (CC 72) hloubka LFO",
+    "F4 (CC 73) rozladění osc2",
+    "F5 (CC 74) vibrato"
+   ],
+   "cc": [
+    [
+     "program change 0-63",
+     "Program 1-64"
+    ],
+    [
+     "velocity",
+     "Podle programu hlasitost a / nebo otevření filtru"
+    ],
+    [
+     "1",
+     "Hloubka vibrata (mod wheel)"
+    ],
+    [
+     "74 / 71 / 79",
+     "Cutoff / rezonance / hloubka obálky filtru"
+    ],
+    [
+     "5",
+     "Glide (portamento)"
+    ],
+    [
+     "73 / 75 / 72",
+     "Náběh / pokles / uvolnění obálky hlasitosti"
+    ],
+    [
+     "76 / 78",
+     "Rychlost / hloubka LFO"
+    ],
+    [
+     "94",
+     "Rozladění oscilátoru 2"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range půltónů (u některých programů jen oscilátor 2)"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí engine / variantu / preset, tlačítka 3/4 posouvají preset dolů / nahoru. OLED vždy ukazuje název presetu.",
+   "rom": "ROM není potřeba.",
+   "notes": [
+    "CC 5, 71-79 a 94 mění parametr aktuálního programu; změna programu je vrátí. Když dojdou hlasy, většina programů krade nejstarší notu, ostatní dávají přednost nejnižší (jako OB-X).",
+    "MIDI kanál: [obxd] channel (0 = všechny). Nastavení: gain (1,0), polyphony (6, max 8), program (1-64), pitch_bend_range (2).",
+    "PC: asi 8 ms CPU na hlas a 1 s zvuku (6 hlasů 40-55 ms). Pi 3: README odhaduje 7-10x víc, tj. 30-50 % jednoho jádra pro 6 hlasů - neověřeno (unverified); engine každých 10 s loguje 'Render load'."
+   ]
+  },
+  "credits": [
+   [
+    "OB-Xd 2.10 (DSP)",
+    "Filatov Vadim '2DaT', George Reales / discoDSP",
+    "GPL-3.0",
+    "https://github.com/Wasted-Audio/OB-Xd"
+   ],
+   [
+    "OB-Xf (factory patches)",
+    "Surge Synth Team",
+    "code GPL-3.0, patches CC0",
+    "https://github.com/surge-synthesizer/OB-Xf"
+   ],
+   [
+    "Oberheim OB-X / OB-Xa",
+    "Oberheim (napodobené nástroje)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/obxd-1.svg",
+   "alt": {
+    "en": "One OB-Xd voice",
+    "cs": "Jeden hlas OB-Xd"
+   }
+  },
+  {
+   "svg": "img/obxd-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  },
+  {
+   "svg": "img/obxd-3.svg",
+   "alt": {
+    "en": "Filter slopes and voice-to-voice variation (schematic)",
+    "cs": "Sklony filtru a variace mezi hlasy (schéma)"
+   }
+  }
+ ]
+}

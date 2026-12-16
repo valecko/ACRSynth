@@ -1,0 +1,206 @@
+{
+ "n": 20,
+ "id": "opl4",
+ "name": "OPL4",
+ "en": {
+  "summary": "General MIDI module on the Yamaha OPL4 (YMF278B) wavetable chip with the YRW801 ROM.",
+  "what": [
+   "A General MIDI player as on cards such as the SW20, SoundMan Wave or the OPL4-ML daughterboard: 24 voices (an instrument uses 1-2 layers), drums on channel 10, no effects - CC 91 of 64 or more only turns on the chip's pseudo-reverb. Such a card had no processor of its own; the GM player ran in the driver, and that driver is what is ported here.",
+   "The player handles note on/off, program change, pitch bend, CC 1 (vibrato), 6/38 + 100/101 (RPN: pitch bend range, fine and coarse tuning), 7, 10, 11, 64, 91, 120, 121, 123-127, and the SysEx GM reset, XG system on, GM master volume and XG master tune. Aftertouch and other controllers are ignored (as in 86Box)."
+  ],
+  "origin": [
+   "The player comes from 86Box (midi_opl4.c, GPL-2.0-or-later, based on the RoboPlay player, Simplified BSD) with the YRW801 instrument tables (midi_opl4_yrw801.c, from the Linux opl4 driver, checked against Mediatrix PLAYMIDI). The chip is emulated by ymfm (BSD-3-Clause) at 44.1 kHz and resampled."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) Modulation",
+    "K2 (CC 10) Pan",
+    "K3 (CC 11) Expression",
+    "K4 (CC 64) Sustain",
+    "K5 (CC 91) Pseudo reverb"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 on MIDI channels 1-8) channel volumes, F9 (CC 78 slot) drums volume on channel 10 - a GM mixer"
+   ],
+   "cc": [
+    [
+     "program change",
+     "128 GM programs on channel 1"
+    ],
+    [
+     "1",
+     "Vibrato depth"
+    ],
+    [
+     "7 / 10 / 11 / 64",
+     "Volume / pan / expression / sustain"
+    ],
+    [
+     "91",
+     "64 or more turns on the chip's pseudo-reverb"
+    ],
+    [
+     "6 / 38 + 100 / 101",
+     "RPN: pitch bend range, fine / coarse tuning"
+    ],
+    [
+     "120 / 121 / 123-127",
+     "All sound off / reset controllers / notes off, mono / poly"
+    ]
+   ],
+   "variants": [
+    "No variants: one ROM."
+   ],
+   "buttons": "Preset = program on channel 1 (128 GM programs). The OLED shows the program, below it 'OPL4 YRW801', voices in use (x/24) and the output level.",
+   "rom": "Not included. Copy yrw801.rom (the YRW801-M GM ROM, exactly 2 MB = 2,097,152 bytes, the same file as in 86Box roms/sound/yamaha/yrw801.rom) into the opl4/ folder on the SD card ([opl4] rom_path); on Windows into out\\win\\opl4\\ next to the executable. File name case does not matter. Without the ROM (or with a different size) the engine stays off ('OPL4 init failed') and the other engines keep working.",
+   "notes": [
+    "Load: the chip runs all the time. PC (Docker): about 30-40 ms CPU per second of audio with 16 notes, measured with a synthetic ROM (tests/opl4). Sound with the real YRW801 ROM and the Pi 3 are unverified.",
+    "Settings: [opl4] gain (1.0), rom_path (opl4)."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (midi_opl4.c, YRW801 tables)",
+    "86Box contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "RoboPlay (OPL4 player the port is based on)",
+    "RoboPlay authors",
+    "Simplified BSD",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "Linux opl4 driver (YRW801 instrument tables)",
+    "Linux kernel contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/torvalds/linux"
+   ],
+   [
+    "ymfm (YMF278B emulation)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Yamaha OPL4 / YRW801",
+    "Yamaha (the emulated chip and ROM; ROM not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "GM modul na wavetable čipu Yamaha OPL4 (YMF278B) s ROM YRW801.",
+  "what": [
+   "Přehrávač General MIDI jako na kartách SW20, SoundMan Wave nebo dceřiné desce OPL4-ML: 24 hlasů (nástroj má 1-2 vrstvy), bicí na kanálu 10, bez efektů - CC 91 od 64 jen zapne pseudo-reverb čipu. Karta neměla vlastní procesor, GM přehrávač běžel v ovladači, a právě ten je zde převzat.",
+   "Přehrávač zpracuje note on/off, program change, pitch bend, CC 1 (vibrato), 6/38 + 100/101 (RPN: rozsah pitch bendu, jemné a hrubé ladění), 7, 10, 11, 64, 91, 120, 121, 123-127 a SysEx GM reset, XG system on, GM master volume a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu)."
+  ],
+  "origin": [
+   "Přehrávač pochází z 86Boxu (midi_opl4.c, GPL-2.0-or-later, podle přehrávače RoboPlay, Simplified BSD) s tabulkami nástrojů YRW801 (midi_opl4_yrw801.c, z ovladače Linux opl4, ověřeno proti Mediatrix PLAYMIDI). Čip emuluje ymfm (BSD-3-Clause) na 44,1 kHz s převzorkováním."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) modulace",
+    "K2 (CC 10) panorama",
+    "K3 (CC 11) expression",
+    "K4 (CC 64) sustain",
+    "K5 (CC 91) pseudo reverb"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 na MIDI kanálech 1-8) hlasitosti kanálů, F9 hlasitost bicích na kanálu 10 - mixpult GM"
+   ],
+   "cc": [
+    [
+     "program change",
+     "128 programů GM na kanálu 1"
+    ],
+    [
+     "1",
+     "Hloubka vibrata"
+    ],
+    [
+     "7 / 10 / 11 / 64",
+     "Hlasitost / panorama / expression / sustain"
+    ],
+    [
+     "91",
+     "Od 64 zapne pseudo-reverb čipu"
+    ],
+    [
+     "6 / 38 + 100 / 101",
+     "RPN: rozsah pitch bendu, jemné / hrubé ladění"
+    ],
+    [
+     "120 / 121 / 123-127",
+     "All sound off / reset ovladačů / notes off, mono / poly"
+    ]
+   ],
+   "variants": [
+    "Varianty nejsou: jedna ROM."
+   ],
+   "buttons": "Preset = program na kanálu 1 (128 programů GM). OLED ukazuje program a pod ním 'OPL4 YRW801', počet znějících hlasů (x/24) a úroveň výstupu.",
+   "rom": "Není součástí. Soubor yrw801.rom (GM ROM YRW801-M, přesně 2 MB = 2 097 152 B, stejný soubor jako v 86Boxu roms/sound/yamaha/yrw801.rom) nahrajte do složky opl4/ na SD kartě ([opl4] rom_path); ve Windows do out\\win\\opl4\\ vedle programu. Na velikosti písmen nezáleží. Bez ROM (nebo s jinou velikostí) engine zůstane vypnutý ('OPL4 init failed') a ostatní enginy hrají dál.",
+   "notes": [
+    "Zátěž: čip běží pořád. PC (Docker): asi 30-40 ms CPU na 1 s zvuku při 16 notách, měřeno se syntetickou ROM (tests/opl4). Zvuk s pravou ROM YRW801 a Pi 3 neověřeny (unverified).",
+    "Nastavení: [opl4] gain (1,0), rom_path (opl4)."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (midi_opl4.c, YRW801 tables)",
+    "86Box contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "RoboPlay (OPL4 player the port is based on)",
+    "RoboPlay authors",
+    "Simplified BSD",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "Linux opl4 driver (YRW801 instrument tables)",
+    "Linux kernel contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/torvalds/linux"
+   ],
+   [
+    "ymfm (YMF278B emulation)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Yamaha OPL4 / YRW801",
+    "Yamaha (emulovaný čip a ROM; ROM není součástí)",
+    "ochranná známka a autorská práva vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/opl4-1.svg",
+   "alt": {
+    "en": "Architecture of the OPL4 engine",
+    "cs": "Architektura enginu OPL4"
+   }
+  },
+  {
+   "svg": "img/opl4-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping (GM mixer)",
+    "cs": "Mapování knobů a táhel (mixpult GM)"
+   }
+  },
+  {
+   "svg": "img/opl4-3.svg",
+   "alt": {
+    "en": "OPL4 chip sections (schematic)",
+    "cs": "Části čipu OPL4 (schéma)"
+   }
+  }
+ ]
+}

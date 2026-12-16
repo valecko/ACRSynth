@@ -1,0 +1,152 @@
+{
+ "n": 37,
+ "id": "pd",
+ "name": "Pd",
+ "en": {
+  "summary": "Plays your own Pure Data (vanilla) patches from the SD card through libpd.",
+  "what": [
+   "The engine plays your own .pd patches from the SD card. A patch can be prepared and tried in desktop Pure Data and then copied to the card. All MIDI messages go into the patch ([notein], [ctlin], [bendin] 0-16383, [touchin], [polytouchin], [midiin], [sysexin]); program change switches the patch within the bank (wrapping) and is not passed to the patch. CC 120 / 123 release held notes.",
+   "A sub-folder is a variant (bank), a file is a preset (patch). Bundled demos: synth/poly_saw (subtractive, 8 voices), synth/fm_bell (FM), synth/pad_reverb (pad with the rev3~ reverb) and drums/drums (drums on notes 35-46)."
+  ],
+  "origin": [
+   "Pure Data is the visual sound-synthesis language by Miller Puckette. The engine uses libpd 0.16.1 with the pure-data 0.56-5 core (both BSD-3-Clause), compiled without changes, without GUI and without externals, so patches may use only vanilla objects. Not supported: externals, [readsf~] / [writesf~] (threads), network, [adc~], MIDI output, GUI windows. Status: host-tested (A4 = 440 Hz, pitch bend, CC, note release, reverb tail, drums, error handling); aarch64 compile check done; NOT verified on the Raspberry Pi 3 or as the Windows exe."
+  ],
+  "controls": {
+   "knobs": [
+    "K1-K8 (CC 20-27) are sent to the patch unchanged; their meaning is defined by the patch via [ctlin] (demo patches: cutoff, resonance, attack, release, detune, reverb ... - see README_PD.md)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) sent to the patch unchanged",
+    "F9 (CC 7) engine volume"
+   ],
+   "cc": [
+    [
+     "all",
+     "Delivered to the patch ([ctlin], [notein], [bendin] ...)"
+    ],
+    [
+     "program change",
+     "Switches the patch in the bank (not sent to the patch)"
+    ],
+    [
+     "120 / 123",
+     "Release held notes"
+    ]
+   ],
+   "variants": [
+    "One variant per sub-folder pd/<bank>/ (demo banks: synth, drums)"
+   ],
+   "buttons": "Button 1 selects the bank (variant) and then the patch (preset); buttons 3/4 move down/up. OLED line 1: patch name, line 2: bank (and E<n> when n objects of the patch could not be created).",
+   "rom": "No ROM needed. Without any patch the engine shows 'No Pd patches' (copy .pd patches to pd/<bank>/ on the SD card). Files starting with _ are abstractions (not presets); pd/lib/ holds shared abstractions.",
+   "notes": [
+    "Settings in [pd]: gain (1.0), path (pd), bank and patch (default bank and patch; empty = first).",
+    "Engine selection by SysEx: F0 7D 03 25 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Pure Data",
+    "Miller Puckette and contributors",
+    "BSD-3-Clause",
+    "https://puredata.info"
+   ],
+   [
+    "libpd 0.16.1",
+    "Peter Brinkmann, Dan Wilcox and contributors",
+    "BSD-3-Clause",
+    "https://github.com/libpd/libpd"
+   ],
+   [
+    "Demo patches (poly_saw, fm_bell, pad_reverb, drums)",
+    "ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Hraje vaše vlastní patche Pure Data (vanilla) ze SD karty přes libpd.",
+  "what": [
+   "Engine hraje vaše vlastní patche .pd ze SD karty. Patch lze připravit a vyzkoušet v desktopovém Pure Data a zkopírovat na kartu. Všechny MIDI zprávy jdou do patche ([notein], [ctlin], [bendin] 0-16383, [touchin], [polytouchin], [midiin], [sysexin]); program change přepne patch v bance (dokola) a do patche nejde. CC 120 / 123 uvolní držené noty.",
+   "Podsložka je varianta (banka), soubor je preset (patch). Přibalená dema: synth/poly_saw (subtraktivní, 8 hlasů), synth/fm_bell (FM), synth/pad_reverb (pad s dozvukem rev3~) a drums/drums (bicí na notách 35-46)."
+  ],
+  "origin": [
+   "Pure Data je vizuální jazyk pro syntézu zvuku od Millera Puckette. Engine používá libpd 0.16.1 s jádrem pure-data 0.56-5 (obojí BSD-3-Clause), přeložené beze změny, bez GUI a bez externals, takže patch smí používat jen vanilla objekty. Nefunguje: externals, [readsf~] / [writesf~] (vlákna), síť, [adc~], výstup MIDI, GUI okna. Stav: ověřeno host testem (A4 = 440 Hz, pitch bend, CC, uvolnění not, dozvuk, bicí, chyby); kontrola překladu pro aarch64 hotová; NEOVĚŘENO na Raspberry Pi 3 ani jako Windows exe."
+  ],
+  "controls": {
+   "knobs": [
+    "K1-K8 (CC 20-27) jdou do patche beze změny; význam určí patch přes [ctlin] (demo patche: cutoff, rezonance, náběh, uvolnění, rozladění, dozvuk ... - viz README_PD.md)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) jdou do patche beze změny",
+    "F9 (CC 7) hlasitost enginu"
+   ],
+   "cc": [
+    [
+     "všechny",
+     "Doručí se patchi ([ctlin], [notein], [bendin] ...)"
+    ],
+    [
+     "program change",
+     "Přepne patch v bance (do patche nejde)"
+    ],
+    [
+     "120 / 123",
+     "Uvolní držené noty"
+    ]
+   ],
+   "variants": [
+    "Jedna varianta na podsložku pd/<banka>/ (demo banky: synth, drums)"
+   ],
+   "buttons": "Tlačítko 1 volí banku (variantu) a pak patch (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED řádek 1: název patche, řádek 2: banka (a E<n>, když n objektů patche nešlo vytvořit).",
+   "rom": "ROM není potřeba. Bez patche engine ukáže 'No Pd patches' (nahrajte patche .pd do pd/<banka>/ na SD kartě). Soubory začínající _ jsou abstrakce (ne presety); pd/lib/ jsou sdílené abstrakce.",
+   "notes": [
+    "Nastavení v [pd]: gain (1,0), path (pd), bank a patch (výchozí banka a patch; prázdné = první).",
+    "Výběr enginu SysExem: F0 7D 03 25 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Pure Data",
+    "Miller Puckette a přispěvatelé",
+    "BSD-3-Clause",
+    "https://puredata.info"
+   ],
+   [
+    "libpd 0.16.1",
+    "Peter Brinkmann, Dan Wilcox a přispěvatelé",
+    "BSD-3-Clause",
+    "https://github.com/libpd/libpd"
+   ],
+   [
+    "Demo patche (poly_saw, fm_bell, pad_reverb, drums)",
+    "ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/pd-1.svg",
+   "alt": {
+    "en": "Principle of a Pd patch",
+    "cs": "Princip patche Pure Data"
+   }
+  },
+  {
+   "svg": "img/pd-2.svg",
+   "alt": {
+    "en": "Folder layout on the SD card",
+    "cs": "Rozložení složek na SD kartě"
+   }
+  },
+  {
+   "svg": "img/pd-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

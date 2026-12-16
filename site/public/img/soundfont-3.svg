@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Folders of SoundFont files as separate engines">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">SoundFont groups</text>
+<rect x="30" y="55" width="140" height="44" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="100.0" y="74.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">soundfonts/</text>
+<text x="100.0" y="90.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">SoundFont engine</text>
+<rect x="30" y="115" width="140" height="44" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="100.0" y="134.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">soundfonts/GM/</text>
+<text x="100.0" y="150.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">engine SF GM</text>
+<rect x="30" y="175" width="140" height="44" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="100.0" y="194.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">soundfonts/Roland/</text>
+<text x="100.0" y="210.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">engine SF Roland</text>
+<line x1="172" y1="77" x2="250" y2="77" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="172" y1="137" x2="250" y2="137" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="172" y1="197" x2="250" y2="197" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="252" y="57" width="200" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="352.0" y="81.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">GeneralUser GS .sf2</text>
+<rect x="252" y="117" width="200" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="352.0" y="141.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">other .sf2 files</text>
+<rect x="252" y="177" width="200" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="352.0" y="201.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">other .sf2 files</text>
+<text x="240" y="232" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Button 1: group, then SoundFont; 3/4: next SoundFont</text>
+</g></svg>

@@ -1,0 +1,156 @@
+{
+ "n": 41,
+ "id": "sc88",
+ "name": "SC-88",
+ "en": {
+  "summary": "Windows-only emulation of the Roland SC-88 and SC-88Pro GS sound modules with their original firmware.",
+  "what": [
+   "Roland Sound Canvas SC-88 (1994) and SC-88Pro (1996): GS and General MIDI, 16 channels, drums on channel 10, GS SysEx, 64 voices, filter, and reverb / chorus / delay effects (the Pro also has an insertion-effects processor, LSP). The variant (button 1) is the model for which ROM is present; the preset is the GM program on MIDI channel 1 (names from the GM table).",
+   "Windows only: the emulation needs 0.4-0.7 of a PC core and an estimated 150-400 % of a core on the Raspberry Pi 3, so on the Pi the engine is listed in the menu as 'Too slow for Pi 3'."
+  ],
+  "origin": [
+   "Port of MAME (roland/roland_sc88.cpp, AJR and superctr, BSD-3-Clause) with the original firmware: H8/510 CPU (the H8/500 core shared with the TG100), the XP PCM chip and, on the Pro, the LSP. The module's sub-CPU (MIDI input) is replaced by HLE, as in MAME. Status: host test with ROM - all six firmware versions (SC-88 1.02 / 1.03 / 1.04 / VL, SC-88Pro 1.02 / 1.04) boot in 0.5-0.7 s and play from MIDI (A4 440.1 Hz); load 0.36-0.45 s CPU per second of audio for the SC-88 and 0.6-0.7 s for the Pro. The Windows build was not run and nobody listened to it yet (unverified by ear)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulation",
+    "K2 (CC 21) pan",
+    "K3 (CC 22) reverb (CC 91)",
+    "K4 (CC 23) chorus (CC 93)",
+    "K5 (CC 24) cutoff (CC 74)",
+    "K6 (CC 25) resonance (CC 71)",
+    "K7 (CC 26) attack (CC 73)",
+    "K8 (CC 27) release (CC 72)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 7) volume"
+   ],
+   "cc": [
+    [
+     "74 / 71 / 73 / 72",
+     "Cutoff / resonance / attack / release - GS modules of this generation have no such CC, so the engine converts them to GS NRPN 01 20 / 21 / 63 / 66"
+    ],
+    [
+     "GS / GM messages, SysEx",
+     "Handled by the original firmware"
+    ],
+    [
+     "program change",
+     "GM program on channel 1"
+    ]
+   ],
+   "variants": [
+    "SC-88",
+    "SC-88Pro (model 'auto' prefers the Pro when its ROM is present)"
+   ],
+   "buttons": "Button 1 selects the model (variant); buttons 3/4 move through GM programs (preset). Switching the model reloads ROMs and restarts the firmware.",
+   "rom": "ROM is required and is not included. Copy the files of the MAME sets sc88 and/or sc88pro into the folder sc88/ (on the SD card, or the folder in the Windows version). They are recognised by CRC32, the file names do not matter. SC-88: firmware 512 KB (roland_sc88-control-1.04.ic17, CRC32 979b6c09; or 1.03, 1.02 or the VL firmware) plus all four 2 MB wave ROMs (sc88-pcm-ic-325.ic14 f9dd9e49, -326.ic8 05f939f2, -327.ic7 a6fc7393, -328.ic6 7bc514aa). SC-88Pro: firmware 1 MB (roland_sc88pro-1.04.ic26, 820824d2; or 1.02) plus all five 4 MB wave ROMs (roland-r01017834-378.ic20 84dfea65, -r01017845-379.ic21 60210227, -r01124778-519.ic22 5f883ddd, -r01124789-520.ic23 ecb4dd39, -r01124790-521.ic24 93541e95). Without a complete set the engine stays in the menu as 'Missing SC-88 ROMs'.",
+   "notes": [
+    "Settings in [sc88]: gain (2.0), model (auto, sc88, sc88pro), rom_path (sc88). It can be the start engine with default_synth = sc88.",
+    "Engine selection by SysEx: F0 7D 03 29 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Roland SC-88 / SC-88Pro machine, XP, LSP, H8/500 core",
+    "AJR, superctr and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Roland SC-88 / SC-88Pro / Sound Canvas / GS",
+    "Roland Corporation (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace GS modulů Roland SC-88 a SC-88Pro s původním firmwarem, jen pro Windows.",
+  "what": [
+   "Roland Sound Canvas SC-88 (1994) a SC-88Pro (1996): GS a General MIDI, 16 kanálů, bicí na kanálu 10, GS SysEx, 64 hlasů, filtr a efekty dozvuk / chorus / delay (Pro má navíc procesor inzertních efektů LSP). Varianta (tlačítko 1) je model, pro který je ROM; preset je GM program na MIDI kanálu 1 (názvy z tabulky GM).",
+   "Jen Windows: emulace potřebuje 0,4-0,7 jádra PC a na Raspberry Pi 3 odhadem 150-400 % jádra, proto je na Pi engine v menu jako 'Too slow for Pi 3'."
+  ],
+  "origin": [
+   "Port z MAME (roland/roland_sc88.cpp, AJR a superctr, BSD-3-Clause) s původním firmwarem: CPU H8/510 (jádro H8/500 společné s TG100), PCM čip XP a na Pro čip LSP. Sub-CPU modulu (příjem MIDI) je nahrazen HLE, jako v MAME. Stav: host test s ROM - všech 6 firmwarů (SC-88 1.02 / 1.03 / 1.04 / VL, SC-88Pro 1.02 / 1.04) nabíhá za 0,5-0,7 s a hraje z MIDI (A4 440,1 Hz); zátěž SC-88 0,36-0,45 s CPU na 1 s zvuku, Pro 0,6-0,7 s. Windows verze nebyla spuštěna a nikdo neposlouchal (sluchem neověřeno)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) dozvuk (CC 91)",
+    "K4 (CC 23) chorus (CC 93)",
+    "K5 (CC 24) cutoff (CC 74)",
+    "K6 (CC 25) rezonance (CC 71)",
+    "K7 (CC 26) náběh (CC 73)",
+    "K8 (CC 27) uvolnění (CC 72)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 7) hlasitost"
+   ],
+   "cc": [
+    [
+     "74 / 71 / 73 / 72",
+     "Cutoff / rezonance / náběh / uvolnění - GS moduly této generace tyto CC nemají, engine je převede na GS NRPN 01 20 / 21 / 63 / 66"
+    ],
+    [
+     "zprávy GS / GM, SysEx",
+     "Zpracuje původní firmware"
+    ],
+    [
+     "program change",
+     "GM program na kanálu 1"
+    ]
+   ],
+   "variants": [
+    "SC-88",
+    "SC-88Pro (model 'auto' preferuje Pro, když má ROM)"
+   ],
+   "buttons": "Tlačítko 1 volí model (variantu); tlačítka 3/4 procházejí GM programy (preset). Přepnutí modelu znamená nové načtení ROM a náběh firmwaru.",
+   "rom": "ROM je potřeba a není přibalená. Soubory sad MAME sc88 a/nebo sc88pro zkopírujte do složky sc88/ (na SD kartě, ve Windows verzi do složky vedle programu). Poznají se podle CRC32, na názvech nezáleží. SC-88: firmware 512 KB (roland_sc88-control-1.04.ic17, CRC32 979b6c09; nebo 1.03, 1.02 či firmware VL) a všechny čtyři vlnové ROM po 2 MB (sc88-pcm-ic-325.ic14 f9dd9e49, -326.ic8 05f939f2, -327.ic7 a6fc7393, -328.ic6 7bc514aa). SC-88Pro: firmware 1 MB (roland_sc88pro-1.04.ic26, 820824d2; nebo 1.02) a všech pět vlnových ROM po 4 MB (roland-r01017834-378.ic20 84dfea65, -r01017845-379.ic21 60210227, -r01124778-519.ic22 5f883ddd, -r01124789-520.ic23 ecb4dd39, -r01124790-521.ic24 93541e95). Bez úplné sady zůstane engine v menu jako 'Missing SC-88 ROMs'.",
+   "notes": [
+    "Nastavení v [sc88]: gain (2,0), model (auto, sc88, sc88pro), rom_path (sc88). Může být výchozím enginem: default_synth = sc88.",
+    "Výběr enginu SysExem: F0 7D 03 29 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Stroj Roland SC-88 / SC-88Pro, XP, LSP, jádro H8/500",
+    "AJR, superctr a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Roland SC-88 / SC-88Pro / Sound Canvas / GS",
+    "Roland Corporation (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/sc88-1.svg",
+   "alt": {
+    "en": "Signal path of the emulated module",
+    "cs": "Signálová cesta emulovaného modulu"
+   }
+  },
+  {
+   "svg": "img/sc88-2.svg",
+   "alt": {
+    "en": "The two emulated modules (placeholder for photos)",
+    "cs": "Dva emulované moduly (zástupný obrázek za fotky)"
+   }
+  },
+  {
+   "svg": "img/sc88-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

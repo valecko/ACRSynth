@@ -1,0 +1,241 @@
+{
+ "n": 32,
+ "id": "tx81z",
+ "name": "TX81Z",
+ "en": {
+  "summary": "4-operator FM of the Yamaha TX81Z / DX11 (YM2414) and FB-01 (YM2164), with SysEx and .syx voice banks.",
+  "what": [
+   "The 4-operator FM synthesizers of Yamaha from the late 1980s. The sound chip is emulated by the ymfm library: the YM2414 (OPZ) of the TX81Z and DX11 - 8 channels, 8 operator waveforms (W1-W8), fixed operator frequency, fine ratios (FINE), EG shift and 'reverb rate' - and the YM2164 (OPP) of the FB-01 (functionally a YM2151). The native chip rate (55.93 kHz for the OPZ at 3.579545 MHz, 62.5 kHz for the OPP at 4 MHz) is resampled to the output with a polyphase windowed-sinc filter (32 taps, Kaiser).",
+   "The firmware of the originals is not emulated: the conversion of voices to registers, note allocation and the controls are an own MIDI layer. Playing is monotimbral (one voice for all notes) with 8 notes = the 8 chip channels (the released, then the oldest note is stolen). Velocity follows the operators' sensitivity (KVS), level scaling, transposition and pitch-bend range come from the voice, and the mod wheel adds LFO depth as set by the voice (MW PITCH / MW AMPLI; FB-01 vibrato only). Mono voices play the last note and return legato to a held one."
+  ],
+  "origin": [
+   "Chips: ymfm by Aaron Giles (BSD-3-Clause, the same copy as in the OPL3 and FM Chips engines). The voice-data layout of the SysEx banks follows the editor Edisyn by Sean Luke (Apache-2.0). Voice handling, allocation, controls and the 10 built-in voices are own code for ACRSynth."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) algorithm +-4 (CC 70)",
+    "K2 (CC 21) feedback (CC 71)",
+    "K3 (CC 22) modulator level / brightness (CC 74)",
+    "K4 (CC 23) attack of all operators (CC 73)",
+    "K5 (CC 24) decay (D1R and D2R) (CC 75)",
+    "K6 (CC 25) release (CC 72)",
+    "K7 (CC 26) LFO rate (CC 76)",
+    "K8 (CC 27) LFO depth (PMD) (CC 77)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) mod wheel (CC 1)"
+   ],
+   "cc": [
+    [
+     "70 / 71 / 74",
+     "Algorithm (+-4) / feedback / modulator level, relative to the voice (64 = voice value)"
+    ],
+    [
+     "73 / 75 / 72",
+     "Attack / decay / release of all operators"
+    ],
+    [
+     "76 / 77",
+     "LFO rate / LFO depth (PMD)"
+    ],
+    [
+     "1",
+     "Mod wheel: LFO depth as set by the voice"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "program change",
+     "Voice of the current bank"
+    ],
+    [
+     "SysEx F0 7D 03 20 F7",
+     "Select the TX81Z engine"
+    ],
+    [
+     "SysEx bank / voice",
+     "Load a VMEM bank (4104 B), a FB-01 bank (6363 or 6360 B), or a single VCED (101 B) + ACED (41 B) or FB-01 (139 B) voice"
+    ]
+   ],
+   "variants": [
+    "TX81Z built-in (YM2414 / OPZ): 10 own voices - E.Piano, Wave Bass, Brass, Strings, Organ, Bell, Clav, Marimba, Sync Lead, Fix Tom",
+    "FB-01 built-in (YM2164 / OPP): the same voices without Fix Tom (the OPP has no fixed frequency; waveforms are ignored)",
+    "*.syx files from tx81z/ on the SD card (sorted by name, at most 32): TX81Z / DX banks play on the OPZ, FB-01 banks on the OPP; 32 (VMEM) or 48 (FB-01) voices each",
+    "SysEx bank / SysEx voice: the last bank or voice received by SysEx"
+   ],
+   "buttons": "Button 1 selects the bank (variant) and the voice (preset); buttons 3/4 move down/up. The OLED shows the voice number and name (01 E.Piano), below it the bank and the number of sounding notes (TX81Z built-in 3/8).",
+   "rom": "No ROM is needed, and the Yamaha factory banks (e.g. TX81Z ROM) are not included (copyright). Optionally copy your own SysEx banks into tx81z/ on the SD card (Windows: out\\win\\tx81z\\): TX81Z / DX11 / DX21 / DX27 / DX100 32-voice VMEM bulk dump (F0 43 0n 04 20 00, 4104 bytes, checksum verified; the TX81Z extensions ACED - waveform, fixed frequency and range, FINE, EG shift, reverb - are in bytes 73-81 of each voice, DX21/27/100 banks use sine and defaults), or a FB-01 48-voice bank (F0 43 75 0n 00 00 0m, 6363 bytes, or 6360 bytes without the 75 byte). Check the licence of each bank before distributing it.",
+   "notes": [
+    "Config: [tx81z] gain, channel (0 = all), bank (tx81z, fb01 or a bank file name without .syx), preset (1-48).",
+    "Unverified on hardware: Raspberry Pi 3 load (PC test: about 25 ms of CPU per second of audio with 8 notes, 8-9 ms with none because the chip always runs; estimate 25-30 % of a core)."
+   ]
+  },
+  "credits": [
+   [
+    "ymfm (YM2414 OPZ, YM2164 OPP)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Edisyn (SysEx data layout)",
+    "Sean Luke",
+    "Apache-2.0",
+    "https://github.com/eclab/edisyn"
+   ],
+   [
+    "TX81Z engine, MIDI layer, built-in voices",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Yamaha TX81Z, DX11, FB-01",
+    "Yamaha (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "4operátorová FM Yamaha TX81Z / DX11 (YM2414) a FB-01 (YM2164) s banky SysEx a .syx.",
+  "what": [
+   "4operátorové FM syntezátory Yamaha z konce 80. let. Zvukový čip emuluje knihovna ymfm: YM2414 (OPZ) z TX81Z a DX11 – 8 kanálů, 8 vln operátoru (W1–W8), pevná frekvence operátoru, jemné poměry (FINE), EG shift a „reverb rate“ – a YM2164 (OPP) z FB-01 (funkčně YM2151). Nativní kmitočet čipu (55,93 kHz OPZ při 3,579545 MHz, 62,5 kHz OPP při 4 MHz) se převzorkuje na výstup polyfázovým filtrem windowed-sinc (32 odboček, Kaiser).",
+   "Firmware originálů se neemuluje: převod hlasů na registry, alokaci not a ovladače dělá vlastní MIDI vrstva. Hraje se monotimbrálně (jeden hlas pro všechny noty), 8 not = 8 kanálů čipu (krade se nejdříve uvolněná, pak nejstarší nota). Velocity podle citlivosti operátorů (KVS), level scaling, transpozice a rozsah pitch bendu jsou z hlasu, mod wheel přidá hloubku LFO podle hlasu (MW PITCH / MW AMPLI; FB-01 jen vibrato). Mono hlasy hrají poslední notu a po uvolnění se legato vrátí na drženou."
+  ],
+  "origin": [
+   "Čipy: ymfm Aarona Gilese (BSD-3-Clause, stejná kopie jako v enginech OPL3 a FM Chips). Rozložení dat hlasů v bankách SysEx vychází z editoru Edisyn Seana Lukea (Apache-2.0). Zpracování hlasů, alokace, ovládání a 10 vestavěných hlasů jsou vlastní kód pro ACRSynth."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) algoritmus ±4 (CC 70)",
+    "K2 (CC 21) feedback (CC 71)",
+    "K3 (CC 22) úroveň modulátorů / jas (CC 74)",
+    "K4 (CC 23) náběh všech operátorů (CC 73)",
+    "K5 (CC 24) pokles (D1R i D2R) (CC 75)",
+    "K6 (CC 25) uvolnění (CC 72)",
+    "K7 (CC 26) rychlost LFO (CC 76)",
+    "K8 (CC 27) hloubka LFO (PMD) (CC 77)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) mod wheel (CC 1)"
+   ],
+   "cc": [
+    [
+     "70 / 71 / 74",
+     "Algoritmus (±4) / feedback / úroveň modulátorů, relativně k hlasu (64 = hodnota hlasu)"
+    ],
+    [
+     "73 / 75 / 72",
+     "Náběh / pokles / uvolnění všech operátorů"
+    ],
+    [
+     "76 / 77",
+     "Rychlost / hloubka LFO (PMD)"
+    ],
+    [
+     "1",
+     "Mod wheel: hloubka LFO podle hlasu"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "program change",
+     "Hlas aktuální banky"
+    ],
+    [
+     "SysEx F0 7D 03 20 F7",
+     "Výběr enginu TX81Z"
+    ],
+    [
+     "SysEx banka / hlas",
+     "Načtení banky VMEM (4104 B), banky FB-01 (6363 nebo 6360 B) nebo jednoho hlasu VCED (101 B) + ACED (41 B) či FB-01 (139 B)"
+    ]
+   ],
+   "variants": [
+    "TX81Z built-in (YM2414 / OPZ): 10 vlastních hlasů – E.Piano, Wave Bass, Brass, Strings, Organ, Bell, Clav, Marimba, Sync Lead, Fix Tom",
+    "FB-01 built-in (YM2164 / OPP): stejné hlasy bez Fix Tom (OPP nemá pevnou frekvenci; vlny se ignorují)",
+    "Soubory *.syx z tx81z/ na SD kartě (podle názvu, nejvýš 32): banky TX81Z / DX hrají na OPZ, banky FB-01 na OPP; po 32 (VMEM) nebo 48 (FB-01) hlasech",
+    "SysEx bank / SysEx voice: poslední banka nebo hlas přijatý SysExem"
+   ],
+   "buttons": "Tlačítko 1 vybírá banku (varianta) a hlas (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje číslo a název hlasu (01 E.Piano), pod ním banku a počet znějících not (TX81Z built-in 3/8).",
+   "rom": "ROM není potřeba a tovární banky Yamaha (např. TX81Z ROM) se nepřibalují (autorská práva). Volitelně zkopírujte vlastní banky SysEx do tx81z/ na SD kartě (Windows: out\\win\\tx81z\\): 32hlasý bulk dump VMEM z TX81Z / DX11 / DX21 / DX27 / DX100 (F0 43 0n 04 20 00, 4104 B, kontrolní součet se ověřuje; rozšíření TX81Z ACED – vlna, pevná frekvence a rozsah, FINE, EG shift, reverb – je v bajtech 73–81 každého hlasu, banky DX21/27/100 používají sinus a výchozí hodnoty), nebo banku FB-01 o 48 hlasech (F0 43 75 0n 00 00 0m, 6363 B, nebo 6360 B bez bajtu 75). Před šířením každé banky zkontrolujte její licenci.",
+   "notes": [
+    "Nastavení: [tx81z] gain, channel (0 = všechny), bank (tx81z, fb01 nebo název souboru banky bez .syx), preset (1–48).",
+    "Neověřeno na desce: zátěž Raspberry Pi 3 (test na PC: asi 25 ms CPU na 1 s zvuku s 8 notami, 8–9 ms bez not, protože čip běží pořád; odhad 25–30 % jádra)."
+   ]
+  },
+  "credits": [
+   [
+    "ymfm (YM2414 OPZ, YM2164 OPP)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Edisyn (rozložení dat SysEx)",
+    "Sean Luke",
+    "Apache-2.0",
+    "https://github.com/eclab/edisyn"
+   ],
+   [
+    "Engine TX81Z, MIDI vrstva, vestavěné hlasy",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Yamaha TX81Z, DX11, FB-01",
+    "Yamaha (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/tx81z-1.svg",
+   "alt": {
+    "en": "4-operator FM voice with the TX81Z extensions",
+    "cs": "4operátorový FM hlas s rozšířeními TX81Z"
+   }
+  },
+  {
+   "svg": "img/tx81z-2.svg",
+   "alt": {
+    "en": "Two chips (OPZ and OPP) and the resampler",
+    "cs": "Dva čipy (OPZ a OPP) a převzorkování"
+   }
+  },
+  {
+   "svg": "img/tx81z-3.svg",
+   "alt": {
+    "en": "Keyboard controls: algorithm, feedback, modulator level, envelope, LFO",
+    "cs": "Ovládání z klávesnice: algoritmus, feedback, úroveň modulátorů, obálka, LFO"
+   }
+  },
+  {
+   "svg": "img/tx81z-4.svg",
+   "alt": {
+    "en": "Sources of voices: built-in, SD card, SysEx",
+    "cs": "Zdroje hlasů: vestavěné, SD karta, SysEx"
+   }
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Signal flow of the virtual analog voice">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Virtual analog voice</text>
+<rect x="20.0" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="69.75" y="85.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">VCO</text>
+<text x="69.75" y="101.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">+ LFO</text>
+<line x1="120.5" y1="88.0" x2="132.5" y2="88.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="133.5" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="183.25" y="85.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">VCF</text>
+<text x="183.25" y="101.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">cutoff, res.</text>
+<line x1="234.0" y1="88.0" x2="246.0" y2="88.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="247.0" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="296.75" y="92.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">VCA</text>
+<line x1="347.5" y1="88.0" x2="359.5" y2="88.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="360.5" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="410.25" y="92.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Reverb</text>
+<polyline points="90.0,195.0 109.5,150.0 135.5,168.0 181.0,168.0 220.0,195.0" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="90" y1="195" x2="220" y2="195" stroke="#aab6c8" stroke-width="1"/>
+<text x="99.1" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">A</text>
+<text x="122.5" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">D</text>
+<text x="157.60000000000002" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">S</text>
+<text x="200.5" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R</text>
+<polyline points="290.0,195.0 309.5,150.0 335.5,168.0 381.0,168.0 420.0,195.0" fill="none" stroke="#ff9f6b" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="290" y1="195" x2="420" y2="195" stroke="#aab6c8" stroke-width="1"/>
+<text x="299.1" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">A</text>
+<text x="322.5" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">D</text>
+<text x="357.6" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">S</text>
+<text x="400.5" y="209" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R</text>
+<text x="155" y="143" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">filter envelope</text>
+<text x="355" y="143" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">amp envelope</text>
+</g></svg>

@@ -1,0 +1,198 @@
+{
+ "n": 4,
+ "id": "opl3",
+ "name": "OPL3",
+ "en": {
+  "summary": "General MIDI on an emulated Yamaha OPL3 (YMF262) - the AdLib / Sound Blaster sound of DOS games.",
+  "what": [
+   "General MIDI played by the Yamaha YMF262 (OPL3) FM chip, the sound of AdLib and Sound Blaster cards in DOS games and Doom. 18 two-operator voices on 16 MIDI channels, channel 10 is percussion (notes 35-81).",
+   "Instrument banks are swapped with the buttons: the built-in DMXOPL3 bank or DMX GENMIDI files (.op2) from the SD card."
+  ],
+  "origin": [
+   "The chip is emulated by ymfm by Aaron Giles. The default instruments come from DMXOPL3; the project's tools can also install game banks (Doom, Heretic, Raptor ...) and convert WOPL banks from libADLMIDI."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Pan",
+    "K2 (CC 21) Expression"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 78) drums volume (channel 10)"
+   ],
+   "cc": [
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "10",
+     "Pan (OPL3 only: left / both / right)"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "100 / 101 / 6",
+     "RPN (pitch bend range)"
+    ],
+    [
+     "121",
+     "Reset controllers"
+    ],
+    [
+     "program change",
+     "GM instrument"
+    ],
+    [
+     "SysEx",
+     "GM / GS reset"
+    ]
+   ],
+   "variants": [
+    "Variant = instrument bank: built-in DMXOPL3, then opl3/*.op2 files sorted by name (shown as \"OPL <name>\")"
+   ],
+   "buttons": "Button 1 selects the engine, then the bank; buttons 3/4 move to the previous / next bank. The display shows 16 channel level columns.",
+   "rom": "No ROM. DMXOPL3 is built in. Extra banks are DMX GENMIDI files (.op2, 11908 bytes) in opl3/. tools/install_banks.py installs 13 banks (Doom, Heretic, Raptor, Strife and others converted from WOPL). The game banks are not freely licensed: keep them local.",
+   "notes": [
+    "Settings in [opl3]: gain (1.0), bank_file (bank at power-on), pitch_bend_range (2).",
+    "4-operator instruments of converted WOPL banks are simplified to 2 operators."
+   ]
+  },
+  "credits": [
+   [
+    "ymfm",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "DMXOPL3",
+    "sneakernets and contributors",
+    "MIT",
+    "https://github.com/sneakernets/DMXOPL"
+   ],
+   [
+    "libADLMIDI (WOPL banks)",
+    "Vitaliy Novichkov and contributors",
+    "see the project; game banks not freely licensed",
+    "https://github.com/Wohlstand/libADLMIDI"
+   ],
+   [
+    "Yamaha YMF262 / AdLib / Sound Blaster",
+    "Yamaha Corporation / Creative Technology (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "General MIDI na emulovaném čipu Yamaha OPL3 (YMF262) - zvuk karet AdLib a Sound Blaster z DOSových her.",
+  "what": [
+   "General MIDI hrané FM čipem Yamaha YMF262 (OPL3), zvuk karet AdLib a Sound Blaster z DOSových her a Doomu. 18 dvouoperátorových hlasů na 16 kanálech MIDI, kanál 10 jsou bicí (noty 35-81).",
+   "Banky nástrojů se přepínají tlačítky: vestavěná banka DMXOPL3 nebo soubory DMX GENMIDI (.op2) z SD karty."
+  ],
+  "origin": [
+   "Čip emuluje ymfm Aarona Gilese. Výchozí nástroje pocházejí z DMXOPL3; nástroje projektu umí nainstalovat i herní banky (Doom, Heretic, Raptor ...) a převést banky WOPL z libADLMIDI."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) panorama",
+    "K2 (CC 21) expression"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 78) hlasitost bicích (kanál 10)"
+   ],
+   "cc": [
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "10",
+     "Panorama (OPL3 umí jen vlevo / obě / vpravo)"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "100 / 101 / 6",
+     "RPN (rozsah pitch bendu)"
+    ],
+    [
+     "121",
+     "Reset ovladačů"
+    ],
+    [
+     "program change",
+     "Nástroj GM"
+    ],
+    [
+     "SysEx",
+     "GM / GS reset"
+    ]
+   ],
+   "variants": [
+    "Varianta = banka nástrojů: vestavěná DMXOPL3, pak soubory opl3/*.op2 podle názvu (na displeji „OPL <název>“)"
+   ],
+   "buttons": "Tlačítko 1 vybírá engine, pak banku; tlačítka 3/4 přepínají na předchozí / další banku. Displej ukazuje 16 sloupců úrovně kanálů.",
+   "rom": "ROM není potřeba. DMXOPL3 je vestavěná. Další banky jsou soubory DMX GENMIDI (.op2, 11908 B) ve složce opl3/. tools/install_banks.py nainstaluje 13 bank (Doom, Heretic, Raptor, Strife a další převedené z WOPL). Herní banky nejsou volně šiřitelné: nechte je jen lokálně.",
+   "notes": [
+    "Nastavení v [opl3]: gain (1,0), bank_file (banka po zapnutí), pitch_bend_range (2).",
+    "Čtyřoperátorové nástroje převedených bank WOPL se zjednoduší na 2 operátory."
+   ]
+  },
+  "credits": [
+   [
+    "ymfm",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "DMXOPL3",
+    "sneakernets a spolupracovníci",
+    "MIT",
+    "https://github.com/sneakernets/DMXOPL"
+   ],
+   [
+    "libADLMIDI (banky WOPL)",
+    "Vitaliy Novichkov a spolupracovníci",
+    "viz projekt; herní banky nejsou volně šiřitelné",
+    "https://github.com/Wohlstand/libADLMIDI"
+   ],
+   [
+    "Yamaha YMF262 / AdLib / Sound Blaster",
+    "Yamaha Corporation / Creative Technology (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/opl3-1.svg",
+   "alt": {
+    "en": "Two-operator FM cell",
+    "cs": "Dvouoperátorová FM buňka"
+   }
+  },
+  {
+   "svg": "img/opl3-2.svg",
+   "alt": {
+    "en": "The eight OPL3 operator waveforms",
+    "cs": "Osm vlnových tvarů operátorů OPL3"
+   }
+  },
+  {
+   "svg": "img/opl3-3.svg",
+   "alt": {
+    "en": "General MIDI engine with swappable banks",
+    "cs": "Engine General MIDI s přepínatelnými bankami"
+   }
+  }
+ ]
+}

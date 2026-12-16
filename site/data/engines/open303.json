@@ -1,0 +1,202 @@
+{
+ "n": 6,
+ "id": "open303",
+ "name": "Open303",
+ "en": {
+  "summary": "Monophonic TB-303 style acid bass synthesizer with slide and accent.",
+  "what": [
+   "An emulation of the Roland TB-303 bass synthesizer used in acid music. It is monophonic: overlapping notes (legato) make a slide, velocity 100 and above plays an accent.",
+   "Six built-in presets: Classic, Acid Squelch, Square Bass, Soft Saw, Resonant Pluck, Band Pass."
+  ],
+  "origin": [
+   "The sound comes from the open-source Open303 DSP code by Robin Schmidt, which models the 303 oscillator, resonant filter, envelopes, slide and accent. ACRSynth wraps it as an engine and maps MIDI controllers to its parameters."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Cutoff",
+    "K2 (CC 21) Resonance",
+    "K3 (CC 22) Env mod",
+    "K4 (CC 23) Decay",
+    "K5 (CC 24) Accent",
+    "K6 (CC 25) Waveform (saw to square)",
+    "K7 (CC 26) Slide time"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "74",
+     "Filter cutoff (314-2394 Hz)"
+    ],
+    [
+     "71",
+     "Resonance"
+    ],
+    [
+     "1 or 12",
+     "Envelope mod"
+    ],
+    [
+     "75",
+     "Filter envelope decay (200-2000 ms)"
+    ],
+    [
+     "16",
+     "Accent strength"
+    ],
+    [
+     "70",
+     "Waveform: saw (0) to square (127)"
+    ],
+    [
+     "5",
+     "Slide time (10-500 ms)"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "64",
+     "Sustain (holds notes, also the slide between them)"
+    ],
+    [
+     "program change 0-5",
+     "Preset"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the engine, then the preset; buttons 3/4 move to the previous / next preset. The display shows preset, cutoff, resonance and level.",
+   "rom": "No ROM or data files; the 6 presets are built in.",
+   "notes": [
+    "Settings in [open303]: gain (1.0), channel (0 = all), pitch_bend_range (2)."
+   ]
+  },
+  "credits": [
+   [
+    "Open303",
+    "Robin Schmidt",
+    "MIT",
+    "https://github.com/RobinSchmidt/Open303"
+   ],
+   [
+    "Roland TB-303",
+    "Roland Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Jednohlasý acid basový syntezátor ve stylu TB-303 se slidem a accentem.",
+  "what": [
+   "Emulace basového syntezátoru Roland TB-303, typického pro acid. Je jednohlasý: překrývající se noty (legato) dělají slide, velocity 100 a víc hraje accent.",
+   "Šest vestavěných presetů: Classic, Acid Squelch, Square Bass, Soft Saw, Resonant Pluck, Band Pass."
+  ],
+  "origin": [
+   "Zvuk vychází z open-source DSP kódu Open303 Robina Schmidta, který modeluje oscilátor, rezonanční filtr, obálky, slide a accent stroje 303. ACRSynth ho zabalil jako engine a mapuje na jeho parametry MIDI kontrolery."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff",
+    "K2 (CC 21) rezonance",
+    "K3 (CC 22) env mod",
+    "K4 (CC 23) decay",
+    "K5 (CC 24) accent",
+    "K6 (CC 25) tvar vlny (pila až čtverec)",
+    "K7 (CC 26) délka slidu"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "74",
+     "Cutoff filtru (314-2394 Hz)"
+    ],
+    [
+     "71",
+     "Rezonance"
+    ],
+    [
+     "1 nebo 12",
+     "Envelope mod"
+    ],
+    [
+     "75",
+     "Decay obálky filtru (200-2000 ms)"
+    ],
+    [
+     "16",
+     "Síla accentu"
+    ],
+    [
+     "70",
+     "Tvar vlny: pila (0) až čtverec (127)"
+    ],
+    [
+     "5",
+     "Délka slidu (10-500 ms)"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "64",
+     "Sustain (drží noty, i slide mezi nimi)"
+    ],
+    [
+     "program change 0-5",
+     "Preset"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 vybírá engine, pak preset; tlačítka 3/4 přepínají na předchozí / další preset. Displej ukazuje preset, cutoff, rezonanci a úroveň.",
+   "rom": "ROM ani datové soubory nejsou potřeba; 6 presetů je vestavěných.",
+   "notes": [
+    "Nastavení v [open303]: gain (1,0), channel (0 = všechny), pitch_bend_range (2)."
+   ]
+  },
+  "credits": [
+   [
+    "Open303",
+    "Robin Schmidt",
+    "MIT",
+    "https://github.com/RobinSchmidt/Open303"
+   ],
+   [
+    "Roland TB-303",
+    "Roland Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/open303-1.svg",
+   "alt": {
+    "en": "Signal path of the TB-303 style voice",
+    "cs": "Signálová cesta hlasu ve stylu TB-303"
+   }
+  },
+  {
+   "svg": "img/open303-2.svg",
+   "alt": {
+    "en": "Legato slide and accent",
+    "cs": "Legato slide a accent"
+   }
+  },
+  {
+   "svg": "img/open303-3.svg",
+   "alt": {
+    "en": "Knobs K1-K7 of the bass synth",
+    "cs": "Knoby K1-K7 basového syntezátoru"
+   }
+  }
+ ]
+}

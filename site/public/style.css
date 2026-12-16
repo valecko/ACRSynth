@@ -1,0 +1,15 @@
+:root{--fg:#1d1d1f;--muted:#6e6e73;--line:#e3e3e8;--head:#f5f5f7;--accent:#0b5cad;--rom:#a3460a;--bg:#fff}
+@media(prefers-color-scheme:dark){:root{--fg:#e8e8ed;--muted:#a1a1a6;--line:#38383d;--head:#1c1c1e;--accent:#4da3ff;--rom:#ff9f5a;--bg:#000}}
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);margin:0}
+a{color:var(--accent)}header,main,footer{max-width:1100px;margin:0 auto;padding:0 1rem}
+nav{display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line)}
+nav .brand{font-weight:700;font-size:1.2rem;margin-right:auto;text-decoration:none;color:var(--fg)}
+.hero{padding:3rem 0 1.5rem}.hero h1{font-size:2.3rem;line-height:1.15;margin:0 0 1rem}.hero p{font-size:1.1rem;max-width:46em;color:var(--muted)}
+.btns{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.2rem 0}.btn{display:inline-block;padding:.6rem 1.1rem;border-radius:8px;border:1px solid var(--accent);text-decoration:none;font-weight:600}
+.btn.p{background:var(--accent);color:var(--bg)}h2{font-size:1.5rem;margin:2.5rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.2rem}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--head);font-size:.8rem}td.n{color:var(--muted);text-align:right;width:2.5rem}td.e{font-weight:600;white-space:nowrap}
+td.e code{display:block;font-weight:400;color:var(--muted);font-size:.78rem}.rom{color:var(--rom);font-weight:600}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}figure{margin:0}figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}figcaption{font-size:.8rem;color:var(--muted)}
+h1 small{color:var(--muted);font-weight:400}.lead2{font-size:1.1rem;color:var(--muted)}h3{margin:1.2rem 0 .3rem}.pn{display:flex;justify-content:space-between;margin-top:2rem}
+code{font:.88em ui-monospace,Consolas,monospace}.tw{overflow-x:auto}footer{color:var(--muted);font-size:.85rem;padding:2rem 1rem}

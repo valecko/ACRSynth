@@ -1,0 +1,228 @@
+{
+ "n": 10,
+ "id": "physical",
+ "name": "Physical",
+ "en": {
+  "summary": "Physical modelling: bow, breath, mallet and pluck excite a string, tube, plate or bell (Elements + Rings).",
+  "what": [
+   "Physical modelling: an exciter (bow, breath, strike, pluck) sets a resonator (string, plate, tube, bell) vibrating. It covers what the Brass, Reed, Bowed and Plucked String oscillators of Korg MOSS synthesizers (Z1, Prophecy) and the STR-1 engine of the Korg Kronos do.",
+   "The core is two Mutable Instruments modules: Elements (models 1-6) and Rings (models 7-12). Four Elements voices; Rings strings are plucked one after another and ring out."
+  ],
+  "origin": [
+   "The code is Elements and Rings by Emilie Gillet (Mutable Instruments, MIT licence) from the eurorack repository, compiled with stmlib."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Geometry",
+    "K2 (CC 21) Brightness",
+    "K3 (CC 22) Damping",
+    "K4 (CC 23) Position",
+    "K5 (CC 24) Exciter colour",
+    "K6 (CC 25) Space (stereo width and reverb)",
+    "K7 (CC 26) Vibrato",
+    "K8 (CC 27) Pressure"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "71",
+     "Resonator geometry (Elements: string to bell; Rings: structure / chord)"
+    ],
+    [
+     "74",
+     "Brightness"
+    ],
+    [
+     "72",
+     "Damping (decay length)"
+    ],
+    [
+     "70",
+     "Exciter position on the resonator"
+    ],
+    [
+     "73",
+     "Exciter colour (Elements)"
+    ],
+    [
+     "91",
+     "Space (Elements)"
+    ],
+    [
+     "1",
+     "Vibrato (mod wheel)"
+    ],
+    [
+     "2",
+     "Bow / breath pressure (Elements)"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "64",
+     "Sustain (Elements)"
+    ],
+    [
+     "velocity",
+     "Strike or bow force (Elements)"
+    ],
+    [
+     "program change 0-11",
+     "Model (resets its parameters)"
+    ]
+   ],
+   "variants": [
+    "Elements: 1 Bowed String, 2 Flute, 3 Reed Brass, 4 Mallet, 5 Plucked String, 6 Bell",
+    "Rings: 7 Modal Resonator, 8 Sympathetic Strings, 9 Inharmonic String, 10 FM Voice, 11 Sympathetic Chord (chord via CC 71), 12 String Reverb"
+   ],
+   "buttons": "Button 1 selects the engine, then the model; buttons 3/4 move to the previous / next model. The display shows model number and name, module (Elements / Rings), sounding voices and level.",
+   "rom": "No ROM or data files. sample_rate = 48000 (default).",
+   "notes": [
+    "Performance on a PC: at most 0.05 s CPU per 1 s of audio with 4 voices (Reed Brass). Unverified on the Raspberry Pi 3: the engine logs its load every 10 s of play; lower polyphony if it cannot keep up.",
+    "Settings in [physical]: gain (1.0), channel, polyphony (4), rings_polyphony (1-4), model (1-12), pitch_bend_range (2)."
+   ]
+  },
+  "credits": [
+   [
+    "Elements, Rings (Mutable Instruments eurorack) + stmlib",
+    "Emilie Gillet (Mutable Instruments)",
+    "MIT (code)",
+    "https://github.com/pichenettes/eurorack"
+   ],
+   [
+    "Korg MOSS / Kronos STR-1 (comparison only)",
+    "Korg Inc. (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Fyzikální modelování: smyčec, dech, palička a drnknutí rozkmitají strunu, trubici, desku nebo zvon (Elements + Rings).",
+  "what": [
+   "Fyzikální modelování: budič (smyčec, dech, úder, drnknutí) rozkmitá rezonátor (struna, deska, trubice, zvon). Odpovídá oscilátorům Brass, Reed, Bowed a Plucked String syntezátorů Korg MOSS (Z1, Prophecy) a enginu STR-1 Korg Kronos.",
+   "Jádro tvoří dva moduly Mutable Instruments: Elements (modely 1-6) a Rings (modely 7-12). Čtyři hlasy Elements; struny Rings se drnkají postupně a doznívají."
+  ],
+  "origin": [
+   "Kód je Elements a Rings od Emilie Gillet (Mutable Instruments, licence MIT) z repozitáře eurorack, přeložený s stmlib."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) geometrie",
+    "K2 (CC 21) jas",
+    "K3 (CC 22) tlumení",
+    "K4 (CC 23) poloha",
+    "K5 (CC 24) barva budiče",
+    "K6 (CC 25) prostor (stereo šířka a dozvuk)",
+    "K7 (CC 26) vibrato",
+    "K8 (CC 27) tlak"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "71",
+     "Geometrie rezonátoru (Elements: od struny po zvon; Rings: struktura / akord)"
+    ],
+    [
+     "74",
+     "Jas"
+    ],
+    [
+     "72",
+     "Tlumení (délka doznívání)"
+    ],
+    [
+     "70",
+     "Poloha budiče na rezonátoru"
+    ],
+    [
+     "73",
+     "Barva budiče (Elements)"
+    ],
+    [
+     "91",
+     "Prostor (Elements)"
+    ],
+    [
+     "1",
+     "Vibrato (mod wheel)"
+    ],
+    [
+     "2",
+     "Tlak smyčce / dechu (Elements)"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "64",
+     "Sustain (Elements)"
+    ],
+    [
+     "velocity",
+     "Síla úderu / smyčce (Elements)"
+    ],
+    [
+     "program change 0-11",
+     "Model (vrátí jeho parametry)"
+    ]
+   ],
+   "variants": [
+    "Elements: 1 smyčcová struna, 2 flétna, 3 plátek / žestě, 4 palička, 5 drnkaná struna, 6 zvon",
+    "Rings: 7 modální rezonátor, 8 sympatické struny, 9 neharmonická struna, 10 FM hlas, 11 sympatický akord (akord volí CC 71), 12 struna s dozvukem"
+   ],
+   "buttons": "Tlačítko 1 vybírá engine, pak model; tlačítka 3/4 přepínají na předchozí / další model. Displej ukazuje číslo a název modelu, modul (Elements / Rings), počet znějících hlasů a úroveň.",
+   "rom": "ROM ani datové soubory nejsou potřeba. sample_rate = 48000 (výchozí).",
+   "notes": [
+    "Výkon na PC: nejvýš 0,05 s CPU na 1 s zvuku se 4 hlasy (Reed Brass). Na Raspberry Pi 3 neověřeno: engine každých 10 s hry zapisuje zátěž do logu; kdyby nestíhal, sniž polyfonii.",
+    "Nastavení v [physical]: gain (1,0), channel, polyphony (4), rings_polyphony (1-4), model (1-12), pitch_bend_range (2)."
+   ]
+  },
+  "credits": [
+   [
+    "Elements, Rings (Mutable Instruments eurorack) + stmlib",
+    "Emilie Gillet (Mutable Instruments)",
+    "MIT (kód)",
+    "https://github.com/pichenettes/eurorack"
+   ],
+   [
+    "Korg MOSS / Kronos STR-1 (jen srovnání)",
+    "Korg Inc. (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/physical-1.svg",
+   "alt": {
+    "en": "Exciter and resonator",
+    "cs": "Budič a rezonátor"
+   }
+  },
+  {
+   "svg": "img/physical-2.svg",
+   "alt": {
+    "en": "The twelve models: Elements and Rings",
+    "cs": "Dvanáct modelů: Elements a Rings"
+   }
+  },
+  {
+   "svg": "img/physical-3.svg",
+   "alt": {
+    "en": "String resonator with excitation point",
+    "cs": "Strunový rezonátor s místem buzení"
+   }
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "n": 22,
+ "id": "chips",
+ "name": "Chips",
+ "en": {
+  "summary": "Nine 8-bit sound chips from home computers and consoles, played from MIDI.",
+  "what": [
+   "Sound chips of 8-bit computers and consoles played from a MIDI keyboard: AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, Konami SCC and HuC6280. Pick the chip with the variant button; the sound is the sound of the chip, including its limits (range, volume steps, shared noise).",
+   "On top of the chip registers sits a MIDI layer like in chiptune players: notes are spread over the tone channels of the chip, drums go to the noise channel, chips without an envelope get a software envelope, and there are vibrato, chord arpeggio, echo and pitch bend. Registers are written 240 times per second (only changed values); in between the chip computes the sound by itself.",
+   "Every MIDI channel has its own instrument (program change); channel 10 is always the drum kit. Instruments are shown only if the selected chip can play them (for example 12 on AY and POKEY, 13 on NES, 16 on Game Boy, SCC and HuC6280)."
+  ],
+  "origin": [
+   "The chip emulations come from the author's ACRComp project (own code, files src/synth/chips/Chip*.cpp). The MIDI layer, presets and engine integration were written for ACRSynth. No ROM and no sample data are used."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) vibrato depth (CC 1)",
+    "K2 (CC 21) pan (CC 10, only SAA1099 and HuC6280)",
+    "K3 (CC 22) expression (CC 11)",
+    "K4 (CC 23) sustain (CC 64)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10"
+   ],
+   "cc": [
+    [
+     "1",
+     "Vibrato depth"
+    ],
+    [
+     "7",
+     "Channel volume"
+    ],
+    [
+     "10",
+     "Pan left / both / right (SAA1099 and HuC6280 only)"
+    ],
+    [
+     "11",
+     "Expression"
+    ],
+    [
+     "64",
+     "Sustain pedal"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "pitch bend",
+     "+-2 semitones"
+    ],
+    [
+     "program change",
+     "Instrument of that MIDI channel (0 ... number of presets - 1)"
+    ]
+   ],
+   "variants": [
+    "AY-3-8910 (General Instrument, 1.7734 MHz, ZX Spectrum 128): 3 square channels, drums by noise on channel C",
+    "YM2149 (Yamaha, 2 MHz, Atari ST, MSX): 3 channels, 32-step envelope",
+    "SN76489 (Texas Instruments, 3.58 MHz, ColecoVision, BBC Micro, Sega PSG): 3 channels + own noise channel; notes below A2 play an octave higher",
+    "SAA1099 (Philips, 8 MHz, SAM Coupe, Game Blaster): 6 channels, stereo (CC 10)",
+    "POKEY (Atari, 1.79 MHz, Atari 800): 2 channels joined to 16 bits, polynomial distortion presets",
+    "NES APU (Ricoh 2A03, 1.79 MHz): 2 pulse channels (12.5 / 25 / 50 %) + triangle + noise and a DMC kick sample",
+    "Game Boy (DMG, 4.19 MHz): 2 pulse channels + wave channel + noise",
+    "Konami SCC (K051649, 1.79 MHz, MSX): 5 wave channels (written as SCC+)",
+    "HuC6280 (Hudson, 3.58 MHz, PC Engine): 6 wave channels, stereo (CC 10)"
+   ],
+   "buttons": "Button 1 selects the chip (variant), then the instrument of MIDI channel 1 (preset); buttons 3/4 move down/up. The OLED shows the instrument number and name, below it the chip and number of sounding channels (e.g. AY-3-8910 2/3).",
+   "rom": "No ROM and no files are needed.",
+   "notes": [
+    "Chips without a noise channel (AY, YM2149, SAA1099, POKEY, SCC, HuC6280) 'steal' the last tone channel for drums and end the note sounding there.",
+    "Presets include Square Lead / Pluck / Bass, Pulse 25% / 12.5%, Echo Lead, Chord Arp, Octave / Major / Minor Arp, Laser Zap, Triangle Bass, Saw Lead, Sine Flute, Organ, Buzzer Bass, Poly4 Buzz Bass, Poly5 Metal and Noise Drums (availability depends on the chip).",
+    "Config: [chips] gain, chip (ay8910, ym2149, sn76489, saa1099, pokey, nes, gameboy, scc, huc6280).",
+    "Unverified on hardware: CPU load on Raspberry Pi 3 (PC test: 2-6 ms of CPU per second of audio)."
+   ]
+  },
+  "credits": [
+   [
+    "Chip emulations (from ACRComp)",
+    "ACRSynth author",
+    "own code, GPL-3.0-or-later (as ACRSynth)",
+    ""
+   ],
+   [
+    "Chip origins: AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, SCC, HuC6280",
+    "General Instrument, Yamaha, Texas Instruments, Philips, Atari, Ricoh / Nintendo, Konami, Hudson (the emulated chips)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Devět 8bitových zvukových čipů z domácích počítačů a konzolí hraných z MIDI.",
+  "what": [
+   "Zvukové čipy 8bitových počítačů a konzolí hrané z MIDI klávesnice: AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, Konami SCC a HuC6280. Čip se vybírá tlačítkem varianty; zvuk je zvuk čipu včetně jeho omezení (rozsah, kroky hlasitosti, sdílený šum).",
+   "Nad registry čipu je MIDI vrstva jako v chiptune přehrávačích: noty se rozdělují na tónové kanály čipu, bicí jdou na kanál šumu, čipy bez obálky dostanou softwarovou obálku a je tu vibrato, arpeggio akordů, echo a pitch bend. Registry se zapisují 240× za sekundu (jen změněné hodnoty), mezi tím čip počítá zvuk sám.",
+   "Každý MIDI kanál má vlastní nástroj (program change), kanál 10 jsou vždy bicí. Nástroje se nabízejí jen ty, které zvolený čip umí (např. 12 u AY a POKEY, 13 u NES, 16 u Game Boye, SCC a HuC6280)."
+  ],
+  "origin": [
+   "Emulace čipů pocházejí z autorova projektu ACRComp (vlastní kód, soubory src/synth/chips/Chip*.cpp). MIDI vrstva, presety a zapojení do enginu vznikly pro ACRSynth. Nepoužívá žádné ROM ani vzorky."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) hloubka vibrata (CC 1)",
+    "K2 (CC 21) panorama (CC 10, jen SAA1099 a HuC6280)",
+    "K3 (CC 22) expression (CC 11)",
+    "K4 (CC 23) sustain (CC 64)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost MIDI kanálů 1-8, F9 (CC 78) hlasitost bicího kanálu 10"
+   ],
+   "cc": [
+    [
+     "1",
+     "Hloubka vibrata"
+    ],
+    [
+     "7",
+     "Hlasitost kanálu"
+    ],
+    [
+     "10",
+     "Panorama vlevo / střed / vpravo (jen SAA1099 a HuC6280)"
+    ],
+    [
+     "11",
+     "Expression"
+    ],
+    [
+     "64",
+     "Sustain pedál"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "pitch bend",
+     "±2 půltóny"
+    ],
+    [
+     "program change",
+     "Nástroj daného MIDI kanálu (0 … počet presetů − 1)"
+    ]
+   ],
+   "variants": [
+    "AY-3-8910 (General Instrument, 1,7734 MHz, ZX Spectrum 128): 3 obdélníkové kanály, bicí šumem na kanálu C",
+    "YM2149 (Yamaha, 2 MHz, Atari ST, MSX): 3 kanály, obálka o 32 krocích",
+    "SN76489 (Texas Instruments, 3,58 MHz, ColecoVision, BBC Micro, Sega PSG): 3 kanály + vlastní kanál šumu; noty pod A2 zní o oktávu výš",
+    "SAA1099 (Philips, 8 MHz, SAM Coupé, Game Blaster): 6 kanálů, stereo (CC 10)",
+    "POKEY (Atari, 1,79 MHz, Atari 800): 2 kanály spojené do 16 bitů, presety s polynomickým zkreslením",
+    "NES APU (Ricoh 2A03, 1,79 MHz): 2 pulzní kanály (12,5 / 25 / 50 %) + trojúhelník + šum a vzorek kopáku DMC",
+    "Game Boy (DMG, 4,19 MHz): 2 pulzní kanály + kanál vlny + šum",
+    "Konami SCC (K051649, 1,79 MHz, MSX): 5 vlnových kanálů (zapisováno jako SCC+)",
+    "HuC6280 (Hudson, 3,58 MHz, PC Engine): 6 vlnových kanálů, stereo (CC 10)"
+   ],
+   "buttons": "Tlačítko 1 vybírá čip (varianta), pak nástroj MIDI kanálu 1 (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje číslo a název nástroje, pod ním čip a počet znějících kanálů (např. AY-3-8910 2/3).",
+   "rom": "Žádné ROM ani soubory nejsou potřeba.",
+   "notes": [
+    "Čipy bez kanálu šumu (AY, YM2149, SAA1099, POKEY, SCC, HuC6280) si pro bicí „půjčí“ poslední tónový kanál a ukončí na něm znějící notu.",
+    "Presety zahrnují Square Lead / Pluck / Bass, Pulse 25 % / 12,5 %, Echo Lead, Chord Arp, Octave / Major / Minor Arp, Laser Zap, Triangle Bass, Saw Lead, Sine Flute, Organ, Buzzer Bass, Poly4 Buzz Bass, Poly5 Metal a Noise Drums (dostupnost závisí na čipu).",
+    "Nastavení: [chips] gain, chip (ay8910, ym2149, sn76489, saa1099, pokey, nes, gameboy, scc, huc6280).",
+    "Neověřeno na desce: zátěž CPU na Raspberry Pi 3 (test na PC: 2–6 ms CPU na 1 s zvuku)."
+   ]
+  },
+  "credits": [
+   [
+    "Emulace čipů (z ACRComp)",
+    "autor ACRSynth",
+    "vlastní kód, GPL-3.0-or-later (jako ACRSynth)",
+    ""
+   ],
+   [
+    "Původní čipy: AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, SCC, HuC6280",
+    "General Instrument, Yamaha, Texas Instruments, Philips, Atari, Ricoh / Nintendo, Konami, Hudson (emulované čipy)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/chips-1.svg",
+   "alt": {
+    "en": "The nine emulated sound chips",
+    "cs": "Devět emulovaných zvukových čipů"
+   }
+  },
+  {
+   "svg": "img/chips-2.svg",
+   "alt": {
+    "en": "Typical chip waveforms (pulse widths, triangle, noise)",
+    "cs": "Typické průběhy čipů (šířky pulzu, trojúhelník, šum)"
+   }
+  },
+  {
+   "svg": "img/chips-3.svg",
+   "alt": {
+    "en": "Block diagram: MIDI layer on top of the chip",
+    "cs": "Blokové schéma: MIDI vrstva nad čipem"
+   }
+  },
+  {
+   "svg": "img/chips-4.svg",
+   "alt": {
+    "en": "Keyboard controls: vibrato, pan, expression, sustain and channel volumes",
+    "cs": "Ovládání z klávesnice: vibrato, panorama, expression, sustain a hlasitosti kanálů"
+   }
+  },
+  {
+   "svg": "img/chips-5.svg",
+   "alt": {
+    "en": "Tone channels per chip",
+    "cs": "Počet tónových kanálů podle čipu"
+   }
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Piano key groups and pedals">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a830"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#1d2733"/>
+<g font-family="sans-serif" text-anchor="middle">
+<text x="240" y="24" font-size="15" fill="#f0a830" text-anchor="middle" font-weight="bold">Piano: pedals and key groups (schematic)</text>
+<rect x="30.0" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="44.4" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">1</text>
+<rect x="58.7" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="73.1" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">2</text>
+<rect x="87.4" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="101.8" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">3</text>
+<rect x="116.1" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="130.5" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">4</text>
+<rect x="144.8" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="159.2" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">5</text>
+<rect x="173.5" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="187.9" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">6</text>
+<rect x="202.2" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="216.6" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">7</text>
+<rect x="230.9" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="245.3" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">8</text>
+<rect x="259.6" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="274.0" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">9</text>
+<rect x="288.3" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="302.7" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">10</text>
+<rect x="317.0" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="331.4" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">11</text>
+<rect x="345.7" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="360.09999999999997" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">12</text>
+<rect x="374.4" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="388.79999999999995" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">13</text>
+<rect x="403.09999999999997" y="50" width="28.7" height="70" fill="#3b5878" stroke="#7fb2e5"/>
+<text x="417.49999999999994" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">14</text>
+<rect x="431.8" y="50" width="28.7" height="70" fill="#2f4258" stroke="#7fb2e5"/>
+<text x="446.2" y="138" font-size="10" fill="#9fb3c8" text-anchor="middle" font-weight="normal">15</text>
+<text x="240" y="160" font-size="11" fill="#9fb3c8" text-anchor="middle" font-weight="normal">15 key groups (one sample layer each, schematic split points)</text>
+<rect x="70" y="176" width="100" height="40" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="120.0" y="193.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Damper</text>
+<text x="120.0" y="207.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">CC 64</text>
+<rect x="190" y="176" width="100" height="40" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="240.0" y="193.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Sostenuto</text>
+<text x="240.0" y="207.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">CC 66</text>
+<rect x="310" y="176" width="100" height="40" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="360.0" y="193.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Soft</text>
+<text x="360.0" y="207.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">CC 67</text>
+</g></svg>

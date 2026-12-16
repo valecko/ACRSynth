@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniSynth - ACR MultiSynth</title><meta name="description" content="Polyfonní virtuálně analogový syntezátor (oscilátory, filtr, obálky, dozvuk) z projektu MiniSynth Pi.">
+<link rel="alternate" hreflang="en" href="../../en/engines/minisynth.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/minisynth.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/minisynth.html">English</a></nav></header>
+<main><h1>MiniSynth <small>#5</small></h1><p class="lead2">Polyfonní virtuálně analogový syntezátor (oscilátory, filtr, obálky, dozvuk) z projektu MiniSynth Pi.</p>
+<h2>Co dělá</h2><p>Polyfonní virtuálně analogový syntezátor: oscilátory s LFO, filtr s vlastní obálkou, zesilovač s obálkou a dozvuk. 48 míst pro patche, až 8 hlasů.</p><p>Změny přes CC platí pro aktivní patch do jeho dalšího výběru (neukládají se). Pitch bend ani mod wheel nemá.</p>
+<h2>Z čeho vznikl</h2><p>Syntezátor je MiniSynth Pi od Reneho Stangeho (autora frameworku Circle), přenesený jako engine ACRSynth. Vyžaduje sample_rate = 48000.</p>
+<h2>Fotogalerie</h2><div class="gal"><figure><img src="../../img/minisynth-1.svg" alt="Signálová cesta virtuálně analogového hlasu" loading="lazy"><figcaption>Signálová cesta virtuálně analogového hlasu</figcaption></figure><figure><img src="../../img/minisynth-2.svg" alt="Obálka ADSR" loading="lazy"><figcaption>Obálka ADSR</figcaption></figure><figure><img src="../../img/minisynth-3.svg" alt="Knoby K1-K4 enginu" loading="lazy"><figcaption>Knoby K1-K4 enginu</figcaption></figure></div>
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>ROM není potřeba. Patche patch0.txt ... patch47.txt (formát MiniSynth Pi) jsou ve složce minisynth/; přibaleno je 6 ukázkových (DIGI-PIANO, CHIPTUNE80, POLY-BRASS, PIPE-ORGAN, STRNG-MACH, SPACE-PAD), chybějící čísla mají výchozí parametry.</p>
+
+<h3>Knoby (CC 20-27)</h3><ul><li>K1 (CC 20) cutoff</li><li>K2 (CC 21) rezonance</li><li>K3 (CC 22) rozladění</li><li>K4 (CC 23) dozvuk</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1 (CC 70) hlasitost</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>74 / 71</code></td><td>Cutoff / rezonance filtru</td></tr><tr><td><code>94</code></td><td>Rozladění oscilátorů</td></tr><tr><td><code>91</code></td><td>Hlasitost dozvuku</td></tr><tr><td><code>7</code></td><td>Hlasitost patche</td></tr><tr><td><code>64</code></td><td>Sustain</td></tr><tr><td><code>program change 0-47</code></td><td>Patch</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá engine, pak patch; tlačítka 3/4 přepínají na předchozí / další patch. Displej ukazuje číslo a název patche, počet hlasů a úroveň.</p>
+<h3>Poznámky</h3><ul><li>Vyžaduje sample_rate = 48000 v mt32-pi.cfg.</li><li>Nastavení v [minisynth]: gain (0,5), channel (0 = všechny), polyphony (8; každý hlas je na CPU znatelný).</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/rsta2/minisynth">MiniSynth Pi</a></td><td>Rene Stange (rsta2)</td><td>GPL-3.0</td></tr><tr><td><a href="https://github.com/smuehlst/circle-stdlib">Circle / circle-stdlib</a></td><td>Rene Stange a spolupracovníci</td><td>GPL-3.0 / smíšené permisivní</td></tr></tbody></table><p class="pn"><a href="opl3.html">&larr; OPL3</a> <a href="open303.html">Open303 &rarr;</a></p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další).</footer></body></html>

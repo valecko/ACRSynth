@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open303 - ACR MultiSynth</title><meta name="description" content="Monophonic TB-303 style acid bass synthesizer with slide and accent.">
+<link rel="alternate" hreflang="en" href="../../en/engines/open303.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/open303.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/open303.html">Česky</a></nav></header>
+<main><h1>Open303 <small>#6</small></h1><p class="lead2">Monophonic TB-303 style acid bass synthesizer with slide and accent.</p>
+<h2>What it does</h2><p>An emulation of the Roland TB-303 bass synthesizer used in acid music. It is monophonic: overlapping notes (legato) make a slide, velocity 100 and above plays an accent.</p><p>Six built-in presets: Classic, Acid Squelch, Square Bass, Soft Saw, Resonant Pluck, Band Pass.</p>
+<h2>Where it comes from</h2><p>The sound comes from the open-source Open303 DSP code by Robin Schmidt, which models the 303 oscillator, resonant filter, envelopes, slide and accent. ACRSynth wraps it as an engine and maps MIDI controllers to its parameters.</p>
+<h2>Photo gallery</h2><div class="gal"><figure><img src="../../img/open303-1.svg" alt="Signal path of the TB-303 style voice" loading="lazy"><figcaption>Signal path of the TB-303 style voice</figcaption></figure><figure><img src="../../img/open303-2.svg" alt="Legato slide and accent" loading="lazy"><figcaption>Legato slide and accent</figcaption></figure><figure><img src="../../img/open303-3.svg" alt="Knobs K1-K7 of the bass synth" loading="lazy"><figcaption>Knobs K1-K7 of the bass synth</figcaption></figure></div>
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>No ROM or data files; the 6 presets are built in.</p>
+
+<h3>Knobs (CC 20-27)</h3><ul><li>K1 (CC 20) Cutoff</li><li>K2 (CC 21) Resonance</li><li>K3 (CC 22) Env mod</li><li>K4 (CC 23) Decay</li><li>K5 (CC 24) Accent</li><li>K6 (CC 25) Waveform (saw to square)</li><li>K7 (CC 26) Slide time</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1 (CC 70) Volume</li><li>F2 (CC 71) Expression</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>74</code></td><td>Filter cutoff (314-2394 Hz)</td></tr><tr><td><code>71</code></td><td>Resonance</td></tr><tr><td><code>1 or 12</code></td><td>Envelope mod</td></tr><tr><td><code>75</code></td><td>Filter envelope decay (200-2000 ms)</td></tr><tr><td><code>16</code></td><td>Accent strength</td></tr><tr><td><code>70</code></td><td>Waveform: saw (0) to square (127)</td></tr><tr><td><code>5</code></td><td>Slide time (10-500 ms)</td></tr><tr><td><code>7 / 11</code></td><td>Volume / expression</td></tr><tr><td><code>64</code></td><td>Sustain (holds notes, also the slide between them)</td></tr><tr><td><code>program change 0-5</code></td><td>Preset</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the engine, then the preset; buttons 3/4 move to the previous / next preset. The display shows preset, cutoff, resonance and level.</p>
+<h3>Notes</h3><ul><li>Settings in [open303]: gain (1.0), channel (0 = all), pitch_bend_range (2).</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/RobinSchmidt/Open303">Open303</a></td><td>Robin Schmidt</td><td>MIT</td></tr><tr><td>Roland TB-303</td><td>Roland Corporation (the emulated instrument)</td><td>trademark of its owner</td></tr></tbody></table><p class="pn"><a href="minisynth.html">&larr; MiniSynth</a> <a href="plaits.html">Plaits &rarr;</a></p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others).</footer></body></html>

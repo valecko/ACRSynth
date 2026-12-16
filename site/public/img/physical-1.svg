@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Exciter and resonator">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Physical model: exciter + resonator</text>
+<rect x="30" y="70" width="120" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="90.0" y="95.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Exciter</text>
+<text x="90.0" y="111.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">bow, breath, mallet, pluck</text>
+<line x1="152" y1="98" x2="205" y2="98" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="207" y="70" width="120" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="267.0" y="95.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Resonator</text>
+<text x="267.0" y="111.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">string, tube, bell</text>
+<line x1="329" y1="98" x2="370" y2="98" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="372" y="70" width="88" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="416.0" y="102.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Out</text>
+<text x="240" y="165" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Like Korg MOSS: Brass, Reed, Bowed, Plucked string</text>
+<text x="240" y="195" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">Velocity = strike / bow force</text>
+</g></svg>

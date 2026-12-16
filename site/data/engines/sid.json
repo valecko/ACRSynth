@@ -1,0 +1,218 @@
+{
+ "n": 21,
+ "id": "sid",
+ "name": "SID",
+ "en": {
+  "summary": "The Commodore 64 sound chip, MOS 6581 or CSG 8580, emulated cycle by cycle with a 3-voice MIDI player.",
+  "what": [
+   "A cycle-exact emulation (PAL, 985 kHz) of the SID chip in the 6581 model (the original, with the 'dirtier' filter) or the 8580 (C64C, cleaner filter, different combined waveforms). On top of the chip registers sits a MIDI layer that plays like a C64 music player: 3 voices, each with triangle / sawtooth / pulse / noise, ADSR envelope, sync and ring modulation, and one multimode filter (LP / BP / HP / notch) shared by the voices.",
+   "Nine programs: Pulse Lead, Saw Bass, Sync Lead, Ring Bell, Filter Pad, Drum Kit, Arp Chords, Saw Brass, Tri Flute. Sync Lead, Ring Bell and Arp Chords are mono (voice 3 only modulates in the first two); Drum Kit plays GM-like drum notes in 50 Hz frames, as C64 music does. The SID has no per-voice volume, so velocity changes envelope sustain and filter opening instead."
+  ],
+  "origin": [
+   "The chip is emulated by reSIDfp from libresidfp 1.3.0 (Dag Lem, Antti Lankila, Leandro Nini; GPL-2.0-or-later), resampled to the output rate. The filter tables of both models are computed at start-up. The engine works around the real chip's 'ADSR bug' (a note can start about 33 ms late): after a voice dies away its ADSR is set to 0000 and the oscillator stopped, so a prepared voice starts immediately."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Cutoff",
+    "K2 (CC 71) Resonance",
+    "K3 (CC 70) Pulse width",
+    "K4 (CC 80) Filter type",
+    "K5 (CC 73) Attack",
+    "K6 (CC 75) Decay",
+    "K7 (CC 79) Sustain",
+    "K8 (CC 72) Release"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression",
+    "F3 (CC 72) Vibrato/PWM",
+    "F4 (CC 73) LFO rate",
+    "F5 (CC 74) PWM depth",
+    "F6 (CC 75) Arp speed"
+   ],
+   "cc": [
+    [
+     "program change 0-8",
+     "Program 1-9 (also restores parameters changed by the knobs)"
+    ],
+    [
+     "velocity",
+     "Envelope sustain and filter opening at the attack"
+    ],
+    [
+     "1",
+     "Mod wheel: vibrato (up to +/- half a semitone) or PWM depth, per program"
+    ],
+    [
+     "74 / 71",
+     "Cutoff (11 bits) / resonance (0-15)"
+    ],
+    [
+     "70",
+     "Pulse width"
+    ],
+    [
+     "80",
+     "Filter type: off / LP / BP / HP / notch (five bands of 0-127)"
+    ],
+    [
+     "73 / 75 / 79 / 72",
+     "ADSR attack / decay / sustain / release (0-15, also for sounding voices)"
+    ],
+    [
+     "76 / 77 / 78",
+     "LFO rate / PWM depth / arpeggio speed"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression (digital, after the chip) / sustain"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range semitones"
+    ]
+   ],
+   "variants": [
+    "Variant = chip model: MOS 6581 or CSG 8580 (switches immediately, sounding notes are cut). Default from [sid] model (6581 / 8580)."
+   ],
+   "buttons": "Variant (button 1) = chip model; preset = program (buttons 3/4). The OLED shows the program and below it 'SID 6581' or 'SID 8580', voices (x/3) and level.",
+   "rom": "No ROM needed. The filter tables are computed at start-up (about 0.5 s on a PC; a few seconds on the Pi 3 is only an estimate).",
+   "notes": [
+    "Only one chip: a second SID (2x SID) is not provided. MIDI channel: [sid] channel (0 = all). Settings: gain (1.0), model, program (1-9), pitch_bend_range (2).",
+    "Load: the chip is clocked all the time (985 k cycles/s). PC (Docker): 6581 about 85 ms, 8580 about 65 ms CPU per second - the heaviest of the small engines. Pi 3: the README estimates 45-70 % of one core - unverified."
+   ]
+  },
+  "credits": [
+   [
+    "libresidfp / reSIDfp 1.3.0",
+    "Dag Lem, Antti Lankila, Leandro Nini",
+    "GPL-2.0-or-later",
+    "https://github.com/libsidplayfp/libresidfp"
+   ],
+   [
+    "MOS 6581 / CSG 8580 SID, Commodore 64",
+    "MOS Technology / Commodore (the emulated chip)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Zvukový čip Commodore 64, MOS 6581 nebo CSG 8580, emulovaný cyklus po cyklu s 3hlasým MIDI přehrávačem.",
+  "what": [
+   "Cyklově přesná emulace (PAL, 985 kHz) čipu SID v modelu 6581 (původní, se 'špinavějším' filtrem) nebo 8580 (C64C, čistší filtr, jiné kombinované vlny). Nad registry čipu je MIDI vrstva, která hraje jako hudební přehrávač C64: 3 hlasy, každý s vlnou trojúhelník / pila / puls / šum, obálkou ADSR, synchronizací a kruhovou modulací, a jeden multimode filtr (LP / BP / HP / notch) společný pro hlasy.",
+   "Devět programů: Pulse Lead, Saw Bass, Sync Lead, Ring Bell, Filter Pad, Drum Kit, Arp Chords, Saw Brass, Tri Flute. Sync Lead, Ring Bell a Arp Chords jsou mono (u prvních dvou hlas 3 jen moduluje); Drum Kit hraje bicí podle čísla noty jako GM po snímcích 50 Hz, jako hudba C64. SID nemá hlasitost hlasu, proto velocity mění výdrž obálky a otevření filtru."
+  ],
+  "origin": [
+   "Čip emuluje reSIDfp z libresidfp 1.3.0 (Dag Lem, Antti Lankila, Leandro Nini; GPL-2.0-or-later) s převzorkováním na výstup. Tabulky filtru obou modelů se počítají při startu. Engine obchází 'ADSR bug' skutečného čipu (nota může začít o asi 33 ms později): po doznění hlasu se ADSR nastaví na 0000 a oscilátor se vypne, takže připravený hlas nabíhá hned."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) cutoff",
+    "K2 (CC 71) rezonance",
+    "K3 (CC 70) šířka pulzu",
+    "K4 (CC 80) typ filtru",
+    "K5 (CC 73) náběh",
+    "K6 (CC 75) pokles",
+    "K7 (CC 79) výdrž",
+    "K8 (CC 72) uvolnění"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression",
+    "F3 (CC 72) vibrato/PWM",
+    "F4 (CC 73) rychlost LFO",
+    "F5 (CC 74) hloubka PWM",
+    "F6 (CC 75) rychlost arpeggia"
+   ],
+   "cc": [
+    [
+     "program change 0-8",
+     "Program 1-9 (vrátí i parametry změněné knoby)"
+    ],
+    [
+     "velocity",
+     "Výdrž obálky a otevření filtru při náběhu"
+    ],
+    [
+     "1",
+     "Mod wheel: vibrato (až +/- půl půltónu) nebo hloubka PWM podle programu"
+    ],
+    [
+     "74 / 71",
+     "Cutoff (11 bitů) / rezonance (0-15)"
+    ],
+    [
+     "70",
+     "Šířka pulzu"
+    ],
+    [
+     "80",
+     "Typ filtru: vypnutý / LP / BP / HP / notch (pět pásem 0-127)"
+    ],
+    [
+     "73 / 75 / 79 / 72",
+     "ADSR náběh / pokles / výdrž / uvolnění (0-15, platí i pro znějící hlasy)"
+    ],
+    [
+     "76 / 77 / 78",
+     "Rychlost LFO / hloubka PWM / rychlost arpeggia"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression (digitálně za čipem) / sustain"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range půltónů"
+    ]
+   ],
+   "variants": [
+    "Varianta = model čipu: MOS 6581 nebo CSG 8580 (přepne se hned, znějící noty se utnou). Výchozí z [sid] model (6581 / 8580)."
+   ],
+   "buttons": "Varianta (tlačítko 1) = model čipu; preset = program (tlačítka 3/4). OLED ukazuje program a pod ním 'SID 6581' nebo 'SID 8580', počet hlasů (x/3) a úroveň.",
+   "rom": "ROM není potřeba. Tabulky filtru se počítají při startu (na PC asi 0,5 s; na Pi 3 několik sekund je jen odhad).",
+   "notes": [
+    "Jen jeden čip: druhý SID (2x SID) není. MIDI kanál: [sid] channel (0 = všechny). Nastavení: gain (1,0), model, program (1-9), pitch_bend_range (2).",
+    "Zátěž: čip se taktuje pořád (985 tis. cyklů/s). PC (Docker): 6581 asi 85 ms, 8580 asi 65 ms CPU na 1 s - nejnáročnější z malých enginů. Pi 3: README odhaduje 45-70 % jednoho jádra - neověřeno (unverified)."
+   ]
+  },
+  "credits": [
+   [
+    "libresidfp / reSIDfp 1.3.0",
+    "Dag Lem, Antti Lankila, Leandro Nini",
+    "GPL-2.0-or-later",
+    "https://github.com/libsidplayfp/libresidfp"
+   ],
+   [
+    "MOS 6581 / CSG 8580 SID, Commodore 64",
+    "MOS Technology / Commodore (emulovaný čip)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/sid-1.svg",
+   "alt": {
+    "en": "Architecture of the SID chip emulation",
+    "cs": "Architektura emulace čipu SID"
+   }
+  },
+  {
+   "svg": "img/sid-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  },
+  {
+   "svg": "img/sid-3.svg",
+   "alt": {
+    "en": "SID waveforms and ADSR envelope",
+    "cs": "Vlny SID a obálka ADSR"
+   }
+  }
+ ]
+}

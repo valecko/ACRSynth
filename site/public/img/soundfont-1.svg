@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="From SoundFont file to sound">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">SoundFont playback</text>
+<rect x="20.0" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="69.75" y="85.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">.sf2 file</text>
+<text x="69.75" y="101.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">samples + zones</text>
+<line x1="120.5" y1="88.0" x2="132.5" y2="88.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="133.5" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="183.25" y="85.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">FluidSynth</text>
+<text x="183.25" y="101.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">voices, filter, env.</text>
+<line x1="234.0" y1="88.0" x2="246.0" y2="88.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="247.0" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="296.75" y="92.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Reverb + chorus</text>
+<line x1="347.5" y1="88.0" x2="359.5" y2="88.0" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="360.5" y="60" width="99.5" height="56" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="410.25" y="85.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">DAC out</text>
+<text x="410.25" y="101.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">I2S</text>
+<text x="240" y="150" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Program change + bank select pick the preset;</text>
+<text x="240" y="168" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">up to 256 voices on 16 MIDI channels (ch 10 = drums)</text>
+<text x="240" y="205" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">GM / GS compatible player</text>
+</g></svg>

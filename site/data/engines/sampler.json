@@ -1,0 +1,244 @@
+{
+ "n": 24,
+ "id": "sampler",
+ "name": "Sampler",
+ "en": {
+  "summary": "Plays sample-CD images of Akai S1000/S3000 and E-mu Emulator III / IV (EOS) directly from the SD card.",
+  "what": [
+   "A player for sound libraries of hardware samplers: sample CD and disk images of the Akai S1000 / S3000 and the E-mu Emulator III (EIII / EIIIX / ESI) and Emulator IV / EOS (E4, E64, E4X, E6400, E-Synth). Images are read straight from the SD card; nothing is converted.",
+   "The player is own code: 32 voices, 8-point windowed-sinc interpolation modelled on the Akai L7A1045 chip of the S3000, the S3000 state filter with resonance (three one-pole stages for the S1000), envelopes and filter from firmware tables, LFO, loops (also with a fractional sample), keygroups / zones and velocity layers. E-mu: native 6-segment EOS envelopes, LP / HP / BP filters and modulation cords (velocity, key, LFO, envelopes, mod wheel).",
+   "Fidelity: effects, E-mu Z-plane filters and cross-fading of layers are not implemented yet."
+  ],
+  "origin": [
+   "The file formats follow the open-source converter ConvertWithMoss (LGPL-3.0); the interpolation and filter model follow the Akai S1000 / S3000 emulation in MAME (BSD-3-Clause). The player itself is written for ACRSynth. A complete S3000 emulation from MAME with the instrument ROM is a possible future addition."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff (CC 74)",
+    "K2 (CC 21) resonance (CC 71)",
+    "K3 (CC 22) filter envelope depth (CC 79)",
+    "K4 (CC 23) attack (CC 73)",
+    "K5 (CC 24) decay (CC 75)",
+    "K6 (CC 25) release (CC 72)",
+    "K7 (CC 26) LFO rate (CC 76)",
+    "K8 (CC 27) LFO depth (CC 77)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) mod wheel (CC 1, LFO depth per program)",
+    "F4 (CC 73) pan (CC 10)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Mod wheel: LFO depth (as set in the program)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Volume / pan / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "74 / 71",
+     "Cutoff (+-4 octaves) / resonance, relative: 64 = unchanged"
+    ],
+    [
+     "79",
+     "Filter envelope depth"
+    ],
+    [
+     "73 / 75 / 72",
+     "Attack / decay / release time (x1/8 ... x8)"
+    ],
+    [
+     "76 / 77",
+     "LFO rate / depth"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "pitch bend",
+     "Range taken from the program"
+    ],
+    [
+     "program change",
+     "Program (Akai) / preset (E-mu) of the selected volume"
+    ]
+   ],
+   "variants": [
+    "Variant = Akai volume (e.g. 'A:STRINGS 1' = partition A, volume) or E-mu bank; with several images the file abbreviation precedes the name"
+   ],
+   "buttons": "Button 1 selects the volume / bank (variant) and the program / preset with the name from the image; buttons 3/4 move down/up. Selecting a program loads its samples into RAM (it takes a moment); a program larger than max_memory is not loaded (OLED: Program too large).",
+   "rom": "No ROM and no commercial samples are included. Put your own images into the sampler/ folder on the SD card ([sampler] path); on Windows into out\\win\\sampler\\. Akai S1000 / S3000: CD or hard-disk image .iso, .img, .hda, .bin (all partitions). E-mu EOS (EIV): CD / disk image .iso, .img, .hda (EMU3 file system) or single banks .e4b. E-mu EIII / EIIIX / ESI: disk image .iso, .img, .hda or banks .e3b, .e3x, .esi.",
+   "notes": [
+    "To make an image of a sample CD, copy the whole disc as a data image with 2048-byte sectors (e.g. ImgBurn 'Create image file from disc' to ISO, or dd if=/dev/cdrom of=disk.iso bs=2048). BIN/CUE images with 2352-byte sectors do not work.",
+    "One CD image has 650-700 MB; FAT32 allows files up to 4 GB. Images are protected data - never put them into git.",
+    "Config: [sampler] gain, path (sampler), max_memory (192 MB per program), midi_channel (0 = all).",
+    "Verified only with synthetic test images; real sample CDs and Raspberry Pi 3 are unverified (PC: 32 voices about 55-60 ms of CPU per second of audio)."
+   ]
+  },
+  "credits": [
+   [
+    "ConvertWithMoss (Akai and E-mu format parsing)",
+    "git-moss and contributors",
+    "LGPL-3.0",
+    "https://github.com/git-moss/ConvertWithMoss"
+   ],
+   [
+    "MAME (Akai L7A1045 / S3000 / S1000)",
+    "MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Sampler player",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Akai, E-mu",
+    "Akai Professional, E-mu Systems (the emulated instrument families)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Přehrává obrazy sample CD Akai S1000/S3000 a E-mu Emulator III / IV (EOS) přímo ze SD karty.",
+  "what": [
+   "Přehrávač zvukových knihoven hardwarových samplerů: obrazy sample CD a disků Akai S1000 / S3000, E-mu Emulator III (EIII / EIIIX / ESI) a Emulator IV / EOS (E4, E64, E4X, E6400, E-Synth). Obrazy se čtou přímo ze SD karty, nic se nepřevádí.",
+   "Přehrávač je vlastní: 32 hlasů, 8bodová okénková sinc interpolace podle čipu Akai L7A1045 ze S3000, u S3000 stavový filtr s rezonancí (u S1000 tři jednopólové stupně), obálky a filtr podle tabulek z firmwaru, LFO, smyčky (i se zlomkem vzorku), keygroupy / zóny a velocity vrstvy. E-mu: nativní 6úsekové obálky EOS, filtry LP / HP / BP a modulační kabely (rychlost, klávesa, LFO, obálky, mod wheel).",
+   "Věrnost: efekty, Z-plane filtry E-mu a křížové prolínání vrstev zatím nejsou."
+  ],
+  "origin": [
+   "Formáty souborů vycházejí z open-source převodníku ConvertWithMoss (LGPL-3.0); model interpolace a filtru z emulace Akai S1000 / S3000 v MAME (BSD-3-Clause). Přehrávač je napsaný pro ACRSynth. Úplná emulace S3000 z MAME s ROM přístroje je možné budoucí rozšíření."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff (CC 74)",
+    "K2 (CC 21) rezonance (CC 71)",
+    "K3 (CC 22) hloubka obálky filtru (CC 79)",
+    "K4 (CC 23) náběh (CC 73)",
+    "K5 (CC 24) pokles (CC 75)",
+    "K6 (CC 25) uvolnění (CC 72)",
+    "K7 (CC 26) rychlost LFO (CC 76)",
+    "K8 (CC 27) hloubka LFO (CC 77)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) mod wheel (CC 1, hloubka LFO podle programu)",
+    "F4 (CC 73) panorama (CC 10)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Mod wheel: hloubka LFO (podle programu)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Hlasitost / panorama / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "74 / 71",
+     "Cutoff (±4 oktávy) / rezonance, relativně: 64 = beze změny"
+    ],
+    [
+     "79",
+     "Hloubka obálky filtru"
+    ],
+    [
+     "73 / 75 / 72",
+     "Čas náběhu / poklesu / uvolnění (×1/8 … ×8)"
+    ],
+    [
+     "76 / 77",
+     "Rychlost / hloubka LFO"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "pitch bend",
+     "Rozsah z programu"
+    ],
+    [
+     "program change",
+     "Program (Akai) / preset (E-mu) vybraného svazku"
+    ]
+   ],
+   "variants": [
+    "Varianta = svazek Akai (např. „A:STRINGS 1“ = oddíl A, svazek) nebo banka E-mu; s více obrazy je před názvem zkratka souboru"
+   ],
+   "buttons": "Tlačítko 1 vybírá svazek / banku (varianta) a program / preset s názvem z obrazu; tlačítka 3/4 posouvají dolů/nahoru. Výběr programu načte jeho vzorky do RAM (chvíli to trvá); program větší než max_memory se nenačte (OLED: Program too large).",
+   "rom": "ROM ani komerční vzorky nejsou součástí projektu. Vlastní obrazy zkopírujte do složky sampler/ na SD kartě ([sampler] path), ve Windows do out\\win\\sampler\\. Akai S1000 / S3000: obraz CD nebo pevného disku .iso, .img, .hda, .bin (všechny oddíly). E-mu EOS (EIV): obraz CD / disku .iso, .img, .hda (souborový systém EMU3) nebo samostatné banky .e4b. E-mu EIII / EIIIX / ESI: obraz disku .iso, .img, .hda nebo banky .e3b, .e3x, .esi.",
+   "notes": [
+    "Obraz sample CD se dělá kopií celého disku jako datového obrazu se sektory 2048 B (např. ImgBurn „Create image file from disc“ do ISO, nebo dd if=/dev/cdrom of=disk.iso bs=2048). Obrazy BIN/CUE se sektory 2352 B nefungují.",
+    "Jeden obraz CD má 650–700 MB; FAT32 unese soubory do 4 GB. Obrazy jsou chráněná data – nikdy je nedávejte do gitu.",
+    "Nastavení: [sampler] gain, path (sampler), max_memory (192 MB na program), midi_channel (0 = všechny).",
+    "Ověřeno jen se syntetickými testovacími obrazy; skutečná sample CD a Raspberry Pi 3 jsou neověřeny (PC: 32 hlasů asi 55–60 ms CPU na 1 s zvuku)."
+   ]
+  },
+  "credits": [
+   [
+    "ConvertWithMoss (čtení formátů Akai a E-mu)",
+    "git-moss a spolupracovníci",
+    "LGPL-3.0",
+    "https://github.com/git-moss/ConvertWithMoss"
+   ],
+   [
+    "MAME (Akai L7A1045 / S3000 / S1000)",
+    "tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Přehrávač Sampler",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Akai, E-mu",
+    "Akai Professional, E-mu Systems (emulované rodiny nástrojů)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/sampler-1.svg",
+   "alt": {
+    "en": "Signal path: sample CD image, parser, 32-voice player",
+    "cs": "Signálová cesta: obraz sample CD, parser, 32hlasý přehrávač"
+   }
+  },
+  {
+   "svg": "img/sampler-2.svg",
+   "alt": {
+    "en": "Looped sample with interpolated playback",
+    "cs": "Zasmyčkovaný vzorek, přehrávání s interpolací"
+   }
+  },
+  {
+   "svg": "img/sampler-3.svg",
+   "alt": {
+    "en": "Keyboard controls: filter, envelope and LFO relative to the program",
+    "cs": "Ovládání z klávesnice: filtr, obálka a LFO relativně k programu"
+   }
+  }
+ ]
+}

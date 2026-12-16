@@ -1,0 +1,242 @@
+{
+ "n": 29,
+ "id": "faust",
+ "name": "Faust",
+ "en": {
+  "summary": "Physical models of strings, winds, brass, bells, mallets, guitars and harp written in Faust.",
+  "what": [
+   "Instruments as physical models: waveguides of strings and tubes and modal resonators, written in the Faust language (GRAME, Lyon / CCRMA, Stanford). Bowed strings, winds and brass are what sample and FM engines play worst; a physical model reacts to bow / breath pressure and plays legato. Bells and music-box / mallet instruments are cheap modal models with exact tuning; the guitars come from physmodels.lib and are tuned to the cent.",
+   "Strings, flute, clarinet and brass play mono / legato (a new note over a held one only changes the pitch with a ~20 ms glide, and after release the held note returns); other instruments are polyphonic. Velocity = bow speed / strike / pluck strength (flute: loudness), channel aftertouch adds bow / breath pressure. A common stereo reverb (freeverb) is applied, and polyphonic instruments are spread in stereo by pitch.",
+   "Ranges: flute B3-C7, strings from the double bass E1 (41 Hz), guitars from E2, harp from C1. Brass has a deviation of up to about 20 cents in the middle range (a property of the model)."
+  ],
+  "origin": [
+   "Models come from physmodels.lib by Romain Michon (Faust libraries, LGPL-2.1+). The music box / mallet instruments use an own modal model, and the bell is the English church bell model (50 modes). The .dsp sources (src/synth/faust/dsp/) are translated to C++ in advance with the Faust compiler (GRAME) and that C++ is part of the kernel; no Faust compiler runs on the board."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) pressure (CC 2; music box: comb click)",
+    "K2 (CC 21) position (CC 16: bow bridge position, strike, pluck; brass: mute)",
+    "K3 (CC 22) brightness (CC 74: output filter, mallet / pick hardness)",
+    "K4 (CC 23) character (CC 17: bow speed, reed stiffness, breath noise, damping of higher modes)",
+    "K5 (CC 24) attack (CC 73)",
+    "K6 (CC 25) release / mute (CC 72)",
+    "K7 (CC 26) decay (CC 75: bells, mallets, harp)",
+    "K8 (CC 27) vibrato rate (CC 76)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) reverb (CC 91)",
+    "F4 (CC 73) vibrato depth (CC 1; vibraphone: tremolo)"
+   ],
+   "cc": [
+    [
+     "2",
+     "Pressure"
+    ],
+    [
+     "16",
+     "Position (flute: fixed, for tuning)"
+    ],
+    [
+     "74 / 17",
+     "Brightness / character"
+    ],
+    [
+     "73 / 72 / 75",
+     "Attack / release (mute) / decay"
+    ],
+    [
+     "1 / 76",
+     "Vibrato depth / rate"
+    ],
+    [
+     "91",
+     "Reverb"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "channel aftertouch",
+     "Adds pressure"
+    ],
+    [
+     "program change",
+     "Preset of the instrument; resets the CC values to the preset"
+    ]
+   ],
+   "variants": [
+    "Strings (pm.violinModel, longer waveguide to 38 Hz): Violin solo, Viola, Cello, Double bass, Fiddle, String ensemble (6 voices)",
+    "Flute (pm.fluteModel + own breath noise): Flute, Flute breathy, Piccolo, Flute mellow, Pan flute",
+    "Clarinet (pm.clarinetModel): Clarinet, Bass clarinet, Soft reed, Hard reed",
+    "Brass (pm.brassModel): Trumpet, Muted trumpet, Trombone, French horn",
+    "Bells (modal English church bell, 6 voices): Church bell, Carillon, Handbells, Soft bell",
+    "Music box & mallets (own modal model, 8 voices): Music box, Music box soft, Celesta, Kalimba, Marimba, Vibraphone, Xylophone, Glockenspiel, Tubular bells",
+    "Guitar & harp (pm.nylonGuitarModel, pm.guitarModel, Karplus-Strong; 6-8 voices): Nylon guitar, Steel guitar, Harp, Koto, Banjo"
+   ],
+   "buttons": "Button 1 selects the instrument (variant) and the preset; buttons 3/4 move down/up. The OLED shows the preset name, below it the instrument and the number of sounding voices (e.g. Strings 1v).",
+   "rom": "No ROM and no files are needed.",
+   "notes": [
+    "37 presets in total. Left out of the library: the unfinished pm.marimbaModel (replaced by the own modal model), djembe, elecGuitar and the vocal models.",
+    "Config: [faust] gain, voices (1-8), channel (0 = all), pitch_bend_range (2), instrument (strings, flute, clarinet, brass, bells, mallets, guitar), preset.",
+    "Unverified on hardware: Raspberry Pi 3 load. PC test with reverb: single-voice instruments 8-23 ms of CPU per second of audio, bells (6 voices) about 63 ms; estimate for the Pi 3 (5-10x PC): mono instruments 5-20 %, bells 30-65 % of a core."
+   ]
+  },
+  "credits": [
+   [
+    "Faust compiler and libraries",
+    "GRAME (Centre national de creation musicale)",
+    "compiler LGPL-2.1+, libraries LGPL-2.1 (exception for generated code)",
+    "https://faust.grame.fr/"
+   ],
+   [
+    "physmodels.lib",
+    "Romain Michon (CCRMA, Stanford; GRAME)",
+    "LGPL-2.1",
+    "https://github.com/grame-cncm/faustlibraries"
+   ],
+   [
+    "Own modal models (music box, mallets), engine",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Fyzikální modely smyčců, dechů, žestí, zvonů, paliček, kytar a harfy napsané ve Faustu.",
+  "what": [
+   "Nástroje jako fyzikální modely: vlnovody strun a trubic a modální rezonátory napsané v jazyce Faust (GRAME, Lyon / CCRMA, Stanford). Smyčce, dechy a žestě hrají enginy se samply a FM nejhůř; fyzikální model reaguje na tlak smyčce / dechu a hraje legato. Zvony a hrací strojek / paličkové nástroje jsou levné modální modely s přesným laděním; kytary z physmodels.lib jsou vyladěné do centu.",
+   "Smyčce, flétna, klarinet a žestě hrají mono / legato (nová nota přes drženou jen změní výšku s klouzáním ~20 ms a po puštění se vrátí na drženou); ostatní nástroje jsou polyfonní. Velocity = rychlost smyčce / síla úderu / drnknutí (flétna: hlasitost), channel aftertouch přidává tlak smyčce / dechu. Používá se společný stereo dozvuk (freeverb) a polyfonní nástroje jsou ve stereu rozložené podle výšky.",
+   "Rozsahy: flétna B3–C7, smyčce od kontrabasu E1 (41 Hz), kytary od E2, harfa od C1. Žestě mají ve středních polohách odchylku až ~20 centů (vlastnost modelu)."
+  ],
+  "origin": [
+   "Modely pocházejí z knihovny physmodels.lib Romaina Michona (knihovny Faustu, LGPL-2.1+). Hrací strojek a paličkové nástroje používají vlastní modální model, zvon je model anglického kostelního zvonu (50 módů). Zdrojové .dsp (src/synth/faust/dsp/) se kompilátorem Faust (GRAME) předem přeloží do C++ a to je součástí kernelu; na desce žádný kompilátor Faustu neběží."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) tlak (CC 2; hrací strojek: cvaknutí hřebínku)",
+    "K2 (CC 21) místo (CC 16: poloha smyčce u kobylky, úder, drnknutí; žestě: dusítko)",
+    "K3 (CC 22) jas (CC 74: výstupní propust, tvrdost paličky / trsátka)",
+    "K4 (CC 23) charakter (CC 17: rychlost smyčce, tuhost plátku, šum dechu, útlum vyšších módů)",
+    "K5 (CC 24) náběh (CC 73)",
+    "K6 (CC 25) uvolnění / dusítko (CC 72)",
+    "K7 (CC 26) doznění (CC 75: zvony, paličky, harfa)",
+    "K8 (CC 27) rychlost vibrata (CC 76)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) dozvuk (CC 91)",
+    "F4 (CC 73) hloubka vibrata (CC 1; vibrafon: tremolo)"
+   ],
+   "cc": [
+    [
+     "2",
+     "Tlak"
+    ],
+    [
+     "16",
+     "Místo (flétna: pevné kvůli ladění)"
+    ],
+    [
+     "74 / 17",
+     "Jas / charakter"
+    ],
+    [
+     "73 / 72 / 75",
+     "Náběh / uvolnění (dusítko) / doznění"
+    ],
+    [
+     "1 / 76",
+     "Hloubka / rychlost vibrata"
+    ],
+    [
+     "91",
+     "Dozvuk"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "channel aftertouch",
+     "Přidává tlak"
+    ],
+    [
+     "program change",
+     "Preset nástroje; vrátí CC na hodnoty presetu"
+    ]
+   ],
+   "variants": [
+    "Strings (pm.violinModel, delší vlnovod do 38 Hz): Violin solo, Viola, Cello, Double bass, Fiddle, String ensemble (6 hlasů)",
+    "Flute (pm.fluteModel + vlastní šum dechu): Flute, Flute breathy, Piccolo, Flute mellow, Pan flute",
+    "Clarinet (pm.clarinetModel): Clarinet, Bass clarinet, Soft reed, Hard reed",
+    "Brass (pm.brassModel): Trumpet, Muted trumpet, Trombone, French horn",
+    "Bells (modální anglický kostelní zvon, 6 hlasů): Church bell, Carillon, Handbells, Soft bell",
+    "Music box & mallets (vlastní modální model, 8 hlasů): Music box, Music box soft, Celesta, Kalimba, Marimba, Vibraphone, Xylophone, Glockenspiel, Tubular bells",
+    "Guitar & harp (pm.nylonGuitarModel, pm.guitarModel, Karplus-Strong; 6–8 hlasů): Nylon guitar, Steel guitar, Harp, Koto, Banjo"
+   ],
+   "buttons": "Tlačítko 1 vybírá nástroj (varianta) a preset; tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název presetu, pod ním nástroj a počet znějících hlasů (např. Strings 1v).",
+   "rom": "Žádné ROM ani soubory nejsou potřeba.",
+   "notes": [
+    "Celkem 37 presetů. Z knihovny jsou vynechané nedokončený pm.marimbaModel (nahrazen vlastním modálním modelem), djembe, elecGuitar a hlasové modely.",
+    "Nastavení: [faust] gain, voices (1–8), channel (0 = všechny), pitch_bend_range (2), instrument (strings, flute, clarinet, brass, bells, mallets, guitar), preset.",
+    "Neověřeno na desce: zátěž Raspberry Pi 3. Test na PC s dozvukem: jednohlasé nástroje 8–23 ms CPU na 1 s zvuku, zvony (6 hlasů) asi 63 ms; odhad pro Pi 3 (5–10× PC): mono nástroje 5–20 %, zvony 30–65 % jádra."
+   ]
+  },
+  "credits": [
+   [
+    "Kompilátor a knihovny Faust",
+    "GRAME (Centre national de création musicale)",
+    "kompilátor LGPL-2.1+, knihovny LGPL-2.1 (výjimka pro generovaný kód)",
+    "https://faust.grame.fr/"
+   ],
+   [
+    "physmodels.lib",
+    "Romain Michon (CCRMA, Stanford; GRAME)",
+    "LGPL-2.1",
+    "https://github.com/grame-cncm/faustlibraries"
+   ],
+   [
+    "Vlastní modální modely (hrací strojek, paličky), engine",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/faust-1.svg",
+   "alt": {
+    "en": "Waveguide principle: an excitation and a delay-line loop",
+    "cs": "Princip vlnovodu: buzení a smyčka zpožďovací linky"
+   }
+  },
+  {
+   "svg": "img/faust-2.svg",
+   "alt": {
+    "en": "The seven instrument groups",
+    "cs": "Sedm skupin nástrojů"
+   }
+  },
+  {
+   "svg": "img/faust-3.svg",
+   "alt": {
+    "en": "Keyboard controls: pressure, position, brightness, character, envelope, reverb",
+    "cs": "Ovládání z klávesnice: tlak, místo, jas, charakter, obálka, dozvuk"
+   }
+  }
+ ]
+}

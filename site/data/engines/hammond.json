@@ -1,0 +1,204 @@
+{
+ "n": 2,
+ "id": "hammond",
+ "name": "Hammond",
+ "en": {
+  "summary": "Tonewheel organ with rotating Leslie speaker, percussion, vibrato/chorus and overdrive.",
+  "what": [
+   "A model of the Hammond B-3 tonewheel organ. Nine drawbars mix the harmonics of each note, the percussion adds a decaying 2nd or 3rd harmonic, and the signal goes through a vibrato/chorus scanner, a tube-style overdrive and a simulated Leslie rotating speaker (slow, stop or fast).",
+   "All keys are polyphonic, as on the real instrument. Upper manual, lower manual and pedals use separate MIDI channels, or a single keyboard can be split."
+  ],
+  "origin": [
+   "The engine is setBfree, a free Hammond B-3 + Leslie simulation by Robin Gareus and contributors, itself the successor of Fons Adriaensen's Beatrix. ACRSynth runs the setBfree tonewheel, percussion, scanner, overdrive and Leslie code on the Raspberry Pi and maps its MIDI controls to a keyboard's knobs and faders."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Leslie speed",
+    "K2 (CC 21) Percussion",
+    "K3 (CC 22) Vibrato/chorus",
+    "K4 (CC 23) Overdrive",
+    "K5 (CC 24) Reverb",
+    "K6 (CC 25) Swell"
+   ],
+   "faders": [
+    "F1-F9 (CC 70-78) upper manual drawbars 16', 5 1/3', 8', 4', 2 2/3', 2', 1 3/5', 1 1/3', 1' (fader up = fully out)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Leslie: 0-42 slow, 43-85 stop, 86-127 fast"
+    ],
+    [
+     "64",
+     "Leslie slow/fast (sustain pedal)"
+    ],
+    [
+     "80 / 81 / 82 / 83",
+     "Percussion on / volume / decay / harmonic"
+    ],
+    [
+     "92",
+     "Vibrato/chorus V1 C1 V2 C2 V3 C3"
+    ],
+    [
+     "65 / 93",
+     "Overdrive on/off / character"
+    ],
+    [
+     "91",
+     "Reverb"
+    ],
+    [
+     "102-110",
+     "Lower manual drawbars"
+    ],
+    [
+     "111 / 112",
+     "Pedal drawbars 16' / 8'"
+    ],
+    [
+     "program change",
+     "Registration from default.pgm (128 presets)"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the preset (registration); buttons 3/4 move down/up.",
+   "rom": "No ROM needed. Optional files hammond/default.cfg (CC mapping, tuning) and hammond/default.pgm (128 registrations) are included.",
+   "notes": [
+    "MIDI channels: upper manual 1, lower 2, pedal 3 (configurable). Split points: split_pedals, split_lower.",
+    "With the default gain of 0.5 the organ is about 10 dB quieter than other engines; raise [hammond] gain if needed."
+   ]
+  },
+  "credits": [
+   [
+    "setBfree",
+    "Robin Gareus and contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/pantherb/setBfree"
+   ],
+   [
+    "Beatrix",
+    "Fons Adriaensen (predecessor of setBfree)",
+    "original author's licence",
+    "https://people.dsv.su.se/~fk/"
+   ],
+   [
+    "Hammond B-3 / Leslie",
+    "Hammond Organ Company / Electro-Music (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Tónové varhany s rotačním Leslie, perkusí, vibratem/chorusem a overdrivem.",
+  "what": [
+   "Model tónových varhan Hammond B-3. Devět táhel míchá harmonické každého tónu, perkuse přidává doznívající 2. nebo 3. harmonickou a signál prochází vibrato/chorus skenerem, lampovým overdrivem a simulací rotujícího reproduktoru Leslie (pomalu, stop, rychle).",
+   "Všechny klávesy jsou polyfonní jako na skutečném nástroji. Horní manuál, dolní manuál a pedál mají vlastní MIDI kanály, nebo se jedna klávesnice rozdělí splitem."
+  ],
+  "origin": [
+   "Engine je setBfree, svobodná simulace Hammondu B-3 a Leslie od Robina Gareuse a spolupracovníků, nástupce Beatrixu Fonse Adriaensena. ACRSynth provozuje jádro setBfree (tónová kola, perkuse, skener, overdrive, Leslie) na Raspberry Pi a převádí jeho MIDI ovládání na knoby a táhla klávesnice."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) rychlost Leslie",
+    "K2 (CC 21) perkuse",
+    "K3 (CC 22) vibrato/chorus",
+    "K4 (CC 23) overdrive",
+    "K5 (CC 24) dozvuk",
+    "K6 (CC 25) swell"
+   ],
+   "faders": [
+    "F1-F9 (CC 70-78) táhla horního manuálu 16', 5 1/3', 8', 4', 2 2/3', 2', 1 3/5', 1 1/3', 1' (nahoře = naplno)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Leslie: 0-42 pomalu, 43-85 stop, 86-127 rychle"
+    ],
+    [
+     "64",
+     "Leslie pomalu/rychle (sustain pedál)"
+    ],
+    [
+     "80 / 81 / 82 / 83",
+     "Perkuse zapnout / hlasitost / doznívání / harmonická"
+    ],
+    [
+     "92",
+     "Vibrato/chorus V1 C1 V2 C2 V3 C3"
+    ],
+    [
+     "65 / 93",
+     "Overdrive zap/vyp / charakter"
+    ],
+    [
+     "91",
+     "Dozvuk"
+    ],
+    [
+     "102-110",
+     "Táhla dolního manuálu"
+    ],
+    [
+     "111 / 112",
+     "Táhla pedálu 16' / 8'"
+    ],
+    [
+     "program change",
+     "Registrace z default.pgm (128 presetů)"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 vybírá preset (registraci), tlačítka 3/4 posouvají dolů/nahoru.",
+   "rom": "ROM není potřeba. Volitelné soubory hammond/default.cfg (mapování CC, ladění) a hammond/default.pgm (128 registrací) jsou přibalené.",
+   "notes": [
+    "MIDI kanály: horní manuál 1, dolní 2, pedál 3 (nastavitelné). Split: split_pedals, split_lower.",
+    "S výchozím gain 0,5 je Hammond asi o 10 dB tišší než ostatní enginy; v případě potřeby zvyšte [hammond] gain."
+   ]
+  },
+  "credits": [
+   [
+    "setBfree",
+    "Robin Gareus a spolupracovníci",
+    "GPL-2.0-or-later",
+    "https://github.com/pantherb/setBfree"
+   ],
+   [
+    "Beatrix",
+    "Fons Adriaensen (předchůdce setBfree)",
+    "licence původního autora",
+    "https://people.dsv.su.se/~fk/"
+   ],
+   [
+    "Hammond B-3 / Leslie",
+    "Hammond Organ Company / Electro-Music (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/hammond.svg",
+   "alt": {
+    "en": "Nine drawbars of a tonewheel organ",
+    "cs": "Devět táhel tónových varhan"
+   }
+  },
+  {
+   "svg": "img/hammond-leslie.svg",
+   "alt": {
+    "en": "Leslie rotating speaker (principle)",
+    "cs": "Rotující reproduktor Leslie (princip)"
+   }
+  },
+  {
+   "svg": "img/hammond-chain.svg",
+   "alt": {
+    "en": "Signal chain of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  }
+ ]
+}

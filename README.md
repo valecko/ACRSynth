@@ -1,157 +1,100 @@
-## Please note
+# ACR MultiSynth
 
-**It's unlikely that there will be any further releases of mt32-pi.**
+> *ACR MultiSynth* is the presentation name; the internal project name (repository, code, files) stays **ACRSynth**.
 
-I have endured a sustained campaign of abuse from members of the VOGONS forum, been labelled a "clout-chaser", had threats sent to my personal email address, code been used in other projects without proper accreditation, my 3D print designs stolen and sold by faceless eBay/Etsy sellers, personal attacks made towards me when people don't get their feature request... the list goes on and on.
+> ## ⚠ Development version
+>
+> **ACR MultiSynth is under active development and is not finished.** At the moment it is **functional only in the
+> Windows version**. The target platform is the **Raspberry Pi 3** (bare metal), and the code is written for it, but the
+> Raspberry Pi builds have not been fully verified on real hardware yet - expect missing features, bugs and engines that
+> do not run (or do not run well) on the board. Not everything is tested, even on Windows.
+>
+> **Testers are welcome**, and so are **ideas for improvements and further development** - please open an
+> [issue](../../issues) and tell us what worked, what did not, on which hardware / system, and what you would like to see.
 
-*There is only so much I can take.*
+**One Raspberry Pi, 44 synthesizer engines** (the goal; see the status above). ACR MultiSynth (ACRSynth) turns a Raspberry Pi 3 with an MT32 hat (MIDI IN, I2S DAC,
+128x32 OLED) into a bare-metal MIDI synthesizer. It is a fork of [mt32-pi](https://github.com/dwhinham/mt32-pi) that adds
+43 more sound engines to its MT-32 and SoundFont engines: Hammond and pipe organs, DX7 / TX81Z / OPL / SID and other chips,
+analog and virtual-analog synths, Roland / Yamaha / Casio / Ensoniq module emulations, samplers, physical models,
+and programmable engines (Pure Data, Csound).
 
-My mental health has been in decline as a direct result of this behavior; the joy of working on this project has pretty much gone. There is nothing to be gained from putting time and hard work into it any more. There is no gratitude, no encouragement - just entitled behavior and grift.
+Only one engine runs at a time and it gets the whole CPU and all of the RAM. Engines are selected from the menu
+(button or SysEx) and played and controlled from a MIDI keyboard (8 knobs on CC 20-27, 9 faders on CC 70-78).
 
-To those who supported this project in the past, especially whilst I was a struggling student who needed all the uplift I could get, thank you sincerely.
+- **Website, with a page for every engine:** https://synth.acrnet.eu/ (English and Czech)
+- **Windows version (works today):** try every engine on a PC without any hardware - see [Releases](../../releases).
+- **User manual (Czech):** [README_ACRSynth.md](README_ACRSynth.md) - per-engine controls, files and settings.
 
----
+## Engines
 
-[![mt32-pi CI](https://github.com/dwhinham/mt32-pi/workflows/mt32-pi%20CI/badge.svg)](https://github.com/dwhinham/mt32-pi/actions?query=workflow:"mt32-pi+CI")
+| # | Engine | What it is | Needs |
+|---|---|---|---|
+| 0 | MT-32 | Roland MT-32 / CM-32L (Munt) | ROM |
+| 1 | SoundFont | General MIDI from SoundFonts (FluidSynth) | `.sf2` |
+| 2 | Hammond | Tonewheel organ with Leslie (setBfree) | - |
+| 3 | DX7 | Yamaha DX7, 6-operator FM (Synth_Dexed) | - |
+| 4 | OPL3 | AdLib / Sound Blaster General MIDI (ymfm) | - |
+| 5-8 | MiniSynth, Open303, Plaits, AMY | virtual analog, TB-303, Mutable Instruments Plaits, Juno-6 + DX7 | - |
+| 9 | JV-880 | Roland JV-880 (local build only, see licences) | ROM |
+| 10-17 | Physical, ePiano, STK, Aeolus, JX10, OB-Xd, Piano, IMFC | physical models, Rhodes, STK, pipe organ, mda JX10, OB-X(a), piano, IBM Music Feature Card | - |
+| 18-20 | SC-55, SoundScape, OPL4 | Roland Sound Canvas, Ensoniq SoundScape, Yamaha OPL4 | ROM |
+| 21-23 | SID, Chips, Theremin | C64 SID, 8-bit chips (AY, SN76489, POKEY, NES, GB, SCC...), theremin | - |
+| 24-25 | Sampler, AudioPCI | Akai / E-mu disk images, Ensoniq AudioPCI banks | your data |
+| 26-33 | FM Chips, Granular, Vector, Faust, Tape, Bristol, TX81Z, CZ-101 | Yamaha FM chips, grains, Prophet VS-style vector synthesis, Faust models, Mellotron, Bristol analogs, TX81Z / FB-01, Casio CZ | - / your data |
+| 34-36 | GZ-70SP, XG, TG100 | Casio / Yamaha GM and XG modules (MAME) | ROM |
+| 37-38 | Pd, Combo | Pure Data patches, transistor combo organs | - |
+| 39-41 | Home Keys, Ensoniq, SC-88 | home keyboards, Ensoniq VFX / SD-1, Roland SC-88 (Windows only) | ROM |
+| 42-43 | Guitar, Csound | physical guitar model, Csound 7 instruments | - |
 
-<h1 align="center">
-    <img width="90%" title="mt32-pi - Baremetal synthesizer system" src="images/mt32pi_logo.svg">
-</h1>
+Full list with descriptions: [website](https://synth.acrnet.eu/) or [docs/PREHLED_ENGINU.html](docs/PREHLED_ENGINU.html).
 
-- A work-in-progress baremetal MIDI synthesizer for the Raspberry Pi 3 or above, based on [Munt], [FluidSynth] and [Circle].
-- Turn your Raspberry Pi into a dedicated emulation of the [famous multi-timbre sound module][Roland MT-32] used by countless classic MS-DOS, PC-98 and Sharp X68000 games!
-- Add your favorite [SoundFonts][SoundFont] to expand your synthesizer with [General MIDI], [Roland GS], or even [Yamaha XG] support for endless MIDI possibilities.
-- Includes General MIDI and Roland GS support out of the box thanks to [GeneralUser GS] by S. Christian Collins.
-- No operating system, no complex Linux audio configuration; just super-low latency audio.
-- Easy to configure and ready to play from cold-boot in a matter of seconds.
-- The perfect companion for your vintage PC or [MiSTer FPGA] setup.
+## ROMs and non-free data
 
----
+ACRSynth **contains and distributes no ROMs**, firmware dumps or commercial sample sets. Engines that need them stay in the
+menu and show what is missing and where to put the files (SD card folder on the Pi, `rom`/data folders next to the exe on
+Windows - each folder has a README). You need to own the original hardware or otherwise have the right to use those files.
 
-## ✔️ Project status
+## Install
 
-<img title="mt32-pi running on the Raspberry Pi 3 A+ with the Arananet PI-MIDI HAT." width="280rem" align="right" src="images/mt32pi_pimidi.png">
+**Windows:** download the zip from [Releases](../../releases), unpack it, put your ROMs into the folders described in the
+READMEs, and run `ACRSynth.exe`. Keys 1-4 and arrows replace the hat's buttons.
 
-- Supports Raspberry Pi Zero 2 W, Raspberry Pi 3 Model A+, B, and B+, Raspberry Pi 4 Model B, and CM4 series.
-  * Pi 2 works, but only with concessions on playback quality.
-  * Pi Zero (original) and Pi 1 are unfortunately too slow (even with an overclock) and unsupported.
-- PWM headphone jack audio.
-  * Quality is known to be poor (aliasing/distortion on quieter sounds).
-  * It is not currently known whether this can be improved or not.
-- [I²S Hi-Fi DAC support][I²S Hi-Fi DACs].
-  * This is the recommended audio output method for the best quality audio.
-- MIDI input via [USB][USB MIDI interfaces], [GPIO][GPIO MIDI interface] MIDI interfaces, or the [serial port].
-- [Configuration file] for selecting hardware options and fine tuning.
-- [LCD status screen support][LCD and OLED displays] (for MT-32 SysEx messages and status information).
-- Simple [physical control surface][control surface] using buttons and rotary encoder.
-- [MiSTer FPGA integration via user port][MiSTer FPGA].
-- Network MIDI support via [RTP-MIDI] and [raw UDP socket].
-- [Embedded FTP server][FTP server] for remote access to files.
-- A user interface with menu system is _planned_.
-- More advanced MIDI routing is _planned_.
+**Raspberry Pi 3 (target platform, experimental - not fully verified on hardware):** copy the contents of the SD-card package to a FAT32 card (kernel, `mt32-pi.cfg`, engine folders), put the ROMs
+into their folders, edit `mt32-pi.cfg` (`default_synth`, hardware options) and boot. The installation of the base mt32-pi
+system is described in [README_MT32PI.md](README_MT32PI.md).
 
-## ✨ Quick-start guide
+## Build
 
-🆕 If you have a Linux computer or MiSTer FPGA device, you may wish to try the new interactive [mt32-pi installer script](scripts).
+Builds run in Docker (Ubuntu 22.04 + Arm GNU Toolchain `aarch64-none-elf`, the same as mt32-pi CI); scripts are in
+[docker/](docker/) and [win/build_win.sh](win/build_win.sh) (Windows version). Clone with `git clone --recursive`.
+Release builds must be made with `JV880=0` (see [THIRD_PARTY.md](THIRD_PARTY.md)).
 
-Otherwise, for a manual installation:
+## Documentation
 
-1. Download the latest release from the [Releases] section.
-    * If you are **updating an old version**, read the [Updating mt32-pi] wiki page for the correct procedure.
-2. Extract contents to a blank [FAT32-formatted SD card][SD card preparation].
-    * Read the [SD card preparation] wiki page for hints on formatting an SD card correctly (especially under Windows).
-3. For MT-32 support, add your MT-32 or CM-32L ROM images to the `roms` directory - you have to provide these for copyright reasons.
-    * You will need at least one control ROM and one PCM ROM.
-    * For information on using multiple ROM sets and switching between them, see the [MT-32 synthesis] wiki page.
-    * The file names or extensions don't matter; mt32-pi will scan and detect their types automatically.
-4. Optionally add your favorite SoundFonts to the `soundfonts` directory.
-    * For information on using multiple SoundFonts and switching between them, see the [SoundFont synthesis] wiki page.
-    * Again, file names/extensions don't matter.
-5. Edit the `mt32-pi.cfg` file to enable any optional hardware (Hi-Fi DAC, displays, buttons). Refer to [the wiki][mt32-pi wiki] to find supported hardware.
-    * **MiSTer users**: Read the [MiSTer setup] section of the wiki for the recommended configuration, and ignore the following two steps.
-6. Connect a [USB MIDI interface][USB MIDI interfaces] or [GPIO MIDI circuit][GPIO MIDI interface] to the Pi, and connect some speakers to the headphone jack.
-7. Connect your vintage PC's MIDI OUT to the Pi's MIDI IN and (optionally) vice versa.
+[README_ACRSynth.md](README_ACRSynth.md) (manual, Czech) - [ACRSynth_changes.md](ACRSynth_changes.md) (config keys, SysEx, CC changes
+against mt32-pi) - [ACRSynth_internals.md](ACRSynth_internals.md) (implementation notes) - [docs/](docs/) (design notes) -
+[README_MT32PI.md](README_MT32PI.md) (original mt32-pi README).
 
-## 📚 Documentation
+## How it is made
 
-More detailed documentation for mt32-pi can now be found over at the [mt32-pi wiki]. Please read the wiki pages to learn about all of mt32-pi's features and supported hardware, and consider helping us improve it!
+ACR MultiSynth is developed **purely with [Claude Code](https://claude.com/claude-code)** (AI-assisted programming), on the basis of
+**many existing open-source projects** - mt32-pi and Circle as the platform, and the emulators, synthesis engines and libraries
+listed in [THIRD_PARTY.md](THIRD_PARTY.md), whose code is integrated and adapted here. Please treat it accordingly: the
+code is reviewed and tested by running it, but it has not had the scrutiny of a long-established project, and bugs are likely.
 
-## ❓ Help
+## Testing, feedback and contributions
 
-Take a look at our [FAQ] page for answers to the most common questions about mt32-pi.
+- **Testing:** try the Windows version, and if you have a Raspberry Pi 3 with an MT32-pi compatible hat, try the SD card
+  build. Report sound problems, crashes, wrong controls, load / audio dropouts and anything that does not match the
+  per-engine pages on the website.
+- **Ideas:** new engines, controls, presets, documentation, anything that would make it more useful - open an
+  [issue](../../issues) or a discussion.
+- **Pull requests** are welcome too. For code that comes from other projects, please keep their licence headers.
 
-If you need some help with mt32-pi and the wiki doesn't answer your questions, head over to the [discussions] area and feel free to start a topic.
+## Licence and credits
 
-> ⚠ **Note**: Please don't use the Issues area to ask for help - Issues are intended for reproducible bug reports and feature requests. Thank you!
-
-## ❤️ Contributing
-
-This project is generally quite stable and very usable, but still considered by its author to be in early stages of development.
-
-Hence, please **DO NOT** work on large features and open pull requests without prior discussion. There is a strong possibility that work-in-progress code for proposed features already exists, but may not yet be public, and your work will have to be rejected.
-
-Trivial changes to the code that fix issues are always welcome, as are improvements to documentation, and hardware/software compatibility reports.
-
-## ⚖️ License
-
-This project's source code is licensed under the [GNU General Public License v3.0][license].
-
-The [mt32-pi logo] was designed by and is © Dale Whinham. The terms of use for the logo are as follows:
-
-- The logo **MAY** be used on open-source community hardware.
-- The logo **MAY** be used to link back to this repository or for similar promotional purposes of a strictly **non-commercial nature** (e.g. blog posts, social media, YouTube videos).
-- The logo **MUST NOT** be used on or for the marketing of closed-source or commercial hardware (e.g. case designs, PCBs), without express permission.
-- The logo **MUST NOT** be used for any other commercial products or purposes without express permission.
-- The shape and overall design of the logo **MUST NOT** be modified or distorted. You **MAY** change the colors if required.
-- If in any doubt, please ask. Thank you.
-
-## 🙌 Acknowledgments
-
-- Many thanks go out to @rc55 and @nswaldman for their encouragement and testing! ❤️
-- A huge thank you to everyone who has donated via Ko-fi, PayPal, or Amazon - your support means a lot! ❤️
-- Special thanks to [Edu Arana (Arananet)], [Porkchop Express (MiSTerAddons)], @djhardrich, [Nat (MiSTerFPGA.co.uk)], [Ricardo Saraiva (UltimateMiSTer.com)], [Serge Defever (Serdashop)], and @opjose who have all generously donated hardware to the project.
-- The [Munt] team for their incredible work reverse-engineering the Roland MT-32 and producing an excellent emulation and well-structured project.
-- The [FluidSynth] team for their excellent and easily-portable SoundFont synthesizer project.
-- [S. Christian Collins][GeneralUser GS] for the excellent GeneralUser GS SoundFont and for kindly giving permission to include it in the project.
-- The [Circle] and [circle-stdlib] projects for providing the best C++ baremetal framework for the Raspberry Pi.
-- The [inih] project for a nice, lightweight config file parser.
-
-[Changelog]: https://github.com/dwhinham/mt32-pi/blob/master/CHANGELOG.md
-[circle-stdlib]: https://github.com/smuehlst/circle-stdlib
-[Circle]: https://github.com/rsta2/circle
-[Configuration file]: https://github.com/dwhinham/mt32-pi/wiki/Configuration-file
-[Control surface]: https://github.com/dwhinham/mt32-pi/wiki/Control-surface
-[Discussions]: https://github.com/dwhinham/mt32-pi/discussions
-[Edu Arana (Arananet)]: https://www.arananet.net/pedidos
-[FAQ]: https://github.com/dwhinham/mt32-pi/wiki/FAQ
-[FluidSynth]: http://www.fluidsynth.org
-[FTP server]: https://github.com/dwhinham/mt32-pi/wiki/Embedded-FTP-server
-[General MIDI]: https://en.wikipedia.org/wiki/General_MIDI
-[GeneralUser GS]: http://schristiancollins.com/generaluser.php
-[GPIO MIDI interface]: https://github.com/dwhinham/mt32-pi/wiki/GPIO-MIDI-interface
-[I²S Hi-Fi DACs]: https://github.com/dwhinham/mt32-pi/wiki/I%C2%B2S-DACs
-[inih]: https://github.com/benhoyt/inih
-[LCD and OLED displays]: https://github.com/dwhinham/mt32-pi/wiki/LCD-and-OLED-displays
-[License]: https://github.com/dwhinham/mt32-pi/blob/master/LICENSE
-[MiSTer FPGA]: https://github.com/dwhinham/mt32-pi/wiki/MiSTer-FPGA
-[MiSTer setup]: https://github.com/dwhinham/mt32-pi/wiki/MiSTer-FPGA%3A-Setup-and-usage
-[MT-32 synthesis]: https://github.com/dwhinham/mt32-pi/wiki/MT-32-synthesis
-[mt32-pi logo]: https://github.com/dwhinham/mt32-pi/blob/master/images/mt32pi_logo.svg
-[mt32-pi wiki]: https://github.com/dwhinham/mt32-pi/wiki
-[Munt]: https://github.com/munt/munt
-[Nat (MiSTerFPGA.co.uk)]: https://misterfpga.co.uk
-[Porkchop Express (MiSTerAddons)]: https://misteraddons.com
-[Releases]: https://github.com/dwhinham/mt32-pi/releases
-[Ricardo Saraiva (UltimateMiSTer.com)]: https://ultimatemister.com
-[Roland GS]: https://en.wikipedia.org/wiki/Roland_GS
-[Roland MT-32]: https://en.wikipedia.org/wiki/Roland_MT-32
-[RTP-MIDI]: https://github.com/dwhinham/mt32-pi/wiki/Networking%3A-RTP-MIDI-%28AppleMIDI%29
-[Raw UDP socket]: https://github.com/dwhinham/mt32-pi/wiki/Networking%3A-UDP-MIDI
-[SD card preparation]: https://github.com/dwhinham/mt32-pi/wiki/SD-card-preparation
-[Serge Defever (Serdashop)]: http://serdashop.com
-[Serial port]: https://github.com/dwhinham/mt32-pi/wiki/MIDI-via-RS-232-or-USB-to-serial
-[SoundFont synthesis]: https://github.com/dwhinham/mt32-pi/wiki/SoundFont-synthesis
-[SoundFont]: https://en.wikipedia.org/wiki/SoundFont
-[Updating mt32-pi]: https://github.com/dwhinham/mt32-pi/wiki/Updating-mt32-pi
-[USB MIDI interfaces]: https://github.com/dwhinham/mt32-pi/wiki/USB-MIDI-interfaces
-[Yamaha XG]: https://en.wikipedia.org/wiki/Yamaha_XG
+ACRSynth is free software under the **GNU GPL v3** (see [LICENSE](LICENSE)), like mt32-pi. It builds on the work of many projects
+- the complete list of components, authors and licences is in **[THIRD_PARTY.md](THIRD_PARTY.md)**, and the per-engine credits are
+on the website. Special thanks to Dale Whinham and the mt32-pi contributors, and to the authors of Munt, FluidSynth, setBfree,
+Circle, MAME, 86Box, Nuked-SC55, Mutable Instruments, ymfm and every other project listed there.
+Trademarks (Roland, Yamaha, Casio, Ensoniq, Hammond, ...) belong to their owners; ACRSynth is not affiliated with them.

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="DX7 operator envelope with four rates and four levels">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Operator envelope (4 rates / 4 levels)</text>
+<polyline points="40.0,175.0 90.0,60.0 180.0,100.0 300.0,100.0 400.0,175.0" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="40" y1="175" x2="420" y2="175" stroke="#aab6c8" stroke-width="1"/>
+<circle cx="90" cy="60" r="4" fill="#ffd166" stroke="#ffd166" stroke-width="1.5"/>
+<text x="90" y="50" font-size="11" fill="#eef2f8" text-anchor="middle" font-weight="normal">L1</text>
+<circle cx="180" cy="100" r="4" fill="#ffd166" stroke="#ffd166" stroke-width="1.5"/>
+<text x="180" y="90" font-size="11" fill="#eef2f8" text-anchor="middle" font-weight="normal">L2/L3</text>
+<circle cx="400" cy="175" r="4" fill="#ffd166" stroke="#ffd166" stroke-width="1.5"/>
+<text x="400" y="165" font-size="11" fill="#eef2f8" text-anchor="middle" font-weight="normal">L4</text>
+<text x="65" y="193" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R1</text>
+<text x="135" y="193" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R2</text>
+<text x="240" y="193" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R3</text>
+<text x="350" y="193" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">R4</text>
+<text x="240" y="215" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">key on: R1-R3, key off: R4 (rate = speed, level = target)</text>
+</g></svg>

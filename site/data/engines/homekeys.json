@@ -1,0 +1,311 @@
+{
+ "n": 39,
+ "id": "homekeys",
+ "name": "Home Keys",
+ "en": {
+  "summary": "Casio GT913 and Yamaha home keyboards (16 models) running their original firmware.",
+  "what": [
+   "Emulation of cheap home keyboards: Casio CTK-551, CTK-601, CTK-630, CTK-530 and Celviano AP-10 (1995-2000, GT913 chip = H8/300 CPU plus 24-voice sample playback) and, since 2026-12-15, Yamaha keyboards without MIDI: PSR-11 and PSS-170 (1986, HD6301Y0 with YM3812 / YM2413 FM chips) and the GEW7 family (W65C02 plus 12-voice PCM): PSR-150, PSR-75, PSR-110, PSR-180, PSR-76, PSS-12, PSS-6, PSR-190 and PSR-78.",
+   "Casio models take MIDI on all channels (multitimbral). The Yamaha keyboards have no MIDI, so notes press the keys of the emulated key matrix (no velocity, one sound on all channels, polyphony limited by the firmware) and program change presses the voice buttons (PSR-11, PSS-12, PSS-6) or two digits 00-99 (the others; PSR-180 / 76 / 190 / 78 after the Voice button). CC, pitch bend and SysEx are ignored on Yamaha."
+  ],
+  "origin": [
+   "Ported from MAME (casio/ctk551.cpp, Devin Acker, BSD-3-Clause; yamaha/ympsr150.cpp and the HD6301 machines) together with the original firmware of each model. The GT913 core is shared with the GZ-70SP engine; the Yamaha FM chips come from ymfm. The MIDI-to-key-matrix layer is ACRSynth's own. Status: Casio CTK-551, CTK-601, CTK-530 and AP-10 play from MIDI, CTK-630 plays with the ROM from MAME 0.290 (A4 439.65-440.10 Hz, 71-111 ms CPU per second of audio on a PC); Yamaha PSR-11 and all nine GEW7 models play with their firmware (host test); PSS-170 was tested only with a synthetic ROM (the real ROM was not downloaded) and the DD-9 drum machine is left out. NOT verified on the Raspberry Pi 3."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulation",
+    "K2 (CC 21) pan",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) sustain",
+    "K5 (CC 24) reverb",
+    "K6 (CC 25) chorus (Casio only: the CC go to the keyboard firmware; knobs and faders do nothing on Yamaha)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8 (Casio)",
+    "F9 (CC 7) volume"
+   ],
+   "cc": [
+    [
+     "notes",
+     "Casio: played by the firmware; Yamaha: press the keys (lowest key = MIDI note 36, or 53 on 32-key models)"
+    ],
+    [
+     "program change",
+     "Casio: voice; Yamaha: voice buttons or digits 00-99"
+    ],
+    [
+     "1, 7, 10, 11, 64, 91, 93",
+     "Casio firmware (modulation, volume, pan, expression, sustain, reverb, chorus); ignored on Yamaha"
+    ]
+   ],
+   "variants": [
+    "CTK-551 (2000)",
+    "CTK-601 (1997)",
+    "CTK-630 (1995)",
+    "CTK-530 (1995)",
+    "Celviano AP-10 (1995)",
+    "PSR-11 (1986)",
+    "PSS-170 (1986)",
+    "PSR-150 (1992)",
+    "PSR-75 (1992)",
+    "PSR-110 (1993)",
+    "PSR-180 (1994)",
+    "PSR-76 (1994)",
+    "PSS-12 (1994)",
+    "PSS-6 (1994)",
+    "PSR-190 (1996)",
+    "PSR-78 (1996)"
+   ],
+   "buttons": "Button 1 selects the model (variant; only models with ROM present are listed), buttons 3/4 select the voice (preset). Switching the model reloads the ROM and restarts the firmware. OLED line 1: voice number and name.",
+   "rom": "ROM is required and is not included. Copy the ROM of each model you own to homekeys/ on the SD card ([homekeys] rom_path), file names as in MAME (older MAME names such as ctk551.lsi2 are accepted too): CTK-551: msm538002e-t6gs.lsi2 (1,048,576 B, CRC32 66fc34cd); CTK-601: mx23c1610mc-12ca62.lsi3 (2,097,152 B, CRC32 23ae6ab1); CTK-630: mx23c1610mc-12ca20.lsi104 (2,097,152 B, CRC32 69ebc7e5); CTK-530: mx23c8100pc-12ca19.lsi102 (1,048,576 B, CRC32 961bff85); Celviano AP-10: mx23c8100mc-12ca17.lsi303 (1,048,576 B, CRC32 39caa214); PSR-11: yamaha6301y0a72.ic1 (16 KB, CRC32 83937c8a); PSS-170: xc194a0_31y0b61p.ic1 (16 KB, CRC32 b7601a8f); PSR-150: xl561a00.ic4 (512 KB, CRC32 ccb11ccf); PSR-75: xl437a00.ic4 (256 KB, CRC32 75fba08f); PSR-110: xm041a00.ic2 (512 KB, CRC32 b2db9672); PSR-180: xp687a00.ic6 (512 KB, CRC32 df3a568d); PSR-76: xp686a00.ic6 (512 KB, CRC32 0d5299fc); PSS-12: xp598a00.ic2 (256 KB, CRC32 7e05f1cb); PSS-6: xp733a00.ic2 (128 KB, CRC32 5a7ad160); PSR-190: xr814100.ic6 (512 KB, CRC32 91743a1d); PSR-78: xr813100.ic6 (512 KB, CRC32 cf1b959c). Without any ROM the engine stays in the menu as 'No Home Keys ROM'.",
+   "notes": [
+    "Settings in [homekeys]: gain (2.0), channel (0 = all; 1-16 passes one channel, played as channel 1), model (auto, ctk551, ctk601, ctk630, ctk530, ap10, psr11, pss170, psr150, psr110, psr75, psr180, psr76, pss12, pss6, psr190, psr78), rom_path (homekeys).",
+    "Engine selection by SysEx: F0 7D 03 27 F7.",
+    "Voice counts for PSR-110 and PSR-75 are unverified. PSS-12 / PSS-6: only the 6 voice buttons (variations and the second page are not available)."
+   ]
+  },
+  "credits": [
+   [
+    "Casio GT913 machines (CTK-551 etc.)",
+    "Devin Acker, Olivier Galibert and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Yamaha PSR / PSS machines (HD6301, GEW7)",
+    "MAME team; see the file headers",
+    "BSD-3-Clause / GPL-2.0-or-later (per file)",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "ymfm (YM3812, YM2413)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Casio CTK / Celviano, Yamaha PSR / PSS",
+    "Casio Computer Co., Yamaha Corporation (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Domácí klávesy Casio GT913 a Yamaha (16 modelů) s původním firmwarem.",
+  "what": [
+   "Emulace levných domácích kláves: Casio CTK-551, CTK-601, CTK-630, CTK-530 a Celviano AP-10 (1995-2000, čip GT913 = CPU H8/300 a 24hlasé přehrávání vzorků) a od 2026-12-15 i klávesy Yamaha bez MIDI: PSR-11 a PSS-170 (1986, HD6301Y0 s FM čipy YM3812 / YM2413) a rodina GEW7 (W65C02 a 12hlasé PCM): PSR-150, PSR-75, PSR-110, PSR-180, PSR-76, PSS-12, PSS-6, PSR-190 a PSR-78.",
+   "Casio přijímá MIDI na všech kanálech (multitimbrálně). Klávesy Yamaha MIDI nemají, proto noty mačkají klávesy emulované matice (bez dynamiky, jeden zvuk na všech kanálech, polyfonii omezuje firmware) a program change mačká tlačítka hlasů (PSR-11, PSS-12, PSS-6) nebo dvě číslice 00-99 (ostatní; PSR-180 / 76 / 190 / 78 po tlačítku Voice). CC, pitch bend a SysEx se na Yamaha zahazují."
+  ],
+  "origin": [
+   "Port z MAME (casio/ctk551.cpp, Devin Acker, BSD-3-Clause; yamaha/ympsr150.cpp a stroje s HD6301) spolu s původním firmwarem každého modelu. Jádro GT913 je společné s enginem GZ-70SP, FM čipy Yamaha jsou z ymfm. Vrstva MIDI -> klávesová matice je vlastní práce ACRSynthu. Stav: Casio CTK-551, CTK-601, CTK-530 a AP-10 hrají z MIDI, CTK-630 hraje s ROM z MAME 0.290 (A4 439,65-440,10 Hz, na PC 71-111 ms CPU na 1 s zvuku); Yamaha PSR-11 a všech 9 modelů GEW7 hraje s firmwarem (host test); PSS-170 byl testován jen se syntetickou ROM (skutečná ROM nebyla stažena) a bicí automat DD-9 je vynechán. NEOVĚŘENO na Raspberry Pi 3."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) sustain",
+    "K5 (CC 24) dozvuk",
+    "K6 (CC 25) chorus (jen Casio: CC jdou do firmwaru kláves; na Yamaha knoby a táhla nic nedělají)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8 (Casio)",
+    "F9 (CC 7) hlasitost"
+   ],
+   "cc": [
+    [
+     "noty",
+     "Casio: hraje firmware; Yamaha: mačkají klávesy (nejnižší klávesa = MIDI nota 36, u 32klávesových modelů 53)"
+    ],
+    [
+     "program change",
+     "Casio: hlas; Yamaha: tlačítka hlasů nebo číslice 00-99"
+    ],
+    [
+     "1, 7, 10, 11, 64, 91, 93",
+     "Firmware Casio (modulace, hlasitost, panorama, expression, sustain, dozvuk, chorus); na Yamaha se ignorují"
+    ]
+   ],
+   "variants": [
+    "CTK-551 (2000)",
+    "CTK-601 (1997)",
+    "CTK-630 (1995)",
+    "CTK-530 (1995)",
+    "Celviano AP-10 (1995)",
+    "PSR-11 (1986)",
+    "PSS-170 (1986)",
+    "PSR-150 (1992)",
+    "PSR-75 (1992)",
+    "PSR-110 (1993)",
+    "PSR-180 (1994)",
+    "PSR-76 (1994)",
+    "PSS-12 (1994)",
+    "PSS-6 (1994)",
+    "PSR-190 (1996)",
+    "PSR-78 (1996)"
+   ],
+   "buttons": "Tlačítko 1 volí model (variantu; v menu jsou jen modely, pro které je ROM), tlačítka 3/4 volí hlas (preset). Přepnutí modelu znamená nové načtení ROM a náběh firmwaru. OLED řádek 1: číslo a název hlasu.",
+   "rom": "ROM je potřeba a není přibalená. ROM každého modelu, který vlastníte, zkopírujte do homekeys/ na SD kartě ([homekeys] rom_path), názvy souborů jako v MAME (berou se i starší názvy, např. ctk551.lsi2): CTK-551: msm538002e-t6gs.lsi2 (1 048 576 B, CRC32 66fc34cd); CTK-601: mx23c1610mc-12ca62.lsi3 (2 097 152 B, CRC32 23ae6ab1); CTK-630: mx23c1610mc-12ca20.lsi104 (2 097 152 B, CRC32 69ebc7e5); CTK-530: mx23c8100pc-12ca19.lsi102 (1 048 576 B, CRC32 961bff85); Celviano AP-10: mx23c8100mc-12ca17.lsi303 (1 048 576 B, CRC32 39caa214); PSR-11: yamaha6301y0a72.ic1 (16 KB, CRC32 83937c8a); PSS-170: xc194a0_31y0b61p.ic1 (16 KB, CRC32 b7601a8f); PSR-150: xl561a00.ic4 (512 KB, CRC32 ccb11ccf); PSR-75: xl437a00.ic4 (256 KB, CRC32 75fba08f); PSR-110: xm041a00.ic2 (512 KB, CRC32 b2db9672); PSR-180: xp687a00.ic6 (512 KB, CRC32 df3a568d); PSR-76: xp686a00.ic6 (512 KB, CRC32 0d5299fc); PSS-12: xp598a00.ic2 (256 KB, CRC32 7e05f1cb); PSS-6: xp733a00.ic2 (128 KB, CRC32 5a7ad160); PSR-190: xr814100.ic6 (512 KB, CRC32 91743a1d); PSR-78: xr813100.ic6 (512 KB, CRC32 cf1b959c). Bez ROM zůstane engine v menu jako 'No Home Keys ROM'.",
+   "notes": [
+    "Nastavení v [homekeys]: gain (2,0), channel (0 = všechny; 1-16 propustí jeden kanál, hraje jako kanál 1), model (auto, ctk551, ctk601, ctk630, ctk530, ap10, psr11, pss170, psr150, psr110, psr75, psr180, psr76, pss12, pss6, psr190, psr78), rom_path (homekeys).",
+    "Výběr enginu SysExem: F0 7D 03 27 F7.",
+    "Počty hlasů PSR-110 a PSR-75 nejsou ověřené. PSS-12 / PSS-6: jen 6 tlačítek hlasů (variace a druhá stránka nejsou)."
+   ]
+  },
+  "credits": [
+   [
+    "Stroje Casio GT913 (CTK-551 apod.)",
+    "Devin Acker, Olivier Galibert a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Stroje Yamaha PSR / PSS (HD6301, GEW7)",
+    "tým MAME; viz hlavičky souborů",
+    "BSD-3-Clause / GPL-2.0-or-later (podle souboru)",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "ymfm (YM3812, YM2413)",
+    "Aaron Giles",
+    "BSD-3-Clause",
+    "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Casio CTK / Celviano, Yamaha PSR / PSS",
+    "Casio Computer Co., Yamaha Corporation (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/homekeys-1.svg",
+   "alt": {
+    "en": "Signal path of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  },
+  {
+   "svg": "img/homekeys-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping (Casio models)",
+    "cs": "Mapování knobů a táhel (modely Casio)"
+   }
+  },
+  {
+   "svg": "img/homekeys-3.svg",
+   "alt": {
+    "en": "Casio CTK-551 (2000) - data card, placeholder for a photo",
+    "cs": "Casio CTK-551 (2000) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-4.svg",
+   "alt": {
+    "en": "Casio CTK-601 (1997) - data card, placeholder for a photo",
+    "cs": "Casio CTK-601 (1997) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-5.svg",
+   "alt": {
+    "en": "Casio CTK-630 (1995) - data card, placeholder for a photo",
+    "cs": "Casio CTK-630 (1995) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-6.svg",
+   "alt": {
+    "en": "Casio CTK-530 (1995) - data card, placeholder for a photo",
+    "cs": "Casio CTK-530 (1995) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-7.svg",
+   "alt": {
+    "en": "Casio Celviano AP-10 (1995) - data card, placeholder for a photo",
+    "cs": "Casio Celviano AP-10 (1995) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-8.svg",
+   "alt": {
+    "en": "Yamaha PSR-11 (1986) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-11 (1986) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-9.svg",
+   "alt": {
+    "en": "Yamaha PSS-170 (1986) - data card, placeholder for a photo",
+    "cs": "Yamaha PSS-170 (1986) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-10.svg",
+   "alt": {
+    "en": "Yamaha PSR-150 (1992) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-150 (1992) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-11.svg",
+   "alt": {
+    "en": "Yamaha PSR-75 (1992) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-75 (1992) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-12.svg",
+   "alt": {
+    "en": "Yamaha PSR-110 (1993) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-110 (1993) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-13.svg",
+   "alt": {
+    "en": "Yamaha PSR-180 (1994) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-180 (1994) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-14.svg",
+   "alt": {
+    "en": "Yamaha PSR-76 (1994) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-76 (1994) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-15.svg",
+   "alt": {
+    "en": "Yamaha PSS-12 (1994) - data card, placeholder for a photo",
+    "cs": "Yamaha PSS-12 (1994) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-16.svg",
+   "alt": {
+    "en": "Yamaha PSS-6 (1994) - data card, placeholder for a photo",
+    "cs": "Yamaha PSS-6 (1994) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-17.svg",
+   "alt": {
+    "en": "Yamaha PSR-190 (1996) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-190 (1996) - štítek, zástupný obrázek za fotku"
+   }
+  },
+  {
+   "svg": "img/homekeys-18.svg",
+   "alt": {
+    "en": "Yamaha PSR-78 (1996) - data card, placeholder for a photo",
+    "cs": "Yamaha PSR-78 (1996) - štítek, zástupný obrázek za fotku"
+   }
+  }
+ ]
+}

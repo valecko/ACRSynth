@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Vibrating string with excitation point and pickup">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">String resonator</text>
+<line x1="40" y1="120" x2="440" y2="120" stroke="#aab6c8" stroke-width="2"/>
+<circle cx="40" cy="120" r="6" fill="#ffd166" stroke="#ffd166" stroke-width="1.5"/>
+<circle cx="440" cy="120" r="6" fill="#ffd166" stroke="#ffd166" stroke-width="1.5"/>
+<polyline points="40.0,120.0 44.0,118.3 48.0,116.5 52.0,114.8 56.0,113.1 60.0,111.4 64.0,109.7 68.0,108.0 72.0,106.3 76.0,104.7 80.0,103.0 84.0,101.4 88.0,99.8 92.0,98.2 96.0,96.6 100.0,95.0 104.0,93.5 108.0,92.0 112.0,90.5 116.0,89.1 120.0,87.7 124.0,86.3 128.0,84.9 132.0,83.6 136.0,82.3 140.0,81.1 144.0,79.9 148.0,78.7 152.0,77.6 156.0,76.5 160.0,75.5 164.0,74.5 168.0,73.6 172.0,72.7 176.0,71.8 180.0,71.0 184.0,70.2 188.0,69.5 192.0,68.9 196.0,68.3 200.0,67.7 204.0,67.2 208.0,66.7 212.0,66.3 216.0,66.0 220.0,65.7 224.0,65.4 228.0,65.2 232.0,65.1 236.0,65.0 240.0,65.0 244.0,65.0 248.0,65.1 252.0,65.2 256.0,65.4 260.0,65.7 264.0,66.0 268.0,66.3 272.0,66.7 276.0,67.2 280.0,67.7 284.0,68.3 288.0,68.9 292.0,69.5 296.0,70.2 300.0,71.0 304.0,71.8 308.0,72.7 312.0,73.6 316.0,74.5 320.0,75.5 324.0,76.5 328.0,77.6 332.0,78.7 336.0,79.9 340.0,81.1 344.0,82.3 348.0,83.6 352.0,84.9 356.0,86.3 360.0,87.7 364.0,89.1 368.0,90.5 372.0,92.0 376.0,93.5 380.0,95.0 384.0,96.6 388.0,98.2 392.0,99.8 396.0,101.4 400.0,103.0 404.0,104.7 408.0,106.3 412.0,108.0 416.0,109.7 420.0,111.4 424.0,113.1 428.0,114.8 432.0,116.5 436.0,118.3 440.0,120.0" fill="none" stroke="#ffd166" stroke-width="3" stroke-linejoin="round"/>
+<line x1="170" y1="50" x2="170" y2="190" stroke="#ff9f6b" stroke-dasharray="4 3"/>
+<text x="170" y="45" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="normal">excitation point (K4)</text>
+<text x="170" y="205" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal"></text>
+<text x="240" y="215" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">geometry K1, brightness K2, damping K3</text>
+</g></svg>

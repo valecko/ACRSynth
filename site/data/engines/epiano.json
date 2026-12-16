@@ -1,0 +1,234 @@
+{
+ "n": 11,
+ "id": "epiano",
+ "name": "ePiano",
+ "en": {
+  "summary": "Fender Rhodes style electric piano from samples, with tremolo / autopan and overdrive.",
+  "what": [
+   "A sampled electric piano modelled on the Fender Rhodes. The samples cover 11 key groups with 3 velocity layers each (up to 48 / up to 80 / above 80). The tone can be brightened (treble boost), shaped by decay and release, and sent through tremolo or autopan and an overdrive.",
+   "Eight programs are included: Default, Bright, Mellow, Autopan, Tremolo and Overdrive (the original mda presets) plus Suitcase and Dyno. It is the lightest engine of the set: the 845 KB of samples live inside the kernel and need no files."
+  ],
+  "origin": [
+   "The engine is the classic mda ePiano plugin by Paul Kellett, taken from the LV2 port mda-lv2 by David Robillard (GPL-3.0-or-later). The sample data come from mdaEPianoData.h of that port; the DSP follows mdaEPiano.cpp and is rebuilt in ACRSynth with 16 voices (up to 32)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Treble",
+    "K2 (CC 21) Hardness",
+    "K3 (CC 22) Decay",
+    "K4 (CC 23) Release",
+    "K5 (CC 24) Trem/pan mode",
+    "K6 (CC 25) LFO rate",
+    "K7 (CC 26) Overdrive",
+    "K8 (CC 27) Mod depth"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "program change 0-7",
+     "Program 1-8 (resets parameters to the program values)"
+    ],
+    [
+     "velocity",
+     "Loudness and one of 3 sample layers"
+    ],
+    [
+     "1",
+     "Tremolo / autopan depth (mod wheel)"
+    ],
+    [
+     "71",
+     "Hardness (shifts sample groups)"
+    ],
+    [
+     "74",
+     "Treble boost"
+    ],
+    [
+     "73 / 72",
+     "Decay / release length"
+    ],
+    [
+     "77",
+     "Modulation: below 64 autopan, above 64 tremolo"
+    ],
+    [
+     "76",
+     "LFO rate"
+    ],
+    [
+     "70",
+     "Overdrive"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "64 / 66",
+     "Sustain (sostenuto behaves as sustain)"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range semitones"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects engine/variant/preset; buttons 3/4 move down/up through the presets. The OLED always shows the preset name.",
+   "rom": "No ROM needed - the samples are built into the kernel.",
+   "notes": [
+    "MIDI channel: [epiano] channel (0 = all). Other settings: gain (1.0), polyphony (16, max 32), program (1-8), pitch_bend_range (2).",
+    "Measured on a PC: about 1-5 ms CPU per second of audio with 16 voices. Not measured on the Pi 3 (unverified)."
+   ]
+  },
+  "credits": [
+   [
+    "mda plugins (original DSP, samples)",
+    "Paul Kellett",
+    "MIT or GPL-2.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "mda-lv2 (LV2 port)",
+    "David Robillard",
+    "GPL-3.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "Fender Rhodes",
+    "Fender / Rhodes (the instrument imitated)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Elektrické piano ve stylu Fender Rhodes ze vzorků, s tremolem / autopanem a overdrivem.",
+  "what": [
+   "Sampled elektrické piano po vzoru Fender Rhodes. Vzorky pokrývají 11 skupin kláves, každou ve 3 vrstvách podle síly úhozu (do 48 / do 80 / nad 80). Zvuk lze zjasnit (zesílení výšek), upravit doznívání a uvolnění a poslat přes tremolo nebo autopan a overdrive.",
+   "K dispozici je osm programů: Default, Bright, Mellow, Autopan, Tremolo a Overdrive (původní z mda) a navíc Suitcase a Dyno. Je to nejlehčí engine ze sady: 845 KB vzorků je přímo v kernelu a nepotřebuje žádné soubory."
+  ],
+  "origin": [
+   "Engine vychází z klasického pluginu mda ePiano od Paula Kelletta v LV2 portu mda-lv2 od Davida Robillarda (GPL-3.0-or-later). Data vzorků jsou z mdaEPianoData.h tohoto portu, DSP podle mdaEPiano.cpp, v ACRSynth s 16 hlasy (max 32)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) výšky",
+    "K2 (CC 21) tvrdost",
+    "K3 (CC 22) doznívání",
+    "K4 (CC 23) uvolnění",
+    "K5 (CC 24) tremolo/pan",
+    "K6 (CC 25) rychlost LFO",
+    "K7 (CC 26) overdrive",
+    "K8 (CC 27) hloubka mod."
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "program change 0-7",
+     "Program 1-8 (vrátí parametry na hodnoty programu)"
+    ],
+    [
+     "velocity",
+     "Hlasitost a jedna ze 3 vrstev vzorků"
+    ],
+    [
+     "1",
+     "Hloubka tremola / autopanu (mod wheel)"
+    ],
+    [
+     "71",
+     "Tvrdost (posun skupin vzorků)"
+    ],
+    [
+     "74",
+     "Zesílení výšek"
+    ],
+    [
+     "73 / 72",
+     "Délka doznívání / uvolnění"
+    ],
+    [
+     "77",
+     "Modulace: pod 64 autopan, nad 64 tremolo"
+    ],
+    [
+     "76",
+     "Rychlost LFO"
+    ],
+    [
+     "70",
+     "Overdrive"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "64 / 66",
+     "Sustain (sostenuto se chová jako sustain)"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range půltónů"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí engine / variantu / preset, tlačítka 3/4 posouvají preset dolů / nahoru. OLED vždy ukazuje název presetu.",
+   "rom": "ROM není potřeba - vzorky jsou součástí kernelu.",
+   "notes": [
+    "MIDI kanál: [epiano] channel (0 = všechny). Další nastavení: gain (1,0), polyphony (16, max 32), program (1-8), pitch_bend_range (2).",
+    "Změřeno na PC: asi 1-5 ms CPU na 1 s zvuku při 16 hlasech. Na Pi 3 neměřeno (unverified)."
+   ]
+  },
+  "credits": [
+   [
+    "mda plugins (original DSP, samples)",
+    "Paul Kellett",
+    "MIT or GPL-2.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "mda-lv2 (LV2 port)",
+    "David Robillard",
+    "GPL-3.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "Fender Rhodes",
+    "Fender / Rhodes (napodobený nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/epiano-1.svg",
+   "alt": {
+    "en": "Signal path of the ePiano engine",
+    "cs": "Signálová cesta enginu ePiano"
+   }
+  },
+  {
+   "svg": "img/epiano-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  },
+  {
+   "svg": "img/epiano-3.svg",
+   "alt": {
+    "en": "Sample map: 11 key groups with 3 velocity layers",
+    "cs": "Mapa vzorků: 11 skupin kláves, 3 vrstvy síly úhozu"
+   }
+  }
+ ]
+}

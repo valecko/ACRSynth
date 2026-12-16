@@ -1,0 +1,226 @@
+{
+ "n": 33,
+ "id": "cz101",
+ "name": "CZ-101",
+ "en": {
+  "summary": "Casio CZ-101 style phase-distortion synthesis: 8 voices from the uPD933 chip, 16 built-in tones plus SysEx banks.",
+  "what": [
+   "Phase Distortion synthesis as in the Casio CZ series (1984-85). Each voice bends the phase of a sine-like waveform to create harmonics; eight waveforms (saw, square, pulse, double sine, saw-pulse and three resonant ones), DCO / DCW / DCA envelopes, ring and noise modulation between voices.",
+   "Monotimbral: one tone for all notes. Tones with line selection 1, 2 or 1+1' give 8 notes, tone 1+2' gives 4 notes (two voices per note). Pitch bend, mod wheel (vibrato depth), sustain pedal, CC 7 / 11 and program change (tone of the bank) work. The CZ-101 had no velocity; sensitivity is switched on by K8 or by a CZ-1 tone."
+  ],
+  "origin": [
+   "The sound chip uPD933 (NEC/Casio) is ported from MAME (src/devices/sound/upd933.cpp, Devin Acker, BSD-3-Clause) without the MAME interface. The CZ firmware (uPD7810) is not emulated; tone-to-register conversion, eight-step envelopes, vibrato, key follow, voice allocation and MIDI are done by ACRSynth's own layer (cz101core.cpp). Tone data layout and conversion tables follow the Edisyn editor (Sean Luke, Apache-2.0). Status: host-tested (SysEx formats, tuning A4 = 440.00 Hz, polyphony); not verified on the Raspberry Pi 3 or against a real CZ-101; envelopes, vibrato and key follow outside the chip are estimates."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) DCW depth (brightness)",
+    "K2 (CC 21) DCW envelope rate",
+    "K3 (CC 22) DCA attack",
+    "K4 (CC 23) DCA release",
+    "K5 (CC 24) line 2 detune (+/- half a semitone)",
+    "K6 (CC 25) vibrato rate",
+    "K7 (CC 26) vibrato depth",
+    "K8 (CC 27) velocity sensitivity (absolute, 0 = none, as on the CZ-101)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume",
+    "F2 expression",
+    "F3 mod wheel (vibrato)"
+   ],
+   "cc": [
+    [
+     "74",
+     "DCW depth (brightness), 64 = value of the tone"
+    ],
+    [
+     "71",
+     "DCW envelope rate"
+    ],
+    [
+     "73 / 72",
+     "DCA attack / release"
+    ],
+    [
+     "94",
+     "Line 2 detune (+/- half a semitone)"
+    ],
+    [
+     "76 / 77",
+     "Vibrato rate / depth"
+    ],
+    [
+     "70",
+     "Velocity sensitivity (absolute, 0 = none)"
+    ],
+    [
+     "1, 7, 11, 64, 120, 121, 123",
+     "Mod wheel, volume, expression, sustain, all sound off, reset controllers, all notes off"
+    ],
+    [
+     "program change",
+     "Tone of the current bank"
+    ]
+   ],
+   "variants": [
+    "CZ built-in: 16 own tones (Brass, Strings, E.Piano, Synth Bass, Organ, Bell, Reso Lead, Clav, Sweep Pad, Noise Hit, Harpsichord, Flute, Choir, Sync Lead, Vibes, Pluck Bass)",
+    "One variant per file SD:cz101/*.syx (by file name, max. 32), up to 64 tones per file",
+    "SysEx tones: tones received by SysEx (CZ-101/1000/3000/5000 and CZ-1 formats)"
+   ],
+   "buttons": "Button 1 selects the bank (variant), buttons 3/4 move through the tones. OLED line 1: tone number and name, line 2: bank and sounding voices.",
+   "rom": "No ROM needed: the original firmware is not emulated. Casio factory tones are not included (copyright); the engine has 16 built-in tones of its own. Own banks (.syx, up to 64 tones per file, max. 32 files) go to cz101/ on the SD card.",
+   "notes": [
+    "Settings in [cz101]: gain (1.0), channel (0 = all), bank (builtin or file name without .syx), preset (1-64), pitch_bend_range (2).",
+    "Engine selection by SysEx: F0 7D 03 21 F7.",
+    "Tones without a name get Tone 01... (file) or SysEx 01... (SysEx)."
+   ]
+  },
+  "credits": [
+   [
+    "uPD933 chip core",
+    "Devin Acker (MAME)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "MAME (ported device and machine code)",
+    "MAME team; see the file headers (e.g. Devin Acker, Olivier Galibert)",
+    "BSD-3-Clause / GPL-2.0-or-later (per file)",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Edisyn (tone data layout, conversion tables)",
+    "Sean Luke",
+    "Apache-2.0",
+    "https://github.com/eclab/edisyn"
+   ],
+   [
+    "Casio CZ-101 / CZ-1000 / CZ-230S",
+    "Casio Computer Co. (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Syntéza fázovým zkreslením ve stylu Casio CZ-101: 8 hlasů z čipu uPD933, 16 vestavěných tónů a banky ze SysExu.",
+  "what": [
+   "Syntéza Phase Distortion jako u řady Casio CZ (1984-85). Každý hlas ohýbá fázi sinusové vlny a tím vytváří harmonické; osm vln (pila, čtverec, puls, dvojitá sinusovka, saw-pulse a tři rezonanční), obálky DCO / DCW / DCA, ring modulace a šumová modulace mezi hlasy.",
+   "Monotimbrální: jeden tón pro všechny noty. Tón s výběrem linek 1, 2 nebo 1+1' hraje 8 not, tón 1+2' 4 noty (dva hlasy na notu). Funguje pitch bend, mod wheel (hloubka vibrata), sustain pedál, CC 7 / 11 a program change (tón banky). CZ-101 neměl velocity; citlivost zapne knob K8 nebo tón CZ-1."
+  ],
+  "origin": [
+   "Zvukový čip uPD933 (NEC/Casio) je portovaný z MAME (src/devices/sound/upd933.cpp, Devin Acker, BSD-3-Clause) bez rozhraní MAME. Firmware CZ (uPD7810) se neemuluje; převod tónu na registry čipu, osmikrokové obálky, vibrato, key follow, alokaci hlasů a MIDI dělá vlastní vrstva ACRSynthu (cz101core.cpp). Rozložení dat tónu a převodní tabulky podle editoru Edisyn (Sean Luke, Apache-2.0). Stav: ověřeno host testem (formáty SysExu, ladění A4 = 440,00 Hz, polyfonie); neověřeno na Raspberry Pi 3 ani proti skutečnému CZ-101; obálky, vibrato a key follow mimo čip jsou odhad."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) hloubka DCW (jas)",
+    "K2 (CC 21) rychlost obálky DCW",
+    "K3 (CC 22) náběh DCA",
+    "K4 (CC 23) uvolnění DCA",
+    "K5 (CC 24) rozladění linky 2 (+/- půl půltónu)",
+    "K6 (CC 25) rychlost vibrata",
+    "K7 (CC 26) hloubka vibrata",
+    "K8 (CC 27) citlivost na velocity (absolutně, 0 = bez, jako CZ-101)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 expression",
+    "F3 mod wheel (vibrato)"
+   ],
+   "cc": [
+    [
+     "74",
+     "Hloubka DCW (jas), 64 = hodnota tónu"
+    ],
+    [
+     "71",
+     "Rychlost obálky DCW"
+    ],
+    [
+     "73 / 72",
+     "Náběh / uvolnění DCA"
+    ],
+    [
+     "94",
+     "Rozladění linky 2 (+/- půl půltónu)"
+    ],
+    [
+     "76 / 77",
+     "Rychlost / hloubka vibrata"
+    ],
+    [
+     "70",
+     "Citlivost na velocity (absolutně, 0 = bez)"
+    ],
+    [
+     "1, 7, 11, 64, 120, 121, 123",
+     "Mod wheel, hlasitost, expression, sustain, all sound off, reset controllers, all notes off"
+    ],
+    [
+     "program change",
+     "Tón aktuální banky"
+    ]
+   ],
+   "variants": [
+    "CZ built-in: 16 vlastních tónů (Brass, Strings, E.Piano, Synth Bass, Organ, Bell, Reso Lead, Clav, Sweep Pad, Noise Hit, Harpsichord, Flute, Choir, Sync Lead, Vibes, Pluck Bass)",
+    "Jedna varianta na soubor SD:cz101/*.syx (podle názvu, max. 32), až 64 tónů na soubor",
+    "SysEx tones: tóny přijaté SysExem (formáty CZ-101/1000/3000/5000 a CZ-1)"
+   ],
+   "buttons": "Tlačítko 1 volí banku (variantu), tlačítka 3/4 procházejí tóny. OLED řádek 1: číslo a název tónu, řádek 2: banka a znějící hlasy.",
+   "rom": "ROM není potřeba: původní firmware se neemuluje. Tovární tóny Casio nejsou přibalené (autorská práva), engine má 16 vlastních vestavěných tónů. Vlastní banky (.syx, až 64 tónů na soubor, max. 32 souborů) patří do cz101/ na SD kartě.",
+   "notes": [
+    "Nastavení v [cz101]: gain (1,0), channel (0 = všechny), bank (builtin nebo název souboru bez .syx), preset (1-64), pitch_bend_range (2).",
+    "Výběr enginu SysExem: F0 7D 03 21 F7.",
+    "Tóny bez názvu dostanou Tone 01... (soubor) nebo SysEx 01... (SysEx)."
+   ]
+  },
+  "credits": [
+   [
+    "Jádro čipu uPD933",
+    "Devin Acker (MAME)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "MAME (portovaný kód zařízení a strojů)",
+    "tým MAME; viz hlavičky souborů (např. Devin Acker, Olivier Galibert)",
+    "BSD-3-Clause / GPL-2.0-or-later (podle souboru)",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Edisyn (rozložení dat tónu, převodní tabulky)",
+    "Sean Luke",
+    "Apache-2.0",
+    "https://github.com/eclab/edisyn"
+   ],
+   [
+    "Casio CZ-101 / CZ-1000 / CZ-230S",
+    "Casio Computer Co. (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/cz101-1.svg",
+   "alt": {
+    "en": "Signal path of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  },
+  {
+   "svg": "img/cz101-2.svg",
+   "alt": {
+    "en": "Phase distortion principle",
+    "cs": "Princip fázového zkreslení"
+   }
+  },
+  {
+   "svg": "img/cz101-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

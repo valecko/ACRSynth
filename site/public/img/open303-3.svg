@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Knobs of the bass synth">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Knobs K1-K7</text>
+<circle cx="50" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="50" y1="100" x2="43.09934440395889" y2="86.45670083233681" stroke="#ffd166" stroke-width="2.5"/>
+<text x="50" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Cutoff</text>
+<text x="50" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K1</text>
+<circle cx="113" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="113" y1="100" x2="125.2970583144992" y2="91.0656641651544" stroke="#ffd166" stroke-width="2.5"/>
+<text x="113" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Reson.</text>
+<text x="113" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K2</text>
+<circle cx="176" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="176" y1="100" x2="176.0" y2="84.8" stroke="#ffd166" stroke-width="2.5"/>
+<text x="176" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Env mod</text>
+<text x="176" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K3</text>
+<circle cx="239" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="239" y1="100" x2="229.1283896653812" y2="88.44182932287953" stroke="#ffd166" stroke-width="2.5"/>
+<text x="239" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Decay</text>
+<text x="239" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K4</text>
+<circle cx="302" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="302" y1="100" x2="308.90065559604113" y2="86.45670083233681" stroke="#ffd166" stroke-width="2.5"/>
+<text x="302" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Accent</text>
+<text x="302" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K5</text>
+<circle cx="365" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="365" y1="100" x2="349.9871372229539" y2="97.62219613138849" stroke="#ffd166" stroke-width="2.5"/>
+<text x="365" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Wave</text>
+<text x="365" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K6</text>
+<circle cx="428" cy="100" r="19" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="428" y1="100" x2="424.45163046939024" y2="85.21997720995532" stroke="#ffd166" stroke-width="2.5"/>
+<text x="428" y="134" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Slide</text>
+<text x="428" y="55" font-size="11" fill="#ffd166" text-anchor="middle" font-weight="normal">K7</text>
+<text x="240" y="190" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">CC 20-26: filter, envelope, accent, waveform, slide</text>
+</g></svg>

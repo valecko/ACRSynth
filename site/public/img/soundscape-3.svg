@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="SoundScape files">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a830"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#1d2733"/>
+<g font-family="sans-serif" text-anchor="middle">
+<text x="240" y="24" font-size="15" fill="#f0a830" text-anchor="middle" font-weight="bold">SoundScape: files you copy to soundscape/</text>
+<text x="30" y="62" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal">ensoniq.2m       2 MB sample ROM (required)</text>
+<text x="30" y="82" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal">sndscape.co0 ... co4   processor code (at least one)</text>
+<text x="30" y="102" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal">scope.cod        256 B bootblock, picks the code version</text>
+<text x="30" y="122" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal">sndscape.cod     optional single code file</text>
+<text x="30" y="142" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal"></text>
+<text x="30" y="162" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal">Boot: scope.cod  -&gt;  sndscape.co&lt;version&gt;  -&gt;  uploaded to the card</text>
+<text x="30" y="182" font-size="12" fill="#eaf1f8" text-anchor="start" font-weight="normal">Files are not part of ACRSynth and are never distributed.</text>
+</g></svg>

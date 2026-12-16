@@ -1,0 +1,244 @@
+{
+ "n": 27,
+ "id": "granular",
+ "name": "Granular",
+ "en": {
+  "summary": "Granular synthesizer built on the DSP of Mutable Instruments Beads: every key is a granulator.",
+  "what": [
+   "Granular synthesis: the sound is built from many short 'grains' cut out of a source sound. The DSP blocks come unchanged from the Mutable Instruments Beads module: a delay line with the source, grain players (32 grains per granulator, grain envelope by texture, reverse, randomness), a grain trigger generator (regular / random), a reverb and limiters.",
+   "The playing is own: every note is a granulator with its grain pitch given by the note, an envelope (attack / release) and a dry path. The hat has no audio input, so the source is a built-in sound or a WAV file from the SD card; the engine plays without any files.",
+   "Notes set the grain pitch relative to the root note of the source; velocity sets loudness and grain density; up to 4 granulators (voices) play at once."
+  ],
+  "origin": [
+   "The grain DSP is Mutable Instruments Beads (successor of Clouds) by Emilie Gillet (MIT licence, from the eurorack / stmlib repositories), used without changes. The note handling, sources, presets and controls were written for ACRSynth."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) position (CC 70)",
+    "K2 (CC 21) grain size (CC 71, about 8 ms to 4 s)",
+    "K3 (CC 22) density (CC 72)",
+    "K4 (CC 23) texture / grain envelope shape (CC 73)",
+    "K5 (CC 24) grain pitch (CC 74, 64 = 0, +-24 semitones)",
+    "K6 (CC 25) spread / randomness (CC 75)",
+    "K7 (CC 26) feedback (CC 76; Beads waves: bank)",
+    "K8 (CC 27) reverb (CC 91)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) dry / wet (CC 77)",
+    "F3 (CC 72) freeze (CC 69, above half = on)",
+    "F4 (CC 73) attack (CC 78, 2 ms - 4 s)",
+    "F5 (CC 74) release (CC 79, 20 ms - 8 s)",
+    "F6 (CC 75) expression (CC 11)"
+   ],
+   "cc": [
+    [
+     "70 / 71 / 72 / 73",
+     "Position / grain size / density / texture"
+    ],
+    [
+     "74 / 75 / 76",
+     "Grain pitch / spread / feedback (Beads waves: bank)"
+    ],
+    [
+     "91 / 77",
+     "Reverb / dry-wet"
+    ],
+    [
+     "78 / 79",
+     "Attack / release"
+    ],
+    [
+     "69",
+     "Freeze (64 or more = on)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "pitch bend",
+     "+-2 semitones"
+    ],
+    [
+     "program change",
+     "Preset (parameter set)"
+    ]
+   ],
+   "variants": [
+    "Saw chord: generated Cmaj9 chord from detuned saws with a slowly opening filter (4 s loop), root C3",
+    "Vowels: generated voice a-e-i-o-u (glottal pulses + formants, 4 s), root C3",
+    "Noise wind: generated wind, noise through wandering resonant filters, root C4",
+    "Beads waves: built-in Beads waves (12 banks of 16 waves); the feedback knob selects the bank, root C3",
+    "WAV files from granular/ on the SD card, in alphabetical order (see 'ROM and data files')"
+   ],
+   "buttons": "Button 1 selects the source (variant) and the preset (parameter set); buttons 3/4 move down/up. Presets: Cloud pad, Shimmer, Glitch, Freeze, Texture, Reverse, Stutter, Drone, Dry source. The OLED shows the preset name (FRZ when frozen), below it the source and the number of sounding grains.",
+   "rom": "No ROM needed; the engine plays with its built-in sources. Optional own sounds: put WAV files into granular/ on the SD card ([granular] path; Windows: out\\win\\granular\\). PCM 8/16/24/32 bit or float, mono or stereo, any sample rate (resampled to 48 kHz), at most 10 s (longer = the beginning), normalised to -1 dB. Root note from the 'smpl' chunk, otherwise C4 (60). Each file becomes one variant.",
+   "notes": [
+    "Config: [granular] gain, voices (1-4), channel (0 = all), pitch_bend_range (2), path, source, preset (1-9).",
+    "Unverified on hardware: Raspberry Pi 3 load (PC test: about 43-65 ms of CPU per second of audio with 4 granulators; estimate 25-60 % of a core). Lower voices if it overloads."
+   ]
+  },
+  "credits": [
+   [
+    "Beads (grain DSP)",
+    "Emilie Gillet, Mutable Instruments",
+    "MIT",
+    "https://github.com/pichenettes/eurorack"
+   ],
+   [
+    "stmlib",
+    "Emilie Gillet, Mutable Instruments",
+    "MIT",
+    "https://github.com/pichenettes/stmlib"
+   ],
+   [
+    "Granular engine (notes, sources, presets)",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Mutable Instruments, Beads, Clouds",
+    "Mutable Instruments (the emulated module)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Granulární syntezátor na DSP modulu Mutable Instruments Beads: každá klávesa je granulátor.",
+  "what": [
+   "Granulární syntéza: zvuk se skládá z mnoha krátkých „zrn“ vybraných ze zdrojového zvuku. Bloky DSP jsou beze změny z modulu Mutable Instruments Beads: zpožďovací linka se zdrojem, přehrávače zrn (32 zrn na granulátor, obálka zrna podle textury, pozpátku, náhodnost), generátor spouštění zrn (pravidelně / náhodně), reverb a limitery.",
+   "Hra je vlastní: každá nota je granulátor s výškou zrn podle noty, obálkou (náběh / uvolnění) a suchou cestou. Hat nemá audio vstup, proto je zdrojem vestavěný zvuk nebo soubor WAV ze SD karty; engine hraje i bez souborů.",
+   "Nota určuje výšku zrn vůči kořenové notě zdroje; velocity určuje hlasitost a hustotu zrn; hraje až 4 granulátory (hlasy) najednou."
+  ],
+  "origin": [
+   "Zrnitý DSP je Mutable Instruments Beads (nástupce Clouds) od Emilie Gilletové (licence MIT, z repozitářů eurorack / stmlib), použitý beze změn. Zpracování not, zdroje, presety a ovládání vznikly pro ACRSynth."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) pozice (CC 70)",
+    "K2 (CC 21) velikost zrn (CC 71, asi 8 ms až 4 s)",
+    "K3 (CC 22) hustota (CC 72)",
+    "K4 (CC 23) textura / tvar obálky zrna (CC 73)",
+    "K5 (CC 24) výška zrn (CC 74, 64 = 0, ±24 půltónů)",
+    "K6 (CC 25) rozptyl / náhodnost (CC 75)",
+    "K7 (CC 26) zpětná vazba (CC 76; vlny Beads: banka)",
+    "K8 (CC 27) reverb (CC 91)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) dry / wet (CC 77)",
+    "F3 (CC 72) freeze (CC 69, nad polovinou = zapnuto)",
+    "F4 (CC 73) náběh (CC 78, 2 ms – 4 s)",
+    "F5 (CC 74) uvolnění (CC 79, 20 ms – 8 s)",
+    "F6 (CC 75) expression (CC 11)"
+   ],
+   "cc": [
+    [
+     "70 / 71 / 72 / 73",
+     "Pozice / velikost zrn / hustota / textura"
+    ],
+    [
+     "74 / 75 / 76",
+     "Výška zrn / rozptyl / zpětná vazba (vlny Beads: banka)"
+    ],
+    [
+     "91 / 77",
+     "Reverb / dry-wet"
+    ],
+    [
+     "78 / 79",
+     "Náběh / uvolnění"
+    ],
+    [
+     "69",
+     "Freeze (64 a více = zapnuto)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "pitch bend",
+     "±2 půltóny"
+    ],
+    [
+     "program change",
+     "Preset (sada parametrů)"
+    ]
+   ],
+   "variants": [
+    "Saw chord: generovaný akord Cmaj9 z rozladěných pil s pomalu se otevírajícím filtrem (smyčka 4 s), kořen C3",
+    "Vowels: generovaný hlas a-e-i-o-u (pulzy hlasivek + formanty, 4 s), kořen C3",
+    "Noise wind: generovaný vítr, šum přes bloudící rezonanční filtry, kořen C4",
+    "Beads waves: vestavěné vlny Beads (12 bank po 16 vlnách); banku vybírá knob feedback, kořen C3",
+    "Soubory WAV z granular/ na SD kartě podle abecedy (viz „ROM a datové soubory“)"
+   ],
+   "buttons": "Tlačítko 1 vybírá zdroj (varianta) a preset (sadu parametrů); tlačítka 3/4 posouvají dolů/nahoru. Presety: Cloud pad, Shimmer, Glitch, Freeze, Texture, Reverse, Stutter, Drone, Dry source. OLED ukazuje název presetu (FRZ při freeze), pod ním zdroj a počet znějících zrn.",
+   "rom": "ROM není potřeba; engine hraje s vestavěnými zdroji. Volitelně vlastní zvuky: soubory WAV do granular/ na SD kartě ([granular] path; Windows: out\\win\\granular\\). PCM 8/16/24/32 bitů nebo float, mono / stereo, libovolný kmitočet (převzorkuje se na 48 kHz), nejvýš 10 s (delší = začátek), normalizace na -1 dB. Kořenová nota z bloku „smpl“, jinak C4 (60). Každý soubor je jedna varianta.",
+   "notes": [
+    "Nastavení: [granular] gain, voices (1–4), channel (0 = všechny), pitch_bend_range (2), path, source, preset (1–9).",
+    "Neověřeno na desce: zátěž Raspberry Pi 3 (test na PC: asi 43–65 ms CPU na 1 s zvuku se 4 granulátory; odhad 25–60 % jádra). Při přetížení snižte voices."
+   ]
+  },
+  "credits": [
+   [
+    "Beads (DSP zrn)",
+    "Emilie Gillet, Mutable Instruments",
+    "MIT",
+    "https://github.com/pichenettes/eurorack"
+   ],
+   [
+    "stmlib",
+    "Emilie Gillet, Mutable Instruments",
+    "MIT",
+    "https://github.com/pichenettes/stmlib"
+   ],
+   [
+    "Engine Granular (noty, zdroje, presety)",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Mutable Instruments, Beads, Clouds",
+    "Mutable Instruments (emulovaný modul)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/granular-1.svg",
+   "alt": {
+    "en": "Granular synthesis: grains cut from a source sound",
+    "cs": "Granulární syntéza: zrna vybraná ze zdrojového zvuku"
+   }
+  },
+  {
+   "svg": "img/granular-2.svg",
+   "alt": {
+    "en": "Signal path of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  },
+  {
+   "svg": "img/granular-3.svg",
+   "alt": {
+    "en": "Keyboard controls: position, size, density, texture, pitch, spread, feedback, reverb",
+    "cs": "Ovládání z klávesnice: pozice, velikost, hustota, textura, výška, rozptyl, zpětná vazba, reverb"
+   }
+  }
+ ]
+}

@@ -1,0 +1,222 @@
+{
+ "n": 13,
+ "id": "aeolus",
+ "name": "Aeolus",
+ "en": {
+  "summary": "Pipe organ: additive pipe models with stops, pedal, tremulant, swell and reverb.",
+  "what": [
+   "A synthesised church pipe organ with one manual (C2-C7) and a pedal (C2-G4). Every stop is an additive pipe model of up to 64 harmonics with attack, random detuning and instability; a wave table for each pipe is computed at start-up (about 0.6 s and 18 MB RAM on a PC). The spatial section and reverb come from Aeolus.",
+   "18 stops (CC 102-119, value 64-127 = on): manual Principal 8', Rohrflöte 8', Gemshorn 8', Harmonic Flute 8', Principal 4', Flute 4', Quint 2 2/3', Octave 2', Tertia 1 3/5', Mixtur V, Cymbel VI, Trumpet 8', Oboe 8', Krumhorn 8'; pedal Subbass 16', Principal 16', Octave 8', Trombone 16'. Eleven ready registrations are selected by program change or the buttons. Pipes are not limited in number: every held key times every active stop is one pipe."
+  ],
+  "origin": [
+   "The engine is Aeolus 0.10.4 by Fons Adriaensen (GPL-3.0-or-later) with the Aeolus stop definitions (stops 0.4.0, GPL-2.0-or-later) built into the kernel as *.ae0 data. ACRSynth adds the MIDI layer, registrations, a sustain controller (Aeolus has none), temperament selection from mt32-pi.cfg and the keyboard mapping."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 11) Swell",
+    "K2 (CC 91) Reverb",
+    "K3 (CC 1) Tremulant",
+    "K4 (CC 90) Pedal coupler",
+    "K5 (CC 106) Principal 4'",
+    "K6 (CC 108) Quint 2 2/3'",
+    "K7 (CC 115) Krumhorn 8'",
+    "K8 (CC 118) Ped Octave 8'"
+   ],
+   "faders": [
+    "F1 (CC 70) Principal 8'",
+    "F2 (CC 71) Rohrflote 8'",
+    "F3 (CC 72) Gemshorn 8'",
+    "F4 (CC 73) Flute 4'",
+    "F5 (CC 74) Octave 2'",
+    "F6 (CC 75) Mixtur V",
+    "F7 (CC 76) Trumpet 8'",
+    "F8 (CC 77) Oboe 8'",
+    "F9 (CC 78) Ped Subbass 16'"
+   ],
+   "cc": [
+    [
+     "program change 0-10",
+     "Registration 1-11 (Principal 8, Gemshorn 8, Flutes 8 4, Harmonic Flute, Principals 8 4 2, Cornet, Oboe, Krumhorn, Trumpet, Plenum, Full Organ)"
+    ],
+    [
+     "102-110",
+     "Manual stops: Principal 8', Rohrflöte 8', Gemshorn 8', Harmonic Flute 8', Principal 4', Flute 4', Quint 2 2/3', Octave 2', Tertia 1 3/5'"
+    ],
+    [
+     "111-115",
+     "Manual stops: Mixtur V, Cymbel VI, Trumpet 8', Oboe 8', Krumhorn 8'"
+    ],
+    [
+     "116-119",
+     "Pedal stops: Subbass 16', Principal 16', Octave 8', Trombone 16'"
+    ],
+    [
+     "1",
+     "Manual tremulant (64-127 on)"
+    ],
+    [
+     "7 / 11",
+     "Volume / swell (closed is about -15 dB)"
+    ],
+    [
+     "64",
+     "Sustain (added by ACRSynth)"
+    ],
+    [
+     "90",
+     "Manual-to-pedal coupler (64-127 on)"
+    ],
+    [
+     "91",
+     "Reverb amount (default about 41)"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects engine/variant/preset; buttons 3/4 move down/up through the presets. The OLED always shows the preset name.",
+   "rom": "No ROM needed - stop definitions are built into the kernel.",
+   "notes": [
+    "Pedal: either a separate MIDI channel (pedal_channel) or the lowest keys below split_pedals (e.g. 48). Without either, only the manual plays. No velocity and no pitch bend, as on a real organ.",
+    "Settings: [aeolus] gain (1.0), channel (0), pedal_channel (0 = none), split_pedals (0 = off), program (1-11), temperament 0-10 (5 = Equally Tempered, default); A4 = 440 Hz.",
+    "PC: 13-17 ms CPU per second of audio; full organ with 104 pipes 28 ms. Pi 3: unverified (the log shows 'pipe waves in ... ms' at start)."
+   ]
+  },
+  "credits": [
+   [
+    "Aeolus",
+    "Fons Adriaensen",
+    "GPL-3.0-or-later",
+    "https://kokkinizita.linuxaudio.org/linuxaudio/"
+   ],
+   [
+    "Aeolus stops 0.4.0 (*.ae0 stop definitions)",
+    "Fons Adriaensen",
+    "GPL-2.0-or-later",
+    "https://kokkinizita.linuxaudio.org/linuxaudio/"
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Píšťalové varhany: aditivní modely píšťal s rejstříky, pedálem, tremulantem, žaluziemi a dozvukem.",
+  "what": [
+   "Syntetizované chrámové píšťalové varhany s jedním manuálem (C2-C7) a pedálem (C2-G4). Každý rejstřík je aditivní model píšťaly až s 64 harmonickými, s náběhem, náhodným rozladěním a nestabilitou; vlnová tabulka každé píšťaly se počítá při startu (na PC asi 0,6 s a 18 MB RAM). Prostorová sekce a dozvuk pocházejí z Aeolu.",
+   "18 rejstříků (CC 102-119, hodnota 64-127 = zapnuto): manuál Principal 8', Rohrflöte 8', Gemshorn 8', Harmonic Flute 8', Principal 4', Flute 4', Quint 2 2/3', Octave 2', Tertia 1 3/5', Mixtur V, Cymbel VI, Trumpet 8', Oboe 8', Krumhorn 8'; pedál Subbass 16', Principal 16', Octave 8', Trombone 16'. Jedenáct hotových registrací se volí program changem nebo tlačítky. Počet píšťal není omezen: každá držená klávesa krát každý zapnutý rejstřík je jedna píšťala."
+  ],
+  "origin": [
+   "Engine je Aeolus 0.10.4 od Fonse Adriaensena (GPL-3.0-or-later) s definicemi rejstříků Aeolu (stops 0.4.0, GPL-2.0-or-later) v kernelu jako data *.ae0. ACRSynth doplňuje vrstvu MIDI, registrace, ovladač sustain (Aeolus ho nemá), volbu temperatury z mt32-pi.cfg a mapování na klávesnici."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 11) žaluzie",
+    "K2 (CC 91) dozvuk",
+    "K3 (CC 1) tremulant",
+    "K4 (CC 90) spojka pedálu",
+    "K5 (CC 106) Principal 4'",
+    "K6 (CC 108) Quint 2 2/3'",
+    "K7 (CC 115) Krumhorn 8'",
+    "K8 (CC 118) Ped. Octave 8'"
+   ],
+   "faders": [
+    "F1 (CC 70) Principal 8'",
+    "F2 (CC 71) Rohrflöte 8'",
+    "F3 (CC 72) Gemshorn 8'",
+    "F4 (CC 73) Flute 4'",
+    "F5 (CC 74) Octave 2'",
+    "F6 (CC 75) Mixtur V",
+    "F7 (CC 76) Trumpet 8'",
+    "F8 (CC 77) Oboe 8'",
+    "F9 (CC 78) Ped. Subbass 16'"
+   ],
+   "cc": [
+    [
+     "program change 0-10",
+     "Registrace 1-11 (Principal 8, Gemshorn 8, Flutes 8 4, Harmonic Flute, Principals 8 4 2, Cornet, Oboe, Krumhorn, Trumpet, Plenum, Full Organ)"
+    ],
+    [
+     "102-110",
+     "Rejstříky manuálu: Principal 8', Rohrflöte 8', Gemshorn 8', Harmonic Flute 8', Principal 4', Flute 4', Quint 2 2/3', Octave 2', Tertia 1 3/5'"
+    ],
+    [
+     "111-115",
+     "Rejstříky manuálu: Mixtur V, Cymbel VI, Trumpet 8', Oboe 8', Krumhorn 8'"
+    ],
+    [
+     "116-119",
+     "Rejstříky pedálu: Subbass 16', Principal 16', Octave 8', Trombone 16'"
+    ],
+    [
+     "1",
+     "Tremulant manuálu (64-127 zapnuto)"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / žaluzie (zavřená asi -15 dB)"
+    ],
+    [
+     "64",
+     "Sustain (doplněno v ACRSynth)"
+    ],
+    [
+     "90",
+     "Spojka manuál -> pedál (64-127 zapnuto)"
+    ],
+    [
+     "91",
+     "Množství dozvuku (výchozí asi 41)"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset ovladačů / all notes off"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí engine / variantu / preset, tlačítka 3/4 posouvají preset dolů / nahoru. OLED vždy ukazuje název presetu.",
+   "rom": "ROM není potřeba - definice rejstříků jsou v kernelu.",
+   "notes": [
+    "Pedál: buď samostatný MIDI kanál (pedal_channel), nebo nejnižší klávesy pod split_pedals (např. 48). Bez toho hraje jen manuál. Varhany nemají velocity ani pitch bend.",
+    "Nastavení: [aeolus] gain (1,0), channel (0), pedal_channel (0 = žádný), split_pedals (0 = vypnuto), program (1-11), temperament 0-10 (5 = rovnoměrná, výchozí); A4 = 440 Hz.",
+    "PC: 13-17 ms CPU na 1 s zvuku; plné varhany se 104 píšťalami 28 ms. Pi 3: neověřeno (unverified; log ukáže 'pipe waves in ... ms' při startu)."
+   ]
+  },
+  "credits": [
+   [
+    "Aeolus",
+    "Fons Adriaensen",
+    "GPL-3.0-or-later",
+    "https://kokkinizita.linuxaudio.org/linuxaudio/"
+   ],
+   [
+    "Aeolus stops 0.4.0 (*.ae0 stop definitions)",
+    "Fons Adriaensen",
+    "GPL-2.0-or-later",
+    "https://kokkinizita.linuxaudio.org/linuxaudio/"
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/aeolus-1.svg",
+   "alt": {
+    "en": "Signal path of the Aeolus engine",
+    "cs": "Signálová cesta enginu Aeolus"
+   }
+  },
+  {
+   "svg": "img/aeolus-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping (faders are stops)",
+    "cs": "Mapování knobů a táhel (táhla jsou rejstříky)"
+   }
+  },
+  {
+   "svg": "img/aeolus-3.svg",
+   "alt": {
+    "en": "Additive pipe model: harmonic spectrum",
+    "cs": "Aditivní model píšťaly: spektrum harmonických"
+   }
+  }
+ ]
+}

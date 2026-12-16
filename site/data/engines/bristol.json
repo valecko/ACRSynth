@@ -1,0 +1,254 @@
+{
+ "n": 31,
+ "id": "bristol",
+ "name": "Bristol",
+ "en": {
+  "summary": "Emulations of six classic analogue synthesizers from the Bristol project: Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60 and ARP Odyssey.",
+  "what": [
+   "Emulations of classic analogue synthesizers: the Moog Minimoog Model D, Moog Voyager, Sequential Circuits Prophet-5, Oberheim OB-X, Roland Juno-60 (with chorus) and ARP Odyssey. Pick the instrument with the variant button; presets are the 'memories' from the Bristol distribution (165 in total).",
+   "Mono instruments (Minimoog, Voyager, Odyssey) play with higher-note priority and retriggered envelopes; Prophet-5, OB-X and Juno-60 are polyphonic (8 voices by default). Velocity follows the Bristol curve, the mod wheel gives vibrato or modulation depending on the instrument, and channel aftertouch and pitch bend are supported. Every note gets a small random tuning drift (detune 25 = about +-2.6 cents).",
+   "The knobs move the controls of the instrument's panel: cutoff, resonance, filter envelope amount, VCA attack / decay / release, LFO rate, glide. They override the value from the memory until the next program change."
+  ],
+  "origin": [
+   "The engine is based on the Bristol project (Nick Copeland, 1996-2012, GPL-3.0-or-later, release 0.60.11). Bristol is a Linux program (JACK / ALSA, X11 GUI 'brighton', threads); only its synthesis core is used - the operators (oscillators, Huovilainen / Chamberlin filters, envelopes, LFO, noise, chorus) and the algorithms of each instrument - together with the original GUI files of the emulations, run without windows: the panel of each instrument turns the control positions and memories into engine parameters just as in Bristol."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff (CC 74)",
+    "K2 (CC 21) resonance (CC 71)",
+    "K3 (CC 22) filter envelope amount (CC 79)",
+    "K4 (CC 23) attack (CC 73)",
+    "K5 (CC 24) decay (CC 75)",
+    "K6 (CC 25) release (CC 72; Minimoog: release is only a switch)",
+    "K7 (CC 26) LFO rate (CC 76; Minimoog: oscillator 3 tuning)",
+    "K8 (CC 27) glide (CC 5)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) mod wheel (CC 1)",
+    "F4 (CC 73) oscillator 2 detune (CC 94; the Juno has none)"
+   ],
+   "cc": [
+    [
+     "74 / 71 / 79",
+     "Cutoff / resonance / filter envelope amount"
+    ],
+    [
+     "73 / 75 / 72",
+     "VCA attack / decay / release"
+    ],
+    [
+     "76",
+     "LFO rate (Minimoog: oscillator 3 tuning)"
+    ],
+    [
+     "5 / 94",
+     "Glide / oscillator 2 detune"
+    ],
+    [
+     "1",
+     "Mod wheel (vibrato or modulation)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "pitch bend",
+     "+-2 semitones"
+    ],
+    [
+     "channel aftertouch",
+     "Supported"
+    ],
+    [
+     "program change",
+     "Memory (preset) of the current instrument"
+    ]
+   ],
+   "variants": [
+    "Minimoog (Moog Minimoog Model D): mono, 60 memories (Mini 0 - Mini 99)",
+    "Moog Voyager (Voyager Electric Blue, Bristol 'Explorer'): mono, 1 memory",
+    "Prophet-5 (Sequential Circuits): polyphonic, 66 memories (Prophet 11 - Prophet 223)",
+    "OB-X (Oberheim): polyphonic, 21 memories (OB-X 0 - OB-X 41)",
+    "Juno-60 (Roland Juno-6 / Juno-60, with chorus): polyphonic, 9 memories (Juno 0 - Juno 100)",
+    "ARP Odyssey: mono, 8 memories (Odyssey 1 - Odyssey 88)"
+   ],
+   "buttons": "Button 1 selects the instrument (variant) and the memory (preset); buttons 3/4 move down/up. The OLED shows the preset (e.g. Prophet 11), below it the instrument and the sounding voices / polyphony (e.g. Prophet-5 3/8).",
+   "rom": "No ROM and no files are needed.",
+   "notes": [
+    "Presets are nameless memories from the Bristol distribution (memory/<instrument>/), named '<instrument> <number>'. Some are percussive or noise only (OB-X 0, 13-15 have no oscillator in the mix); empty memories (Mini 3, 12) are left out. Default presets: Mini 1, OB-X 5, Juno 1, Odyssey 11.",
+    "Config: [bristol] gain, voices (1-16, 8; Prophet-5, OB-X, Juno-60 only), channel (0 = all), pitch_bend_range (2), detune (0-1000, 25), variant (minimoog, voyager, prophet5, obx, juno60, odyssey), preset.",
+    "Unverified on hardware: Raspberry Pi 3 load (PC test: about 4.7 ms of CPU per second of audio per polyphonic voice, mono instruments 7-16 ms; estimate for the Pi 3 about 5 % of a core per voice, 8 voices about 40 %)."
+   ]
+  },
+  "credits": [
+   [
+    "Bristol (synthesis core, instrument algorithms, emulation panels)",
+    "Nick Copeland and contributors",
+    "GPL-3.0-or-later",
+    "https://bristol.sourceforge.net"
+   ],
+   [
+    "Bristol engine integration, CC mapping",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Minimoog, Voyager, Prophet-5, OB-X, Juno-60, Odyssey",
+    "Moog Music, Sequential, Oberheim, Roland, ARP (the emulated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace šesti klasických analogových syntezátorů z projektu Bristol: Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60 a ARP Odyssey.",
+  "what": [
+   "Emulace klasických analogových syntezátorů: Moog Minimoog Model D, Moog Voyager, Sequential Circuits Prophet-5, Oberheim OB-X, Roland Juno-60 (s chorusem) a ARP Odyssey. Nástroj se vybírá tlačítkem varianty; presety jsou „paměti“ z distribuce Bristolu (celkem 165).",
+   "Mono nástroje (Minimoog, Voyager, Odyssey) hrají s prioritou vyšší noty a novým spuštěním obálek; Prophet-5, OB-X a Juno-60 jsou polyfonní (výchozí 8 hlasů). Velocity sleduje křivku Bristolu, mod wheel dává podle nástroje vibrato nebo modulaci, podporován je channel aftertouch a pitch bend. Každá nota má malý náhodný drift ladění (detune 25 = asi ±2,6 centu).",
+   "Knoby pohybují ovladači panelu nástroje: cutoff, rezonance, hloubka obálky filtru, náběh / pokles / uvolnění VCA, rychlost LFO, glide. Přepíšou hodnotu z paměti až do dalšího program changu."
+  ],
+  "origin": [
+   "Engine vychází z projektu Bristol (Nick Copeland, 1996–2012, GPL-3.0-or-later, vydání 0.60.11). Bristol je linuxový program (JACK / ALSA, X11 GUI „brighton“, vlákna); převzaté je jen jádro syntézy – operátory (oscilátory, filtry Huovilainen / Chamberlin, obálky, LFO, šum, chorus) a algoritmy jednotlivých nástrojů – spolu s originálními GUI soubory emulací, které běží bez oken: panel každého nástroje převádí polohy ovladačů a paměti na parametry enginu stejně jako v Bristolu."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff (CC 74)",
+    "K2 (CC 21) rezonance (CC 71)",
+    "K3 (CC 22) hloubka obálky filtru (CC 79)",
+    "K4 (CC 23) náběh (CC 73)",
+    "K5 (CC 24) pokles (CC 75)",
+    "K6 (CC 25) uvolnění (CC 72; Minimoog: uvolnění je jen přepínač)",
+    "K7 (CC 26) rychlost LFO (CC 76; Minimoog: ladění oscilátoru 3)",
+    "K8 (CC 27) glide (CC 5)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) mod wheel (CC 1)",
+    "F4 (CC 73) ladění oscilátoru 2 (CC 94; Juno nemá)"
+   ],
+   "cc": [
+    [
+     "74 / 71 / 79",
+     "Cutoff / rezonance / hloubka obálky filtru"
+    ],
+    [
+     "73 / 75 / 72",
+     "Náběh / pokles / uvolnění VCA"
+    ],
+    [
+     "76",
+     "Rychlost LFO (Minimoog: ladění oscilátoru 3)"
+    ],
+    [
+     "5 / 94",
+     "Glide / ladění oscilátoru 2"
+    ],
+    [
+     "1",
+     "Mod wheel (vibrato nebo modulace)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "pitch bend",
+     "±2 půltóny"
+    ],
+    [
+     "channel aftertouch",
+     "Podporováno"
+    ],
+    [
+     "program change",
+     "Paměť (preset) aktuálního nástroje"
+    ]
+   ],
+   "variants": [
+    "Minimoog (Moog Minimoog Model D): mono, 60 pamětí (Mini 0 – Mini 99)",
+    "Moog Voyager (Voyager Electric Blue, Bristol „Explorer“): mono, 1 paměť",
+    "Prophet-5 (Sequential Circuits): polyfonní, 66 pamětí (Prophet 11 – Prophet 223)",
+    "OB-X (Oberheim): polyfonní, 21 pamětí (OB-X 0 – OB-X 41)",
+    "Juno-60 (Roland Juno-6 / Juno-60, s chorusem): polyfonní, 9 pamětí (Juno 0 – Juno 100)",
+    "ARP Odyssey: mono, 8 pamětí (Odyssey 1 – Odyssey 88)"
+   ],
+   "buttons": "Tlačítko 1 vybírá nástroj (varianta) a paměť (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje preset (např. Prophet 11), pod ním nástroj a znějící hlasy / polyfonii (např. Prophet-5 3/8).",
+   "rom": "Žádné ROM ani soubory nejsou potřeba.",
+   "notes": [
+    "Presety jsou bezejmenné paměti z distribuce Bristolu (memory/<nástroj>/), pojmenované „<nástroj> <číslo>“. Některé jsou perkusivní nebo jen šum (OB-X 0, 13–15 nemají v mixu oscilátor); prázdné paměti (Mini 3, 12) jsou vynechané. Výchozí presety: Mini 1, OB-X 5, Juno 1, Odyssey 11.",
+    "Nastavení: [bristol] gain, voices (1–16, 8; jen Prophet-5, OB-X, Juno-60), channel (0 = všechny), pitch_bend_range (2), detune (0–1000, 25), variant (minimoog, voyager, prophet5, obx, juno60, odyssey), preset.",
+    "Neověřeno na desce: zátěž Raspberry Pi 3 (test na PC: asi 4,7 ms CPU na 1 s zvuku na polyfonní hlas, mono nástroje 7–16 ms; odhad pro Pi 3 asi 5 % jádra na hlas, 8 hlasů asi 40 %)."
+   ]
+  },
+  "credits": [
+   [
+    "Bristol (jádro syntézy, algoritmy nástrojů, panely emulací)",
+    "Nick Copeland a spolupracovníci",
+    "GPL-3.0-or-later",
+    "https://bristol.sourceforge.net"
+   ],
+   [
+    "Zapojení Bristolu do enginu, mapování CC",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Minimoog, Voyager, Prophet-5, OB-X, Juno-60, Odyssey",
+    "Moog Music, Sequential, Oberheim, Roland, ARP (emulované nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/bristol-1.svg",
+   "alt": {
+    "en": "The six emulated instruments",
+    "cs": "Šest emulovaných nástrojů"
+   }
+  },
+  {
+   "svg": "img/bristol-2.svg",
+   "alt": {
+    "en": "Minimoog Model D signal path (mono)",
+    "cs": "Signálová cesta Minimoogu Model D (mono)"
+   }
+  },
+  {
+   "svg": "img/bristol-3.svg",
+   "alt": {
+    "en": "Polyphonic voice: Prophet-5, OB-X, Juno-60",
+    "cs": "Polyfonní hlas: Prophet-5, OB-X, Juno-60"
+   }
+  },
+  {
+   "svg": "img/bristol-4.svg",
+   "alt": {
+    "en": "ARP Odyssey signal path (mono)",
+    "cs": "Signálová cesta ARP Odyssey (mono)"
+   }
+  },
+  {
+   "svg": "img/bristol-5.svg",
+   "alt": {
+    "en": "Keyboard controls: cutoff, resonance, envelope, LFO, glide",
+    "cs": "Ovládání z klávesnice: cutoff, rezonance, obálka, LFO, glide"
+   }
+  }
+ ]
+}

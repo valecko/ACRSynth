@@ -1,0 +1,228 @@
+{
+ "n": 0,
+ "id": "mt32",
+ "name": "MT-32",
+ "en": {
+  "summary": "Roland MT-32 / CM-32L sound module emulation (Munt) - the sound of DOS games.",
+  "what": [
+   "Emulates the Roland MT-32 and CM-32L multitimbral sound modules that most DOS games from the late 1980s and 1990s were written for. It uses LA (Linear Arithmetic) synthesis: sampled attack transients combined with synthesized sustain, plus a built-in reverb.",
+   "Eight melodic parts and a rhythm part play at once (default channels 2-10, as on the original). Sounds, reverb and other settings are controlled by Roland SysEx, which games and MIDI files send themselves."
+  ],
+  "origin": [
+   "This is the original engine of mt32-pi by Dale Whinham, which runs the Munt mt32emu library on a bare-metal Raspberry Pi. ACRSynth keeps it unchanged as engine 0 and adds menu, knobs and faders around it."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Modulation",
+    "K2 (CC 21) Pan",
+    "K3 (CC 22) Expression",
+    "K4 (CC 23) Volume"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of parts 1-8 (MIDI channels 2-9)",
+    "F9 (CC 78) rhythm part volume (channel 10)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Modulation"
+    ],
+    [
+     "7",
+     "Volume"
+    ],
+    [
+     "10",
+     "Pan"
+    ],
+    [
+     "11",
+     "Expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "RPN 0",
+     "Pitch bend range"
+    ],
+    [
+     "121",
+     "Reset controllers"
+    ],
+    [
+     "123",
+     "All notes off"
+    ],
+    [
+     "program change",
+     "Patch of the part (128 patches, names from the MT-32 memory)"
+    ],
+    [
+     "SysEx",
+     "Roland MT-32 SysEx: sounds, reverb, part setup"
+    ]
+   ],
+   "variants": [
+    "Variant = ROM set: MT-32 old, MT-32 new, CM-32L (whichever ROMs you provide)",
+    "Preset = patch of part 1 (128 patches)"
+   ],
+   "buttons": "Button 1 selects the engine, then the ROM set. Buttons 3/4 send program change to the part-1 channel (default layout channel 2, alternative channel 1).",
+   "rom": "ROM needed. Copy your own MT-32 or CM-32L ROM images (control + PCM) to the mt32/ folder on the SD card. File names do not matter, types are detected automatically. The ROMs are not part of the project and cannot be distributed.",
+   "notes": [
+    "The preset number follows program changes on the part-1 channel; after a reset or a game's SysEx the name is right, the number only after the next program change.",
+    "Settings in the [mt32emu] section of mt32-pi.cfg (ROM set, gain, resampling ...)."
+   ]
+  },
+  "credits": [
+   [
+    "Munt (mt32emu)",
+    "The Munt team",
+    "LGPL-2.1-or-later",
+    "https://github.com/munt/munt"
+   ],
+   [
+    "mt32-pi",
+    "Dale Whinham and contributors",
+    "GPL-3.0-or-later",
+    "https://github.com/dwhinham/mt32-pi"
+   ],
+   [
+    "Circle / circle-stdlib",
+    "Rene Stange and contributors",
+    "GPL-3.0 / mixed permissive",
+    "https://github.com/smuehlst/circle-stdlib"
+   ],
+   [
+    "Roland MT-32 / CM-32L",
+    "Roland Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace zvukových modulů Roland MT-32 / CM-32L (Munt) - zvuk DOSových her.",
+  "what": [
+   "Emuluje multitimbrální moduly Roland MT-32 a CM-32L, pro které vznikla většina DOSových her z konce 80. a 90. let. Používá LA syntézu (Linear Arithmetic): vzorkované náběhy tónu spojené se syntetizovaným dozvukem tónu a vestavěný reverb.",
+   "Hraje osm melodických částí a rytmická část současně (výchozí kanály 2-10 jako u originálu). Zvuky, reverb a další nastavení se řídí SysExem Roland, který posílá hra nebo MIDI soubor."
+  ],
+  "origin": [
+   "Je to původní engine mt32-pi od Dalea Whinhama, který na bare-metal Raspberry Pi provozuje knihovnu Munt mt32emu. ACRSynth ho ponechává beze změny jako engine 0 a přidává kolem něj menu, knoby a táhla."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) hlasitost"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost částí 1-8 (MIDI kanály 2-9)",
+    "F9 (CC 78) hlasitost rytmické části (kanál 10)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Modulace"
+    ],
+    [
+     "7",
+     "Hlasitost"
+    ],
+    [
+     "10",
+     "Panorama"
+    ],
+    [
+     "11",
+     "Expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "RPN 0",
+     "Rozsah pitch bendu"
+    ],
+    [
+     "121",
+     "Reset ovladačů"
+    ],
+    [
+     "123",
+     "Všechny noty vypnout"
+    ],
+    [
+     "program change",
+     "Patch části (128 patchů, názvy z paměti MT-32)"
+    ],
+    [
+     "SysEx",
+     "Roland MT-32 SysEx: zvuky, reverb, nastavení částí"
+    ]
+   ],
+   "variants": [
+    "Varianta = sada ROM: MT-32 old, MT-32 new, CM-32L (podle toho, které ROM nahrajete)",
+    "Preset = patch části 1 (128 patchů)"
+   ],
+   "buttons": "Tlačítko 1 vybírá engine, pak sadu ROM. Tlačítka 3/4 posílají program change na kanál části 1 (výchozí rozložení kanál 2, alternativní kanál 1).",
+   "rom": "ROM je potřeba. Vlastní obrazy ROM MT-32 nebo CM-32L (control + PCM) nahrajte do složky mt32/ na SD kartě. Na názvech souborů nezáleží, typ se pozná automaticky. ROM nejsou součástí projektu a nelze je šířit.",
+   "notes": [
+    "Číslo presetu sleduje program change na kanálu části 1; po resetu nebo SysExu hry je název správně, číslo až po dalším program change.",
+    "Nastavení v sekci [mt32emu] souboru mt32-pi.cfg (sada ROM, zesílení, převzorkování ...)."
+   ]
+  },
+  "credits": [
+   [
+    "Munt (mt32emu)",
+    "Tým Munt",
+    "LGPL-2.1-or-later",
+    "https://github.com/munt/munt"
+   ],
+   [
+    "mt32-pi",
+    "Dale Whinham a spolupracovníci",
+    "GPL-3.0-or-later",
+    "https://github.com/dwhinham/mt32-pi"
+   ],
+   [
+    "Circle / circle-stdlib",
+    "Rene Stange a spolupracovníci",
+    "GPL-3.0 / smíšené permisivní",
+    "https://github.com/smuehlst/circle-stdlib"
+   ],
+   [
+    "Roland MT-32 / CM-32L",
+    "Roland Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/mt32-1.svg",
+   "alt": {
+    "en": "Schematic front panel of a sound module",
+    "cs": "Schéma předního panelu zvukového modulu"
+   }
+  },
+  {
+   "svg": "img/mt32-2.svg",
+   "alt": {
+    "en": "Signal path of the MT-32 emulation",
+    "cs": "Signálová cesta emulace MT-32"
+   }
+  },
+  {
+   "svg": "img/mt32-3.svg",
+   "alt": {
+    "en": "LA synthesis: sampled attack plus synthesized sustain",
+    "cs": "LA syntéza: vzorkovaný náběh a syntetizovaný tón"
+   }
+  }
+ ]
+}

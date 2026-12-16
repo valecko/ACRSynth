@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Sample zones of a SoundFont preset mapped on a keyboard">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Key and velocity zones</text>
+<rect x="30" y="50" width="420" height="95" rx="4" fill="#222b3b" stroke="#7fa6d8" stroke-width="1.5"/>
+<rect x="30" y="52" width="92" height="91" fill="#3d6cb0" opacity=".75"/>
+<text x="76.2" y="102" font-size="12" fill="#eef2f8" text-anchor="middle" font-weight="bold">sample 1</text>
+<rect x="122" y="52" width="118" height="91" fill="#2f8f7a" opacity=".75"/>
+<text x="181.2" y="102" font-size="12" fill="#eef2f8" text-anchor="middle" font-weight="bold">sample 2</text>
+<rect x="240" y="52" width="118" height="91" fill="#8a6bbf" opacity=".75"/>
+<text x="298.8" y="102" font-size="12" fill="#eef2f8" text-anchor="middle" font-weight="bold">sample 3</text>
+<rect x="358" y="52" width="92" height="91" fill="#b0763d" opacity=".75"/>
+<text x="403.8" y="102" font-size="12" fill="#eef2f8" text-anchor="middle" font-weight="bold">sample 4</text>
+<rect x="30" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="42" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="53" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="65" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="77" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="88" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="100" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="112" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="123" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="135" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="147" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="158" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="170" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="182" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="193" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="205" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="217" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="228" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="240" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="252" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="263" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="275" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="287" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="298" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="310" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="322" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="333" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="345" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="357" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="368" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="380" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="392" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="403" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="415" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<rect x="427" y="150" width="11" height="28" fill="#111" stroke="#444"/>
+<rect x="438" y="150" width="11" height="45" fill="#e8edf5" stroke="#444"/>
+<text x="240" y="208" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Each sample covers a key range (and velocity range)</text>
+<text x="60" y="45" font-size="10" fill="#aab6c8" text-anchor="start" font-weight="normal">pitch of notes</text>
+</g></svg>

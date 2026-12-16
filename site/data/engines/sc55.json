@@ -1,0 +1,186 @@
+{
+ "n": 18,
+ "id": "sc55",
+ "name": "SC-55",
+ "en": {
+  "summary": "Emulation of Roland Sound Canvas modules (SC-55, SC-55mk2, CM-300 / SCC-1, SC-155) and JV-880 ROMpler running the original ROMs.",
+  "what": [
+   "The engine runs the original code: the H8/532 processor, the helper MIDI processor (mk2) and the PCM sound chip play from the ROM. It therefore behaves as the hardware: the GS map (capital tones, variations, drum sets), reverb and chorus unit and the LCD. 16 GS channels, drums on channel 10.",
+   "Everything is passed unchanged to the emulated unit: program change, bank select (variations), modulation, volume, pan, expression, sustain, portamento, reverb CC 91, chorus CC 93, NRPN / RPN, GM / GS reset and Roland SysEx. SC-55mk2 shows its start-up animation and accepts MIDI after about 3.5 s of emulated time (the engine waits 4 s)."
+  ],
+  "origin": [
+   "The emulator is Nuked-SC55 by nukeykt (GPL-2.0-or-later since 2026-09), copied into src/ and include/. The SC-55 engine is the part that may be distributed in the kernel (unlike the JV-880 engine based on the older Mini-JV880); the user supplies the ROMs."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) Modulation",
+    "K2 (CC 10) Pan",
+    "K3 (CC 91) Reverb send",
+    "K4 (CC 93) Chorus send",
+    "K5 (CC 11) Expression",
+    "K6 (CC 5) Portamento time",
+    "K7 (CC 65) Portamento"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 on MIDI channels 1-8) channel volumes, F9 (CC 78 slot) drums volume on channel 10 - a GM mixer"
+   ],
+   "cc": [
+    [
+     "program change",
+     "Program 1-128 of the GS map (bank select CC 0 for variations)"
+    ],
+    [
+     "1 / 10 / 11",
+     "Modulation / pan / expression"
+    ],
+    [
+     "91 / 93",
+     "Reverb / chorus send"
+    ],
+    [
+     "5 / 65",
+     "Portamento time / on"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "NRPN / RPN",
+     "Handled by the emulated firmware"
+    ],
+    [
+     "SysEx",
+     "GM / GS reset, Roland GS SysEx, JV-880 SysEx"
+    ]
+   ],
+   "variants": [
+    "Variant = model, set by [sc55] model (auto = first complete ROM set): mk2 (SC-55mk2 v1.01), sc155mk2, st (SC-55st), mk1 (SC-55 v1.00 / v1.21 / v2.0), cm300 (CM-300 / SCC-1 / SCC-1A), sc155 (rev 1 / 2), scb55, rlp3237, jv880.",
+    "Switching the variant reloads the ROMs and restarts the emulated unit (a few seconds)."
+   ],
+   "buttons": "Variant (button 1) = model; preset = program on channel 1 (128 GS programs, names from the unit's LCD or the capital-tone table). JV-880: internal patch (64, Patch mode).",
+   "rom": "Roland ROMs are not part of the project and are never distributed. Copy your own dumps into the sc55/ folder on the SD card ([sc55] rom_path); names follow the Nuked-SC55 README. SC-55mk2 / SC-155mk2: rom1.bin, rom2.bin, rom_sm.bin, waverom1.bin, waverom2.bin. SC-55st: rom1.bin, rom2_st.bin, rom_sm.bin, waverom1.bin, waverom2.bin. SC-55 (mk1): sc55_rom1.bin, sc55_rom2.bin, sc55_waverom1-3.bin. CM-300 / SCC-1: cm300_rom1.bin, cm300_rom2.bin, cm300_waverom1-3.bin. SC-155: sc155_rom1.bin, sc155_rom2.bin, sc155_waverom1-3.bin. SCB-55: scb55_rom1.bin, scb55_rom2.bin, scb55_waverom1.bin, scb55_waverom2.bin. RLP-3237: rlp3237_rom1.bin, rlp3237_rom2.bin, rlp3237_waverom1.bin. JV-880: jv880_rom1.bin, jv880_rom2.bin, jv880_waverom1.bin, jv880_waverom2.bin (optional jv880_waverom_expansion.bin, jv880_waverom_pcmcard.bin; searched in sc55/ and jv880/). On Windows the folder is next to the executable.",
+   "notes": [
+    "Display: SC-55 shows the LCD line of the unit (part, number, name) plus model and level; models without display (CM-300, SC-55st, SCB-55) show program number and name; JV-880 shows both of its lines. JV-880 stores its settings in the optional jv880_nvram.bin (32 KB); without it the engine runs Utility -> Factory preset on first start.",
+    "Tuning: mk2 +2, SC-55 +7, CM-300 0, JV-880 +4 cents. Settings: [sc55] gain (1.0), model (auto), rom_path (sc55).",
+    "Load: the emulation runs all the time, even silent: PC (Docker) about 550 ms CPU per second of audio for SC-55mk2, 330-360 ms for SC-55 / CM-300 / JV-880. On the Pi 3 it probably cannot keep real time - unverified; the engine logs the load every 10 s."
+   ]
+  },
+  "credits": [
+   [
+    "Nuked-SC55",
+    "nukeykt and contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/nukeykt/Nuked-SC55"
+   ],
+   [
+    "Roland SC-55 / SC-55mk2 / SC-155 / CM-300 / JV-880",
+    "Roland Corporation (the emulated hardware and ROM content)",
+    "trademarks and copyright of their owner; ROMs not included",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace modulů Roland Sound Canvas (SC-55, SC-55mk2, CM-300 / SCC-1, SC-155) a ROMpleru JV-880 s originálními ROM.",
+  "what": [
+   "Engine spouští originální kód: procesor H8/532, pomocný procesor MIDI (mk2) a zvukový čip PCM hrají z ROM. Chová se tedy jako hardware: mapa GS (capital tones, variace, bicí sady), jednotka dozvuku a chorusu a LCD. 16 kanálů GS, bicí na kanálu 10.",
+   "Vše jde nezměněně do emulované jednotky: program change, bank select (variace), modulace, hlasitost, panorama, expression, sustain, portamento, dozvuk CC 91, chorus CC 93, NRPN / RPN, GM / GS reset a Roland SysEx. SC-55mk2 po zapnutí ukazuje úvodní animaci a MIDI přijímá zhruba po 3,5 s emulovaného času (engine čeká 4 s)."
+  ],
+  "origin": [
+   "Emulátor je Nuked-SC55 od nukeykt (GPL-2.0-or-later od 2026-09), zkopírovaný do src/ a include/. Engine SC-55 je ta část, která se smí šířit v kernelu (na rozdíl od enginu JV-880 nad starším Mini-JV880); ROM dodává uživatel."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) modulace",
+    "K2 (CC 10) panorama",
+    "K3 (CC 91) dozvuk send",
+    "K4 (CC 93) chorus send",
+    "K5 (CC 11) expression",
+    "K6 (CC 5) čas portamenta",
+    "K7 (CC 65) portamento"
+   ],
+   "faders": [
+    "F1-F8 (CC 7 na MIDI kanálech 1-8) hlasitosti kanálů, F9 hlasitost bicích na kanálu 10 - mixpult GM"
+   ],
+   "cc": [
+    [
+     "program change",
+     "Program 1-128 mapy GS (bank select CC 0 pro variace)"
+    ],
+    [
+     "1 / 10 / 11",
+     "Modulace / panorama / expression"
+    ],
+    [
+     "91 / 93",
+     "Dozvuk / chorus send"
+    ],
+    [
+     "5 / 65",
+     "Čas portamenta / zapnuto"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "NRPN / RPN",
+     "Zpracuje emulovaný firmware"
+    ],
+    [
+     "SysEx",
+     "GM / GS reset, Roland GS SysEx, SysEx JV-880"
+    ]
+   ],
+   "variants": [
+    "Varianta = model, volí [sc55] model (auto = první kompletní sada ROM): mk2 (SC-55mk2 v1.01), sc155mk2, st (SC-55st), mk1 (SC-55 v1.00 / v1.21 / v2.0), cm300 (CM-300 / SCC-1 / SCC-1A), sc155 (rev 1 / 2), scb55, rlp3237, jv880.",
+    "Přepnutí varianty znovu načte ROM a restartuje emulovanou jednotku (několik sekund)."
+   ],
+   "buttons": "Varianta (tlačítko 1) = model; preset = program na kanálu 1 (128 programů GS, názvy z LCD jednotky nebo z tabulky capital tones). JV-880: vnitřní patch (64, režim Patch).",
+   "rom": "ROM Roland nejsou součástí projektu a nikdy se nešíří. Vlastní dumpy nahrajte do složky sc55/ na SD kartě ([sc55] rom_path); názvy podle README Nuked-SC55. SC-55mk2 / SC-155mk2: rom1.bin, rom2.bin, rom_sm.bin, waverom1.bin, waverom2.bin. SC-55st: rom1.bin, rom2_st.bin, rom_sm.bin, waverom1.bin, waverom2.bin. SC-55 (mk1): sc55_rom1.bin, sc55_rom2.bin, sc55_waverom1-3.bin. CM-300 / SCC-1: cm300_rom1.bin, cm300_rom2.bin, cm300_waverom1-3.bin. SC-155: sc155_rom1.bin, sc155_rom2.bin, sc155_waverom1-3.bin. SCB-55: scb55_rom1.bin, scb55_rom2.bin, scb55_waverom1.bin, scb55_waverom2.bin. RLP-3237: rlp3237_rom1.bin, rlp3237_rom2.bin, rlp3237_waverom1.bin. JV-880: jv880_rom1.bin, jv880_rom2.bin, jv880_waverom1.bin, jv880_waverom2.bin (volitelně jv880_waverom_expansion.bin, jv880_waverom_pcmcard.bin; hledá se v sc55/ i jv880/). Ve Windows je složka vedle programu.",
+   "notes": [
+    "Displej: SC-55 ukazuje řádek LCD jednotky (part, číslo, název) plus model a úroveň; modely bez displeje (CM-300, SC-55st, SCB-55) číslo a název programu; JV-880 oba řádky svého displeje. JV-880 ukládá nastavení do volitelného jv880_nvram.bin (32 KB); bez něj provede engine při prvním startu Utility -> Factory preset.",
+    "Ladění: mk2 +2, SC-55 +7, CM-300 0, JV-880 +4 centy. Nastavení: [sc55] gain (1,0), model (auto), rom_path (sc55).",
+    "Zátěž: emulace běží pořád, i v tichu: PC (Docker) asi 550 ms CPU na 1 s zvuku u SC-55mk2, 330-360 ms u SC-55 / CM-300 / JV-880. Na Pi 3 pravděpodobně nestíhá v reálném čase - neověřeno (unverified); engine každých 10 s loguje zátěž."
+   ]
+  },
+  "credits": [
+   [
+    "Nuked-SC55",
+    "nukeykt and contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/nukeykt/Nuked-SC55"
+   ],
+   [
+    "Roland SC-55 / SC-55mk2 / SC-155 / CM-300 / JV-880",
+    "Roland Corporation (emulovaný hardware a obsah ROM)",
+    "ochranné známky a autorská práva vlastníka; ROM nejsou součástí",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/sc55-1.svg",
+   "alt": {
+    "en": "Emulated hardware of the SC-55 engine",
+    "cs": "Emulovaný hardware enginu SC-55"
+   }
+  },
+  {
+   "svg": "img/sc55-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping (GM mixer)",
+    "cs": "Mapování knobů a táhel (mixpult GM)"
+   }
+  },
+  {
+   "svg": "img/sc55-3.svg",
+   "alt": {
+    "en": "Supported models (variants)",
+    "cs": "Podporované modely (varianty)"
+   }
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+# PUBLISH – publikování projektu ACRSynth
+
+Tento soubor vede session „publikování“. Obsahuje zadání, rozhodnutí a deník.
+**Vše, na čem se s uživatelem domluvíme, se zapisuje sem.**
+
+## Role session
+Tato session se stará o publikování ACRSynth:
+1. **Webové stránky** – generování a aktualizace.
+2. **GIT releasy** – verze, tagy, release notes, přílohy (SD karta, Windows build).
+3. **Prezentační videa pro YouTube** – scénář, záznam, sestřih.
+
+Každý úkol může běžet v samostatné podsession (viz pravidla v `CLAUDE.md`:
+na commit i push se vždy ptát; najednou jen jedna session, která mění sdílené soubory;
+Windows okno / zvuk jen po dotazu, na druhé obrazovce).
+
+## Výchozí stav (zjištěno 2026-12-16)
+- Remote `origin` = https://github.com/valecko/ACRSynth, větev `main`; HEAD `b9d6f21` (engine 43 Csound).
+- **Tagy** v repozitáři jsou jen z upstreamu mt32-pi (poslední `v0.13.1`); žádný vlastní release ACRSynth zatím není.
+- `CHANGELOG.md` je upstreamový (poslední záznam 0.13.1, 2023-03-18) – pro ACRSynth je třeba vlastní
+  číslování a changelog.
+- `README.md` je upstreamový mt32-pi; projekt popisuje `README_ACRSynth.md`.
+- `docs\` obsahuje interní návrhy a rešerše (`*.md`, `*.html`); `docs\index.html` je zatím rešerše
+  Kronos/MOSS/Zynthian, **ne** úvodní stránka projektu. Přehledy enginů: `docs\PREHLED_ENGINU.html`,
+  `docs\POPIS_ENGINU.html`, `docs\SOUNDFONTY.html`.
+- Buildy: `out\builds\ACRSynth YYYY-MM-dd HH-mm.exe` (Windows), `out\sdcard\` (SD karta Pi). `out\` se na GitHub nenahrává
+  → přílohy releasu se nahrávají přes GitHub Release, ne přes git.
+- ROM (MT-32, JV-880, SC-88 …) nejsou šiřitelné: **nikdy do releasu, SD karty ani commitu**.
+
+## Rozhodnutí (2026-12-16)
+- **Hosting webu: vlastní webhosting uživatele (rozhodnuto 2026-12-16, GitHub repo zůstává soukromé).**
+  Původně: nejdřív zkusit GitHub Pages. Zjištěno: `https://github.com/valecko/ACRSynth`
+  anonymně vrací 404 → repozitář je **soukromý** (nebo neexistuje). Pages ze soukromého repa vyžaduje placený plán a web je stejně veřejný;
+  na veřejném repu zdarma. Rozhodnout: zveřejnit repo / placený plán / vlastní hosting. Web je statický s relativními odkazy, takže
+  funguje kdekoli (nahrání složky `site\public\`). Na stroji není `gh`.
+- **Jazyky webu:** angličtina (výchozí) + čeština. Kořen `index.html` přesměruje na `en/`, prohlížeče s `cs` na `cs/`.
+- **Verzování releasů:** podle data a času, např. `2026-12-16 13-50` (čas překladu, shodně s `out\builds\`). Git tag nesmí obsahovat mezeru →
+  tag `v2026-12-16-13-50`.
+- **Obsah releasu:** zip s `ACRSynth.exe` a vším potřebným ke spuštění ve Windows, co lze volně šířit, včetně struktury
+  složek s README, kam si uživatel nahraje ROM sám. Žádné ROM.
+- **Video:** zatím jednoduché; capture Windows verze, každý engine ~15 s s anglickými titulky, co to je.
+
+## Další rozhodnutí
+- **URL webu:** https://synth.acrnet.eu/ . **Nahrávání:** zatím ručně (uživatel nahraje obsah `site\public\`).
+- **Zveřejnění repa:** uživatel zvažuje veřejné repo; audit viz níže.
+
+## Audit před zveřejněním repa (2026-12-16)
+Prověřeno: 1045 sledovaných souborů a celá historie (692 commitů, ~24 MB).
+- **ROM / SoundFonty / binárky:** v historii ani ve stromu žádné (`.rom .bin .sf2 .syx .wav .exe .zip` nikdy commitnuty; `.gitignore` je blokuje).
+  Jediné velké soubory jsou upstreamové obrázky mt32-pi (GIFy, PNG). `.pgm` jsou setBfree programy (GPL).
+- **Hesla a klíče:** nenalezeny. `ftp_password = mt32-pi` a `my-ssid/my-password` jsou upstreamové výchozí hodnoty.
+  `config/mt32-pi.cfg` je konfigurace uživatelova hardwaru bez tajných údajů.
+- **Osobní údaje:** v 77 commitech je e-mail `valecko@atlas.cz` (veřejný po zveřejnění; ostatní autoři jsou z upstreamu mt32-pi, Dale Whinham a další).
+  Řešení: nechat, nebo přepsat historii na GitHub noreply (`git filter-repo`, změní hashe, nutný force-push; neprovádět bez výslovného pokynu).
+- **IMFC:** `src/synth/imfc/imfcfirmware.cpp` je GPL port Z80 firmwaru z DOSBox Staging (už veřejně šířený pod GPL-2.0+) – v pořádku, ale zachovat hlavičky autorů.
+- **Další sledované soubory:** `CLAUDE.md` a `EXE_PERMIT.md` obsahují jen lokální cesty (`D:\Sources`, cesty k Dockeru, 7-Zip) a pracovní pravidla; nejsou tajné, ale prozrazují prostředí.
+  `claude_sessions\`, `out\`, `archive\` obsah nejsou sledované.
+- **Licence:** projekt je GPL (fork mt32-pi). Před zveřejněním ještě projít licence submodulů (13 repozitářů v `.gitmodules`) a
+  doplnit do README přehled licencí a poděkování; submoduly jsou jen odkazy na veřejné repozitáře.
+
+## Otevřené otázky
+- Zip releasu: pokud repo zůstane soukromé, hostovat zip na synth.acrnet.eu; pokud bude veřejné, stačí GitHub Release (odkaz už je v `build_site.py`).
+- Název a umístění zip balíčku (návrh: `ACRSynth-2026-12-16_13-50-windows.zip`), kernel8.img / SD karta se do releasu nedává (zatím).
+- Video: nástroj pro capture a sestřih (ffmpeg → po schválení do `EXE_PERMIT.md`), hlas/hudba, YouTube kanál (upload dělá uživatel).
+
+## Plán
+| # | Úkol | Podsession | Stav |
+|---|------|------------|------|
+| 1 | Web: `site\build_site.py` generuje `site\public\{en,cs}` (44 enginů z `docs\PREHLED_ENGINU.html` + `site\engines_en.json`) | tato session | první verze hotová, neověřeno v prohlížeči, necommitnuto |
+| 2 | Release: číslování, CHANGELOG, release notes, balíček SD karty bez ROM, Windows exe | – | nezahájeno |
+| 3 | Video: scénář, ukázky enginů, záznam, sestřih, popis a kapitoly pro YouTube | – | nezahájeno |
+
+## Deník
+- 2026-12-16 – Založen `PUBLISH.md`; zmapován výchozí stav (viz výše). Čeká se na rozhodnutí k otevřeným otázkám.
+- 2026-12-16 – Zapsána rozhodnutí (viz výše). Vytvořen generátor webu `site\build_site.py` (+ `site\engines_en.json`), výstup `site\public\`
+  (en, cs, `style.css`, kořenové přesměrování). Spuštění: `C:\ProgramData\anaconda3\python.exe site\build_site.py [verze]`
+  (s verzí vloží odkaz na zip releasu). Při změně enginů se tabulka přegeneruje z `PREHLED_ENGINU.html` – nový engine je třeba doplnit i do `engines_en.json`.
+- 2026-12-16 – Rozhodnuto: vlastní webhosting. Dopad: odkazy ke stažení na webu musí mířit na vlastní hosting (build_site.py je zatím generuje na GitHub Releases – upravit po zadání URL).
+- 2026-12-16 – URL webu synth.acrnet.eu, nahrávání ručně. Proveden audit repa před zveřejněním (výsledek výše): žádné ROM ani hesla, jen e-mail v historii a licence submodulů k dořešení.
+- 2026-12-16 – **Přepsána historie `main`** (jen lokálně, NEPUSHNUTO): e-mail `valecko@atlas.cz` → `valecko@users.noreply.github.com`
+  v autorovi i commiteru (`git filter-branch`, 611 commitů). Strom souborů je identický (`git diff` prázdný), hashe se změnily
+  (starý `main` = `b9d6f21`, nový `253cf8b`). Záloha celého repa před přepisem: `out\backup\ACRSynth-before-rewrite-2026-12-16.bundle`
+  (ověřený bundle, mimo git). Starý stav je i v `refs/original/refs/heads/main`.
+  Větve `claude/*` a jejich worktrees se NEPŘEPISOVALY (neposílají se na GitHub; obsahují starý e-mail jen lokálně).
+  Zbývá: force-push `main` na `origin` (`git push --force-with-lease origin main`) – jen na výslovný pokyn; tím se přepíše
+  historie na GitHubu. Před zveřejněním repa také smazat/ověřit na GitHubu staré větve a PR (cache starých commitů zůstává dostupná,
+  dokud GitHub nepřepíše; nejčistší je nově založit veřejné repo a pushnout tam).
+- 2026-12-16 – Force-push `main` na origin proběhl (b9d6f21 → 253cf8b) na pokyn uživatele. Repo je stále soukromé; GitHub může držet staré commity v cache. Další: licence submodulů, README, pak případné zveřejnění.
+- 2026-12-16 – Prověřeny licence (archive/src/README.md + hlavičky): vše slučitelné s GPLv3 kromě Mini-JV880 (licence Nuked-SC55, nekomerční). Vytvořen `THIRD_PARTY.md` (anglicky). **Pozor: `win/build_win.sh` a `win/Makefile` mají výchozí JV880=1 – release zip se MUSÍ stavět s JV880=0 a bez složky jv880 s ROM.** Neověřeno: licence nesledovaných/neinicializovaných submodulů (circle-stdlib, munt, fluidsynth, inih, setBfree) jsou z paměti / z archive README; Csound a Mutable-Instruments části doplnit po kontrole.
+
+## Zadání: README a stránky enginů (2026-12-16)
+- **Hlavní `README.md` pro GitHub** (nahradí upstreamové mt32-pi README; atribuce mt32-pi zachovat).
+- **Stránka každého enginu** (en + cs) v pořadí: (1) co dělá, (2) z čeho vznikl, (3) ovládání: kontrolery (knoby K1–K8, táhla F1–F9),
+  subtype/varianty, potřeba ROM a kam ji nahrát, (4) obrázek, (5) na konci podrobné **credits**.
+- **Obrázky:** fotky emulovaných syntezátorů/čipů jen s volnou licencí z Wikimedia Commons (CC/PD), originály do `archive\doc\site-images\`
+  s README (autor, licence, URL, datum), autor se uvádí na stránce; kde fotka není nebo engine nic neemuluje, vlastní SVG schéma principu.
+  Stahování souborů: před hromadným stažením potvrdit seznam s uživatelem.
+- **Postup:** já udělám šablonu + pilot (Hammond), po schválení 4 podsessions po ~11 enginech; každá píše jen do vlastních souborů
+  `site\data\engines\<id>.json` (+ `site\public\img\<id>.*`), takže se nepřepisují.
+- 2026-12-16 – Hlavní `README.md` (anglicky) napsán; původní upstreamový přesunut do `README_MT32PI.md`. Neověřeno: popis instalace na Pi/Windows
+  (názvy složek ve Windows zipu) – upřesnit při přípravě releasu.
+- 2026-12-16 – Šablona stránky enginu hotová (`engine_page` v `site\build_site.py`), pilot **Hammond**: `site\data\engines\hammond.json`,
+  `site\public\img\hammond.svg`, výstup `site\public\{en,cs}\engines\hammond.html`. Schéma JSON: `n, id, name, image{svg|file, alt{en,cs}, credit, url},
+  en|cs{summary, what[], origin[], controls{knobs[], faders[], cc[[cc,popis]], variants[], buttons, rom, notes[]}, credits[[součást, autor, licence, url]]}`.
+  Náhled lokálně: `python -m http.server` ve `site\public` (file:// nenačte CSS).
+  Zbývá po schválení pilotu: dávky podsessions (enginy 0–10, 11–21, 22–32, 33–43), obrázky z Wikimedia, nasazení.
+
+## Upřesnění zadání (2026-12-16)
+- **Prezentační název: „ACR MultiSynth“** (může se změnit). Interní název **ACRSynth** zůstává (repo, kód, soubory, zip). V `site\build_site.py`
+  je jedna konstanta `NAME`; README.md má hlavičku s poznámkou. Při změně názvu upravit `NAME` a hlavičku README.md, případně titulek na GitHubu.
+- **Galerie:** každý engine má sekci **Fotogalerie / Photo gallery** s **aspoň 3 obrázky** (fotky z Wikimedia CC/PD + vlastní SVG principu/panelu).
+  **Home Keys: aspoň jeden obrázek pro každý emulovaný stroj** (Casio CTK-551/601/630/530, AP-10; Yamaha PSR-11, PSS-170, PSR-150, PSR-75/110/180/76/190/78, PSS-12/6 …).
+  JSON: pole `gallery` místo `image` (`[{svg|file, alt{en,cs}, credit, url}]`, `image` zůstává jako zpětná kompatibilita).
+- Pilot Hammond má 3 obrázky (všechny vlastní SVG: táhla, Leslie, signálová cesta – schéma signálové cesty je hrubé, před zveřejněním vizuálně doladit).
+- 2026-12-16 – Podsessions A–D (enginy 0–43) dokončily: 44 JSON v `site\data\engines\`, 155 souborů v `site\public\img\`, stránky `site\public\{en,cs}\engines\` (44×2),
+  kandidáti na Commons fotky v `site\data\image_candidates\{a,b,c,d}.md` (**nic nestaženo**). Kontrola: každý engine ≥3 obrázky, existují soubory, texty en+cs vyplněny.
+  Neověřeno: část SVG jen načtením (ne očima), licence/autoři fotek v `image_candidates`. Zbývá: schválit seznam fotek → stažení do `archive\doc\site-images\`
+  + README, doplnit `gallery` o fotky s `credit`/`url`, vizuální kontrola, commit, nasazení na synth.acrnet.eu.
+- 2026-12-16 – **Fotky:** skripty `site\tools\fetch_commons.py` (ověří licenci přes Commons API, stahuje jen CC0 / PD / CC BY / CC BY-SA, 960px kopie do `site\public\img\photos\<engine>\`,
+  metadata do `site\data\photos.json`, zamítnuté do `site\data\photos_rejected.md`) a `site\tools\add_photos.py` (vloží fotky do `gallery` enginů, autor a licence jako `credit`, odkaz na stránku souboru).
+  Originály (~121 MB) se stahují jen s `--originals`; upload.wikimedia.org vrací HTTP 429, proto jsou výchozí jen 960px kopie a v `photos.json` je URL zdroje. Stahování jede pomalu (6 s mezi soubory + pauzy při 429).
+- 2026-12-16 – **Fotky z inzerátů (eBay, Reverb, Kleinanzeigen) se nepoužijí:** jsou chráněné autorským právem prodejců a bez jejich souhlasu je nelze zveřejnit na webu;
+  navíc podmínky těchto služeb stahování zakazují. Alternativy: vlastní fotky uživatele, souhlas prodejce/fotografa (písemně, uložit do `archive\doc\site-images\`), tiskové obrázky výrobce se svolením,
+  nebo ponechat vlastní SVG. Díry (Home Keys stroje, GZ-70SP, TG100, MU10/MU50, JV-880, Plaits aj.) jsou v `site\data\image_candidates\`.
+- 2026-12-16 – README.md doplněn: upozornění na vývojovou verzi (funkční jen Windows, cíl RPi), sekce „How it is made“ (Claude Code + existující projekty), výzva k testování a námětům.

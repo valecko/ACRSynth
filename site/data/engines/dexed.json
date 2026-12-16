@@ -1,0 +1,220 @@
+{
+ "n": 3,
+ "id": "dexed",
+ "name": "DX7",
+ "en": {
+  "summary": "Six-operator FM synthesis compatible with the Yamaha DX7 (Dexed core).",
+  "what": [
+   "Six-operator FM synthesis compatible with the Yamaha DX7: electric pianos, bells, basses, brass. It plays 32-voice DX7 banks (.syx); with no banks installed it falls back to a built-in FM piano.",
+   "Up to 16 voices, mod wheel, breath and foot controllers, aftertouch, portamento, and an output filter."
+  ],
+  "origin": [
+   "The engine uses Synth_Dexed, the synthesis library behind the Dexed plugin and MiniDexed, itself built on the MSFA engine from the Android music synthesizer. ACRSynth adds bank handling, preset names and the keyboard knob mapping."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Cutoff (output filter)",
+    "K2 (CC 21) Resonance",
+    "K3 (CC 22) Portamento time",
+    "K4 (CC 23) Modulation",
+    "K5 (CC 24) Breath",
+    "K6 (CC 25) Foot controller"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "0 / 32",
+     "Bank select"
+    ],
+    [
+     "1 / 2 / 4",
+     "Mod wheel / breath / foot (depth set by the voice)"
+    ],
+    [
+     "5 / 65",
+     "Portamento time / on"
+    ],
+    [
+     "64 / 66",
+     "Sustain / sostenuto"
+    ],
+    [
+     "74 / 71",
+     "Output filter cutoff / resonance"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "aftertouch",
+     "Modulation by voice"
+    ],
+    [
+     "program change",
+     "Voice 0-31 of the current bank"
+    ],
+    [
+     "SysEx",
+     "Yamaha DX7: parameter change, single voice (163 B), bank of 32 voices (4104 B)"
+    ]
+   ],
+   "variants": [
+    "Variant = bank of 32 voices (.syx files in dexed/, sorted by name; a bank received by SysEx becomes bank \"SysEx\")"
+   ],
+   "buttons": "Button 1 selects the engine, then the bank; buttons 3/4 move to the previous / next voice. The display shows voice number and name, bank name and level.",
+   "rom": "No ROM. DX7 banks are optional: .syx files with 32 voices (exactly 4104 bytes) in the dexed/ folder. tools/install_banks.py installs 41 banks: the Yamaha DX7 factory cartridges ROM1A-ROM4B and the banks shipped with Dexed. The factory banks are (c) Yamaha and are only for local use.",
+   "notes": [
+    "Settings in [dexed]: gain, channel, polyphony (16), engine (0 modern MSFA, 1 Mark I, 2 OPL), pitch_bend_range."
+   ]
+  },
+  "credits": [
+   [
+    "Synth_Dexed",
+    "Holger Wirtz (dcoredump) and contributors",
+    "GPL-3.0",
+    "https://codeberg.org/dcoredump/Synth_Dexed"
+   ],
+   [
+    "MSFA (inside Synth_Dexed)",
+    "Google / Raph Levien",
+    "Apache-2.0",
+    ""
+   ],
+   [
+    "Dexed (bundled banks)",
+    "Pascal Gauthier and contributors",
+    "GPL-3.0",
+    "https://github.com/asb2m10/dexed"
+   ],
+   [
+    "Yamaha DX7 and its factory voices",
+    "Yamaha Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Šestioperátorová FM syntéza kompatibilní s Yamaha DX7 (jádro Dexed).",
+  "what": [
+   "Šestioperátorová FM syntéza kompatibilní s Yamaha DX7: elektrická piana, zvony, basy, žestě. Hraje banky DX7 po 32 hlasech (.syx); bez bank hraje vestavěné FM piano.",
+   "Až 16 hlasů, mod wheel, breath a foot controller, aftertouch, portamento a výstupní filtr."
+  ],
+  "origin": [
+   "Engine používá Synth_Dexed, syntezátorovou knihovnu pluginu Dexed a MiniDexed, která vychází z enginu MSFA z hudebního syntezátoru pro Android. ACRSynth přidává správu bank, názvy presetů a mapování knobů klávesnice."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff (výstupní filtr)",
+    "K2 (CC 21) rezonance",
+    "K3 (CC 22) čas portamenta",
+    "K4 (CC 23) modulace",
+    "K5 (CC 24) breath",
+    "K6 (CC 25) foot controller"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "0 / 32",
+     "Bank select"
+    ],
+    [
+     "1 / 2 / 4",
+     "Mod wheel / breath / foot (hloubku určuje hlas)"
+    ],
+    [
+     "5 / 65",
+     "Čas portamenta / zapnutí"
+    ],
+    [
+     "64 / 66",
+     "Sustain / sostenuto"
+    ],
+    [
+     "74 / 71",
+     "Cutoff / rezonance výstupního filtru"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "aftertouch",
+     "Modulace podle hlasu"
+    ],
+    [
+     "program change",
+     "Hlas 0-31 aktuální banky"
+    ],
+    [
+     "SysEx",
+     "Yamaha DX7: změna parametru, hlas (163 B), banka 32 hlasů (4104 B)"
+    ]
+   ],
+   "variants": [
+    "Varianta = banka 32 hlasů (soubory .syx v dexed/, řazené podle názvu; banka přijatá SysExem se stane bankou „SysEx“)"
+   ],
+   "buttons": "Tlačítko 1 vybírá engine, pak banku; tlačítka 3/4 posouvají na předchozí / další hlas. Displej ukazuje číslo a název hlasu, název banky a úroveň.",
+   "rom": "ROM není potřeba. Banky DX7 jsou volitelné: soubory .syx s 32 hlasy (přesně 4104 B) ve složce dexed/. tools/install_banks.py nainstaluje 41 bank: tovární cartridge Yamaha DX7 ROM1A-ROM4B a banky přibalené k Dexedu. Tovární banky jsou (c) Yamaha a jsou jen pro lokální použití.",
+   "notes": [
+    "Nastavení v [dexed]: gain, channel, polyphony (16), engine (0 moderní MSFA, 1 Mark I, 2 OPL), pitch_bend_range."
+   ]
+  },
+  "credits": [
+   [
+    "Synth_Dexed",
+    "Holger Wirtz (dcoredump) a spolupracovníci",
+    "GPL-3.0",
+    "https://codeberg.org/dcoredump/Synth_Dexed"
+   ],
+   [
+    "MSFA (uvnitř Synth_Dexed)",
+    "Google / Raph Levien",
+    "Apache-2.0",
+    ""
+   ],
+   [
+    "Dexed (přibalené banky)",
+    "Pascal Gauthier a spolupracovníci",
+    "GPL-3.0",
+    "https://github.com/asb2m10/dexed"
+   ],
+   [
+    "Yamaha DX7 a jeho tovární hlasy",
+    "Yamaha Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/dexed-1.svg",
+   "alt": {
+    "en": "Six-operator FM: modulators and carriers",
+    "cs": "Šestioperátorová FM: modulátory a nosné"
+   }
+  },
+  {
+   "svg": "img/dexed-2.svg",
+   "alt": {
+    "en": "Operator envelope with four rates and levels",
+    "cs": "Obálka operátoru se čtyřmi rychlostmi a úrovněmi"
+   }
+  },
+  {
+   "svg": "img/dexed-3.svg",
+   "alt": {
+    "en": "Banks of 32 voices as .syx files",
+    "cs": "Banky po 32 hlasech jako soubory .syx"
+   }
+  }
+ ]
+}

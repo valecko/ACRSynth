@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Leslie speaker">
+<rect width="480" height="240" rx="10" fill="#1d2330"/>
+<circle cx="240" cy="120" r="95" fill="none" stroke="#5b6b8c" stroke-width="2" stroke-dasharray="4 5"/>
+<circle cx="240" cy="120" r="10" fill="#8aa0c8"/>
+<rect x="232" y="48" width="16" height="48" rx="6" fill="#e9c46a" transform="rotate(35 240 120)"/>
+<rect x="232" y="144" width="16" height="48" rx="6" fill="#e9c46a" transform="rotate(35 240 120)"/>
+<path d="M240 120 L268 14" stroke="#e9c46a" stroke-opacity=".25" stroke-width="3"/>
+<path d="M240 120 L221 12" stroke="#e9c46a" stroke-opacity=".25" stroke-width="3"/>
+<path d="M240 120 L177 30" stroke="#e9c46a" stroke-opacity=".25" stroke-width="3"/>
+<g font-family="sans-serif" font-size="13" fill="#c9d3e8" text-anchor="middle"><text x="240" y="228">Rotating horn / drum: Doppler + amplitude modulation</text></g></svg>

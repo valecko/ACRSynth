@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Two-operator FM cell of the OPL family">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Two-operator FM cell</text>
+<rect x="30" y="70" width="110" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="85.0" y="92.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Modulator</text>
+<text x="85.0" y="108.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">op 1, feedback</text>
+<line x1="142" y1="95" x2="200" y2="95" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="202" y="70" width="110" height="50" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="257.0" y="92.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Carrier</text>
+<text x="257.0" y="108.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">op 2</text>
+<line x1="314" y1="95" x2="360" y2="95" stroke="#ff9f6b" stroke-width="2" marker-end="url(#ar)"/>
+<text x="405" y="100" font-size="14" fill="#eef2f8" text-anchor="middle" font-weight="normal">out</text>
+<text x="86" y="140" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">ADSR + level</text>
+<text x="257" y="140" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">ADSR + level</text>
+<text x="240" y="185" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Waveform of each operator: one of 8 (sine, half-sine, ...)</text>
+<text x="240" y="207" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">Yamaha YMF262: 18 two-operator voices (or 4-operator)</text>
+</g></svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Slide and accent between notes">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Legato slide and accent</text>
+<line x1="30" y1="190" x2="450" y2="190" stroke="#aab6c8" stroke-width="1"/>
+<polyline points="40.0,150.0 150.0,150.0 160.0,150.0 170.0,110.0 260.0,110.0 275.0,110.0 285.0,70.0 400.0,70.0" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="195,184 205,172 215,184" fill="#ff9f6b"/>
+<text x="100" y="175" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">note 1</text>
+<text x="215" y="98" font-size="11" fill="#eef2f8" text-anchor="middle" font-weight="normal">note 2 (overlaps: slide)</text>
+<text x="350" y="55" font-size="11" fill="#ff9f6b" text-anchor="middle" font-weight="normal">velocity &gt;= 100: accent</text>
+<text x="240" y="220" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">pitch glides when notes overlap (legato)</text>
+</g></svg>

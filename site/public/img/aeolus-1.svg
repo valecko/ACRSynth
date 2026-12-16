@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Aeolus signal path">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a830"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#1d2733"/>
+<g font-family="sans-serif" text-anchor="middle">
+<text x="240" y="24" font-size="15" fill="#f0a830" text-anchor="middle" font-weight="bold">Aeolus: signal path</text>
+<rect x="20.0" y="70" width="129.3" height="54" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="84.65" y="94.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">MIDI keys</text>
+<text x="84.65" y="108.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">manual + pedal</text>
+<rect x="175.3" y="70" width="129.3" height="54" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="239.95000000000002" y="94.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Stops</text>
+<text x="239.95000000000002" y="108.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">CC 102-119</text>
+<rect x="330.7" y="70" width="129.3" height="54" rx="6" fill="#4a3a1c" stroke="#f0a830" stroke-width="1.5"/>
+<text x="395.35" y="94.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Pipe wave tables</text>
+<text x="395.35" y="108.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">additive, 64 harmonics</text>
+<rect x="330.7" y="150" width="129.3" height="54" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="395.35" y="174.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Tremulant</text>
+<text x="395.35" y="188.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">swell</text>
+<rect x="175.3" y="150" width="129.3" height="54" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="239.95000000000002" y="174.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Reverb</text>
+<text x="239.95000000000002" y="188.2" font-size="12" fill="#eaf1f8" text-anchor="middle" font-weight="normal">stereo out</text>
+<line x1="151.3" y1="97.0" x2="173.3" y2="97.0" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<line x1="306.7" y1="97.0" x2="328.7" y2="97.0" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<line x1="395.3" y1="126" x2="395.3" y2="148" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<line x1="328.7" y1="177.0" x2="306.7" y2="177.0" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+</g></svg>

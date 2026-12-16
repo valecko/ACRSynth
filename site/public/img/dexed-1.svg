@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="One DX7 algorithm: modulator stack and carrier">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Six-operator FM (algorithm example)</text>
+<rect x="60" y="36" width="60" height="34" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="90.0" y="57.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Op 6</text>
+<rect x="60" y="82" width="60" height="34" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="90.0" y="103.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Op 5</text>
+<rect x="60" y="128" width="60" height="34" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="90.0" y="149.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Op 4</text>
+<line x1="90" y1="70" x2="90" y2="82" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="90" y1="116" x2="90" y2="128" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="90" y1="162" x2="90" y2="174" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="60" y="174" width="60" height="34" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="90.0" y="195.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Op 3</text>
+<rect x="250" y="50" width="60" height="34" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="280.0" y="71.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Op 2</text>
+<line x1="280" y1="84" x2="280" y2="120" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="250" y="120" width="60" height="34" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="280.0" y="141.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Op 1</text>
+<line x1="90" y1="208" x2="90" y2="226" stroke="#ff9f6b" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="280" y1="154" x2="280" y2="226" stroke="#ff9f6b" stroke-width="2" marker-end="url(#ar)"/>
+<text x="165" y="236" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">carriers (orange) go to the output</text>
+<rect x="350" y="80" width="110" height="70" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="405.0" y="112.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">32 algorithms</text>
+<text x="405.0" y="128.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">feedback on one op</text>
+</g></svg>

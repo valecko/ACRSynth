@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMY - ACR MultiSynth</title><meta name="description" content="Multitimbral AMY synthesizer library: Juno-6 style, DX7 style and GM drums at once.">
+<link rel="alternate" hreflang="en" href="../../en/engines/amy.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/amy.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/amy.html">Česky</a></nav></header>
+<main><h1>AMY <small>#8</small></h1><p class="lead2">Multitimbral AMY synthesizer library: Juno-6 style, DX7 style and GM drums at once.</p>
+<h2>What it does</h2><p>A multitimbral engine: a Juno-6 style analog synthesizer on channel 1, a DX7 style FM synthesizer on channel 2 and General MIDI drums on channel 10, each with its own set of 128 patches. 6 + 6 voices by default.</p><p>The AMY wire protocol can be sent by SysEx for advanced synthesizer setup.</p>
+<h2>Where it comes from</h2><p>AMY is an open-source additive / FM / subtractive synthesizer library by the shorepine project, designed for small boards and microcontrollers. ACRSynth runs it as an engine; the patches and drum samples are built in.</p>
+<h2>Photo gallery</h2><div class="gal"><figure><img src="../../img/amy-1.svg" alt="Three parts on three channels" loading="lazy"><figcaption>Three parts on three channels</figcaption></figure><figure><img src="../../img/amy-2.svg" alt="Building blocks of an AMY voice" loading="lazy"><figcaption>Building blocks of an AMY voice</figcaption></figure><figure><img src="../../img/amy-3.svg" alt="Knobs and fader of the engine" loading="lazy"><figcaption>Knobs and fader of the engine</figcaption></figure></div>
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>No ROM; patches and drum samples are built in.</p>
+
+<h3>Knobs (CC 20-27)</h3><ul><li>K1 (CC 20) Juno cutoff (channel 1 only)</li><li>K2 (CC 21) Juno resonance (channel 1 only)</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1 (CC 70) Volume</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>70 / 71 (channel 1)</code></td><td>Juno-6 filter cutoff / resonance</td></tr><tr><td><code>64</code></td><td>Sustain</td></tr><tr><td><code>pitch bend</code></td><td>Depends on the patch</td></tr><tr><td><code>program change (channel 1)</code></td><td>Juno-6 patch 0-127</td></tr><tr><td><code>program change (channel 2)</code></td><td>DX7 patch 0-127</td></tr><tr><td><code>SysEx</code></td><td>AMY wire protocol</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the engine; buttons 3/4 show the patches of channels 1 and 2. The display shows 16 channel level columns.</p>
+<h3>Notes</h3><ul><li>A note sent exactly with a program change may be lost while AMY is still loading the patch (known issue, tracked in the project TODO).</li><li>Settings in [amy]: gain (1.0), juno_voices (6), dx7_voices (6).</li><li>Unverified: the exact origin of the built-in Juno-6 / DX7 patch sets (taken from the AMY project).</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/shorepine/amy">AMY</a></td><td>shorepine project and contributors</td><td>MIT</td></tr><tr><td>Roland Juno-6 / Yamaha DX7</td><td>Roland Corporation / Yamaha Corporation (the emulated instrument)</td><td>trademark of its owner</td></tr></tbody></table><p class="pn"><a href="plaits.html">&larr; Plaits</a> <a href="jv880.html">JV-880 &rarr;</a></p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others).</footer></body></html>

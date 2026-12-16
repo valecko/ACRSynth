@@ -1,0 +1,162 @@
+{
+ "n": 8,
+ "id": "amy",
+ "name": "AMY",
+ "en": {
+  "summary": "Multitimbral AMY synthesizer library: Juno-6 style, DX7 style and GM drums at once.",
+  "what": [
+   "A multitimbral engine: a Juno-6 style analog synthesizer on channel 1, a DX7 style FM synthesizer on channel 2 and General MIDI drums on channel 10, each with its own set of 128 patches. 6 + 6 voices by default.",
+   "The AMY wire protocol can be sent by SysEx for advanced synthesizer setup."
+  ],
+  "origin": [
+   "AMY is an open-source additive / FM / subtractive synthesizer library by the shorepine project, designed for small boards and microcontrollers. ACRSynth runs it as an engine; the patches and drum samples are built in."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Juno cutoff (channel 1 only)",
+    "K2 (CC 21) Juno resonance (channel 1 only)"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume"
+   ],
+   "cc": [
+    [
+     "70 / 71 (channel 1)",
+     "Juno-6 filter cutoff / resonance"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "pitch bend",
+     "Depends on the patch"
+    ],
+    [
+     "program change (channel 1)",
+     "Juno-6 patch 0-127"
+    ],
+    [
+     "program change (channel 2)",
+     "DX7 patch 0-127"
+    ],
+    [
+     "SysEx",
+     "AMY wire protocol"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the engine; buttons 3/4 show the patches of channels 1 and 2. The display shows 16 channel level columns.",
+   "rom": "No ROM; patches and drum samples are built in.",
+   "notes": [
+    "A note sent exactly with a program change may be lost while AMY is still loading the patch (known issue, tracked in the project TODO).",
+    "Settings in [amy]: gain (1.0), juno_voices (6), dx7_voices (6).",
+    "Unverified: the exact origin of the built-in Juno-6 / DX7 patch sets (taken from the AMY project)."
+   ]
+  },
+  "credits": [
+   [
+    "AMY",
+    "shorepine project and contributors",
+    "MIT",
+    "https://github.com/shorepine/amy"
+   ],
+   [
+    "Roland Juno-6 / Yamaha DX7",
+    "Roland Corporation / Yamaha Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Multitimbrální syntezátorová knihovna AMY: Juno-6, DX7 a GM bicí najednou.",
+  "what": [
+   "Multitimbrální engine: analogový syntezátor ve stylu Juno-6 na kanálu 1, FM syntezátor ve stylu DX7 na kanálu 2 a General MIDI bicí na kanálu 10, každý s vlastní sadou 128 patchů. Výchozí počet hlasů 6 + 6.",
+   "Přes SysEx lze poslat wire protokol AMY pro pokročilé nastavení syntezátorů."
+  ],
+  "origin": [
+   "AMY je open-source knihovna aditivní / FM / subtraktivní syntézy od projektu shorepine, určená pro malé desky a mikrokontroléry. ACRSynth ji provozuje jako engine; patche i vzorky bicích jsou vestavěné."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff Juno (jen kanál 1)",
+    "K2 (CC 21) rezonance Juno (jen kanál 1)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost"
+   ],
+   "cc": [
+    [
+     "70 / 71 (kanál 1)",
+     "Cutoff / rezonance filtru Juno-6"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "pitch bend",
+     "Podle patche"
+    ],
+    [
+     "program change (kanál 1)",
+     "Patch Juno-6 0-127"
+    ],
+    [
+     "program change (kanál 2)",
+     "Patch DX7 0-127"
+    ],
+    [
+     "SysEx",
+     "Wire protokol AMY"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 vybírá engine; tlačítka 3/4 zobrazí patche kanálů 1 a 2. Displej ukazuje 16 sloupců úrovně kanálů.",
+   "rom": "ROM není potřeba; patche i vzorky bicích jsou vestavěné.",
+   "notes": [
+    "Nota poslaná přesně se změnou programu se může ztratit, dokud AMY načítá patch (známý problém, vede se v TODO projektu).",
+    "Nastavení v [amy]: gain (1,0), juno_voices (6), dx7_voices (6).",
+    "Neověřeno: přesný původ vestavěných sad patchů Juno-6 / DX7 (převzaty z projektu AMY)."
+   ]
+  },
+  "credits": [
+   [
+    "AMY",
+    "projekt shorepine a spolupracovníci",
+    "MIT",
+    "https://github.com/shorepine/amy"
+   ],
+   [
+    "Roland Juno-6 / Yamaha DX7",
+    "Roland Corporation / Yamaha Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/amy-1.svg",
+   "alt": {
+    "en": "Three parts on three channels",
+    "cs": "Tři části na třech kanálech"
+   }
+  },
+  {
+   "svg": "img/amy-2.svg",
+   "alt": {
+    "en": "Building blocks of an AMY voice",
+    "cs": "Stavební bloky hlasu AMY"
+   }
+  },
+  {
+   "svg": "img/amy-3.svg",
+   "alt": {
+    "en": "Knobs and fader of the engine",
+    "cs": "Knoby a táhlo enginu"
+   }
+  }
+ ]
+}

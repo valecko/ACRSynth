@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="JV-880 performance parts">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Performance: 8 parts + rhythm</text>
+<rect x="24" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="48.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P1</text>
+<rect x="78" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="102.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P2</text>
+<rect x="132" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="156.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P3</text>
+<rect x="186" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="210.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P4</text>
+<rect x="240" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="264.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P5</text>
+<rect x="294" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="318.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P6</text>
+<rect x="348" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="372.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P7</text>
+<rect x="402" y="55" width="48" height="40" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="426.0" y="79.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">P8</text>
+<rect x="24" y="110" width="438" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="243.0" y="132.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Rhythm part (channel 10)</text>
+<text x="240" y="180" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">F1-F8 = part volumes, F9 = rhythm</text>
+<text x="240" y="205" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">Patch mode / Performance mode as on the real unit</text>
+</g></svg>

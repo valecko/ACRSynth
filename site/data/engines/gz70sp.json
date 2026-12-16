@@ -1,0 +1,136 @@
+{
+ "n": 34,
+ "id": "gz70sp",
+ "name": "GZ-70SP",
+ "en": {
+  "summary": "Whole-machine emulation of the Casio GZ-70SP General MIDI module with its original firmware.",
+  "what": [
+   "A low-cost General MIDI module from 1996: 24 voices, 16 channels, drums on channel 10, no effects. MIDI goes into the emulated serial input like on the original; the firmware itself handles GM messages (notes, program change, controllers, pitch bend, GM reset).",
+   "The preset is the GM program of channel 1 (128 GM names); program changes from MIDI are tracked. There are no variants."
+  ],
+  "origin": [
+   "The whole machine is emulated after MAME (src/mame/casio/ctk551.cpp, machine gz70sp, BSD-3-Clause): the Casio GT913 CPU (Hitachi H8/300 core at 15 MHz, timers, serial port; Olivier Galibert, Devin Acker) running the original firmware, plus the GT913 sound section (24 DPCM voices, 144.2 kHz stereo). The output is converted to the output rate by a polyphase windowed-sinc resampler. The GT913 core is shared with the Home Keys engine. Status: host-tested (firmware boot, A4 = 440 Hz, program change, drums, pan, 16 voices); about 110-125 ms CPU per second of audio on a PC; NOT verified on the Raspberry Pi 3, where the interpreted H8 at 15 MHz may be at the limit."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulation",
+    "K2 (CC 21) pan",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) sustain",
+    "(the GT913 has no reverb or chorus, so K5-K8 are unused)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 78) drums (channel 10)"
+   ],
+   "cc": [
+    [
+     "GM messages",
+     "Handled by the original firmware"
+    ],
+    [
+     "program change",
+     "GM program on channel 1"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the GM program (preset), buttons 3/4 move down/up. OLED line 1: program number and name, line 2: GZ-70SP and sounding voices.",
+   "rom": "ROM is required and is not included. Put romsxgm.bin (2,097,152 bytes, CRC32 c392cf89) into the folder gz70sp/ on the SD card ([gz70sp] rom_path). It is the ROM of the Casio SW-10 software synthesizer, which contains the GZ-70SP firmware and all samples (MAME uses it for gz70sp). Without it the engine stays in the menu as 'Missing gz70sp rom'; another file of the right size with a different CRC is tried with a warning in the log.",
+   "notes": [
+    "Settings in [gz70sp]: gain (2.0), rom_path (gz70sp).",
+    "Engine selection by SysEx: F0 7D 03 22 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Casio GT913 / GZ-70SP machine",
+    "Olivier Galibert, Devin Acker and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Casio GZ-70SP",
+    "Casio Computer Co. (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Emulace celého stroje Casio GZ-70SP, modulu General MIDI, s původním firmwarem.",
+  "what": [
+   "Levný modul General MIDI z roku 1996: 24 hlasů, 16 kanálů, bicí na kanálu 10, bez efektů. MIDI jde jako u originálu do emulovaného sériového vstupu a GM zprávy (noty, program change, kontrolery, pitch bend, GM reset) zpracuje sám firmware.",
+   "Preset je GM program na kanálu 1 (128 názvů GM), program change z MIDI se sleduje. Varianty nejsou."
+  ],
+  "origin": [
+   "Celý stroj se emuluje podle MAME (src/mame/casio/ctk551.cpp, stroj gz70sp, BSD-3-Clause): CPU Casio GT913 (jádro Hitachi H8/300 na 15 MHz, časovače, sériový port; Olivier Galibert, Devin Acker) s původním firmwarem a zvuková část GT913 (24 hlasů DPCM, 144,2 kHz stereo). Výstup se převzorkuje polyfázovým filtrem windowed-sinc. Jádro GT913 je společné s enginem Home Keys. Stav: ověřeno host testem (náběh firmwaru, A4 = 440 Hz, program change, bicí, panorama, 16 hlasů); na PC ~110-125 ms CPU na 1 s zvuku; NEOVĚŘENO na Raspberry Pi 3, kde interpretovaný H8 na 15 MHz může být na hraně výkonu."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) expression",
+    "K4 (CC 23) sustain",
+    "(GT913 nemá dozvuk ani chorus, K5-K8 nejsou použité)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 78) bicí (kanál 10)"
+   ],
+   "cc": [
+    [
+     "zprávy GM",
+     "Zpracuje původní firmware"
+    ],
+    [
+     "program change",
+     "GM program na kanálu 1"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí GM program (preset), tlačítka 3/4 posouvají dolů/nahoru. OLED řádek 1: číslo a název programu, řádek 2: GZ-70SP a znějící hlasy.",
+   "rom": "ROM je potřeba a není přibalená. Soubor romsxgm.bin (2 097 152 B, CRC32 c392cf89) patří do složky gz70sp/ na SD kartě ([gz70sp] rom_path). Je to ROM softwarového syntezátoru Casio SW-10, v níž je firmware GZ-70SP i všechny vzorky (MAME ji používá pro gz70sp). Bez ní zůstane engine v menu jako 'Missing gz70sp rom'; jiný soubor správné velikosti s jiným CRC se zkusí s varováním v logu.",
+   "notes": [
+    "Nastavení v [gz70sp]: gain (2,0), rom_path (gz70sp).",
+    "Výběr enginu SysExem: F0 7D 03 22 F7."
+   ]
+  },
+  "credits": [
+   [
+    "Stroj Casio GT913 / GZ-70SP",
+    "Olivier Galibert, Devin Acker a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Casio GZ-70SP",
+    "Casio Computer Co. (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/gz70sp-1.svg",
+   "alt": {
+    "en": "Signal path of the emulated machine",
+    "cs": "Signálová cesta emulovaného stroje"
+   }
+  },
+  {
+   "svg": "img/gz70sp-2.svg",
+   "alt": {
+    "en": "GZ-70SP data card (placeholder for a photo)",
+    "cs": "Štítek GZ-70SP (zástupný obrázek za fotku)"
+   }
+  },
+  {
+   "svg": "img/gz70sp-3.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  }
+ ]
+}

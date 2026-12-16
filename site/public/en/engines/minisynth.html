@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniSynth - ACR MultiSynth</title><meta name="description" content="Polyphonic virtual analog synthesizer (oscillators, filter, envelopes, reverb) from MiniSynth Pi.">
+<link rel="alternate" hreflang="en" href="../../en/engines/minisynth.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/minisynth.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/minisynth.html">Česky</a></nav></header>
+<main><h1>MiniSynth <small>#5</small></h1><p class="lead2">Polyphonic virtual analog synthesizer (oscillators, filter, envelopes, reverb) from MiniSynth Pi.</p>
+<h2>What it does</h2><p>A polyphonic virtual analog synthesizer: oscillators with LFO, a filter with its own envelope, an amplifier with envelope, and a reverb. 48 patch slots, up to 8 voices.</p><p>Changes made with CC apply to the active patch until you select the next one (they are not saved). There is no pitch bend or mod wheel.</p>
+<h2>Where it comes from</h2><p>The synthesizer is MiniSynth Pi by Rene Stange (author of the Circle framework), ported to run as an ACRSynth engine. It needs sample_rate = 48000.</p>
+<h2>Photo gallery</h2><div class="gal"><figure><img src="../../img/minisynth-1.svg" alt="Signal flow of the virtual analog voice" loading="lazy"><figcaption>Signal flow of the virtual analog voice</figcaption></figure><figure><img src="../../img/minisynth-2.svg" alt="ADSR envelope" loading="lazy"><figcaption>ADSR envelope</figcaption></figure><figure><img src="../../img/minisynth-3.svg" alt="Knobs K1-K4 of the engine" loading="lazy"><figcaption>Knobs K1-K4 of the engine</figcaption></figure></div>
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>No ROM. Patches patch0.txt ... patch47.txt (MiniSynth Pi format) live in the minisynth/ folder; 6 examples are included (DIGI-PIANO, CHIPTUNE80, POLY-BRASS, PIPE-ORGAN, STRNG-MACH, SPACE-PAD), missing numbers use default parameters.</p>
+
+<h3>Knobs (CC 20-27)</h3><ul><li>K1 (CC 20) Cutoff</li><li>K2 (CC 21) Resonance</li><li>K3 (CC 22) Detune</li><li>K4 (CC 23) Reverb</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1 (CC 70) Volume</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>74 / 71</code></td><td>Filter cutoff / resonance</td></tr><tr><td><code>94</code></td><td>Oscillator detune</td></tr><tr><td><code>91</code></td><td>Reverb level</td></tr><tr><td><code>7</code></td><td>Patch volume</td></tr><tr><td><code>64</code></td><td>Sustain</td></tr><tr><td><code>program change 0-47</code></td><td>Patch</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the engine, then the patch; buttons 3/4 move to the previous / next patch. The display shows patch number and name, voice count and level.</p>
+<h3>Notes</h3><ul><li>Requires sample_rate = 48000 in mt32-pi.cfg.</li><li>Settings in [minisynth]: gain (0.5), channel (0 = all), polyphony (8; each voice is noticeable on the CPU).</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/rsta2/minisynth">MiniSynth Pi</a></td><td>Rene Stange (rsta2)</td><td>GPL-3.0</td></tr><tr><td><a href="https://github.com/smuehlst/circle-stdlib">Circle / circle-stdlib</a></td><td>Rene Stange and contributors</td><td>GPL-3.0 / mixed permissive</td></tr></tbody></table><p class="pn"><a href="opl3.html">&larr; OPL3</a> <a href="open303.html">Open303 &rarr;</a></p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others).</footer></body></html>

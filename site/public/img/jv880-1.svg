@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Architecture of the JV-880 emulation">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">JV-880 emulation (Mini-JV880)</text>
+<rect x="20" y="50" width="130" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="85.0" y="72.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">H8 CPU</text>
+<text x="85.0" y="88.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">firmware ROM 1+2</text>
+<rect x="175" y="50" width="130" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="240.0" y="72.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">PCM chip</text>
+<text x="240.0" y="88.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">wave ROM 1+2</text>
+<rect x="330" y="50" width="130" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="395.0" y="72.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Effects</text>
+<text x="395.0" y="88.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">reverb, chorus</text>
+<line x1="152" y1="75" x2="173" y2="75" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="307" y1="75" x2="328" y2="75" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<text x="240" y="130" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">The original firmware runs on an emulated processor</text>
+<rect x="20" y="150" width="440" height="50" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="240.0" y="172.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Your ROM files in jv880/ (not distributed)</text>
+<text x="240.0" y="188.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">jv880_rom1.bin  rom2.bin  waverom1.bin  waverom2.bin</text>
+</g></svg>

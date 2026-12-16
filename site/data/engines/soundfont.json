@@ -1,0 +1,240 @@
+{
+ "n": 1,
+ "id": "soundfont",
+ "name": "SoundFont",
+ "en": {
+  "summary": "General MIDI / GS player for SoundFont (.sf2) files, powered by FluidSynth.",
+  "what": [
+   "Plays SoundFont 2 files: a sampled General MIDI / GS synthesizer with 16 channels (channel 10 = drums), program and bank select, pitch bend, reverb and chorus. Up to 256 voices.",
+   "SoundFonts can be sorted into subfolders; each folder appears in the menu as its own engine (for example SF GM, SF Roland)."
+  ],
+  "origin": [
+   "The original engine of mt32-pi, built on the FluidSynth library (a bare-metal port without glib). The Windows version uses FluidSynth 2.3.1 built with MinGW. The SD card package from the project's build includes the GeneralUser GS SoundFont."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Modulation",
+    "K2 (CC 21) Pan",
+    "K3 (CC 22) Reverb send",
+    "K4 (CC 23) Chorus send",
+    "K5 (CC 24) Expression"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of channels 1-8",
+    "F9 (CC 78) drums volume (channel 10)"
+   ],
+   "cc": [
+    [
+     "0 / 32",
+     "Bank select"
+    ],
+    [
+     "1",
+     "Modulation"
+    ],
+    [
+     "7",
+     "Volume"
+    ],
+    [
+     "10",
+     "Pan"
+    ],
+    [
+     "11",
+     "Expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "91",
+     "Reverb"
+    ],
+    [
+     "93",
+     "Chorus"
+    ],
+    [
+     "RPN",
+     "Pitch bend range, tuning"
+    ],
+    [
+     "program change",
+     "Preset"
+    ],
+    [
+     "SysEx",
+     "GM / GS reset"
+    ]
+   ],
+   "variants": [
+    "Variant = SoundFont file in the current group (buttons 1, 3/4)",
+    "Groups = subfolders of soundfonts/ (up to 16), each is a separate engine",
+    "Preset = program of channel 1"
+   ],
+   "buttons": "Button 1 selects the engine, then the SoundFont; buttons 3/4 move to the previous / next SoundFont in the group.",
+   "rom": "At least one .sf2 file is needed in the soundfonts/ folder (SD card or USB; in Windows next to the exe). SoundFonts are not part of the source repository; check the licence of each one you use.",
+   "notes": [
+    "Groups are detected at start-up; new folders appear after a restart.",
+    "Settings in the [fluidsynth] section of mt32-pi.cfg: gain, polyphony, reverb, chorus."
+   ]
+  },
+  "credits": [
+   [
+    "FluidSynth",
+    "FluidSynth developers",
+    "LGPL-2.1",
+    "https://github.com/FluidSynth/fluidsynth"
+   ],
+   [
+    "mt32-pi",
+    "Dale Whinham and contributors",
+    "GPL-3.0-or-later",
+    "https://github.com/dwhinham/mt32-pi"
+   ],
+   [
+    "Circle / circle-stdlib",
+    "Rene Stange and contributors",
+    "GPL-3.0 / mixed permissive",
+    "https://github.com/smuehlst/circle-stdlib"
+   ],
+   [
+    "GeneralUser GS (SD package)",
+    "S. Christian Collins",
+    "its own licence, see the SoundFont",
+    "https://schristiancollins.com/generaluser.php"
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Přehrávač SoundFontů (.sf2) General MIDI / GS, postavený na FluidSynthu.",
+  "what": [
+   "Přehrává soubory SoundFont 2: vzorkovaný syntezátor General MIDI / GS s 16 kanály (kanál 10 = bicí), program change a bank select, pitch bend, reverb a chorus. Až 256 hlasů.",
+   "SoundFonty lze třídit do podsložek; každá složka je v menu samostatný engine (například SF GM, SF Roland)."
+  ],
+  "origin": [
+   "Původní engine mt32-pi postavený na knihovně FluidSynth (bare-metal port bez glib). Windows verze používá FluidSynth 2.3.1 přeložený MinGW. Balíček SD karty z buildu projektu obsahuje SoundFont GeneralUser GS."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace",
+    "K2 (CC 21) panorama",
+    "K3 (CC 22) dozvuk",
+    "K4 (CC 23) chorus",
+    "K5 (CC 24) expression"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost kanálů 1-8",
+    "F9 (CC 78) hlasitost bicích (kanál 10)"
+   ],
+   "cc": [
+    [
+     "0 / 32",
+     "Bank select"
+    ],
+    [
+     "1",
+     "Modulace"
+    ],
+    [
+     "7",
+     "Hlasitost"
+    ],
+    [
+     "10",
+     "Panorama"
+    ],
+    [
+     "11",
+     "Expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "91",
+     "Dozvuk"
+    ],
+    [
+     "93",
+     "Chorus"
+    ],
+    [
+     "RPN",
+     "Rozsah pitch bendu, ladění"
+    ],
+    [
+     "program change",
+     "Preset"
+    ],
+    [
+     "SysEx",
+     "GM / GS reset"
+    ]
+   ],
+   "variants": [
+    "Varianta = soubor SoundFont v aktuální skupině (tlačítka 1, 3/4)",
+    "Skupiny = podsložky soundfonts/ (nejvýš 16), každá je samostatný engine",
+    "Preset = program kanálu 1"
+   ],
+   "buttons": "Tlačítko 1 vybírá engine, pak SoundFont; tlačítka 3/4 přepínají na předchozí / další SoundFont ve skupině.",
+   "rom": "Je potřeba aspoň jeden soubor .sf2 ve složce soundfonts/ (SD karta nebo USB; ve Windows vedle exe). SoundFonty nejsou součástí zdrojového repozitáře; u každého ověřte licenci.",
+   "notes": [
+    "Skupiny se zjistí při startu; nové složky se objeví po restartu.",
+    "Nastavení v sekci [fluidsynth] souboru mt32-pi.cfg: zesílení, polyfonie, dozvuk, chorus."
+   ]
+  },
+  "credits": [
+   [
+    "FluidSynth",
+    "Vývojáři FluidSynthu",
+    "LGPL-2.1",
+    "https://github.com/FluidSynth/fluidsynth"
+   ],
+   [
+    "mt32-pi",
+    "Dale Whinham a spolupracovníci",
+    "GPL-3.0-or-later",
+    "https://github.com/dwhinham/mt32-pi"
+   ],
+   [
+    "Circle / circle-stdlib",
+    "Rene Stange a spolupracovníci",
+    "GPL-3.0 / smíšené permisivní",
+    "https://github.com/smuehlst/circle-stdlib"
+   ],
+   [
+    "GeneralUser GS (balíček SD)",
+    "S. Christian Collins",
+    "vlastní licence, viz SoundFont",
+    "https://schristiancollins.com/generaluser.php"
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/soundfont-1.svg",
+   "alt": {
+    "en": "From SoundFont file to sound",
+    "cs": "Od souboru SoundFont ke zvuku"
+   }
+  },
+  {
+   "svg": "img/soundfont-2.svg",
+   "alt": {
+    "en": "Key zones of a SoundFont preset",
+    "cs": "Klávesové zóny presetu SoundFontu"
+   }
+  },
+  {
+   "svg": "img/soundfont-3.svg",
+   "alt": {
+    "en": "SoundFont folders as separate engines",
+    "cs": "Složky SoundFontů jako samostatné enginy"
+   }
+  }
+ ]
+}

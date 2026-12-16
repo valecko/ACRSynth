@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="The twelve models in two groups">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">12 models: Elements + Rings</text>
+<text x="240" y="48" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">Elements (1-6)</text>
+<text x="240" y="130" font-size="12" fill="#ff9f6b" text-anchor="middle" font-weight="normal">Rings (7-12)</text>
+<rect x="20" y="58" width="68" height="36" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="54.0" y="80.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Bowed</text>
+<rect x="94" y="58" width="68" height="36" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="128.0" y="80.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Flute</text>
+<rect x="168" y="58" width="68" height="36" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="202.0" y="80.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Reed Brass</text>
+<rect x="242" y="58" width="68" height="36" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="276.0" y="80.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Mallet</text>
+<rect x="316" y="58" width="68" height="36" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="350.0" y="80.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Plucked</text>
+<rect x="390" y="58" width="68" height="36" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="424.0" y="80.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Bell</text>
+<rect x="20" y="140" width="68" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="54.0" y="162.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Modal Res</text>
+<rect x="94" y="140" width="68" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="128.0" y="162.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Sympath</text>
+<rect x="168" y="140" width="68" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="202.0" y="162.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Inharm</text>
+<rect x="242" y="140" width="68" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="276.0" y="162.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">FM Voice</text>
+<rect x="316" y="140" width="68" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="350.0" y="162.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Sym. Chord</text>
+<rect x="390" y="140" width="68" height="36" rx="8" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="424.0" y="162.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">String Verb</text>
+<text x="240" y="215" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">program change 0-11 or buttons 3/4</text>
+</g></svg>

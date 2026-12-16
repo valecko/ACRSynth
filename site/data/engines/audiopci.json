@@ -1,0 +1,206 @@
+{
+ "n": 25,
+ "id": "audiopci",
+ "name": "AudioPCI",
+ "en": {
+  "summary": "General MIDI wavetable synthesizer of Ensoniq AudioPCI / Sound Blaster PCI64 / PCI128 / SB128 cards, playing the driver's ECW banks.",
+  "what": [
+   "The AudioPCI cards (Ensoniq ES1370 / ES1371, Creative Sound Blaster PCI64, PCI128 and SB128) had no synthesizer chip: MIDI was played by a software wavetable synthesizer in the driver, using ECW (Ensoniq Concert Wavetable) banks of 2, 4 or 8 MB. ACRSynth plays these banks directly; nothing is converted.",
+   "The player is own code: 32 voices, linear interpolation, instruments with 1-2 layers (stereo, split, key ranges), amplitude and pitch envelopes from the bank, vibrato with onset, exclusive groups for drums (hi-hat), GS variations (CC 0) and drum kits (program on channel 10) according to the bank's maps. Pitch accuracy was verified by measurement (A4 = 440 Hz +-13 cents on 10 programs of all three banks).",
+   "The time and level units of the ECW envelopes are not documented anywhere - the conversion is an estimate. Reverb and chorus of the driver are not implemented yet."
+  ],
+  "origin": [
+   "The ECW parser is own code based on the format specification by J. N. Engelmann from the ecw2sfz project (public domain), completed by measuring real banks: sample tuning, loops with a fractional sample, loop 'frames' (e-piano, guitars). Banks are taken from the original drivers."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulation / vibrato (CC 1)",
+    "K2 (CC 21) pan (CC 10)",
+    "K3 (CC 22) expression (CC 11)",
+    "K4 (CC 23) sustain (CC 64)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10"
+   ],
+   "cc": [
+    [
+     "0",
+     "Bank select: GS variation / bank map"
+    ],
+    [
+     "1",
+     "Vibrato (by the patch sensitivity)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Volume / pan / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "RPN 0 / 1 / 2",
+     "Pitch bend range (default +-2) / fine / coarse tuning"
+    ],
+    [
+     "program change",
+     "General MIDI program (128); drums on channel 10"
+    ],
+    [
+     "91 / 93",
+     "Reverb / chorus: no effect yet"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Variant = bank, sorted by size; the largest is loaded at start, switching loads the whole bank into RAM (8 MB takes a moment)"
+   ],
+   "buttons": "Button 1 selects the bank (variant) and the program of channel 1 (preset, 128 General MIDI programs); buttons 3/4 move down/up. The OLED shows the program and below it the bank (e.g. eapci8m) with the number of sounding voices (x/32).",
+   "rom": "The ECW banks are not included (they are part of the Ensoniq / Creative drivers and are not freely distributable). Copy any *.ecw file into the audiopci/ folder on the SD card ([audiopci] path; case does not matter); on Windows into out\\win\\audiopci\\. Known banks: eapci2m.ecw (2 MB Waveset v3, about 2.2 MB), eapci4m.ecw (4 Megabyte Waveset v3, about 5.0 MB, 14 program maps) and eapci8m.ecw (8 MB GM/GS Waveset v5, about 8.3 MB, 14 program maps, 9 drum kits). Without a bank the engine stays in the menu as 'Missing eapci*.ecw'.",
+   "notes": [
+    "Config: [audiopci] gain, path (audiopci).",
+    "Verified on the PC with real 2M / 4M / 8M banks (32 voices about 10-13 ms of CPU per second of audio); comparison with the original driver and Raspberry Pi 3 are unverified."
+   ]
+  },
+  "credits": [
+   [
+    "ecw2sfz (ECW format specification)",
+    "J. N. Engelmann",
+    "public domain",
+    "https://sourceforge.net/projects/ecw2sfz/"
+   ],
+   [
+    "AudioPCI player and ECW parser",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Ensoniq AudioPCI, Sound Blaster PCI64 / PCI128 / SB128",
+    "Ensoniq, Creative Technology (the emulated cards and their banks)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "General MIDI wavetable syntezátor karet Ensoniq AudioPCI / Sound Blaster PCI64 / PCI128 / SB128, hrající banky ECW z ovladače.",
+  "what": [
+   "Karty AudioPCI (Ensoniq ES1370 / ES1371, Creative Sound Blaster PCI64, PCI128 a SB128) syntezátorový čip neměly: MIDI hrál softwarový wavetable syntezátor v ovladači z bank ECW (Ensoniq Concert Wavetable) o velikosti 2, 4 nebo 8 MB. ACRSynth hraje tyto banky přímo, nic se nepřevádí.",
+   "Přehrávač je vlastní: 32 hlasů, lineární interpolace, nástroje s 1–2 vrstvami (stereo, split, rozdělení klaviatury), obálky amplitudy a výšky z banky, vibrato s náběhem, exkluzivní skupiny bicích (hi-hat), GS variace (CC 0) a bicí sady (program na kanálu 10) podle map banky. Výška tónu je ověřená měřením (A4 = 440 Hz ±13 centů u 10 programů všech tří bank).",
+   "Jednotky časů a úrovní obálek ECW nejsou nikde popsané – převod je odhad. Reverb a chorus ovladače zatím nejsou."
+  ],
+  "origin": [
+   "Parser ECW je vlastní, podle specifikace formátu J. N. Engelmanna z projektu ecw2sfz (public domain), doplněný měřením skutečných bank: ladění vzorků, smyčky se zlomkem vzorku, „rámce“ smyček (EP, kytary). Banky pocházejí z originálních ovladačů."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) modulace / vibrato (CC 1)",
+    "K2 (CC 21) panorama (CC 10)",
+    "K3 (CC 22) expression (CC 11)",
+    "K4 (CC 23) sustain (CC 64)"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) hlasitost MIDI kanálů 1-8, F9 (CC 78) hlasitost bicího kanálu 10"
+   ],
+   "cc": [
+    [
+     "0",
+     "Bank select: GS variace / mapa banky"
+    ],
+    [
+     "1",
+     "Vibrato (podle citlivosti patche)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Hlasitost / panorama / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "RPN 0 / 1 / 2",
+     "Rozsah pitch bendu (výchozí ±2) / jemné / hrubé ladění"
+    ],
+    [
+     "program change",
+     "Program General MIDI (128); bicí na kanálu 10"
+    ],
+    [
+     "91 / 93",
+     "Dozvuk / chorus: zatím bez účinku"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Varianta = banka, řazené podle velikosti; při startu se načte největší, přepnutí načte celou banku do paměti (8 MB chvíli trvá)"
+   ],
+   "buttons": "Tlačítko 1 vybírá banku (varianta) a program kanálu 1 (preset, 128 programů General MIDI); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje program, pod ním banku (např. eapci8m) a počet znějících hlasů (x/32).",
+   "rom": "Banky ECW nejsou součástí projektu (jsou součástí ovladačů Ensoniq / Creative a nejsou volně šiřitelné). Zkopírujte libovolný soubor *.ecw do složky audiopci/ na SD kartě ([audiopci] path; na velikosti písmen nezáleží), ve Windows do out\\win\\audiopci\\. Známé banky: eapci2m.ecw (2 MB Waveset v3, asi 2,2 MB), eapci4m.ecw (4 Megabyte Waveset v3, asi 5,0 MB, 14 map programů) a eapci8m.ecw (8 MB GM/GS Waveset v5, asi 8,3 MB, 14 map programů, 9 bicích sad). Bez banky zůstane engine v menu jako „Missing eapci*.ecw“.",
+   "notes": [
+    "Nastavení: [audiopci] gain, path (audiopci).",
+    "Ověřeno na PC se skutečnými bankami 2M / 4M / 8M (32 hlasů asi 10–13 ms CPU na 1 s zvuku); srovnání s originálním ovladačem a Raspberry Pi 3 jsou neověřeny."
+   ]
+  },
+  "credits": [
+   [
+    "ecw2sfz (specifikace formátu ECW)",
+    "J. N. Engelmann",
+    "public domain",
+    "https://sourceforge.net/projects/ecw2sfz/"
+   ],
+   [
+    "Přehrávač AudioPCI a parser ECW",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Ensoniq AudioPCI, Sound Blaster PCI64 / PCI128 / SB128",
+    "Ensoniq, Creative Technology (emulované karty a jejich banky)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/audiopci-1.svg",
+   "alt": {
+    "en": "Signal path: ECW bank, parser, 32-voice player",
+    "cs": "Signálová cesta: banka ECW, parser, 32hlasý přehrávač"
+   }
+  },
+  {
+   "svg": "img/audiopci-2.svg",
+   "alt": {
+    "en": "The three driver banks (2, 4 and 8 MB)",
+    "cs": "Tři banky z ovladače (2, 4 a 8 MB)"
+   }
+  },
+  {
+   "svg": "img/audiopci-3.svg",
+   "alt": {
+    "en": "Keyboard controls: modulation, pan, expression, sustain and channel volumes",
+    "cs": "Ovládání z klávesnice: modulace, panorama, expression, sustain a hlasitosti kanálů"
+   }
+  }
+ ]
+}

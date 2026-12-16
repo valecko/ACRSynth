@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Three parts of the AMY engine">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">AMY: three timbres, three channels</text>
+<rect x="25" y="60" width="130" height="70" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="90.0" y="92.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Juno-6 style</text>
+<text x="90.0" y="108.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Channel 1</text>
+<text x="90" y="150" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">128 patches</text>
+<rect x="175" y="60" width="130" height="70" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="240.0" y="92.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">DX7 style</text>
+<text x="240.0" y="108.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Channel 2</text>
+<text x="240" y="150" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">128 patches</text>
+<rect x="325" y="60" width="130" height="70" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="390.0" y="92.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">GM drums</text>
+<text x="390.0" y="108.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Channel 10</text>
+<text x="390" y="150" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">built-in samples</text>
+<text x="240" y="195" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">Multitimbral: all three play together</text>
+</g></svg>

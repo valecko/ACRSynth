@@ -1,0 +1,233 @@
+{
+ "n": 30,
+ "id": "tape",
+ "name": "Tape",
+ "en": {
+  "summary": "Tape-replay keyboard in the style of the Mellotron and Chamberlin, playing your own tape samples with a tape simulation.",
+  "what": [
+   "A keyboard with tapes in the style of the Mellotron and Chamberlin. Every key has its own 'tape' = a WAV file from the user's sample set, played through a tape simulation: limited tape length (Mellotron 8 s, then the note falls silent even if the key is held), head start-up (a ramp and a short pitch-up before the tape gets going), wow (slow speed variation: a common capstan plus a separate tape per key), flutter (fast variation), uneven tuning of the keys (stable per key), mild saturation, tape noise (grows with the number of playing tapes), tone (head low-pass) and motor speed (+-1 semitone).",
+   "35 voices play as on the 35-key M400; a key pressed again quickly finishes its tape and restarts it. Velocity matters only a little (the Mellotron has no dynamics: 75-100 %). A key without a sample plays the nearest sample transposed.",
+   "The samples are NOT included: recordings of Mellotron tapes are copyrighted. Without a set the engine stays in the menu as unavailable ('No tape samples')."
+  ],
+  "origin": [
+   "Own code written for ACRSynth; no open emulation of the Mellotron or Chamberlin exists. The tape model (wow, flutter, head start-up, length, saturation, noise) is described in README_TAPE.md of the project. The Mellotron and Chamberlin are trademarks of their owners and are only the model the engine imitates."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) wow (CC 16, 0-1 %)",
+    "K2 (CC 21) flutter (CC 17, 0-0.3 %)",
+    "K3 (CC 22) tape length (CC 18, 1-12 s, 81 = about 8 s)",
+    "K4 (CC 23) head start-up / attack (CC 73, 1-150 ms)",
+    "K5 (CC 24) tone (CC 74, 1.2-20 kHz, 127 = no filter)",
+    "K6 (CC 25) saturation (CC 19)",
+    "K7 (CC 26) tape noise (CC 80)",
+    "K8 (CC 27) motor speed (CC 81, 64 = nominal, +-1 semitone)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) release (CC 72, 10-600 ms)",
+    "F4 (CC 73) uneven key tuning (CC 82, 0 to +-25 cents)"
+   ],
+   "cc": [
+    [
+     "16 / 17",
+     "Wow / flutter"
+    ],
+    [
+     "18",
+     "Tape length"
+    ],
+    [
+     "73 / 72",
+     "Head start-up / release"
+    ],
+    [
+     "74",
+     "Tone"
+    ],
+    [
+     "19 / 80",
+     "Saturation / tape noise"
+    ],
+    [
+     "81",
+     "Motor speed"
+    ],
+    [
+     "82",
+     "Uneven tuning of the keys"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "pitch bend",
+     "+-2 semitones"
+    ],
+    [
+     "program change",
+     "Preset (tape character); resets the knobs"
+    ]
+   ],
+   "variants": [
+    "One variant = one sample set = one subfolder of tape/ on the SD card (e.g. 'M400 Strings', 'MkII Flute', 'Chamberlin'); the folder name is the variant name. Up to 32 sets."
+   ],
+   "buttons": "Button 1 selects the sample set (variant) and the preset; buttons 3/4 move down/up. Presets: M400 Classic, MkII Vintage, Clean Tape, Worn Tapes, Seasick (strong wow), Short Tape (4 s), Chamberlin, Slow Motor, Fast Motor, Long Tape (12 s), Lo-Fi, Soft Attack. The OLED shows the preset, below it the set and the remaining tape of the longest held key (or the tape length, e.g. Test Flute 8.0s).",
+   "rom": "No samples are included (recordings of Mellotron and Chamberlin tapes are copyrighted). Copy your own sets into subfolders of tape/ on the SD card ([tape] path; Windows: out\\win\\tape\\): one WAV per key (up to 128 files per set). The note comes from the file name (the last note name in it: C3, F#4, Bb2, Fs3, 'Flute G2', fl_g2, or a MIDI number such as 043), otherwise from the 'smpl' chunk, otherwise C4. PCM 8-32 bit or float, mono or stereo (mixed to mono), any sample rate (resampled to 48 kHz), at most 12 s per file; the whole set is normalised together. About 1 MB per 10 s of samples (35 keys x 8 s = 27 MB).",
+   "notes": [
+    "Middle C (note 60) is 'C4' by default; for sets named with 'C3' = note 60 set [tape] middle_c_octave = 3.",
+    "Config: [tape] gain, voices (1-35), channel (0 = all), pitch_bend_range (2), path, set, preset (1-12), middle_c_octave.",
+    "Verified only with synthetic sample sets; real Mellotron samples and Raspberry Pi 3 are unverified (PC: 35 tapes about 19 ms of CPU per second of audio)."
+   ]
+  },
+  "credits": [
+   [
+    "Tape engine and tape model",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Mellotron, Chamberlin",
+    "the respective rights holders (the imitated instruments)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Klávesy s pásky ve stylu Mellotronu a Chamberlinu, které hrají vaše vlastní vzorky se simulací pásku.",
+  "what": [
+   "Klávesy s pásky ve stylu Mellotronu a Chamberlinu. Každá klávesa má svůj „pásek“ = soubor WAV ze sady vzorků uživatele, přehrávaný přes simulaci pásku: omezená délka pásku (Mellotron 8 s, pak nota utichne i s drženou klávesou), náběh hlavy (rampa a krátké podladění, než se pásek rozjede), wow (pomalé kolísání rychlosti: společný capstan + vlastní pásek každé klávesy), flutter (rychlé kolísání), nestejné ladění kláves (stálé pro klávesu), mírná saturace, šum pásku (roste s počtem hrajících pásků), tón (dolní propust hlavy) a rychlost motoru (±1 půltón).",
+   "Hraje 35 hlasů jako 35 kláves M400; znovu stisknutá klávesa svůj pásek rychle dohraje a spustí od začátku. Velocity se projeví jen málo (Mellotron dynamiku nemá: 75–100 %). Klávesa bez vzorku hraje nejbližší vzorek transponovaný.",
+   "Vzorky se NEPŘIBALUJÍ: nahrávky pásků Mellotronu jsou chráněné autorským právem. Bez sady zůstane engine v menu jako nedostupný („No tape samples“)."
+  ],
+  "origin": [
+   "Vlastní kód napsaný pro ACRSynth; otevřená emulace Mellotronu ani Chamberlinu neexistuje. Model pásku (wow, flutter, náběh hlavy, délka, saturace, šum) je popsán v README_TAPE.md projektu. Mellotron a Chamberlin jsou ochranné známky svých vlastníků a jsou jen vzorem, který engine napodobuje."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) wow (CC 16, 0–1 %)",
+    "K2 (CC 21) flutter (CC 17, 0–0,3 %)",
+    "K3 (CC 22) délka pásku (CC 18, 1–12 s, 81 = asi 8 s)",
+    "K4 (CC 23) náběh hlavy (CC 73, 1–150 ms)",
+    "K5 (CC 24) tón (CC 74, 1,2–20 kHz, 127 = bez filtru)",
+    "K6 (CC 25) saturace (CC 19)",
+    "K7 (CC 26) šum pásku (CC 80)",
+    "K8 (CC 27) rychlost motoru (CC 81, 64 = jmenovitá, ±1 půltón)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost (CC 7)",
+    "F2 (CC 71) expression (CC 11)",
+    "F3 (CC 72) uvolnění (CC 72, 10–600 ms)",
+    "F4 (CC 73) nestejné ladění kláves (CC 82, 0 až ±25 centů)"
+   ],
+   "cc": [
+    [
+     "16 / 17",
+     "Wow / flutter"
+    ],
+    [
+     "18",
+     "Délka pásku"
+    ],
+    [
+     "73 / 72",
+     "Náběh hlavy / uvolnění"
+    ],
+    [
+     "74",
+     "Tón"
+    ],
+    [
+     "19 / 80",
+     "Saturace / šum pásku"
+    ],
+    [
+     "81",
+     "Rychlost motoru"
+    ],
+    [
+     "82",
+     "Nestejné ladění kláves"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "pitch bend",
+     "±2 půltóny"
+    ],
+    [
+     "program change",
+     "Preset (charakter pásku); vrátí knoby"
+    ]
+   ],
+   "variants": [
+    "Jedna varianta = jedna sada vzorků = jedna podsložka tape/ na SD kartě (např. „M400 Strings“, „MkII Flute“, „Chamberlin“); název složky je název varianty. Nejvýš 32 sad."
+   ],
+   "buttons": "Tlačítko 1 vybírá sadu vzorků (varianta) a preset; tlačítka 3/4 posouvají dolů/nahoru. Presety: M400 Classic, MkII Vintage, Clean Tape, Worn Tapes, Seasick (silné wow), Short Tape (4 s), Chamberlin, Slow Motor, Fast Motor, Long Tape (12 s), Lo-Fi, Soft Attack. OLED ukazuje preset, pod ním sadu a zbývající pásek nejdéle držené klávesy (nebo délku pásku, např. Test Flute 8.0s).",
+   "rom": "Vzorky nejsou součástí projektu (nahrávky pásků Mellotronu a Chamberlinu jsou chráněné). Vlastní sady zkopírujte do podsložek tape/ na SD kartě ([tape] path; Windows: out\\win\\tape\\): jeden WAV na klávesu (nejvýš 128 souborů na sadu). Nota se určí z názvu souboru (poslední název noty v něm: C3, F#4, Bb2, Fs3, „Flute G2“, fl_g2, nebo číslo MIDI např. 043), jinak z bloku „smpl“, jinak C4. PCM 8–32 bitů nebo float, mono / stereo (smíchá se do mono), libovolný kmitočet (převzorkuje se na 48 kHz), nejvýš 12 s na soubor; sada se normalizuje společně. Asi 1 MB na 10 s vzorků (35 kláves × 8 s = 27 MB).",
+   "notes": [
+    "Střední C (nota 60) je výchozně „C4“; u sad pojmenovaných s „C3“ = nota 60 nastavte [tape] middle_c_octave = 3.",
+    "Nastavení: [tape] gain, voices (1–35), channel (0 = všechny), pitch_bend_range (2), path, set, preset (1–12), middle_c_octave.",
+    "Ověřeno jen se syntetickými sadami vzorků; skutečné vzorky Mellotronu a Raspberry Pi 3 jsou neověřeny (PC: 35 pásků asi 19 ms CPU na 1 s zvuku)."
+   ]
+  },
+  "credits": [
+   [
+    "Engine Tape a model pásku",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Mellotron, Chamberlin",
+    "příslušní vlastníci práv (napodobené nástroje)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/tape-1.svg",
+   "alt": {
+    "en": "Tape keyboard principle: one tape per key",
+    "cs": "Princip páskových kláves: jeden pásek na klávesu"
+   }
+  },
+  {
+   "svg": "img/tape-2.svg",
+   "alt": {
+    "en": "Wow, flutter and the limited tape length",
+    "cs": "Wow, flutter a omezená délka pásku"
+   }
+  },
+  {
+   "svg": "img/tape-3.svg",
+   "alt": {
+    "en": "Keyboard controls: wow, flutter, tape length, head start, tone, saturation, noise, speed",
+    "cs": "Ovládání z klávesnice: wow, flutter, délka pásku, náběh hlavy, tón, saturace, šum, rychlost"
+   }
+  },
+  {
+   "svg": "img/tape-4.svg",
+   "alt": {
+    "en": "Layout of your sample sets on the SD card",
+    "cs": "Rozložení vašich sad vzorků na SD kartě"
+   }
+  }
+ ]
+}

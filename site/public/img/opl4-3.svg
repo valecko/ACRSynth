@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="OPL4 chip sections">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0a830"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#1d2733"/>
+<g font-family="sans-serif" text-anchor="middle">
+<text x="240" y="24" font-size="15" fill="#f0a830" text-anchor="middle" font-weight="bold">OPL4: FM + wavetable chip</text>
+<rect x="40" y="60" width="170" height="54" rx="6" fill="#1d2733" stroke="#44525f" stroke-width="1.5"/>
+<text x="125.0" y="84.3" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">FM section</text>
+<text x="125.0" y="97.3" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">(OPL3-compatible)</text>
+<rect x="40" y="130" width="170" height="54" rx="6" fill="#4a3a1c" stroke="#f0a830" stroke-width="1.5"/>
+<text x="125.0" y="154.3" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">Wavetable section</text>
+<text x="125.0" y="167.3" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">24 voices, 1-2 layers per note</text>
+<rect x="290" y="130" width="150" height="54" rx="6" fill="#2f4258" stroke="#7fb2e5" stroke-width="1.5"/>
+<text x="365.0" y="154.3" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">YRW801 samples</text>
+<text x="365.0" y="167.3" font-size="11" fill="#eaf1f8" text-anchor="middle" font-weight="normal">2 MB (you supply)</text>
+<line x1="290" y1="157" x2="212" y2="157" stroke="#f0a830" stroke-width="2" marker-end="url(#a)"/>
+<text x="240" y="214" font-size="11" fill="#9fb3c8" text-anchor="middle" font-weight="normal">The wavetable section plays samples from the external YRW801 ROM</text>
+</g></svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Signal chain">
+<rect width="480" height="240" rx="10" fill="#1f2a22"/><g font-family="sans-serif" font-size="12" fill="#e6f0e6" text-anchor="middle">
+<rect x="30" y="60" width="90" height="50" rx="8" fill="#2f4a36" stroke="#7fb58a"/>
+<text x="75" y="80">Tonewheels</text>
+<text x="75" y="95">+ drawbars</text>
+<path d="M120 85 H135" stroke="#7fb58a" stroke-width="2"/>
+<rect x="135" y="60" width="90" height="50" rx="8" fill="#2f4a36" stroke="#7fb58a"/>
+<text x="180" y="90">Percussion</text>
+<path d="M225 85 H240" stroke="#7fb58a" stroke-width="2"/>
+<rect x="240" y="60" width="90" height="50" rx="8" fill="#2f4a36" stroke="#7fb58a"/>
+<text x="285" y="80">Vibrato /</text>
+<text x="285" y="95">chorus</text>
+<path d="M330 85 H345" stroke="#7fb58a" stroke-width="2"/>
+<rect x="345" y="60" width="90" height="50" rx="8" fill="#2f4a36" stroke="#7fb58a"/>
+<text x="390" y="90">Overdrive</text>
+<path d="M435 110 V150 H105" stroke="#7fb58a" stroke-width="2" fill="none"/><rect x="60" y="130" width="90" height="40" rx="8" fill="#2f4a36" stroke="#7fb58a"/><text x="105" y="155">Leslie</text>
+<rect x="200" y="130" width="90" height="40" rx="8" fill="#2f4a36" stroke="#7fb58a"/><text x="245" y="155">Reverb</text></g></svg>

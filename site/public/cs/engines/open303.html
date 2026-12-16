@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open303 - ACR MultiSynth</title><meta name="description" content="Jednohlasý acid basový syntezátor ve stylu TB-303 se slidem a accentem.">
+<link rel="alternate" hreflang="en" href="../../en/engines/open303.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/open303.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/open303.html">English</a></nav></header>
+<main><h1>Open303 <small>#6</small></h1><p class="lead2">Jednohlasý acid basový syntezátor ve stylu TB-303 se slidem a accentem.</p>
+<h2>Co dělá</h2><p>Emulace basového syntezátoru Roland TB-303, typického pro acid. Je jednohlasý: překrývající se noty (legato) dělají slide, velocity 100 a víc hraje accent.</p><p>Šest vestavěných presetů: Classic, Acid Squelch, Square Bass, Soft Saw, Resonant Pluck, Band Pass.</p>
+<h2>Z čeho vznikl</h2><p>Zvuk vychází z open-source DSP kódu Open303 Robina Schmidta, který modeluje oscilátor, rezonanční filtr, obálky, slide a accent stroje 303. ACRSynth ho zabalil jako engine a mapuje na jeho parametry MIDI kontrolery.</p>
+<h2>Fotogalerie</h2><div class="gal"><figure><img src="../../img/open303-1.svg" alt="Signálová cesta hlasu ve stylu TB-303" loading="lazy"><figcaption>Signálová cesta hlasu ve stylu TB-303</figcaption></figure><figure><img src="../../img/open303-2.svg" alt="Legato slide a accent" loading="lazy"><figcaption>Legato slide a accent</figcaption></figure><figure><img src="../../img/open303-3.svg" alt="Knoby K1-K7 basového syntezátoru" loading="lazy"><figcaption>Knoby K1-K7 basového syntezátoru</figcaption></figure></div>
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>ROM ani datové soubory nejsou potřeba; 6 presetů je vestavěných.</p>
+
+<h3>Knoby (CC 20-27)</h3><ul><li>K1 (CC 20) cutoff</li><li>K2 (CC 21) rezonance</li><li>K3 (CC 22) env mod</li><li>K4 (CC 23) decay</li><li>K5 (CC 24) accent</li><li>K6 (CC 25) tvar vlny (pila až čtverec)</li><li>K7 (CC 26) délka slidu</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1 (CC 70) hlasitost</li><li>F2 (CC 71) expression</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>74</code></td><td>Cutoff filtru (314-2394 Hz)</td></tr><tr><td><code>71</code></td><td>Rezonance</td></tr><tr><td><code>1 nebo 12</code></td><td>Envelope mod</td></tr><tr><td><code>75</code></td><td>Decay obálky filtru (200-2000 ms)</td></tr><tr><td><code>16</code></td><td>Síla accentu</td></tr><tr><td><code>70</code></td><td>Tvar vlny: pila (0) až čtverec (127)</td></tr><tr><td><code>5</code></td><td>Délka slidu (10-500 ms)</td></tr><tr><td><code>7 / 11</code></td><td>Hlasitost / expression</td></tr><tr><td><code>64</code></td><td>Sustain (drží noty, i slide mezi nimi)</td></tr><tr><td><code>program change 0-5</code></td><td>Preset</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá engine, pak preset; tlačítka 3/4 přepínají na předchozí / další preset. Displej ukazuje preset, cutoff, rezonanci a úroveň.</p>
+<h3>Poznámky</h3><ul><li>Nastavení v [open303]: gain (1,0), channel (0 = všechny), pitch_bend_range (2).</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/RobinSchmidt/Open303">Open303</a></td><td>Robin Schmidt</td><td>MIT</td></tr><tr><td>Roland TB-303</td><td>Roland Corporation (emulovaný nástroj)</td><td>ochranná známka vlastníka</td></tr></tbody></table><p class="pn"><a href="minisynth.html">&larr; MiniSynth</a> <a href="plaits.html">Plaits &rarr;</a></p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další).</footer></body></html>

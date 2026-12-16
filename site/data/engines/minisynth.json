@@ -1,0 +1,164 @@
+{
+ "n": 5,
+ "id": "minisynth",
+ "name": "MiniSynth",
+ "en": {
+  "summary": "Polyphonic virtual analog synthesizer (oscillators, filter, envelopes, reverb) from MiniSynth Pi.",
+  "what": [
+   "A polyphonic virtual analog synthesizer: oscillators with LFO, a filter with its own envelope, an amplifier with envelope, and a reverb. 48 patch slots, up to 8 voices.",
+   "Changes made with CC apply to the active patch until you select the next one (they are not saved). There is no pitch bend or mod wheel."
+  ],
+  "origin": [
+   "The synthesizer is MiniSynth Pi by Rene Stange (author of the Circle framework), ported to run as an ACRSynth engine. It needs sample_rate = 48000."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) Cutoff",
+    "K2 (CC 21) Resonance",
+    "K3 (CC 22) Detune",
+    "K4 (CC 23) Reverb"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume"
+   ],
+   "cc": [
+    [
+     "74 / 71",
+     "Filter cutoff / resonance"
+    ],
+    [
+     "94",
+     "Oscillator detune"
+    ],
+    [
+     "91",
+     "Reverb level"
+    ],
+    [
+     "7",
+     "Patch volume"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "program change 0-47",
+     "Patch"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects the engine, then the patch; buttons 3/4 move to the previous / next patch. The display shows patch number and name, voice count and level.",
+   "rom": "No ROM. Patches patch0.txt ... patch47.txt (MiniSynth Pi format) live in the minisynth/ folder; 6 examples are included (DIGI-PIANO, CHIPTUNE80, POLY-BRASS, PIPE-ORGAN, STRNG-MACH, SPACE-PAD), missing numbers use default parameters.",
+   "notes": [
+    "Requires sample_rate = 48000 in mt32-pi.cfg.",
+    "Settings in [minisynth]: gain (0.5), channel (0 = all), polyphony (8; each voice is noticeable on the CPU)."
+   ]
+  },
+  "credits": [
+   [
+    "MiniSynth Pi",
+    "Rene Stange (rsta2)",
+    "GPL-3.0",
+    "https://github.com/rsta2/minisynth"
+   ],
+   [
+    "Circle / circle-stdlib",
+    "Rene Stange and contributors",
+    "GPL-3.0 / mixed permissive",
+    "https://github.com/smuehlst/circle-stdlib"
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Polyfonní virtuálně analogový syntezátor (oscilátory, filtr, obálky, dozvuk) z projektu MiniSynth Pi.",
+  "what": [
+   "Polyfonní virtuálně analogový syntezátor: oscilátory s LFO, filtr s vlastní obálkou, zesilovač s obálkou a dozvuk. 48 míst pro patche, až 8 hlasů.",
+   "Změny přes CC platí pro aktivní patch do jeho dalšího výběru (neukládají se). Pitch bend ani mod wheel nemá."
+  ],
+  "origin": [
+   "Syntezátor je MiniSynth Pi od Reneho Stangeho (autora frameworku Circle), přenesený jako engine ACRSynth. Vyžaduje sample_rate = 48000."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) cutoff",
+    "K2 (CC 21) rezonance",
+    "K3 (CC 22) rozladění",
+    "K4 (CC 23) dozvuk"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost"
+   ],
+   "cc": [
+    [
+     "74 / 71",
+     "Cutoff / rezonance filtru"
+    ],
+    [
+     "94",
+     "Rozladění oscilátorů"
+    ],
+    [
+     "91",
+     "Hlasitost dozvuku"
+    ],
+    [
+     "7",
+     "Hlasitost patche"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "program change 0-47",
+     "Patch"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 vybírá engine, pak patch; tlačítka 3/4 přepínají na předchozí / další patch. Displej ukazuje číslo a název patche, počet hlasů a úroveň.",
+   "rom": "ROM není potřeba. Patche patch0.txt ... patch47.txt (formát MiniSynth Pi) jsou ve složce minisynth/; přibaleno je 6 ukázkových (DIGI-PIANO, CHIPTUNE80, POLY-BRASS, PIPE-ORGAN, STRNG-MACH, SPACE-PAD), chybějící čísla mají výchozí parametry.",
+   "notes": [
+    "Vyžaduje sample_rate = 48000 v mt32-pi.cfg.",
+    "Nastavení v [minisynth]: gain (0,5), channel (0 = všechny), polyphony (8; každý hlas je na CPU znatelný)."
+   ]
+  },
+  "credits": [
+   [
+    "MiniSynth Pi",
+    "Rene Stange (rsta2)",
+    "GPL-3.0",
+    "https://github.com/rsta2/minisynth"
+   ],
+   [
+    "Circle / circle-stdlib",
+    "Rene Stange a spolupracovníci",
+    "GPL-3.0 / smíšené permisivní",
+    "https://github.com/smuehlst/circle-stdlib"
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/minisynth-1.svg",
+   "alt": {
+    "en": "Signal flow of the virtual analog voice",
+    "cs": "Signálová cesta virtuálně analogového hlasu"
+   }
+  },
+  {
+   "svg": "img/minisynth-2.svg",
+   "alt": {
+    "en": "ADSR envelope",
+    "cs": "Obálka ADSR"
+   }
+  },
+  {
+   "svg": "img/minisynth-3.svg",
+   "alt": {
+    "en": "Knobs K1-K4 of the engine",
+    "cs": "Knoby K1-K4 enginu"
+   }
+  }
+ ]
+}

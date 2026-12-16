@@ -1,0 +1,53 @@
+# Third-party code and licences
+
+ACRSynth is a fork of [mt32-pi](https://github.com/dwhinham/mt32-pi) (GPL-3.0-or-later) and is distributed under
+the **GNU GPL v3** (see `LICENSE`). Every component below is GPL-compatible with that. Licences are as recorded
+when the code was imported; the authoritative text is in each project's own repository and file headers.
+Original copyright headers are kept in the sources.
+
+## Git submodules (`external/`)
+
+| Component | Used by | Licence |
+|---|---|---|
+| [circle-stdlib](https://github.com/smuehlst/circle-stdlib) (Circle, newlib, lwIP, FatFs) | bare-metal framework | GPL-3.0 / mixed permissive (see project) |
+| [Munt](https://github.com/munt/munt) | MT-32 | LGPL-2.1-or-later (mt32emu) |
+| [FluidSynth](https://github.com/FluidSynth/fluidsynth) | SoundFont | LGPL-2.1 |
+| [inih](https://github.com/benhoyt/inih) | config parser | BSD-3-Clause |
+| [setBfree](https://github.com/pantherb/setBfree) | Hammond | GPL-2.0-or-later |
+| [Synth_Dexed](https://codeberg.org/dcoredump/Synth_Dexed) | DX7 | GPL-3.0 (MSFA part Apache-2.0) |
+| [ymfm](https://github.com/aaronsgiles/ymfm) | OPL / FM chips | BSD-3-Clause |
+| [MiniSynth Pi](https://github.com/rsta2/minisynth) | MiniSynth | GPL-3.0 |
+| [Open303](https://github.com/RobinSchmidt/Open303) | Open303 | MIT |
+| [eurorack](https://github.com/pichenettes/eurorack) + [stmlib](https://github.com/pichenettes/stmlib) (Mutable Instruments) | Plaits, Physical, Granular | MIT |
+| [AMY](https://github.com/shorepine/amy) | AMY | MIT |
+| [Mini-JV880](https://github.com/giulioz/mini-jv880) | JV-880 | **Nuked-SC55 licence: no commercial use, not GPL-compatible.** Local builds only, see below. |
+
+## Code copied into `src/` and `include/` (see the file headers)
+
+| Component | Used by | Licence |
+|---|---|---|
+| [Nuked-SC55](https://github.com/nukeykt/Nuked-SC55) | SC-55 | GPL-2.0-or-later |
+| [86Box](https://github.com/86Box/86Box) (SoundScape, OPL4 player; Musashi MIT, ES5506 from MAME BSD-3) | SoundScape, OPL4 | GPL-2.0-or-later |
+| [MAME](https://github.com/mamedev/mame) (uPD933 and others) | CZ-101, GZ-70SP, XG, TG100, Home Keys, Ensoniq, SC-88 | BSD-3-Clause / GPL-2.0-or-later (per file) |
+| [DOSBox Staging](https://github.com/dosbox-staging/dosbox-staging) IMFC | IMFC | GPL-2.0-or-later |
+| [Aeolus](https://kokkinizita.linuxaudio.org/linuxaudio/) | Aeolus | GPL-3.0-or-later (stops GPL-2.0-or-later) |
+| [Bristol](https://sourceforge.net/projects/bristol/) | Bristol | GPL-3.0-or-later |
+| [Synthesis ToolKit](https://github.com/thestk/stk) | STK | MIT-style |
+| [mda plugins](https://gitlab.com/drobilla/mda-lv2) (ePiano, JX10, Piano) | ePiano, JX10, Piano | MIT or GPL-2.0-or-later (original); GPL-3.0-or-later (LV2 port) |
+| [reSIDfp](https://github.com/libsidplayfp/libresidfp) | SID | GPL-2.0-or-later |
+| [libpd](https://github.com/libpd/libpd) / Pure Data | Pd | BSD-3-Clause |
+| [Faust](https://github.com/grame-cncm/faust) libraries | Faust | LGPL-2.1-or-later (exception for generated code) |
+| [ConvertWithMoss](https://github.com/git-moss/ConvertWithMoss) (format parsing) | Sampler | LGPL-3.0 |
+| [Csound](https://csound.com) | Csound | LGPL-2.1-or-later |
+| DMXOPL3 bank | OPL3 | MIT |
+
+## ROMs and other non-distributable data
+
+ACRSynth **does not contain and never distributes** any ROM, firmware dump, ROM-derived bank or commercial sample set
+(Roland, Yamaha, Casio, Ensoniq, Akai, E-mu, Creative and others). Engines that need them show what is missing and where to put
+the files. You must own the hardware or otherwise have the right to use them.
+
+## Binary releases
+
+The JV-880 engine (Mini-JV880) is built only with `JV880=1` and **must not be included in any distributed binary**.
+Release builds (Windows zip, Raspberry Pi kernel) are built with `JV880=0`.

@@ -1,0 +1,248 @@
+{
+ "n": 23,
+ "id": "theremin",
+ "name": "Theremin",
+ "en": {
+  "summary": "Monophonic theremin with glissando, vibrato, formant filter and echo, played from a MIDI keyboard.",
+  "what": [
+   "A monophonic theremin playable from a MIDI keyboard. The oscillator imitates the wave of a heterodyne theremin (the difference of two radio-frequency oscillators): a sine with its own phase modulation, from almost pure to a sharper shape. Further there are a formant filter, a light breath noise, slow pitch instability and a light stereo echo.",
+   "Pitch comes only from MIDI notes; between notes there is always a glissando whose length is set by knob K1. The last pressed key leads: a new note played over a held one is legato, and after release the pitch returns to the held note. Vibrato fades in slowly from the start of a phrase. Velocity sets loudness, aftertouch raises it and deepens the vibrato, the mod wheel adds vibrato.",
+   "The volume antenna is fader F1 (CC 2): hold a note (or the sustain pedal) and play the loudness with the fader."
+  ],
+  "origin": [
+   "Own DSP without ROM (src/synth/theremin/theremincore.cpp, GPL-3.0-or-later), written for ACRSynth. The three models are inspired by the classic RCA theremin, the Moog Etherwave and a 1950s sci-fi sound."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) glide time (CC 5)",
+    "K2 (CC 21) vibrato rate (CC 76)",
+    "K3 (CC 22) vibrato depth (CC 77)",
+    "K4 (CC 23) waveform (CC 70)",
+    "K5 (CC 24) formant frequency (CC 74)",
+    "K6 (CC 25) noise / drift (CC 17)",
+    "K7 (CC 26) echo mix (CC 91)"
+   ],
+   "faders": [
+    "F1 (CC 70) volume antenna (CC 2)",
+    "F2 (CC 71) volume (CC 7)",
+    "F3 (CC 72) expression (CC 11)",
+    "F4 (CC 73) echo time (CC 18)",
+    "F5 (CC 74) echo feedback (CC 19)",
+    "F6 (CC 75) formant amount (CC 71)",
+    "F7 (CC 76) vibrato delay / onset (CC 78)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Extra vibrato (mod wheel)"
+    ],
+    [
+     "2",
+     "Volume antenna (default 127)"
+    ],
+    [
+     "5",
+     "Glide time 5 ms - 2 s"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "17",
+     "Noise and instability"
+    ],
+    [
+     "18 / 19 / 91",
+     "Echo time (50-600 ms) / feedback / mix"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "70",
+     "Waveform shape"
+    ],
+    [
+     "71 / 74",
+     "Formant strength / frequency (200 Hz - 4 kHz)"
+    ],
+    [
+     "76 / 77 / 78",
+     "Vibrato rate (2-10 Hz) / depth (0-100 cents) / onset (0-2 s)"
+    ],
+    [
+     "6 + 100/101",
+     "Pitch bend range (RPN 0), default +-2 semitones"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "program change",
+     "Preset 1-12; knobs return to the preset values"
+    ]
+   ],
+   "variants": [
+    "RCA: classic, clean, almost a sine, warm",
+    "Etherwave: after the Moog Etherwave, brighter, asymmetric waveshaper",
+    "Sci-Fi: 1950s, a second detuned oscillator gives a beating heterodyne wave"
+   ],
+   "buttons": "Button 1 selects the model and preset; buttons 3/4 move down/up. Presets: Clara Rockmore, Classic RCA, Cello-like, Vocal (RCA); Etherwave, Bright Lead, Tannerin Pop, Deep Bass (Etherwave); Spooky, UFO, Space Echo, Martian (Sci-Fi). The OLED shows the model and the current pitch (e.g. A4+3).",
+   "rom": "No ROM and no files are needed.",
+   "notes": [
+    "Config: [theremin] gain, channel (0 = all), program (1-12), pitch_bend_range (2, RPN 0).",
+    "Unverified on hardware: CPU load on Raspberry Pi 3 (PC test: about 2-3 ms of CPU per second of audio)."
+   ]
+  },
+  "credits": [
+   [
+    "Theremin engine (theremincore)",
+    "ACRSynth author",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "RCA theremin / Moog Etherwave",
+    "RCA, Moog Music (instruments that inspired the models)",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Monofonní theremin s glissandem, vibratem, formantovým filtrem a echem, hraný z MIDI klávesnice.",
+  "what": [
+   "Monofonní theremin hratelný z MIDI klávesnice. Oscilátor napodobuje vlnu heterodynního thereminu (rozdíl dvou vysokofrekvenčních oscilátorů): sinus s vlastní fázovou modulací, od téměř čistého sinu po ostřejší tvar. Dál je tu formantový filtr, jemný šum dechu, pomalá nestabilita výšky a lehké stereo echo.",
+   "Výška je jen z MIDI not; mezi notami je vždy glissando, jehož délku nastavuje knob K1. Vede poslední stisknutá klávesa: nová nota přes drženou je legato a po uvolnění se výška vrátí na drženou notu. Vibrato pomalu nabíhá od začátku fráze. Velocity určuje hlasitost, aftertouch ji zvedne a prohloubí vibrato, modulační kolo přidá vibrato.",
+   "Anténa hlasitosti je táhlo F1 (CC 2): podržte notu (nebo sustain pedál) a hlasitost hrajte táhlem."
+  ],
+  "origin": [
+   "Vlastní DSP bez ROM (src/synth/theremin/theremincore.cpp, GPL-3.0-or-later), napsané pro ACRSynth. Tři modely jsou inspirované klasickým thereminem RCA, Moog Etherwave a zvukem sci-fi z 50. let."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 20) délka glissanda (CC 5)",
+    "K2 (CC 21) rychlost vibrata (CC 76)",
+    "K3 (CC 22) hloubka vibrata (CC 77)",
+    "K4 (CC 23) tvar vlny (CC 70)",
+    "K5 (CC 24) kmitočet formantu (CC 74)",
+    "K6 (CC 25) šum / nestabilita (CC 17)",
+    "K7 (CC 26) mix echa (CC 91)"
+   ],
+   "faders": [
+    "F1 (CC 70) anténa hlasitosti (CC 2)",
+    "F2 (CC 71) hlasitost (CC 7)",
+    "F3 (CC 72) expression (CC 11)",
+    "F4 (CC 73) čas echa (CC 18)",
+    "F5 (CC 74) zpětná vazba echa (CC 19)",
+    "F6 (CC 75) síla formantu (CC 71)",
+    "F7 (CC 76) zpoždění / náběh vibrata (CC 78)"
+   ],
+   "cc": [
+    [
+     "1",
+     "Vibrato navíc (mod wheel)"
+    ],
+    [
+     "2",
+     "Anténa hlasitosti (výchozí 127)"
+    ],
+    [
+     "5",
+     "Čas glissanda 5 ms – 2 s"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "17",
+     "Šum a nestabilita"
+    ],
+    [
+     "18 / 19 / 91",
+     "Čas echa (50–600 ms) / zpětná vazba / mix"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "70",
+     "Tvar vlny"
+    ],
+    [
+     "71 / 74",
+     "Síla / kmitočet formantu (200 Hz – 4 kHz)"
+    ],
+    [
+     "76 / 77 / 78",
+     "Rychlost (2–10 Hz) / hloubka (0–100 centů) / náběh (0–2 s) vibrata"
+    ],
+    [
+     "6 + 100/101",
+     "Rozsah pitch bendu (RPN 0), výchozí ±2 půltóny"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "program change",
+     "Preset 1–12; knoby se vrátí na hodnoty presetu"
+    ]
+   ],
+   "variants": [
+    "RCA: klasický, čistý, téměř sinus, teplý",
+    "Etherwave: podle Moog Etherwave, ostřejší, nesymetrický waveshaper",
+    "Sci-Fi: 50. léta, druhý rozladěný oscilátor dává záznějovou heterodynní vlnu"
+   ],
+   "buttons": "Tlačítko 1 vybírá model a preset; tlačítka 3/4 posouvají dolů/nahoru. Presety: Clara Rockmore, Classic RCA, Cello-like, Vocal (RCA); Etherwave, Bright Lead, Tannerin Pop, Deep Bass (Etherwave); Spooky, UFO, Space Echo, Martian (Sci-Fi). OLED ukazuje model a aktuální výšku (např. A4+3).",
+   "rom": "Žádné ROM ani soubory nejsou potřeba.",
+   "notes": [
+    "Nastavení: [theremin] gain, channel (0 = všechny), program (1–12), pitch_bend_range (2, RPN 0).",
+    "Neověřeno na desce: zátěž CPU na Raspberry Pi 3 (test na PC: asi 2–3 ms CPU na 1 s zvuku)."
+   ]
+  },
+  "credits": [
+   [
+    "Engine Theremin (theremincore)",
+    "autor ACRSynth",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Theremin RCA / Moog Etherwave",
+    "RCA, Moog Music (nástroje, které modely inspirovaly)",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/theremin-1.svg",
+   "alt": {
+    "en": "Heterodyne principle of a theremin",
+    "cs": "Heterodynní princip thereminu"
+   }
+  },
+  {
+   "svg": "img/theremin-2.svg",
+   "alt": {
+    "en": "Signal path of the engine",
+    "cs": "Signálová cesta enginu"
+   }
+  },
+  {
+   "svg": "img/theremin-3.svg",
+   "alt": {
+    "en": "Keyboard controls: glide, vibrato, formant, echo and the volume antenna",
+    "cs": "Ovládání z klávesnice: glide, vibrato, formant, echo a anténa hlasitosti"
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Grid of the 24 macro oscillator models">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">24 synthesis models</text>
+<rect x="20" y="40" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="53" y="54" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">1</text>
+<text x="53" y="67" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">VA+filter</text>
+<rect x="92" y="40" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="125" y="54" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">2</text>
+<text x="125" y="67" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">phase dist.</text>
+<rect x="164" y="40" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="197" y="54" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">3</text>
+<text x="197" y="67" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">six-op FM</text>
+<rect x="236" y="40" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="269" y="54" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">4</text>
+<text x="269" y="67" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">six-op FM</text>
+<rect x="308" y="40" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="341" y="54" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">5</text>
+<text x="341" y="67" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">six-op FM</text>
+<rect x="380" y="40" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="413" y="54" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">6</text>
+<text x="413" y="67" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">wave terrain</text>
+<rect x="20" y="82" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="53" y="96" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">7</text>
+<text x="53" y="109" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">string mach.</text>
+<rect x="92" y="82" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="125" y="96" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">8</text>
+<text x="125" y="109" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">chiptune</text>
+<rect x="164" y="82" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="197" y="96" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">9</text>
+<text x="197" y="109" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">virt. analog</text>
+<rect x="236" y="82" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="269" y="96" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">10</text>
+<text x="269" y="109" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">waveshaping</text>
+<rect x="308" y="82" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="341" y="96" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">11</text>
+<text x="341" y="109" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">2-op FM</text>
+<rect x="380" y="82" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="413" y="96" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">12</text>
+<text x="413" y="109" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">granular</text>
+<rect x="20" y="124" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="53" y="138" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">13</text>
+<text x="53" y="151" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">additive</text>
+<rect x="92" y="124" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="125" y="138" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">14</text>
+<text x="125" y="151" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">wavetable</text>
+<rect x="164" y="124" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="197" y="138" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">15</text>
+<text x="197" y="151" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">chords</text>
+<rect x="236" y="124" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="269" y="138" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">16</text>
+<text x="269" y="151" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">speech</text>
+<rect x="308" y="124" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="341" y="138" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">17</text>
+<text x="341" y="151" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">swarm</text>
+<rect x="380" y="124" width="66" height="34" rx="5" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="413" y="138" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">18</text>
+<text x="413" y="151" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">filt. noise</text>
+<rect x="20" y="166" width="66" height="34" rx="5" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="53" y="180" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">19</text>
+<text x="53" y="193" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">particle</text>
+<rect x="92" y="166" width="66" height="34" rx="5" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="125" y="180" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">20</text>
+<text x="125" y="193" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">string</text>
+<rect x="164" y="166" width="66" height="34" rx="5" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="197" y="180" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">21</text>
+<text x="197" y="193" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">modal</text>
+<rect x="236" y="166" width="66" height="34" rx="5" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="269" y="180" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">22</text>
+<text x="269" y="193" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">kick</text>
+<rect x="308" y="166" width="66" height="34" rx="5" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="341" y="180" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">23</text>
+<text x="341" y="193" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">snare</text>
+<rect x="380" y="166" width="66" height="34" rx="5" fill="#3a2f27" stroke="#ff9f6b" stroke-width="1.5"/>
+<text x="413" y="180" font-size="10" fill="#aab6c8" text-anchor="middle" font-weight="normal">24</text>
+<text x="413" y="193" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">hi-hat</text>
+<text x="240" y="225" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">program change 0-23; models 19-23 limited to 2 voices</text>
+</g></svg>

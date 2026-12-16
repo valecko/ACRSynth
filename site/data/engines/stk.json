@@ -1,0 +1,198 @@
+{
+ "n": 12,
+ "id": "stk",
+ "name": "STK",
+ "en": {
+  "summary": "Physical models of wind, bowed and plucked instruments, modal bars and 4-operator FM from the Synthesis ToolKit.",
+  "what": [
+   "Plays one of 20 instruments from the STK library: Clarinet, Saxophone, Flute, Blow Bottle, Bowed String, Stiff String, Sitar, Mandolin, Marimba, Vibraphone, Rhodes, Wurlitzer, Tubular Bell, B3 Organ, FM Voices, Perc Flute, Heavy Metal, Tibetan Bowl, Moog and Shakers. Wind, string and bar instruments are waveguide models; the electric pianos, bell, organs and voices are 4-operator FM.",
+   "Only one instrument sounds at a time; polyphony comes from several instances of it (8 by default, max 16). The STK Brass instrument is missing because it does not sound below A4 at 48 kHz (listed in TODO_STK.md)."
+  ],
+  "origin": [
+   "The engine is STK - the Synthesis ToolKit in C++ by Perry R. Cook and Gary P. Scavone (MIT-style licence). The STK raw wave tables (37 KB) are built into the kernel. ACRSynth corrects the tuning of the delay-line instruments (STK is 10-40 cents off), so A4 lands within about 3 cents, and levels are balanced between instruments."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 70) Param A",
+    "K2 (CC 71) Param B",
+    "K3 (CC 72) Param C",
+    "K4 (CC 73) Param D",
+    "K5 (CC 1) Vibrato",
+    "K6 (CC 2) Breath"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "program change 0-19",
+     "Instrument 1-20 (CC 1 / 70-73 settings stay)"
+    ],
+    [
+     "velocity",
+     "Strength of the note (breath, bow, strike)"
+    ],
+    [
+     "1",
+     "Vibrato / LFO depth (Stiff String: partial stretch, Mandolin: string detune)"
+    ],
+    [
+     "2 / channel pressure",
+     "Breath pressure / bow speed / loudness of sounding notes"
+    ],
+    [
+     "70",
+     "Param A: reed stiffness, jet delay, bow pressure, mallet hardness, FM index, vowel, filter resonance ... (per instrument)"
+    ],
+    [
+     "71",
+     "Param B: breath noise, bow / pick position, operator crossfade, filter speed, damping ..."
+    ],
+    [
+     "72",
+     "Param C: vibrato / LFO speed, string decay, mouthpiece position, shaker count"
+    ],
+    [
+     "73",
+     "Saxophone: reed opening; Marimba, Vibraphone: direct mallet sound"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range semitones (not Shakers)"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects engine/variant/preset; buttons 3/4 move down/up through the presets. The OLED always shows the preset name.",
+   "rom": "No ROM needed - the STK wave tables are in the kernel.",
+   "notes": [
+    "MIDI channel: [stk] channel (0 = all). Other settings: gain (1.0), polyphony (8, max 16), program (1-20), pitch_bend_range (2).",
+    "PC: 12-65 ms CPU per second of audio with 8 voices (FM, Tibetan Bowl and Bowed are heaviest). Pi 3: unverified; the engine logs 'Render load' every 10 s - lower polyphony if it cannot keep up."
+   ]
+  },
+  "credits": [
+   [
+    "STK - Synthesis ToolKit in C++",
+    "Perry R. Cook, Gary P. Scavone",
+    "MIT-style",
+    "https://github.com/thestk/stk"
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Fyzikální modely dechových, smyčcových a drnkacích nástrojů, modální tyče a 4operátorová FM z Synthesis ToolKitu.",
+  "what": [
+   "Hraje jeden z 20 nástrojů z knihovny STK: Clarinet, Saxophone, Flute, Blow Bottle, Bowed String, Stiff String, Sitar, Mandolin, Marimba, Vibraphone, Rhodes, Wurlitzer, Tubular Bell, B3 Organ, FM Voices, Perc Flute, Heavy Metal, Tibetan Bowl, Moog a Shakers. Dechové, strunné a tyčové nástroje jsou vlnovodové modely, elektrická piana, zvon, varhany a hlasy jsou 4operátorová FM.",
+   "Zní vždy jen jeden nástroj, polyfonie vzniká z více instancí téhož nástroje (výchozí 8, max 16). Nástroj STK Brass chybí, protože při 48 kHz pod tónem A4 nezní (je v TODO_STK.md)."
+  ],
+  "origin": [
+   "Engine je STK - Synthesis ToolKit in C++ od Perryho R. Cooka a Garyho P. Scavoneho (licence ve stylu MIT). Vlnové tabulky STK (37 KB) jsou v kernelu. ACRSynth koriguje ladění nástrojů se zpožďovací linkou (STK je o 10-40 centů vedle), takže A4 sedí do asi 3 centů, a vyrovnává hlasitosti nástrojů."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 70) parametr A",
+    "K2 (CC 71) parametr B",
+    "K3 (CC 72) parametr C",
+    "K4 (CC 73) parametr D",
+    "K5 (CC 1) vibrato",
+    "K6 (CC 2) dech"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "program change 0-19",
+     "Nástroj 1-20 (nastavení CC 1 / 70-73 zůstává)"
+    ],
+    [
+     "velocity",
+     "Síla tónu (dech, smyčec, úder)"
+    ],
+    [
+     "1",
+     "Hloubka vibrata / LFO (Stiff String: roztažení alikvót, Mandolin: rozladění strun)"
+    ],
+    [
+     "2 / channel pressure",
+     "Tlak dechu / rychlost smyčce / hlasitost znějících not"
+    ],
+    [
+     "70",
+     "Param A: tuhost plátku, zpoždění trysky, tlak smyčce, tvrdost paličky, index FM, samohláska, rezonance filtru ... (podle nástroje)"
+    ],
+    [
+     "71",
+     "Param B: šum dechu, poloha smyčce / drnkání, prolnutí operátorů, rychlost filtru, tlumení ..."
+    ],
+    [
+     "72",
+     "Param C: rychlost vibrata / LFO, doznívání struny, poloha nátrubku, počet zrnek"
+    ],
+    [
+     "73",
+     "Saxophone: otevření plátku; Marimba, Vibraphone: přímý zvuk paličky"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset ovladačů / all notes off"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range půltónů (ne Shakers)"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí engine / variantu / preset, tlačítka 3/4 posouvají preset dolů / nahoru. OLED vždy ukazuje název presetu.",
+   "rom": "ROM není potřeba - vlnové tabulky STK jsou v kernelu.",
+   "notes": [
+    "MIDI kanál: [stk] channel (0 = všechny). Další nastavení: gain (1,0), polyphony (8, max 16), program (1-20), pitch_bend_range (2).",
+    "PC: 12-65 ms CPU na 1 s zvuku s 8 hlasy (nejtěžší FM, Tibetan Bowl a Bowed). Pi 3: neověřeno (unverified); engine každých 10 s loguje 'Render load', při nestíhání snižte polyphony."
+   ]
+  },
+  "credits": [
+   [
+    "STK - Synthesis ToolKit in C++",
+    "Perry R. Cook, Gary P. Scavone",
+    "MIT-style",
+    "https://github.com/thestk/stk"
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/stk-1.svg",
+   "alt": {
+    "en": "Signal path of the STK engine",
+    "cs": "Signálová cesta enginu STK"
+   }
+  },
+  {
+   "svg": "img/stk-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  },
+  {
+   "svg": "img/stk-3.svg",
+   "alt": {
+    "en": "Waveguide principle: delay line with loop filter",
+    "cs": "Princip vlnovodu: zpožďovací linka se smyčkovým filtrem"
+   }
+  }
+ ]
+}

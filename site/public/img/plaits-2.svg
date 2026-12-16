@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Controls of a macro oscillator voice">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Harmonics, timbre, morph</text>
+<circle cx="80" cy="75" r="22" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="80" y1="75" x2="65.76130089900093" y2="64.65497955965247" stroke="#ffd166" stroke-width="2.5"/>
+<text x="80" y="112" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">HARMONICS</text>
+<circle cx="160" cy="75" r="22" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="160" y1="75" x2="167.99023279541603" y2="59.318285174284725" stroke="#ffd166" stroke-width="2.5"/>
+<text x="160" y="112" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">TIMBRE</text>
+<circle cx="240" cy="75" r="22" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="240" y1="75" x2="235.89136159613608" y2="57.886289401000894" stroke="#ffd166" stroke-width="2.5"/>
+<text x="240" y="112" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">MORPH</text>
+<line x1="300" y1="75" x2="330" y2="75" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="332" y="50" width="130" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="397.0" y="72.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Model</text>
+<text x="397.0" y="88.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">1 of 24</text>
+<text x="240" y="160" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">Key = TRIG, velocity = LEVEL</text>
+<text x="240" y="185" font-size="12" fill="#ffd166" text-anchor="middle" font-weight="normal">K1 HARMONICS  K2 TIMBRE  K3 MORPH</text>
+<text x="240" y="210" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">meaning of the knobs depends on the model</text>
+</g></svg>

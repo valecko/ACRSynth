@@ -1,0 +1,222 @@
+{
+ "n": 16,
+ "id": "piano",
+ "name": "Piano",
+ "en": {
+  "summary": "Sampled acoustic piano with damper, sostenuto and soft pedals, brightness and stretch tuning.",
+  "what": [
+   "A sampled acoustic piano with 15 key groups (one sample layer; velocity changes loudness, hardness by shifting sample groups, and a 'muffle' filter). It has decay and release envelopes, stretch and random tuning and a stereo simulator (comb filter). The sound is the thin but light 'ROM piano of the 90s'.",
+   "Ten programs: MDA Piano, Plain Piano, Compressed Piano, Dance Piano, Concert Piano, Dark Piano, School Piano, Broken Piano (the original eight), plus Bright Piano and Wide Grand. All three pedals work; repeating a key under the damper pedal damps the previous strike so voices do not pile up. Keys from D6 up have no dampers, as on a real piano."
+  ],
+  "origin": [
+   "The engine is based on the mda Piano plugin by Paul Kellett (sibling of mda ePiano), taken from mda-lv2 by David Robillard (GPL-3.0-or-later). The 1.17 MB of samples (mdaPianoData.h) are used unchanged; the DSP follows mdaPiano.cpp. The original samples play 2.6-8.7 cents sharp; the engine retunes them per key group (A4 = 440 Hz, within 4 cents)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Brightness",
+    "K2 (CC 71) Hardness",
+    "K3 (CC 73) Decay",
+    "K4 (CC 72) Release",
+    "K5 (CC 76) Stereo width",
+    "K6 (CC 77) Fine tune",
+    "K7 (CC 78) Stretch tuning",
+    "K8 (CC 94) Random tuning"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "program change 0-9",
+     "Program 1-10 (resets parameters)"
+    ],
+    [
+     "velocity",
+     "Loudness, hardness (sample group) and brightness"
+    ],
+    [
+     "64",
+     "Damper (sustain) pedal"
+    ],
+    [
+     "66",
+     "Sostenuto - holds only keys down when pressed"
+    ],
+    [
+     "67",
+     "Soft pedal"
+    ],
+    [
+     "74 / 71",
+     "Brightness (muffle filter) / hardness"
+    ],
+    [
+     "73 / 72",
+     "Decay / release length"
+    ],
+    [
+     "76",
+     "Stereo width"
+    ],
+    [
+     "77",
+     "Tuning +/-50 cents (64 = 0), also for sounding notes"
+    ],
+    [
+     "78 / 94",
+     "Stretch / random tuning"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range semitones"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects engine/variant/preset; buttons 3/4 move down/up through the presets. The OLED always shows the preset name.",
+   "rom": "No ROM needed - the samples (1.17 MB) are built into the kernel.",
+   "notes": [
+    "MIDI channel: [piano] channel (0 = all). Settings: gain (1.0), polyphony (32, max 64), program (1-10), pitch_bend_range (2).",
+    "Light engine: about 0.45 ms CPU per voice per second of audio on a PC. Pi 3: unverified."
+   ]
+  },
+  "credits": [
+   [
+    "mda plugins (original DSP, samples)",
+    "Paul Kellett",
+    "MIT or GPL-2.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "mda-lv2 (LV2 port)",
+    "David Robillard",
+    "GPL-3.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Akustické piano ze vzorků s pedály damper, sostenuto a soft, jasem a roztaženým laděním.",
+  "what": [
+   "Akustické piano ze vzorků s 15 skupinami kláves (jedna vrstva vzorků; síla úhozu mění hlasitost, tvrdost posunem skupin vzorků a filtr 'muffle'). Má obálky doznívání a uvolnění, natažené a náhodné ladění a stereo simulátor (hřebenový filtr). Zvuk je tenčí, ale lehký - 'ROM piano z 90. let'.",
+   "Deset programů: MDA Piano, Plain Piano, Compressed Piano, Dance Piano, Concert Piano, Dark Piano, School Piano, Broken Piano (původních osm) a navíc Bright Piano a Wide Grand. Fungují všechny tři pedály; opakovaný úhoz téže klávesy pod dampererem ztlumí předchozí, takže se hlasy nehromadí. Klávesy od D6 výš nemají dusítka jako skutečné piano."
+  ],
+  "origin": [
+   "Engine vychází z pluginu mda Piano od Paula Kelletta (sourozenec mda ePiano) z mda-lv2 od Davida Robillarda (GPL-3.0-or-later). 1,17 MB vzorků (mdaPianoData.h) je použito beze změny, DSP podle mdaPiano.cpp. Vzorky originálu hrají o 2,6-8,7 centu výš; engine je po skupinách kláves dolaďuje (A4 = 440 Hz, do 4 centů)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) jas",
+    "K2 (CC 71) tvrdost",
+    "K3 (CC 73) doznívání",
+    "K4 (CC 72) uvolnění",
+    "K5 (CC 76) šířka stereo",
+    "K6 (CC 77) jemné ladění",
+    "K7 (CC 78) natažené ladění",
+    "K8 (CC 94) náhodné ladění"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "program change 0-9",
+     "Program 1-10 (vrátí parametry)"
+    ],
+    [
+     "velocity",
+     "Hlasitost, tvrdost (skupina vzorků) a jas"
+    ],
+    [
+     "64",
+     "Damper (sustain) pedál"
+    ],
+    [
+     "66",
+     "Sostenuto - drží jen klávesy stisknuté v okamžiku sešlápnutí"
+    ],
+    [
+     "67",
+     "Soft pedál"
+    ],
+    [
+     "74 / 71",
+     "Jas (filtr muffle) / tvrdost"
+    ],
+    [
+     "73 / 72",
+     "Délka doznívání / uvolnění"
+    ],
+    [
+     "76",
+     "Stereo šířka"
+    ],
+    [
+     "77",
+     "Ladění +/-50 centů (64 = 0), i pro znějící noty"
+    ],
+    [
+     "78 / 94",
+     "Natažené / náhodné ladění"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range půltónů"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí engine / variantu / preset, tlačítka 3/4 posouvají preset dolů / nahoru. OLED vždy ukazuje název presetu.",
+   "rom": "ROM není potřeba - vzorky (1,17 MB) jsou součástí kernelu.",
+   "notes": [
+    "MIDI kanál: [piano] channel (0 = všechny). Nastavení: gain (1,0), polyphony (32, max 64), program (1-10), pitch_bend_range (2).",
+    "Lehký engine: asi 0,45 ms CPU na hlas a 1 s zvuku na PC. Pi 3: neověřeno (unverified)."
+   ]
+  },
+  "credits": [
+   [
+    "mda plugins (original DSP, samples)",
+    "Paul Kellett",
+    "MIT or GPL-2.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "mda-lv2 (LV2 port)",
+    "David Robillard",
+    "GPL-3.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/piano-1.svg",
+   "alt": {
+    "en": "Signal path of the Piano engine",
+    "cs": "Signálová cesta enginu Piano"
+   }
+  },
+  {
+   "svg": "img/piano-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  },
+  {
+   "svg": "img/piano-3.svg",
+   "alt": {
+    "en": "Key groups and the three pedals",
+    "cs": "Skupiny kláves a tři pedály"
+   }
+  }
+ ]
+}

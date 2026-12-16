@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Low-pass gate: level and brightness follow one envelope">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Low-pass gate (LPG)</text>
+<rect x="25" y="60" width="100" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="75.0" y="82.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Model</text>
+<text x="75.0" y="98.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">oscillator</text>
+<line x1="127" y1="85" x2="160" y2="85" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="162" y="60" width="120" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="222.0" y="82.0" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">LPG</text>
+<text x="222.0" y="98.0" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">VCA + VCF</text>
+<line x1="284" y1="85" x2="320" y2="85" stroke="#7fa6d8" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="322" y="60" width="100" height="50" rx="8" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="372.0" y="89.5" font-size="13" fill="#eef2f8" text-anchor="middle" font-weight="bold">Out</text>
+<polyline points="40.0,200.0 60.0,140.0 63.0,144.8 66.0,149.2 69.0,153.3 72.0,157.0 75.0,160.4 78.0,163.6 81.0,166.5 84.0,169.2 87.0,171.7 90.0,173.9 93.0,176.0 96.0,177.9 99.0,179.7 102.0,181.3 105.0,182.8 108.0,184.2 111.0,185.4 114.0,186.6 117.0,187.7 120.0,188.7 123.0,189.6 126.0,190.4 129.0,191.2 132.0,191.9 135.0,192.5 138.0,193.1 141.0,193.7 144.0,194.2 147.0,194.6 150.0,195.1 153.0,195.5 156.0,195.8 159.0,196.2 162.0,196.5 165.0,196.8 168.0,197.0 171.0,197.3 174.0,197.5 177.0,197.7 180.0,197.9 183.0,198.0 186.0,198.2 189.0,198.3 192.0,198.5 195.0,198.6 198.0,198.7 201.0,198.8 204.0,198.9 207.0,199.0 210.0,199.1 213.0,199.1 216.0,199.2 219.0,199.3 222.0,199.3 225.0,199.4 228.0,199.4 231.0,199.5 234.0,199.5 237.0,199.6" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="240" y="140" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal"></text>
+<text x="330" y="175" font-size="12" fill="#aab6c8" text-anchor="middle" font-weight="normal">DECAY (K4), colour (K5)</text>
+<text x="330" y="195" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">notes fade and darken together</text>
+</g></svg>

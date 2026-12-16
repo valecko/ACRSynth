@@ -1,0 +1,226 @@
+{
+ "n": 14,
+ "id": "jx10",
+ "name": "JX10",
+ "en": {
+  "summary": "Polyphonic virtual-analog synthesizer with 52 factory programs.",
+  "what": [
+   "Each voice has two oscillators (sawtooth, pulse with PWM, detune, the second at an interval), noise, a resonant filter with its own envelope, an amplitude envelope, an LFO (vibrato / PWM / filter), glide and mono / legato modes.",
+   "All 52 original programs are included (pads, leads, basses, brass, strings, organs, effects such as Helicopter or Car Horn). Mono programs play a single voice with legato / glide; the others are polyphonic (8 voices by default, max 16)."
+  ],
+  "origin": [
+   "The engine is a port of the mda JX10 plugin by Paul Kellett, taken from the LV2 port mda-lv2 by David Robillard (GPL-3.0-or-later); the DSP follows mdaJX10.cpp including its 52 programs. Program names carry an author tag in the original ([SA], [ZF]) that the display omits."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Cutoff",
+    "K2 (CC 71) Resonance",
+    "K3 (CC 79) Filter env",
+    "K4 (CC 5) Glide",
+    "K5 (CC 73) Attack",
+    "K6 (CC 75) Decay",
+    "K7 (CC 72) Release",
+    "K8 (CC 76) LFO rate"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression",
+    "F3 (CC 72) Vibrato/PWM",
+    "F4 (CC 73) Mod depth"
+   ],
+   "cc": [
+    [
+     "program change 0-51",
+     "Program 1-52 (sounding notes finish with the old settings)"
+    ],
+    [
+     "velocity",
+     "Loudness and, depending on the program, filter opening"
+    ],
+    [
+     "1",
+     "Vibrato / PWM depth (mod wheel)"
+    ],
+    [
+     "74 (or 2) / 3",
+     "Filter open / close (0 = per program)"
+    ],
+    [
+     "71 (or 16)",
+     "More resonance (0 = per program)"
+    ],
+    [
+     "79",
+     "Filter envelope depth"
+    ],
+    [
+     "5",
+     "Glide speed"
+    ],
+    [
+     "73 / 75 / 72",
+     "Amp envelope attack / decay / release"
+    ],
+    [
+     "76 / 77",
+     "LFO rate / vibrato (below 64 PWM, above 64 vibrato)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "channel aftertouch",
+     "LFO modulation of the filter"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range semitones, the filter follows"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Button 1 selects engine/variant/preset; buttons 3/4 move down/up through the presets. The OLED always shows the preset name.",
+   "rom": "No ROM needed.",
+   "notes": [
+    "CC 5, 72-77 and 79 change a parameter of the current program; a program change restores them. MIDI channel: [jx10] channel (0 = all). Settings: gain (1.0), polyphony (8, max 16), program (1-52), pitch_bend_range (2).",
+    "PC: 1-11 ms CPU per second of audio. Pi 3: unverified."
+   ]
+  },
+  "credits": [
+   [
+    "mda plugins (original DSP, samples)",
+    "Paul Kellett",
+    "MIT or GPL-2.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "mda-lv2 (LV2 port)",
+    "David Robillard",
+    "GPL-3.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Polyfonní virtuální analogový syntezátor s 52 továrními programy.",
+  "what": [
+   "Každý hlas má dva oscilátory (pila, puls s PWM, rozladění, druhý v intervalu), šum, rezonanční filtr s vlastní obálkou, obálku hlasitosti, LFO (vibrato / PWM / filtr), glide a režimy mono / legato.",
+   "Jsou zde všech 52 původních programů (plochy, sóla, basy, žestě, smyčce, varhany, efekty jako Helicopter nebo Car Horn). Mono programy hrají jedním hlasem s legatem / glide, ostatní jsou polyfonní (výchozích 8 hlasů, max 16)."
+  ],
+  "origin": [
+   "Engine je port pluginu mda JX10 od Paula Kelletta z LV2 portu mda-lv2 od Davida Robillarda (GPL-3.0-or-later); DSP podle mdaJX10.cpp včetně 52 programů. Názvy programů mají v originále značku autora ([SA], [ZF]), kterou displej vynechává."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) cutoff",
+    "K2 (CC 71) rezonance",
+    "K3 (CC 79) obálka filtru",
+    "K4 (CC 5) glide",
+    "K5 (CC 73) náběh",
+    "K6 (CC 75) pokles",
+    "K7 (CC 72) uvolnění",
+    "K8 (CC 76) rychlost LFO"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression",
+    "F3 (CC 72) vibrato/PWM",
+    "F4 (CC 73) hloubka mod."
+   ],
+   "cc": [
+    [
+     "program change 0-51",
+     "Program 1-52 (znějící noty doznějí se starým nastavením)"
+    ],
+    [
+     "velocity",
+     "Hlasitost a podle programu otevření filtru"
+    ],
+    [
+     "1",
+     "Hloubka vibrata / PWM (mod wheel)"
+    ],
+    [
+     "74 (or 2) / 3",
+     "Filtr otevřít / zavřít (0 = podle programu)"
+    ],
+    [
+     "71 (or 16)",
+     "Přidat rezonanci (0 = podle programu)"
+    ],
+    [
+     "79",
+     "Hloubka obálky filtru"
+    ],
+    [
+     "5",
+     "Rychlost glide"
+    ],
+    [
+     "73 / 75 / 72",
+     "Náběh / pokles / uvolnění obálky hlasitosti"
+    ],
+    [
+     "76 / 77",
+     "Rychlost LFO / vibrato (pod 64 PWM, nad 64 vibrato)"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "channel aftertouch",
+     "Modulace filtru LFO"
+    ],
+    [
+     "pitch bend",
+     "+/- pitch_bend_range půltónů, filtr se posouvá s ním"
+    ]
+   ],
+   "variants": [],
+   "buttons": "Tlačítko 1 volí engine / variantu / preset, tlačítka 3/4 posouvají preset dolů / nahoru. OLED vždy ukazuje název presetu.",
+   "rom": "ROM není potřeba.",
+   "notes": [
+    "CC 5, 72-77 a 79 mění parametr aktuálního programu; změna programu je vrátí. MIDI kanál: [jx10] channel (0 = všechny). Nastavení: gain (1,0), polyphony (8, max 16), program (1-52), pitch_bend_range (2).",
+    "PC: 1-11 ms CPU na 1 s zvuku. Pi 3: neověřeno (unverified)."
+   ]
+  },
+  "credits": [
+   [
+    "mda plugins (original DSP, samples)",
+    "Paul Kellett",
+    "MIT or GPL-2.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ],
+   [
+    "mda-lv2 (LV2 port)",
+    "David Robillard",
+    "GPL-3.0-or-later",
+    "https://gitlab.com/drobilla/mda-lv2"
+   ]
+  ]
+ },
+ "gallery": [
+  {
+   "svg": "img/jx10-1.svg",
+   "alt": {
+    "en": "One JX10 voice",
+    "cs": "Jeden hlas JX10"
+   }
+  },
+  {
+   "svg": "img/jx10-2.svg",
+   "alt": {
+    "en": "Knob and fader mapping",
+    "cs": "Mapování knobů a táhel"
+   }
+  },
+  {
+   "svg": "img/jx10-3.svg",
+   "alt": {
+    "en": "Oscillator waves and resonant low-pass filter",
+    "cs": "Vlny oscilátorů a rezonanční dolní propust"
+   }
+  }
+ ]
+}

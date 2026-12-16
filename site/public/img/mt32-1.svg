@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" role="img" aria-label="Schematic front panel of an MT-32 style sound module">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7fa6d8"/></marker></defs>
+<rect width="480" height="240" rx="10" fill="#18202e"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="240" y="24" font-size="15" fill="#ffd166" text-anchor="middle" font-weight="bold">Sound module panel (schematic)</text>
+<rect x="25" y="55" width="430" height="130" rx="10" fill="#222b3b" stroke="#7fa6d8" stroke-width="1.5"/>
+<rect x="45" y="75" width="190" height="45" rx="4" fill="#1c3a2a" stroke="#5fbf80" stroke-width="1.5"/>
+<text x="140" y="94" font-size="13" fill="#8ff0a8" text-anchor="middle" font-weight="normal">MT-32  Part 1  Prog 01</text>
+<text x="140" y="111" font-size="13" fill="#8ff0a8" text-anchor="middle" font-weight="normal">A.Piano 1</text>
+<circle cx="290" cy="98" r="18" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="290" y1="98" x2="301.64984471899925" y2="89.53589236698839" stroke="#ffd166" stroke-width="2.5"/>
+<text x="290" y="131" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Volume</text>
+<circle cx="345" cy="98" r="18" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<line x1="345" y1="98" x2="338.46253680375054" y2="85.1695060516875" stroke="#ffd166" stroke-width="2.5"/>
+<text x="345" y="131" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Reverb</text>
+<rect x="55" y="138" width="42" height="24" rx="4" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="76" y="154" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">Master</text>
+<rect x="107" y="138" width="42" height="24" rx="4" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="128" y="154" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">Reverb</text>
+<rect x="159" y="138" width="42" height="24" rx="4" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="180" y="154" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">Part</text>
+<rect x="211" y="138" width="42" height="24" rx="4" fill="#27344a" stroke="#7fa6d8" stroke-width="1.5"/>
+<text x="232" y="154" font-size="10" fill="#eef2f8" text-anchor="middle" font-weight="normal">Chan</text>
+<circle cx="410" cy="100" r="9" fill="none" stroke="#7fa6d8" stroke-width="2"/>
+<text x="410" y="128" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">MIDI IN</text>
+<text x="240" y="215" font-size="11" fill="#aab6c8" text-anchor="middle" font-weight="normal">Own drawing, not a photo of any device</text>
+</g></svg>
