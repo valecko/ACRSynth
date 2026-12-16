@@ -44,14 +44,6 @@
   nikdo neposlouchal. Ověřit vyrovnání hlasitostí presetů a znění pluck
   (streson) a bicích.
 
-- (2026-12-15) **Sdílený `/work/win` znečištěný:** Windows build z worktree
-  omylem běžel bez `WIN_WORK` a ~276 objektů v `/work/win/obj` (svazek
-  `mt32pi-work`) přeložil ze zdrojů větve `claude/engine-csound-7c754b`.
-  Build zastaven, smazání zablokované. Hlavní session musí před dalším
-  Windows buildem z main udělat čistý build `/work/win/obj` nebo smazat
-  soubory z 2026-12-15 lokálně kolem 19:20–19:30 (čas v kontejneru 18:20–18:30).
-  Koordinátor informován.
-
 ## new features
 - (2026-12-15) **Soubory z SD pro opcody** (`GEN01`, `soundin`, `diskin`):
   Csound teď neotevírá žádné soubory. Šlo by přes `csoundSetOpenSoundFileCallback`
@@ -100,3 +92,7 @@
   `csound_scan`. 7 nástrojů z GPL sbírek upraveno do bank `drone`, `drums`,
   `keys`, `physical`, `synth`. Engine opravy: ignorované `<CsOptions>`, MIDI
   výstup zahozen, patch 1 (pád `midion`). Host test ALL OK.
+- (2026-12-15) Sdílený `/work/win` znečištěný omylem spuštěným buildem bez
+  `WIN_WORK`: koordinátor se souhlasem uživatele smazal 276 souborů a build
+  v main zopakoval (prošel). Vyřešeno. Další buildy jen s vlastním `WIN_WORK`
+  a `WIN_OUT` (`/work/win-csound`, `/out/win-csound`).

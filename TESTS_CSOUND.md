@@ -89,8 +89,9 @@ Celkem 11 záznamů: OK 4, ČÁSTEČNĚ 2, NÁSTROJ 5.
 - `out\win\ACRSynth.exe` (worktree) 13 911 040 B, archiv
   `out\builds\ACRSynth 2026-12-15 19-30.exe`. Kontrola
   `tests/csound/check_aarch64.sh` znovu OK (patch 1, 611 lokalizovaných symbolů).
-- **Pozor:** **vždy** předávat `WIN_WORK`. Bez něj build píše do sdíleného
-  `/work/win` (stalo se omylem, viz `TODO_CSOUND.md`).
+- **Pozor:** **vždy** předávat vlastní `WIN_WORK` a `WIN_OUT` (`/work/win-csound`,
+  `/out/win-csound`). Bez nich build píše do sdíleného `/work/win` (stalo se
+  omylem, koordinátor uklidil, viz deník v `TODO_CSOUND.md`).
 - **Neověřeno:** spuštění exe.
 
 ## 2026-12-15 16-30-00 csound_test – demo .csd, ticho, kliky, ladění, hlasy, zátěž, WAV
