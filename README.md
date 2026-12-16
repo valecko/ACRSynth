@@ -23,7 +23,7 @@ Only one engine runs at a time and it gets the whole CPU and all of the RAM. Eng
 
 - **Website, with a page for every engine:** https://synth.acrnet.eu/ (English and Czech)
 - **Windows version (works today):** try every engine on a PC without any hardware - see [Releases](../../releases).
-- **User manual (Czech):** [README_ACRSynth.md](README_ACRSynth.md) - per-engine controls, files and settings.
+- **User manual (Czech):** [README_ACRSynth.md](docs/README_ACRSynth.md) - per-engine controls, files and settings.
 
 ## Engines
 
@@ -61,25 +61,25 @@ READMEs, and run `ACRSynth.exe`. Keys 1-4 and arrows replace the hat's buttons.
 
 **Raspberry Pi 3 (target platform, experimental - not fully verified on hardware):** copy the contents of the SD-card package to a FAT32 card (kernel, `mt32-pi.cfg`, engine folders), put the ROMs
 into their folders, edit `mt32-pi.cfg` (`default_synth`, hardware options) and boot. The installation of the base mt32-pi
-system is described in [README_MT32PI.md](README_MT32PI.md).
+system is described in [README_MT32PI.md](docs/README_MT32PI.md).
 
 ## Build
 
 Builds run in Docker (Ubuntu 22.04 + Arm GNU Toolchain `aarch64-none-elf`, the same as mt32-pi CI); scripts are in
 [docker/](docker/) and [win/build_win.sh](win/build_win.sh) (Windows version). Clone with `git clone --recursive`.
-Release builds must be made with `JV880=0` (see [THIRD_PARTY.md](THIRD_PARTY.md)).
+Release builds must be made with `JV880=0` (see [THIRD_PARTY.md](docs/THIRD_PARTY.md)).
 
 ## Documentation
 
-[README_ACRSynth.md](README_ACRSynth.md) (manual, Czech) - [ACRSynth_changes.md](ACRSynth_changes.md) (config keys, SysEx, CC changes
+[README_ACRSynth.md](docs/README_ACRSynth.md) (manual, Czech) - [ACRSynth_changes.md](ACRSynth_changes.md) (config keys, SysEx, CC changes
 against mt32-pi) - [ACRSynth_internals.md](ACRSynth_internals.md) (implementation notes) - [docs/](docs/) (design notes) -
-[README_MT32PI.md](README_MT32PI.md) (original mt32-pi README).
+[README_MT32PI.md](docs/README_MT32PI.md) (original mt32-pi README).
 
 ## How it is made
 
 ACR MultiSynth is developed **purely with [Claude Code](https://claude.com/claude-code)** (AI-assisted programming), on the basis of
 **many existing open-source projects** - mt32-pi and Circle as the platform, and the emulators, synthesis engines and libraries
-listed in [THIRD_PARTY.md](THIRD_PARTY.md), whose code is integrated and adapted here. Please treat it accordingly: the
+listed in [THIRD_PARTY.md](docs/THIRD_PARTY.md), whose code is integrated and adapted here. Please treat it accordingly: the
 code is reviewed and tested by running it, but it has not had the scrutiny of a long-established project, and bugs are likely.
 
 ## Testing, feedback and contributions
@@ -94,7 +94,7 @@ code is reviewed and tested by running it, but it has not had the scrutiny of a 
 ## Licence and credits
 
 ACRSynth is free software under the **GNU GPL v3** (see [LICENSE](LICENSE)), like mt32-pi. It builds on the work of many projects
-- the complete list of components, authors and licences is in **[THIRD_PARTY.md](THIRD_PARTY.md)**, and the per-engine credits are
+- the complete list of components, authors and licences is in **[THIRD_PARTY.md](docs/THIRD_PARTY.md)**, and the per-engine credits are
 on the website. Special thanks to Dale Whinham and the mt32-pi contributors, and to the authors of Munt, FluidSynth, setBfree,
 Circle, MAME, 86Box, Nuked-SC55, Mutable Instruments, ymfm and every other project listed there.
 Trademarks (Roland, Yamaha, Casio, Ensoniq, Hammond, ...) belong to their owners; ACRSynth is not affiliated with them.

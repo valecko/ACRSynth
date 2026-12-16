@@ -14,7 +14,7 @@
   enginu. **Každý nový engine** musí v `controllermap.cpp` dostat svůj řádek (profil
   knobů K1–K8 a táhel F1–F9; nejdůležitější parametry na knoby, hlasitost /
   expression na táhla, u multitimbrálních enginů hlasitost kanálů), doplnit ho do
-  tabulky „Knoby a táhla MIDI klávesnice“ v `README_ACRSynth.md` a ověřit host
+  tabulky „Knoby a táhla MIDI klávesnice“ v `docs\README_ACRSynth.md` a ověřit host
   testem `tests\infoscreen` (static_assert hlídá počet profilů podle `TSynth`).
 - **Tlačítka a OLED:** tlačítko 1 volí engine / variantu / preset, 3/4 dolů / nahoru,
   2 stránku OLED (`CPanel`, `src\panel.cpp`). **Každý nový engine** musí
@@ -39,7 +39,9 @@
   `valecko/ACRSynth`, větev `main`). Kód mt32-pi a změny enginů jsou přímo v
   kořeni (`src\`, `include\`, `sdcard\`, `Makefile`, `*.mk`), knihovny jsou
   submoduly v `external\` (setBfree je `external\setBfree`). Naše přidané složky:
-  - `docs\` – návrhy a srovnání (`NAVRH_*.md`, `SROVNANI_*.md`)
+  - `docs\` – návrhy a srovnání (`NAVRH_*.md`, `SROVNANI_*.md`) a **všechny dokumenty projektů**
+    (`README_*.md`, `TODO_*.md`, `TESTS_*.md`, `THIRD_PARTY.md`). V kořeni zůstávají jen `README.md`,
+    `CLAUDE.md`, `PUBLISH.md`, `EXE_PERMIT.md`, `CHANGELOG.md`, `ACRSynth_changes.md`, `ACRSynth_internals.md`.
   - `config\` – konfigurace uživatele (`mt32-pi.cfg` s jeho hardwarem)
   - `docker\` – Dockerfile a skripty pro překlad (`build_baseline.sh`,
     `build_hammond.sh`, `check_setbfree.sh`)
@@ -114,7 +116,7 @@
   - `ACRSynth` – společné věci (menu, přepínání enginů, build, SD karta)
   - `HAMMOND` – engine setBfree
   - další enginy podle názvu (`DEXED`, `OPL3`, …)
-- Projekt popisuje `README_%projekt%.md`, návrhy a historie jsou v `NAVRH_*.md`
+- Projekt popisuje `docs\README_%projekt%.md`, návrhy a historie jsou v `NAVRH_*.md`
   nebo v `docs/`.
 
 ## Podsessiony enginů
@@ -126,7 +128,7 @@
   z předchozích enginů) a pak jen zkontroluje a shrne výsledek.
 - **Najednou běží jen jedna podsession, která mění kód.** Podsessiony sdílejí
   pracovní složku i Docker svazek `mt32pi-work`; dvě současně by si přepisovaly
-  společné soubory (`README_ACRSynth.md`, `sdcard\mt32-pi.cfg`, `Kernel.mk`,
+  společné soubory (`docs\README_ACRSynth.md`, `sdcard\mt32-pi.cfg`, `Kernel.mk`,
   `src\mt32pi.cpp`, `include\config.def`, `win\`) i výstupy buildu v `out\`.
   Pokud je souběh opravdu potřeba, dostane podsession vlastní git worktree a její
   větev se pak slučuje.
@@ -144,9 +146,9 @@
     knihovnách enginů, patche převzatého kódu)
 - Jde jen o krátkou dokumentaci, ne o rozsáhlý popis jako v README.
 
-## Rozpracované úkoly → TODO_%projekt%.md
+## Rozpracované úkoly → docs\TODO_%projekt%.md
 Rozpracované a nedodělané úkoly, neoptimalizované části a vše, co je ještě třeba
-řešit nebo na co narazíš, vždy ukládej do souboru `TODO_%projekt%.md`.
+řešit nebo na co narazíš, vždy ukládej do souboru `docs\TODO_%projekt%.md`.
 
 Udělej tam oddíly typu:
 - new features
@@ -206,7 +208,7 @@ Ke každé složce v archivu patří krátké `README.md`: odkud a kdy byl soubo
 licence, verze nebo commit. Pokud není jasné, kam soubor uložit, zeptej se.
 
 ## Testovací kódy a skripty
-- Vše archivuj a ke každému testu veď deník `TESTS_%projekt%.md`.
+- Vše archivuj a ke každému testu veď deník `docs\TESTS_%projekt%.md`.
 - „Vše“ zahrnuje i pomocné nástroje vzniklé při vývoji nebo ladění: generátory WAV,
   analýzy spektra a zátěže, převodníky bank, skripty pro Docker, MIDI generátory a
   SysEx – i když vznikly jen „na chvíli“ ve scratchpadu. Pokud se jejich výstup

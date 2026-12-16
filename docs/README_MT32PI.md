@@ -15,7 +15,7 @@ To those who supported this project in the past, especially whilst I was a strug
 [![mt32-pi CI](https://github.com/dwhinham/mt32-pi/workflows/mt32-pi%20CI/badge.svg)](https://github.com/dwhinham/mt32-pi/actions?query=workflow:"mt32-pi+CI")
 
 <h1 align="center">
-    <img width="90%" title="mt32-pi - Baremetal synthesizer system" src="images/mt32pi_logo.svg">
+    <img width="90%" title="mt32-pi - Baremetal synthesizer system" src="../images/mt32pi_logo.svg">
 </h1>
 
 - A work-in-progress baremetal MIDI synthesizer for the Raspberry Pi 3 or above, based on [Munt], [FluidSynth] and [Circle].
@@ -30,7 +30,7 @@ To those who supported this project in the past, especially whilst I was a strug
 
 ## ✔️ Project status
 
-<img title="mt32-pi running on the Raspberry Pi 3 A+ with the Arananet PI-MIDI HAT." width="280rem" align="right" src="images/mt32pi_pimidi.png">
+<img title="mt32-pi running on the Raspberry Pi 3 A+ with the Arananet PI-MIDI HAT." width="280rem" align="right" src="../images/mt32pi_pimidi.png">
 
 - Supports Raspberry Pi Zero 2 W, Raspberry Pi 3 Model A+, B, and B+, Raspberry Pi 4 Model B, and CM4 series.
   * Pi 2 works, but only with concessions on playback quality.
@@ -52,7 +52,7 @@ To those who supported this project in the past, especially whilst I was a strug
 
 ## ✨ Quick-start guide
 
-🆕 If you have a Linux computer or MiSTer FPGA device, you may wish to try the new interactive [mt32-pi installer script](scripts).
+🆕 If you have a Linux computer or MiSTer FPGA device, you may wish to try the new interactive [mt32-pi installer script](../scripts).
 
 Otherwise, for a manual installation:
 
