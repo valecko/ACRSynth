@@ -88,6 +88,31 @@ T = {
   nopage="Podrobnosti brzy.", photo="Foto", gallery="Fotogalerie")),
 }
 
+# Google Analytics 4 (loaded only after the visitor accepts). Put the measurement ID (G-XXXXXXXXXX) into site/analytics_id.txt.
+_ga = ROOT / "analytics_id.txt"
+GA_ID = _ga.read_text(encoding="utf-8").strip() if _ga.exists() else ""
+CONSENT = {
+ "en": ("This site uses Google Analytics (cookies) to count visits. No ads. Do you agree?", "Accept", "Decline", "Cookie settings"),
+ "cs": ("Tento web používá Google Analytics (cookies) k počítání návštěv. Žádná reklama. Souhlasíte?", "Souhlasím", "Odmítnout", "Nastavení cookies"),
+}
+
+def analytics(lang):
+    if not GA_ID: return ""
+    msg, yes, no, setting = CONSENT[lang]
+    return f"""<div id="cb" hidden><span>{msg}</span> <button id="cb-y">{yes}</button> <button id="cb-n">{no}</button></div>
+<script>(function(){{var ID="{GA_ID}",K="acr_consent",cb=document.getElementById("cb");
+function load(){{if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){{dataLayer.push(arguments)}};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{{anonymize_ip:true}});}}
+function set(v){{try{{localStorage.setItem(K,v)}}catch(e){{}}cb.hidden=true;if(v==="y")load();}}
+var v=null;try{{v=localStorage.getItem(K)}}catch(e){{}}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){{set("y")}};document.getElementById("cb-n").onclick=function(){{set("n")}};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){{e.preventDefault();cb.hidden=false}};}})();</script>"""
+
+def cookie_link(lang):
+    return f' <a href="#" id="cb-open">{CONSENT[lang][3]}</a>' if GA_ID else ""
+
 def _rename(o):
     if isinstance(o, str): return o.replace("ACRSynth", NAME)
     if isinstance(o, list): return [_rename(x) for x in o]
@@ -109,6 +134,7 @@ th{background:var(--head);font-size:.8rem}td.n{color:var(--muted);text-align:rig
 td.e code{display:block;font-weight:400;color:var(--muted);font-size:.78rem}.rom{color:var(--rom);font-weight:600}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}figure{margin:0}.gal img{height:190px;object-fit:cover}.gal img[src$=".svg"]{height:auto}figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}figcaption{font-size:.8rem;color:var(--muted)}
 h1 small{color:var(--muted);font-weight:400}.lead2{font-size:1.1rem;color:var(--muted)}h3{margin:1.2rem 0 .3rem}.pn{display:flex;justify-content:space-between;margin-top:2rem}
+#cb{position:fixed;left:0;right:0;bottom:0;background:var(--head);border-top:1px solid var(--line);padding:.7rem 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;z-index:9}#cb[hidden]{display:none}#cb button{padding:.35rem .9rem;border-radius:6px;border:1px solid var(--accent);background:var(--bg);color:var(--fg);cursor:pointer}#cb-y{background:var(--accent)!important;color:var(--bg)!important}
 code{font:.88em ui-monospace,Consolas,monospace}.tw{overflow-x:auto}footer{color:var(--muted);font-size:.85rem;padding:2rem 1rem}
 """
 
@@ -166,7 +192,7 @@ def engine_page(lang, r, rows):
 <link rel="alternate" hreflang="en" href="../../en/engines/{r["id"]}.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/{r["id"]}.html">
 <link rel="stylesheet" href="../../style.css"></head><body>
 <header><nav><a class="brand" href="../">{NAME}</a><a href="../#engines">{e["back"]}</a>{other}</nav></header>
-<main>{body}<p class="pn">{pn}</p></main><footer>{t["lic"]}</footer></body></html>"""
+<main>{body}<p class="pn">{pn}</p></main><footer>{t["lic"]}{cookie_link(lang)}</footer>{analytics(lang)}</body></html>"""
 
 def page(lang, rows):
     t = T[lang]; n = len(rows)
@@ -202,7 +228,7 @@ def page(lang, rows):
 <h2 id="controls">{t["ctl_h"]}</h2><ul>{ctl}</ul>
 <h2 id="download">{t["dl_h"]}</h2>{verline}<p>{t["dl_p"]}</p><div class="btns">{main_btn}{rel}{src}</div>
 <h2 id="hardware">{t["hw_h"]}</h2><p>{t["hw"]}</p>
-</main><footer>{t["lic"]}<br>{t["upd"]} {datetime.date.today().isoformat()}</footer></body></html>"""
+</main><footer>{t["lic"]}<br>{t["upd"]} {datetime.date.today().isoformat()}{cookie_link(lang)}</footer>{analytics(lang)}</body></html>"""
 
 def main():
     rows = parse_engines()
