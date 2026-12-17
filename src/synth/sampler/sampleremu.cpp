@@ -265,7 +265,7 @@ namespace
 		if (bE4)
 		{
 			const int nPitch = static_cast<int16_t>(U16(H + 0x38));
-			const float nDev = (nPitch - std::round(768.0f * std::log2(Sample.nRate / 44100.0f))) / 64.0f;
+			const float nDev = (nPitch - round(768.0f * log2(Sample.nRate / 44100.0f))) / 64.0f;
 			Sample.nTuneDev = std::fabs(nDev) > 1.0f ? 0.0f : nDev;
 		}
 		return true;
@@ -664,7 +664,7 @@ TSamplerProgram* CSamplerLibrary::LoadEmu(const TVariant& Variant, const TPreset
 				else if (nSrc >= 0x0A && nSrc <= 0x0C && nDst == 0x38)
 					Params.nFilterVel = a * EosCutoffOctaves * 0.5f;
 				else if (nSrc == 0x10 && nDst == 0x30 && a != 0.0f)
-					Program.nBendRange = std::round(std::fabs(a) * 32.0f);
+					Program.nBendRange = round(std::fabs(a) * 32.0f);
 				else if (nSrc >= 0x58 && nSrc <= 0x5A && nDst == 0x30)
 					Params.nPitchEnv = (nSrc == 0x5A ? -a : a) * 32.0f;
 				else if (nSrc == 0x60 || nSrc == 0x61 || nSrc == 0x68 || nSrc == 0x69)

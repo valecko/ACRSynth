@@ -7,7 +7,10 @@
 set -e
 C=/work/hammond/external/circle-stdlib/libs/circle
 
-grep -q "KERNEL_MAX_SIZE" $C/Config.mk || echo "DEFINE += -DKERNEL_MAX_SIZE=0x800000" >> $C/Config.mk
+# value from the top-level Makefile (replaces an older value in the volume)
+MAX=$(grep -o "KERNEL_MAX_SIZE=0x[0-9a-fA-F]*" /src/Makefile | head -1)
+sed -i "/KERNEL_MAX_SIZE/d" $C/Config.mk
+echo "DEFINE += -D$MAX" >> $C/Config.mk
 grep "DEFINE" $C/Config.mk
 
 cd $C

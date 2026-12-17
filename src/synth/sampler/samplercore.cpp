@@ -53,7 +53,7 @@ namespace
 			{
 				Table[nPhase][nTap] = (nPhase == 0x800 && nTap >= 4)
 				                          ? Table[nPhase][7 - nTap]
-				                          : static_cast<int32_t>(std::lround(Weights[nTap] * (1 << 30) / nTotal));
+				                          : static_cast<int32_t>(lround(Weights[nTap] * (1 << 30) / nTotal));
 				nResidual -= Table[nPhase][nTap];
 			}
 
@@ -196,11 +196,11 @@ void CSamplerCore::ControlChange(uint8_t nChannel, uint8_t nCC, uint8_t nValue)
 					}
 			break;
 		case 71: m_nResonanceOffset = nRelative * 0.5f; break;
-		case 72: m_nReleaseScale = std::exp2(nRelative * 3.0f); break;
-		case 73: m_nAttackScale = std::exp2(nRelative * 3.0f); break;
+		case 72: m_nReleaseScale = exp2(nRelative * 3.0f); break;
+		case 73: m_nAttackScale = exp2(nRelative * 3.0f); break;
 		case 74: m_nCutoffOffset = nRelative * 4.0f; break;
-		case 75: m_nDecayScale = std::exp2(nRelative * 3.0f); break;
-		case 76: m_nLfoRateScale = std::exp2(nRelative * 2.0f); break;
+		case 75: m_nDecayScale = exp2(nRelative * 3.0f); break;
+		case 76: m_nLfoRateScale = exp2(nRelative * 2.0f); break;
 		case 77: m_nLfoDepthScale = nValue / 64.0f; break;
 		case 79: m_nFilterEnvScale = nValue / 64.0f; break;
 		case 120: AllSoundOff(); break;
@@ -314,14 +314,14 @@ void CSamplerCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 		const float nOctaves = (nKey - 60) / 12.0f;
 		Voice.nBaseGainDB = Program.nGain + Zone.nGain + Params.nVelToGain * (1.0f - nVelocity / 127.0f) + Params.nKeyToGain * nOctaves;
 		Voice.nBasePan = Clamp(Program.nPan + Zone.nPan, -1.0f, 1.0f);
-		Voice.nBaseCutoffOct = std::log2(Params.nCutoff) + Zone.nFilterOffset + Params.nFilterVel * (nVelocity / 127.0f) +
+		Voice.nBaseCutoffOct = log2(Params.nCutoff) + Zone.nFilterOffset + Params.nFilterVel * (nVelocity / 127.0f) +
 		                       Params.nFilterKey * nOctaves;
 
 		// Časy obálek: citlivost na rychlost / klávesu a knoby CC 73 / 75 / 72
 		const float nVel = (nVelocity - 64) / 63.0f;
-		Voice.nTimeScale[0] = std::exp2(Params.AmpEnv.nVelToAttack * nVel) * m_nAttackScale;
-		Voice.nTimeScale[1] = std::exp2(Params.AmpEnv.nKeyToDecay * (nKey - 60) / 12.0f) * m_nDecayScale;
-		Voice.nTimeScale[2] = std::exp2(Params.AmpEnv.nVelToRelease * nVel) * m_nReleaseScale;
+		Voice.nTimeScale[0] = exp2(Params.AmpEnv.nVelToAttack * nVel) * m_nAttackScale;
+		Voice.nTimeScale[1] = exp2(Params.AmpEnv.nKeyToDecay * (nKey - 60) / 12.0f) * m_nDecayScale;
+		Voice.nTimeScale[2] = exp2(Params.AmpEnv.nVelToRelease * nVel) * m_nReleaseScale;
 
 		StartEnvelope(Voice.Amp, Params.AmpEnv);
 		StartEnvelope(Voice.Mod, Params.ModEnv);
@@ -347,7 +347,7 @@ void CSamplerCore::ReleaseVoice(TVoice& Voice)
 	Voice.bReleased = true;
 	if (Voice.pZone->LoopMode == TSamplerLoopMode::Sustain)
 		Voice.bLooping = false;
-	Voice.nTimeScale[2] = std::exp2(Voice.pParams->AmpEnv.nVelToRelease * (Voice.nVelocity - 64) / 63.0f) * m_nReleaseScale;
+	Voice.nTimeScale[2] = exp2(Voice.pParams->AmpEnv.nVelToRelease * (Voice.nVelocity - 64) / 63.0f) * m_nReleaseScale;
 
 	for (int i = 0; i < 3; ++i)
 	{
@@ -549,7 +549,7 @@ void CSamplerCore::RenderVoice(TVoice& Voice, float* pOut, size_t nFrames)
 		const float nPitchEnv = Params.AuxEnv.nStages ? Voice.Aux.nLevel : nModEnv;
 		const float nSemis = Voice.nBaseSemis + m_nBend * Program.nBendRange + nPitchEnv * Params.nPitchEnv +
 		                     nLfo[0] * Params.nLfoPitch[0] + nLfo[1] * Params.nLfoPitch[1];
-		const float nStep = Voice.nRateRatio * std::exp2(nSemis / 12.0f);
+		const float nStep = Voice.nRateRatio * exp2(nSemis / 12.0f);
 		const uint64_t nStepFixed = static_cast<uint64_t>(static_cast<double>(nStep) * 4294967296.0);
 
 		const float nGainDB = Voice.nBaseGainDB + nLfo[0] * Params.nLfoGain[0] + nLfo[1] * Params.nLfoGain[1];
@@ -567,7 +567,7 @@ void CSamplerCore::RenderVoice(TVoice& Voice, float* pOut, size_t nFrames)
 		{
 			const float nOct = Voice.nBaseCutoffOct + m_nCutoffOffset + nModEnv * Params.nFilterEnv * m_nFilterEnvScale +
 			                   nLfo[0] * Params.nLfoFilter[0] + nLfo[1] * Params.nLfoFilter[1];
-			const float nCutoff = Clamp(std::exp2(nOct), 10.0f, nNyquistLimit);
+			const float nCutoff = Clamp(exp2(nOct), 10.0f, nNyquistLimit);
 			if (Params.Filter == TSamplerFilter::OnePole3)
 			{
 				// -3 dB tří stupňů v sérii na nCutoff: každý stupeň výš o 1/sqrt(2^(1/3) - 1)

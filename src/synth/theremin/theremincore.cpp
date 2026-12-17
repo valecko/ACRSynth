@@ -134,7 +134,7 @@ const char* CThereminCore::GetModelName(unsigned nModel)
 
 float CThereminCore::GetFrequency() const
 {
-	return 440.0f * std::exp2((m_nPitch - 69.0f) / 12.0f);
+	return 440.0f * exp2((m_nPitch - 69.0f) / 12.0f);
 }
 
 void CThereminCore::ResetControllers()
@@ -528,7 +528,7 @@ void CThereminCore::Render(float* pOutBuffer, size_t nFrames)
 			m_nPitch = m_nTargetNote + m_nGlideOffset + nOctave + nBend + nVibrato +
 			           m_nDrift * m_nDriftCents * 0.01f;
 
-			float nFreq = 440.0f * std::exp2((m_nPitch - 69.0f) * (1.0f / 12.0f));
+			float nFreq = 440.0f * exp2((m_nPitch - 69.0f) * (1.0f / 12.0f));
 			if (nFreq > nMaxFreq)
 				nFreq = nMaxFreq;
 			const float nTargetInc = nFreq * m_nInvRate;
@@ -595,7 +595,7 @@ void CThereminCore::Render(float* pOutBuffer, size_t nFrames)
 		m_pEcho[m_nEchoPos] = nDry + m_nEchoFb * m_nEchoLP;
 		if (++m_nEchoPos >= m_nEchoSize)
 			m_nEchoPos = 0;
-		nEchoPeak = std::fmax(nEchoPeak, std::fabs(nTapL) * (m_nEchoWet > 0.0f ? 1.0f : 0.0f));
+		nEchoPeak = fmax(nEchoPeak, std::fabs(nTapL) * (m_nEchoWet > 0.0f ? 1.0f : 0.0f));
 
 		pOutBuffer[i * 2] = 0.5f * (nDry + m_nEchoWet * nTapL);
 		pOutBuffer[i * 2 + 1] = 0.5f * (nDry + m_nEchoWet * nTapR);

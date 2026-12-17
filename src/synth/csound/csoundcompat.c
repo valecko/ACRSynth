@@ -13,7 +13,14 @@
 #include <errno.h>
 #include <stddef.h>
 
-int pipe(int fd[2])
+// Na Pi definuje pipe a select i pdcompat.c (engine Pd): slabá verze ustoupí
+#ifdef _WIN32
+#define CSOUNDCOMPAT_WEAK
+#else
+#define CSOUNDCOMPAT_WEAK __attribute__((weak))
+#endif
+
+CSOUNDCOMPAT_WEAK int pipe(int fd[2])
 {
 	(void)fd;
 	errno = ENOSYS;
@@ -50,13 +57,26 @@ int execvp(const char* file, char* const argv[])
 	return -1;
 }
 
-int select(int n, void* readfds, void* writefds, void* exceptfds, struct timeval* timeout)
+CSOUNDCOMPAT_WEAK int select(int n, void* readfds, void* writefds, void* exceptfds, struct timeval* timeout)
 {
 	(void)n;
 	(void)readfds;
 	(void)writefds;
 	(void)exceptfds;
 	(void)timeout;
+	return 0;
+}
+
+// aligned_alloc z newlib (Engine/memalloc.c) volá posix_memalign, který circle-stdlib nemá.
+// memalign z Circle vrací blok z heapu (zarovnání HEAP_BLOCK_ALIGN), uvolní ho free.
+void* memalign(size_t nAlign, size_t nSize);
+
+int posix_memalign(void** ppBlock, size_t nAlign, size_t nSize)
+{
+	void* pBlock = memalign(nAlign, nSize);
+	if (!pBlock)
+		return ENOMEM;
+	*ppBlock = pBlock;
 	return 0;
 }
 

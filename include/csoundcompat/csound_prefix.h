@@ -42,6 +42,9 @@ namespace std
 #undef CSOUND_PREFIX_F2
 }
 
+// <cmath> ruší makro isfinite z math.h, opcody (bformdec2.cpp) ho volají bez std::
+using std::isfinite;
+
 #endif
 
 #endif

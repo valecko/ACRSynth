@@ -452,7 +452,10 @@ CFLAGS		+=	-I "$(NEWLIBDIR)/include" \
 			-I include \
 			-I .
 
-LIBS 		:=	$(CIRCLE_STDLIB_LIBS) \
+# ACRSynth: libcirclenewlib before libc, so fcntl (used by Pd and Csound) comes from Circle's
+# io.o and not from libc's sysfcntl.o (both would be linked: multiple definition)
+LIBS 		:=	$(NEWLIBDIR)/lib/libcirclenewlib.a \
+			$(CIRCLE_STDLIB_LIBS) \
 			$(CIRCLEHOME)/addon/fatfs/libfatfs.a \
 			$(CIRCLEHOME)/addon/SDCard/libsdcard.a \
 			$(CIRCLEHOME)/addon/wlan/hostap/wpa_supplicant/libwpa_supplicant.a \
@@ -516,6 +519,9 @@ $(LIBPD_OBJS): %.o: %.c
 src/synth/pd/pdcompat.o: src/synth/pd/pdcompat.c
 	@echo "  CC    $@"
 	@$(CC) -I include/pdcompat $(CFLAGS) -std=gnu99 -c -o $@ $<
+# Circle generates the .d files with its generic rule (CFLAGS only): give them the same flags
+$(LIBPD_OBJS:.o=.d): CFLAGS += -I include/pdcompat $(LIBPD_FLAGS) -w -std=gnu99
+src/synth/pd/pdcompat.d: CFLAGS += -I include/pdcompat -std=gnu99
 src/synth/pd/pdcore.o src/synth/pd/pdcore.d: CPPFLAGS += -isystem $(LIBPDHOME)/pure-data/src -isystem $(LIBPDHOME)/libpd_wrapper
 # Csound: own flags (CSOUND_DEFS), library objects linked and localized into one object
 CSOUND_FLAGS	:=	$(CSOUND_DEFS) $(addprefix -I $(CSOUNDHOME)/,$(CSOUND_INCDIRS)) \

@@ -372,7 +372,7 @@ void CAudioPCICore::StartLayer(uint8_t nChannel, uint8_t nNote, uint8_t nVelocit
 	Voice.nLayerPan = Layer.nPan;
 	UpdatePan(Voice);
 
-	Voice.nTimeScale = std::exp2(-(nNote - 60) / 12.0f * Patch.AmpEnv.nKeyScaling / KeyScalingUnit);
+	Voice.nTimeScale = exp2(-(nNote - 60) / 12.0f * Patch.AmpEnv.nKeyScaling / KeyScalingUnit);
 	Voice.nWaitFrames = static_cast<uint32_t>(static_cast<uint64_t>(Layer.nDelay) * m_nSampleRate / 1000);
 
 	Voice.AmpEnv.nLevel = Patch.AmpEnv.nInitLevel;
@@ -409,7 +409,7 @@ uint32_t CAudioPCICore::TimeToFrames(uint8_t nTime, float nTimeScale) const
 {
 	if (!nTime)
 		return 0;
-	const float nMs = TimeBaseMs * std::exp2(nTime / TimeStepsPerOctave) * nTimeScale;
+	const float nMs = TimeBaseMs * exp2(nTime / TimeStepsPerOctave) * nTimeScale;
 	return static_cast<uint32_t>(nMs * 0.001f * m_nSampleRate);
 }
 
@@ -531,7 +531,7 @@ void CAudioPCICore::RenderVoice(TVoice& Voice, float* pOut, size_t nFrames)
 	}
 	Voice.nLfoFrames += static_cast<uint32_t>(nFrames);
 
-	const double nIncrement = std::exp2(nSemitones / 12.0f) * m_nRateRatio;
+	const double nIncrement = exp2(nSemitones / 12.0f) * m_nRateRatio;
 	const uint64_t nStep = static_cast<uint64_t>(nIncrement * 4294967296.0);
 
 	// Hlasitost: obálka, vrstva + velocity, kanál (GM: (CC/127)^2), master

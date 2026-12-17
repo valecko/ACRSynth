@@ -65,8 +65,9 @@ endif
 
 # ACRSynth: the extra engines (Plaits tables, AMY patches and samples) make the kernel
 # (code + data + bss) larger than Circle's default limit of 2 MB, above which the
-# boot stacks start. Must stay a multiple of 16 KB.
-	@echo "DEFINE += -DKERNEL_MAX_SIZE=0x800000" >> $(CIRCLE_CONFIG)
+# boot stacks start. Must stay a multiple of 16 KB. 44 engines incl. JV-880, Pd and Csound
+# end at ~14.6 MB (2026-12-17); docker/build_hammond.sh checks the end of the kernel.
+	@echo "DEFINE += -DKERNEL_MAX_SIZE=0x1800000" >> $(CIRCLE_CONFIG)
 
 #
 # Build circle-stdlib

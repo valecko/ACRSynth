@@ -266,7 +266,7 @@ void CChipsSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 
 size_t CChipsSynth::GetVariantCount() const
 {
-	return m_pCore ? CChipsCore::ChipCount : 0;
+	return m_pCore ? static_cast<size_t>(CChipsCore::ChipCount) : 0;
 }
 
 size_t CChipsSynth::GetVariantIndex() const

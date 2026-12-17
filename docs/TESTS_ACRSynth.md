@@ -317,3 +317,26 @@ C:\ProgramData\anaconda3\python.exe -I site\tools\readme_engine_table.py
 Ověření: host test `tests/infoscreen/build_infoscreen_test.sh` (profily v novém pořadí, kontrola
 `Engine` profilu), syntax aarch64 (`cc_check_aarch64.sh`: mt32pi, controllermap, panel, config,
 infoscreen), Windows build. Na desce neověřeno (buildy Pi pozastavené).
+
+## 2026-12-17 11-00-00 pibuild – plný build kernelu Pi s JV-880
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: BUILD, KERNEL, KERNEL_MAX_SIZE, JV880, SDCARD
+
+První plný build kernelu od 8. 12. (44 enginů, `JV880=1`). Opravené chyby jsou popsané
+v `ACRSynth_internals.md`, oddíl „Plný build kernelu Pi“.
+
+- `docker/build_hammond.sh` – build kernelu; nově kontroluje konec kernelu (`_end`) proti
+  `0x80000 + KERNEL_MAX_SIZE`.
+- `tests/pibuild/make_k.sh` – stejný překlad s `make -k`, vypíše všechny chyby najednou
+  (`out/build_make_k.log`). Použito k nalezení zbylých chyb po prvních dvou bězích.
+- `tests/pibuild/merge_cfg.py` – návrh `mt32-pi.cfg`: šablona `sdcard/mt32-pi.cfg` s hodnotami
+  uživatele z `config/mt32-pi.cfg` → `out/mt32-pi.cfg.navrh` (změněné 4 klíče: I2S, tlačítka,
+  SSD1306, inverted).
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/docker/rebuild_circle.sh
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-build sh /src/docker/build_hammond.sh
+C:\ProgramData\anaconda3\python.exe -I tests\pibuild\merge_cfg.py
+```
+
+Výsledek: `kernel8.img` 6 410 959 B (gzip, nekomprimovaně 11 876 808 B), konec kernelu 0xE9CDB8,
+limit 0x1880000. Na desce neověřeno.

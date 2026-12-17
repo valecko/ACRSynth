@@ -1403,7 +1403,7 @@ void CChipsCore::ApplyGB(unsigned nChannel, const TOut& Out)
 			nPoly = static_cast<uint8_t>(ClampInt(static_cast<int>((1.0f - Out.nNoise) * 9.0f + 0.5f), 0, 13) << 4 | 1);
 		else
 		{
-			const int nShift = static_cast<int>(std::log2(524288.0f / (Out.nFreq * 127.0f)) - 1.0f + 0.5f);
+			const int nShift = static_cast<int>(log2(524288.0f / (Out.nFreq * 127.0f)) - 1.0f + 0.5f);
 			nPoly = static_cast<uint8_t>(ClampInt(nShift, 0, 13) << 4 | 0x08 | 1);
 		}
 		WriteIfChanged(0x12, nPoly);

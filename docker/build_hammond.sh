@@ -149,5 +149,11 @@ sh /src/docker/fetch_csound.sh external
 # see synth/jv880/jv880core.h). Override with JV880=0 in the environment.
 make -j"$(nproc)" BOARD=pi3-64 JV880=${JV880:-1} > /out/build_hammond.log 2>&1 || { grep -n -B2 -A6 -E "error|Error" /out/build_hammond.log | head -80; exit 1; }
 tail -4 /out/build_hammond.log
+# Code + data + bss must end below MEM_KERNEL_END (0x80000 + KERNEL_MAX_SIZE), above it Circle
+# has its stacks: the kernel links fine but crashes on the board.
+END=$(grep -E '^ +0x[0-9a-f]+ +_end = ' kernel8.map | awk '{print $1}')
+MAX=$(grep -o 'KERNEL_MAX_SIZE=0x[0-9a-fA-F]*' external/circle-stdlib/libs/circle/Config.mk | cut -d= -f2)
+echo "kernel end $END, limit $(printf '0x%x' $((0x80000 + MAX)))"
+[ $((END)) -lt $((0x80000 + MAX)) ] || { echo "ERROR: kernel too large, raise KERNEL_MAX_SIZE in Makefile and run docker/rebuild_circle.sh"; exit 1; }
 cp kernel8.img /out/kernel8.img
 ls -la /out/kernel8.img

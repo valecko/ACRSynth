@@ -513,7 +513,7 @@ TSamplerProgram* CSamplerLibrary::LoadAkai(const TVariant& Variant, const TPrese
 			Zone.nGain = LoudnessDB(S8(Z[16]));
 			Zone.nPan = (S8(Z[18]) < -50 ? -50 : S8(Z[18]) > 50 ? 50 : S8(Z[18])) / 50.0f;
 			const int nZoneFilter = nFilter + S8(Z[17]);
-			Zone.nFilterOffset = std::log2(CutoffHz(nZoneFilter) / CutoffHz(nFilter));
+			Zone.nFilterOffset = log2(CutoffHz(nZoneFilter) / CutoffHz(nFilter));
 			const unsigned nMode = Z[19] == 0 ? pSample->nLoopMode : (Z[19] - 1) & 3;
 			Zone.LoopMode = nMode == 0 ? TSamplerLoopMode::Forever
 			                : nMode == 1 ? TSamplerLoopMode::Sustain

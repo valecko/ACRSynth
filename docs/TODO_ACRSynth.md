@@ -125,6 +125,9 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   stahuje GeneralUser GS z Google Drive (gdown), přejmenovat na ACRSynth a
   zvážit, jestli SoundFont stahovat jinak.
 
+- **Ověřit na desce kernel z 2026-12-17** (navrženo 2026-12-17): první kernel se všemi 44 enginy
+  (JV-880, Pd, Csound, `KERNEL_MAX_SIZE` 24 MB). Start, zvuk a zátěž každého enginu, OLED,
+  informační displej, paměť (velké enginy jako Sampler, Csound, JV-880).
 - **Ověřit přečíslování enginů na desce** (navrženo 2026-12-17): po obnovení buildů Pi projít
   tlačítkem 1 celé menu (pořadí podle `TSynth`, skupiny `SF …` za SoundFontem), SysEx
   `F0 7D 03 xx F7` s novými čísly a `default_synth` z `mt32-pi.cfg`.
@@ -186,3 +189,5 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   OK (Linux v Dockeru), Windows build OK. TinySoundFont nebyl potřeba.
 - 2026-12-17: enginy přečíslované podle druhu (0 MT-32, 1 SoundFont, …, 43 Pd); pořadí menu
   = `TSynth`, kód, dokumentace i web. Ověřeno host testem, aarch64 syntaxí a Windows buildem.
+- 2026-12-17: první plný build kernelu Pi od 8. 12. (s JV-880): opraveny `.d` libpd, matematika C99,
+  kolize symbolů a `KERNEL_MAX_SIZE` (8 → 24 MB). `out\sdcard` připraveno, na desce neověřeno.

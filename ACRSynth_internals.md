@@ -1474,6 +1474,23 @@
   PREHLED/POPIS, web, `site/engines_en.json`); pak `site/build_site.py <verze>` a
   `site/tools/readme_engine_table.py`. Historické záznamy (deníky, starší oddíly tady) mají původní čísla.
 
+## Plný build kernelu Pi (2026-12-17)
+Buildy Pi byly od 8. 12. pozastavené a enginy si ověřovaly jen své soubory (`cc_check_aarch64.sh`).
+První plný build našel chyby, které kontrola jednotlivých souborů nezachytí:
+- **Soubory `.d`:** Circle je tvoří obecným pravidlem `%.d: %.c` jen s `CFLAGS`. Objekty s vlastním
+  pravidlem (libpd s `LIBPD_FLAGS`) potřebují stejné příznaky i pro `.d` (`Kernel.mk`). Neúplné `.d`
+  z chybného běhu zůstanou ve svazku (`No rule to make target 'arpa/inet.h'`): smazat je.
+- **Matematika C99:** libstdc++ toolchainu nemá v `std::` `exp2`, `log2`, `lround`, `round`, `fmax`
+  ani další funkce C99. V našem kódu volat globální funkce C (`exp2(...)`), ne `std::exp2`.
+  Host g++ a MinGW je mají, chyba se ukáže jen v překladu pro Pi.
+- **`-Werror=extra`:** výčet a číslo v podmíněném výrazu (`m_pCore ? Enum::Count : 0`) je chyba.
+- **Linkování:** stejné stuby POSIX ve dvou enginech (`pipe`, `select` v Pd i Csound) kolidují, verze
+  v `csoundcompat.c` jsou proto slabé. `fcntl` musí přijít z `libcirclenewlib` (je v `LIBS` před libc).
+  `aligned_alloc` z newlib volá `posix_memalign`, který doplňuje `csoundcompat.c` nad Circle `memalign`.
+- **Velikost:** viz „Velikost kernelu“.
+- Nový engine má před odevzdáním projít plným buildem Pi (`docker/build_hammond.sh`), ne jen kontrolou
+  vlastních souborů. Všechny chyby překladu najednou vypíše `tests/pibuild/make_k.sh`.
+
 ## Jednotné ovládání presetů (2026-12-11)
 
 - Program change v enginech už nevolá `ReportStatus()` (přechodná hláška přes
@@ -1566,6 +1583,11 @@
   Docker svazek se přeloží skriptem `docker/rebuild_circle.sh`.
 - 2026-12-08: s Piano (vzorky 1,17 MB) `kernel8.img` 5,64 MB nekomprimovaně
   (3,78 MB gzip) – pod limitem 8 MB, rezerva ~2,3 MB.
+- 2026-12-17: 44 enginů s JV-880, Pd a Csound: konec kernelu (`_end` v `kernel8.map`) 0xE9CDB8
+  (~14,6 MB), obraz 11,9 MB nekomprimovaně / 6,4 MB gzip. Linker limit nehlídá, kernel nad
+  `MEM_KERNEL_END` by na desce spadl. `KERNEL_MAX_SIZE` zvýšen na 0x1800000 (24 MB),
+  `docker/rebuild_circle.sh` hodnotu ve svazku přepíše a `docker/build_hammond.sh` porovná `_end`
+  s limitem (build skončí chybou).
 
 ## Úpravy upstream kódu
 

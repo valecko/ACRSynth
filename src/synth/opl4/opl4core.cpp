@@ -780,7 +780,7 @@ void COPL4Core::SysEx(const uint8_t* data, size_t len)
 		/* The YMF721 uses only the most significant byte. */
 		const unsigned int level = data[6];
 		/* Convert the master level to the chip's 0.375 dB steps. */
-		m_nMasterAttenuation = level ? std::min(127L, std::lround(-40.0 * std::log10(level / 127.0) / 0.375)) : UINT8_MAX;
+		m_nMasterAttenuation = level ? std::min(127L, lround(-40.0 * std::log10(level / 127.0) / 0.375)) : UINT8_MAX;
 		for (uint8_t i = 0; i < NR_OF_WAVE_CHANNELS; i++)
 		{
 			TVoice& voice = m_pVoices[i];
@@ -792,7 +792,7 @@ void COPL4Core::SysEx(const uint8_t* data, size_t len)
 	{
 		/* The low nibble of each byte carries tuning data. The trailing data byte is ignored. */
 		const int cents = (((data[7] & 0x0f) << 4) | (data[8] & 0x0f)) - 128;
-		m_nMasterTuning = std::lround(cents * 128.0 / 100.0);
+		m_nMasterTuning = lround(cents * 128.0 / 100.0);
 		for (uint8_t i = 0; i < NR_OF_WAVE_CHANNELS; i++)
 		{
 			TVoice& voice = m_pVoices[i];
