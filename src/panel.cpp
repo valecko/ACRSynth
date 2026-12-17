@@ -119,7 +119,15 @@ void CPanel::AddEngine(TSynth Synth, CSynthBase* pSynth, const char* pName, int 
 		Engine.pReason = pError ? pError : "Not in this build";
 		Engine.pNeed = pNeed ? pNeed : pError ? NeedFor(Synth) : "Needs another build";
 	}
-	m_Engines[m_nEngines++] = Engine;
+	// Menu je seřazené podle TSynth (pořadí volání AddEngine nehraje roli)
+	unsigned nPos = m_nEngines;
+	while (nPos > 0 && m_Engines[nPos - 1].Synth > Synth)
+	{
+		m_Engines[nPos] = m_Engines[nPos - 1];
+		--nPos;
+	}
+	m_Engines[nPos] = Engine;
+	++m_nEngines;
 }
 
 void CPanel::AddPlannedEngines()

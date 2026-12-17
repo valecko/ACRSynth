@@ -28,7 +28,15 @@
 #include <ini.h>
 
 #include "config.h"
+#include "synth/synth.h"
 #include "utility.h"
+
+// ACRSynth: default_synth musí mít stejné pořadí jako TSynth (Windows převádí číslem)
+#define ACRSYNTH_CHECK_SYNTH_ORDER(VALUE, STRING) \
+	static_assert(static_cast<int>(CConfig::TSystemDefaultSynth::VALUE) == static_cast<int>(TSynth::VALUE), \
+	              "ENUM_SYSTEMDEFAULTSYNTH (config.h) must follow the order of TSynth (synth/synth.h): " #VALUE);
+ENUM_SYSTEMDEFAULTSYNTH(ACRSYNTH_CHECK_SYNTH_ORDER)
+#undef ACRSYNTH_CHECK_SYNTH_ORDER
 
 LOGMODULE("config");
 const char* TrueStrings[]  = {"true", "on", "1"};

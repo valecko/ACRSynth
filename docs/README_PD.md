@@ -1,11 +1,11 @@
-# Engine 37 · Pd (Pure Data, libpd)
+# Engine 43 · Pd (Pure Data, libpd)
 
 Engine hraje **vlastní patche Pure Data** (`.pd`) ze SD karty. Pd běží přes
 **libpd** 0.16.1 s jádrem **pure-data 0.56-5** (obojí BSD-3-Clause, Miller
 Puckette a další, libpd Peter Brinkmann a další). Jádro Pd je přeložené beze
 změny, bez GUI a bez externals: patch smí používat jen **vanilla objekty**.
 
-- SysEx výběru enginu: `F0 7D 03 25 F7`, `default_synth = pd`.
+- SysEx výběru enginu: `F0 7D 03 2B F7`, `default_synth = pd`.
 - **Varianta** = banka = podsložka `pd/` (tlačítko 1, menu).
 - **Preset** = patch = soubor `*.pd` v bance, název = jméno souboru bez `.pd`.
 - **Program change** (libovolný kanál) přepne patch v bance, nad počtem patchů

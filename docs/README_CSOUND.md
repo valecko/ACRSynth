@@ -1,4 +1,4 @@
-# ACRSynth – engine 43 · Csound (vlastní nástroje v souborech .csd)
+# ACRSynth – engine 42 · Csound (vlastní nástroje v souborech .csd)
 
 Engine hraje nástroje napsané v jazyce [Csound](https://csound.com) 7
 (LGPL 2.1+). Nástroje jsou textové soubory `.csd` (Csound Unified File) na SD
@@ -10,7 +10,7 @@ knihovna bez pluginů.
   (obal API Csoundu), engine `include/synth/csoundsynth.h` +
   `src/synth/csoundsynth.cpp`, náhrady POSIX funkcí
   `src/synth/csound/csoundcompat.c`.
-- Číslo enginu `43`, `default_synth = csound`, SysEx `F0 7D 03 2B F7`.
+- Číslo enginu `43`, `default_synth = csound`, SysEx `F0 7D 03 2A F7`.
 - Testy: `tests/csound/` (deník `TESTS_CSOUND.md`), úkoly `TODO_CSOUND.md`.
 - Zdroj: `archive/src/csound/` (originál `csound-7.0.0.tar.gz` s README).
 

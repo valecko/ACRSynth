@@ -1,4 +1,4 @@
-# TG100 – modul Yamaha TG100 (engine 36)
+# TG100 – modul Yamaha TG100 (engine 8)
 
 Uživatelský popis (ROM, knoby, nastavení) je v `README_ACRSynth.md`, kapitola
 „36 · TG100“. Tady je stavba enginu a zdroje.

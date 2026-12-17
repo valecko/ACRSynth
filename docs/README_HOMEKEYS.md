@@ -1,4 +1,4 @@
-# Home Keys (engine 39) – levné domácí klávesy 1983–2000
+# Home Keys (engine 11) – levné domácí klávesy 1983–2000
 
 Engine emuluje levné domácí klávesy Casio s čipem **GT913** (CPU H8/300 + 24hlasé
 přehrávání vzorků DPCM na jednom čipu) s jejich vlastním firmwarem, port z MAME
@@ -16,7 +16,7 @@ panelu (viz „Yamaha: MIDI přes klávesovou matici“).
 - **Varianta** (tlačítko 1) = model, pro který je na SD ROM.
 - **Preset** = hlas (tone) na MIDI kanálu 1; program change přepíná hlas,
   čísla mimo rozsah se zabalí (modulo počet hlasů modelu).
-- SysEx `F0 7D 03 27 F7` přepne na tento engine.
+- SysEx `F0 7D 03 0B F7` přepne na tento engine.
 - Klávesy Casio přijímají MIDI na všech kanálech (multitimbrálně), MIDI jde jako
   u originálu do sériového vstupu GT913 a zpracuje ho firmware.
 

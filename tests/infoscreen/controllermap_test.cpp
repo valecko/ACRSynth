@@ -21,18 +21,15 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "Hammond", "DX7", "OPL3", "MiniSynth", "Open303", "Plaits", "AMY",
-	                               "JV-880", "Physical", "ePiano", "STK", "Aeolus", "JX10", "OB-Xd", "Piano", "IMFC", "SC-55",
-	                               "SoundScape", "OPL4", "SID", "Chips", "Theremin", "Sampler", "AudioPCI", "FM Chips", "Granular", "Vector",
-	                               "Faust", "Tape", "Bristol", "TX81Z", "CZ-101", "GZ-70SP", "XG", "TG100", "Pd", "Combo", "Home Keys", "Ensoniq",
-	                               "SC-88", "Guitar", "Csound"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd"};
 
-	for (unsigned e = 0; e <= static_cast<unsigned>(TSynth::Csound); ++e)
+	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
 		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(static_cast<TSynth>(e));
 		CHECK(pProfile, "engine %u has no profile", e);
 		if (!pProfile)
 			continue;
+		CHECK(pProfile->Engine == static_cast<TSynth>(e), "engine %u: wrong profile", e);
 
 		// Tabulka pro dokumentaci
 		printf("%-9s knobs:", Engines[e]);

@@ -42,7 +42,7 @@
    "rom": "ROM is required and is not included. Put the ROMs of each model into its own sub-folder of ensoniq/ on the SD card ([ensoniq] rom_path), names as in the MAME sets: vfx/ - vfx230-high.bin + vfx230-low.bin (firmware 2.30, or vfx210b-*), u14.bin, u15.bin, u16.bin (wave, 512 KB each); vfxsd/ - vfxsd_200_upper.bin + _lower.bin (firmware 2.00, or vfxsd_133_*), u57.bin, u58.bin, u60.bin; sd1/ - sd1_21_300b_upper.bin + _lower.bin (firmware 3.00b), u34.bin, u35.bin, u36.bin (512 KB each), u37.bin, u38.bin (1 MB each); sd132/ - sd1_410_hi.bin + sd1_410_lo.bin (firmware 4.10, or sd1_32_402_*), u34.bin ... u38.bin as sd1. Without ROM the engine stays in the menu as 'Missing Ensoniq ROMs'.",
    "notes": [
     "Settings in [ensoniq]: gain (2.0), channel (0 = all), model (auto, vfx, vfxsd, sd1, sd132), effects (off by default; the ESP roughly triples the load), rom_path (ensoniq).",
-    "Engine selection by SysEx: F0 7D 03 28 F7."
+    "Engine selection by SysEx: F0 7D 03 0A F7."
    ]
   },
   "credits": [
@@ -106,7 +106,7 @@
    "rom": "ROM je potřeba a není přibalená. ROM každého modelu patří do vlastní podsložky ensoniq/ na SD kartě ([ensoniq] rom_path), názvy jako v sadách MAME: vfx/ - vfx230-high.bin + vfx230-low.bin (firmware 2.30, nebo vfx210b-*), u14.bin, u15.bin, u16.bin (vlnové, po 512 KB); vfxsd/ - vfxsd_200_upper.bin + _lower.bin (firmware 2.00, nebo vfxsd_133_*), u57.bin, u58.bin, u60.bin; sd1/ - sd1_21_300b_upper.bin + _lower.bin (firmware 3.00b), u34.bin, u35.bin, u36.bin (po 512 KB), u37.bin, u38.bin (po 1 MB); sd132/ - sd1_410_hi.bin + sd1_410_lo.bin (firmware 4.10, nebo sd1_32_402_*), u34.bin ... u38.bin jako sd1. Bez ROM zůstane engine v menu jako 'Missing Ensoniq ROMs'.",
    "notes": [
     "Nastavení v [ensoniq]: gain (2,0), channel (0 = všechny), model (auto, vfx, vfxsd, sd1, sd132), effects (výchozí off; ESP zhruba ztrojnásobí zátěž), rom_path (ensoniq).",
-    "Výběr enginu SysExem: F0 7D 03 28 F7."
+    "Výběr enginu SysExem: F0 7D 03 0A F7."
    ]
   },
   "credits": [

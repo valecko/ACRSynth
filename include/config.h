@@ -36,50 +36,50 @@ class CConfig
 {
 public:
 	#define ENUM_SYSTEMDEFAULTSYNTH(ENUM) \
-		ENUM(MT32, mt32)                  \
-		ENUM(SoundFont, soundfont)        \
-		ENUM(Hammond, hammond)            \
-		ENUM(Dexed, dexed)                \
-		ENUM(OPL3, opl3)                  \
-		ENUM(MiniSynth, minisynth)        \
-		ENUM(Open303, open303)            \
-		ENUM(Plaits, plaits)              \
-		ENUM(Amy, amy)                    \
-		ENUM(JV880, jv880)                \
-		ENUM(Physical, physical)          \
-		ENUM(EPiano, epiano)              \
-		ENUM(Stk, stk)                    \
-		ENUM(Aeolus, aeolus)              \
-		ENUM(JX10, jx10)                  \
-		ENUM(Obxd, obxd)                  \
-		ENUM(Piano, piano)                \
-		ENUM(Imfc, imfc)                  \
-		ENUM(SC55, sc55)                  \
-		ENUM(SoundScape, soundscape)      \
-		ENUM(OPL4, opl4)                  \
-		ENUM(SID, sid)	\
-		ENUM(Chips, chips)	\
-		ENUM(Theremin, theremin)	\
-		ENUM(Sampler, sampler)	\
-		ENUM(AudioPCI, audiopci)	\
-		ENUM(FMChips, fmchips)	\
-		ENUM(Granular, granular)	\
-		ENUM(Vector, vector)	\
-		ENUM(Faust, faust)	\
-		ENUM(Tape, tape)	\
-		ENUM(Bristol, bristol)	\
-		ENUM(TX81Z, tx81z)	\
-		ENUM(CZ101, cz101)	\
-		ENUM(GZ70SP, gz70sp)	\
-		ENUM(XG, xg)	\
-		ENUM(TG100, tg100)	\
-		ENUM(Pd, pd)	\
-		ENUM(Combo, combo)	\
-		ENUM(HomeKeys, homekeys)	\
-		ENUM(Ensoniq, ensoniq)	\
-		ENUM(SC88, sc88)	\
-		ENUM(Guitar, guitar)	\
-		ENUM(Csound, csound)
+		ENUM(MT32, mt32)            \
+		ENUM(SoundFont, soundfont)  \
+		ENUM(AudioPCI, audiopci)    \
+		ENUM(GZ70SP, gz70sp)        \
+		ENUM(OPL4, opl4)            \
+		ENUM(SC55, sc55)            \
+		ENUM(SC88, sc88)            \
+		ENUM(SoundScape, soundscape) \
+		ENUM(TG100, tg100)          \
+		ENUM(XG, xg)                \
+		ENUM(Ensoniq, ensoniq)      \
+		ENUM(HomeKeys, homekeys)    \
+		ENUM(JV880, jv880)          \
+		ENUM(EPiano, epiano)        \
+		ENUM(Piano, piano)          \
+		ENUM(Aeolus, aeolus)        \
+		ENUM(Combo, combo)          \
+		ENUM(Hammond, hammond)      \
+		ENUM(Bristol, bristol)      \
+		ENUM(CZ101, cz101)          \
+		ENUM(JX10, jx10)            \
+		ENUM(MiniSynth, minisynth)  \
+		ENUM(Obxd, obxd)            \
+		ENUM(Open303, open303)      \
+		ENUM(Vector, vector)        \
+		ENUM(Dexed, dexed)          \
+		ENUM(FMChips, fmchips)      \
+		ENUM(Imfc, imfc)            \
+		ENUM(OPL3, opl3)            \
+		ENUM(TX81Z, tx81z)          \
+		ENUM(Chips, chips)          \
+		ENUM(SID, sid)              \
+		ENUM(Faust, faust)          \
+		ENUM(Guitar, guitar)        \
+		ENUM(Physical, physical)    \
+		ENUM(Stk, stk)              \
+		ENUM(Amy, amy)              \
+		ENUM(Plaits, plaits)        \
+		ENUM(Granular, granular)    \
+		ENUM(Sampler, sampler)      \
+		ENUM(Tape, tape)            \
+		ENUM(Theremin, theremin)    \
+		ENUM(Csound, csound)        \
+		ENUM(Pd, pd)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

@@ -1,6 +1,6 @@
 # README – Tape (Mellotron / Chamberlin)
 
-Engine 30 `Tape` (`default_synth = tape`, SysEx `F0 7D 03 1E F7`): klávesy s pásky ve
+Engine 40 `Tape` (`default_synth = tape`, SysEx `F0 7D 03 28 F7`): klávesy s pásky ve
 stylu **Mellotronu** a **Chamberlinu** nad sadami vzorků uživatele. Vlastní kód
 (GPLv3+), bez knihoven a bez přibalených vzorků. Ovládání, CC a nastavení jsou
 v `README_ACRSynth.md`, kapitola 30; tady jsou sady vzorků a model pásku.

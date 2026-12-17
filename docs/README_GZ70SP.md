@@ -1,4 +1,4 @@
-# GZ-70SP – GM modul Casio (engine 34)
+# GZ-70SP – GM modul Casio (engine 3)
 
 Uživatelský popis (ROM, knoby, nastavení) je v `README_ACRSynth.md`, kapitola
 „34 · GZ-70SP“. Tady je stavba enginu a zdroje.

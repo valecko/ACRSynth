@@ -1,4 +1,4 @@
-# Combo – tranzistorové combo varhany (engine 38)
+# Combo – tranzistorové combo varhany (engine 16)
 
 Vlastní model tranzistorových varhan 60. let: **Vox Continental**, **Farfisa
 Compact**, **Ace Tone** a **Yamaha YC**. Žádný převzatý kód, žádné ROM.
@@ -14,7 +14,7 @@ Compact**, **Ace Tone** a **Yamaha YC**. Žádný převzatý kód, žádné ROM.
 - Kód: `src/synth/combosynth.cpp` (obal `CComboSynth`), `src/synth/combo/`
   (`combofilter` návrh filtrů, `combomodels` modely, `combocore` syntéza).
 - Testy: `tests/combo/` (deník `TESTS_COMBO.md`), úkoly `TODO_COMBO.md`.
-- Výběr: menu (za Pd), `default_synth = combo`, SysEx `F0 7D 03 26 F7`.
+- Výběr: menu (za Pd), `default_synth = combo`, SysEx `F0 7D 03 10 F7`.
 
 ## Jak vzniká zvuk
 

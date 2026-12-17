@@ -43,7 +43,7 @@
    "rom": "ROM is required and is not included. Put two files into tg100/ on the SD card ([tg100] rom_path), names as in MAME: xk731c0.ic4 (firmware, 131,072 bytes, CRC32 8fb6139c) and xk992a0.ic6 (samples, 2,097,152 bytes, CRC32 01dc6954). Without them the engine stays in the menu as 'Missing TG100 ROMs'. A file of the wrong size is refused ('Wrong TG100 ROM size'); the right size with another CRC is tried with a log warning.",
    "notes": [
     "Settings in [tg100]: gain (2.0), rom_path (tg100).",
-    "Engine selection by SysEx: F0 7D 03 24 F7."
+    "Engine selection by SysEx: F0 7D 03 08 F7."
    ]
   },
   "credits": [
@@ -102,7 +102,7 @@
    "rom": "ROM je potřeba a není přibalená. Dva soubory patří do tg100/ na SD kartě ([tg100] rom_path), názvy jako v MAME: xk731c0.ic4 (firmware, 131 072 B, CRC32 8fb6139c) a xk992a0.ic6 (vzorky, 2 097 152 B, CRC32 01dc6954). Bez nich zůstane engine v menu jako 'Missing TG100 ROMs'. Soubor se špatnou velikostí se odmítne ('Wrong TG100 ROM size'); správná velikost s jiným CRC se zkusí s varováním v logu.",
    "notes": [
     "Nastavení v [tg100]: gain (2,0), rom_path (tg100).",
-    "Výběr enginu SysExem: F0 7D 03 24 F7."
+    "Výběr enginu SysExem: F0 7D 03 08 F7."
    ]
   },
   "credits": [

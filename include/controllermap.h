@@ -37,6 +37,7 @@ public:
 
 	struct TProfile
 	{
+		TSynth Engine;
 		TTarget Knobs[KnobCount];
 		TTarget Faders[FaderCount];
 	};

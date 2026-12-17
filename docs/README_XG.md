@@ -1,4 +1,4 @@
-# XG – moduly Yamaha DB50XG / MU10 / MU50 (engine 35)
+# XG – moduly Yamaha DB50XG / MU10 / MU50 (engine 9)
 
 Uživatelský popis (ROM, knoby, nastavení) je v `README_ACRSynth.md`, kapitola
 „35 · XG“. Tady je stavba enginu a zdroje.

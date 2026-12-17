@@ -328,10 +328,8 @@ namespace
 
 		// Initial engine as in mt32-pi.cfg, otherwise the first working one
 		CSynthBase* pSynth = SynthFor(static_cast<TSynth>(static_cast<int>(m_Config.SystemDefaultSynth)));
-		const TSynth Order[] = {TSynth::MT32, TSynth::SoundFont, TSynth::Hammond, TSynth::Dexed, TSynth::OPL3, TSynth::MiniSynth,
-		                        TSynth::Open303, TSynth::Plaits, TSynth::Amy, TSynth::Physical, TSynth::EPiano, TSynth::Stk, TSynth::Aeolus, TSynth::JX10, TSynth::Obxd, TSynth::Piano, TSynth::Imfc, TSynth::SC55, TSynth::SoundScape, TSynth::OPL4, TSynth::SID, TSynth::Chips, TSynth::Theremin, TSynth::Sampler, TSynth::AudioPCI, TSynth::FMChips, TSynth::Granular, TSynth::Vector, TSynth::Faust, TSynth::Tape, TSynth::Bristol, TSynth::TX81Z, TSynth::CZ101, TSynth::GZ70SP, TSynth::XG, TSynth::TG100, TSynth::Pd, TSynth::Combo, TSynth::HomeKeys, TSynth::Ensoniq, TSynth::SC88, TSynth::Guitar, TSynth::Csound, TSynth::JV880};
-		for (size_t i = 0; !pSynth && i < Utility::ArraySize(Order); ++i)
-			pSynth = SynthFor(Order[i]);
+		for (int i = 0; !pSynth && i <= static_cast<int>(LastSynth); ++i)
+			pSynth = SynthFor(static_cast<TSynth>(i));
 		if (!pSynth)
 		{
 			LOGERR("No engine available");
@@ -651,7 +649,7 @@ namespace
 
 	TSynth CHat::CurrentSynthID() const
 	{
-		for (int i = 0; i <= static_cast<int>(TSynth::Csound); ++i)
+		for (int i = 0; i <= static_cast<int>(LastSynth); ++i)
 			if (SynthFor(static_cast<TSynth>(i)) == m_pCurrentSynth)
 				return static_cast<TSynth>(i);
 		return m_Panel.GetEngineID(m_pCurrentSynth);

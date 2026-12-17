@@ -38,7 +38,7 @@
    "rom": "ROM is required and is not included. Put romsxgm.bin (2,097,152 bytes, CRC32 c392cf89) into the folder gz70sp/ on the SD card ([gz70sp] rom_path). It is the ROM of the Casio SW-10 software synthesizer, which contains the GZ-70SP firmware and all samples (MAME uses it for gz70sp). Without it the engine stays in the menu as 'Missing gz70sp rom'; another file of the right size with a different CRC is tried with a warning in the log.",
    "notes": [
     "Settings in [gz70sp]: gain (2.0), rom_path (gz70sp).",
-    "Engine selection by SysEx: F0 7D 03 22 F7."
+    "Engine selection by SysEx: F0 7D 03 03 F7."
    ]
   },
   "credits": [
@@ -92,7 +92,7 @@
    "rom": "ROM je potřeba a není přibalená. Soubor romsxgm.bin (2 097 152 B, CRC32 c392cf89) patří do složky gz70sp/ na SD kartě ([gz70sp] rom_path). Je to ROM softwarového syntezátoru Casio SW-10, v níž je firmware GZ-70SP i všechny vzorky (MAME ji používá pro gz70sp). Bez ní zůstane engine v menu jako 'Missing gz70sp rom'; jiný soubor správné velikosti s jiným CRC se zkusí s varováním v logu.",
    "notes": [
     "Nastavení v [gz70sp]: gain (2,0), rom_path (gz70sp).",
-    "Výběr enginu SysExem: F0 7D 03 22 F7."
+    "Výběr enginu SysExem: F0 7D 03 03 F7."
    ]
   },
   "credits": [

@@ -45,7 +45,7 @@
    "rom": "ROM is required and is not included. Put it into xg/ on the SD card ([xg] rom_path), file names as in MAME: DB50XG firmware xr253a0.ic7 (CRC32 6c2a2c49) + wave xq730b0.ic9 and xq731b0.ic10; MU10 firmware xs289a0.ic07 (6438c5a7) + wave xr709a0.ic11; MU50 firmware xr174c0.ic7 (902520a4) + wave xq057c0.ic18 and xq058c0.ic19. Firmware is 512 KB, the wave ROM 4 MB in total; one wave ROM set is enough for all models. Without ROM the engine stays in the menu as 'Missing XG ROMs'.",
    "notes": [
     "Settings in [xg]: gain (4.0 - the chip is quiet), model (auto = first model with ROM, db50xg, mu10, mu50), rom_path (xg).",
-    "Engine selection by SysEx: F0 7D 03 23 F7."
+    "Engine selection by SysEx: F0 7D 03 09 F7."
    ]
   },
   "credits": [
@@ -106,7 +106,7 @@
    "rom": "ROM je potřeba a není přibalená. Patří do xg/ na SD kartě ([xg] rom_path), názvy souborů jako v MAME: DB50XG firmware xr253a0.ic7 (CRC32 6c2a2c49) + vlnová xq730b0.ic9 a xq731b0.ic10; MU10 firmware xs289a0.ic07 (6438c5a7) + vlnová xr709a0.ic11; MU50 firmware xr174c0.ic7 (902520a4) + vlnová xq057c0.ic18 a xq058c0.ic19. Firmware má 512 KB, vlnová ROM celkem 4 MB; jedna sada vlnové ROM stačí pro všechny modely. Bez ROM zůstane engine v menu jako 'Missing XG ROMs'.",
    "notes": [
     "Nastavení v [xg]: gain (4,0 - čip je tichý), model (auto = první model s ROM, db50xg, mu10, mu50), rom_path (xg).",
-    "Výběr enginu SysExem: F0 7D 03 23 F7."
+    "Výběr enginu SysExem: F0 7D 03 09 F7."
    ]
   },
   "credits": [

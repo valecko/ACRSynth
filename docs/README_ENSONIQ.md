@@ -1,4 +1,4 @@
-# Engine 40 · Ensoniq (VFX / VFX-SD / SD-1 / SD-1 32)
+# Engine 10 · Ensoniq (VFX / VFX-SD / SD-1 / SD-1 32)
 
 Engine emuluje syntezátory Ensoniq řady VFX z let 1989–1991 **i s jejich původním
 firmwarem**. Model se volí jako varianta. Preset je jeden z 60 interních programů

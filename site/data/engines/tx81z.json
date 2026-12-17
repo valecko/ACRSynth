@@ -57,7 +57,7 @@
      "Voice of the current bank"
     ],
     [
-     "SysEx F0 7D 03 20 F7",
+     "SysEx F0 7D 03 1D F7",
      "Select the TX81Z engine"
     ],
     [
@@ -160,7 +160,7 @@
      "Hlas aktuální banky"
     ],
     [
-     "SysEx F0 7D 03 20 F7",
+     "SysEx F0 7D 03 1D F7",
      "Výběr enginu TX81Z"
     ],
     [

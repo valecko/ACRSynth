@@ -131,9 +131,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů: MT-32 → SoundFont (a skupiny `SF …`) → Hammond → DX7 → OPL3 → MiniSynth → Open303 →
-Plaits → AMY → JV-880 → Physical → ePiano → STK → Aeolus → JX10 → OB-Xd → Piano → IMFC → SC-55 → SoundScape → OPL4 → SID → Chips →
-Theremin → Sampler → AudioPCI → FM Chips → Granular → Vector → Faust → Tape → Bristol → TX81Z → CZ-101 → GZ-70SP → XG → TG100 → Pd → Combo → Home Keys → Ensoniq → SC-88 → Guitar → Csound.
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -162,7 +160,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (00–10 podle tabulky nahoře, Physical = `0A`, ePiano = `0B`, STK = `0C`, Aeolus = `0D`, JX10 = `0E`, OB-Xd = `0F`, Piano = `10`, IMFC = `11`, SC-55 = `12`, SoundScape = `13`, OPL4 = `14`, SID = `15`, Chips = `16`, Theremin = `17`, Sampler = `18`, AudioPCI = `19`, FM Chips = `1A`, Granular = `1B`, Vector = `1C`, Faust = `1D`, Tape = `1E`, Bristol = `1F`, TX81Z = `20`, CZ-101 = `21`, GZ-70SP = `22`, XG = `23`, TG100 = `24`, Pd = `25`, Combo = `26`, Home Keys = `27`, Ensoniq = `28`, SC-88 = `29`, Guitar = `2A`, Csound = `2B`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -300,220 +298,499 @@ tedy bez limitu velikosti SoundFontu daného RAM Pi), SoundFonty z USB nejsou.
 Render test `tests/soundfont/build_render_test.sh` (A4, úroveň, ticho, CC, pitch
 bend, bicí, přepnutí SoundFontu), viz `TESTS_ACRSynth.md`.
 
-## 2 · Hammond (setBfree)
+## 2 · AudioPCI (Ensoniq AudioPCI / Creative SB PCI64 / SB128)
 
-**Co to je:** model tónových varhan Hammond B-3 s Leslie reproduktorem, perkusí,
-vibratem/chorusem a overdrivem (setBfree, nástupce Beatrix).
+**Co to je:** General MIDI syntezátor zvukových karet Ensoniq AudioPCI (ES1370 /
+ES1371), Sound Blaster PCI64 / PCI128 a SB128. Karta sama syntezátor neměla – MIDI
+hrál **softwarový wavetable syntezátor v ovladači** (na CPU počítače) z bank ve
+formátu **ECW** (Ensoniq Concert Wavetable) o velikosti 2, 4 nebo 8 MB. ACRSynth
+hraje **přímo tyto banky**, nic se nepřevádí. Parser ECW je vlastní, podle
+specifikace J. N. Engelmanna z projektu ecw2sfz (public domain), doplněné
+měřením skutečných bank: ladění vzorků, smyčky se zlomkem vzorku, „rámce“
+smyček (EP, kytary: smyčka hraje poslední, nejtmavší rámec). Přehrávač je vlastní:
+32 hlasů, lineární interpolace, nástroje s 1–2 vrstvami (stereo / split / rozdělení
+klaviatury), obálky amplitudy a výšky tónu z banky, vibrato s náběhem, exkluzivní
+skupiny bicích (hi-hat), GS variace (CC 0) a bicí sady (program na kanálu 10)
+podle map banky. **Věrnost:** výška tónu je ověřená měřením (A4 = 440 Hz ±13 centů
+u 10 programů všech tří bank), **jednotky časů a úrovní obálek ECW nejsou nikde
+popsané – převod je odhad** (krok úrovně 0,75 dB, čas 12 ms·2^(t/8)); reverb /
+chorus ovladače a „wavetable obálka“ zatím nejsou – seznam v `TODO_AUDIOPCI.md`.
 
-**Potřebuje:** nic. Volitelně `hammond/default.cfg` (mapování CC, ladění modelu) a
-`hammond/default.pgm` (128 registrací pro program change) – obojí je přibalené.
+**Potřebuje:** banky z ovladače ve složce `audiopci/` na SD kartě (`[audiopci]
+path`), viz `audiopci/README.txt`:
 
-**MIDI kanály:** horní manuál 1, dolní 2, pedál 3 (`[hammond] upper_channel`,
-`lower_channel`, `pedal_channel`). Pro hru z jedné klávesnice lze nastavit split
-(`split_pedals`, `split_lower` = MIDI číslo noty): pod `split_pedals` hraje pedál,
-pod `split_lower` dolní manuál, výš horní.
-
-**MIDI kontrolery** (na kanálu horního manuálu, podle `hammond/default.cfg`):
-
-| CC | Funkce |
+| Soubor | Co to je |
 |---|---|
-| 70–78 | táhla horního manuálu 16′ 5⅓′ 8′ 4′ 2⅔′ 2′ 1⅗′ 1⅓′ 1′ (0 = vytažené naplno, 127 = zasunuté) |
-| 102–110 | táhla dolního manuálu (stejné pořadí) |
-| 111 / 112 | táhla pedálu 16′ / 8′ |
-| 1 | Leslie: 0–42 pomalu, 43–85 stop, 86–127 rychle |
-| 64 | Leslie pomalu/rychle (sustain pedál) |
-| 80 / 81 / 82 / 83 | perkuse: zapnout, hlasitost, doznívání, harmonická (2./3.) |
-| 92 | vibrato/chorus V1 C1 V2 C2 V3 C3 |
-| 30 / 31 | vibrato na dolním / horním manuálu |
-| 65 / 93 | overdrive zap/vyp, charakter overdrivu |
-| 91 | dozvuk |
-| 7 / 11 | hlasitost / swell pedál |
-| program change | registrace z `default.pgm` (PC 0 = registrace 1) |
+| `eapci2m.ecw` | „2 MB Waveset ver 3“ (2,2 MB, © 1999 Creative) |
+| `eapci4m.ecw` | „4 Megabyte Waveset Version 3“ (5,0 MB, © 1997 ENSONIQ), 14 map programů (GS variace) |
+| `eapci8m.ecw` | „8 MB GM/GS Waveset ver 5“ (8,3 MB, © 1999 Creative), 14 map programů, 9 bicích sad |
 
-**Tlačítka 3/4** (dříve tlačítko 2): zobrazí číslo programu. **Displej:** 9 sloupců táhel horního
-manuálu, rychlost Leslie, perkuse a vibrato.
+Stačí kterákoli z nich (jakýkoli soubor `*.ecw`, na velikosti písmen nezáleží).
+Banky jsou součástí ovladačů Ensoniq / Creative: **nikdy do gitu ani do
+`sdcard\`**. Bez banky engine zůstane v menu jako „Missing eapci*.ecw“
+(„.ecw -> audiopci/“). Ve Windows patří banky do `out\win\audiopci\`.
 
-**Nastavení:** `[hammond] gain` (0,5), kanály, split, `config_file`, `program_file`.
-Pozn.: s výchozím `gain = 0.5` je Hammond asi o 10 dB tišší než ostatní enginy
-(viz ukázka) – zesílení lze zvýšit.
+**Tlačítka:** varianta = **banka** (řazené podle velikosti, při startu se načte
+největší; přepnutí načte celou banku do paměti – 8 MB, chvíli to trvá), preset =
+program na **kanálu 1** (128 programů GM).
 
-## 3 · DX7 (Synth_Dexed)
+**Displej:** číslo a název programu kanálu 1, pod ním banka (`eapci8m`) s počtem
+znějících hlasů (x/32), vpravo úroveň výstupu.
 
-**Co to je:** 6operátorová FM syntéza kompatibilní s Yamaha DX7 (jádro Dexed,
-stejné jako v MiniDexed). Elektrická piana, zvony, basy, žestě…
+**MIDI:** note on/off, program change, bank select (CC 0 → mapa banky), pitch bend
+(RPN 0 rozsah, výchozí ±2), RPN 1 / 2 (jemné / hrubé ladění), CC 1 (vibrato podle
+citlivosti patche), 7, 10, 11, 64 (sustain), 120, 121, 123; bicí na **kanálu 10**;
+SysEx GM reset, GS reset a GM master volume. CC 91 / 93 (dozvuk, chorus) zatím
+bez účinku.
 
-**Potřebuje:** volitelně banky DX7 – soubory `.syx` (32 hlasů, přesně 4104 B) ve
-složce `dexed/`, řazené podle názvu. Bez bank hraje vestavěné FM piano.
-`tools/install_banks.py` nainstaluje 41 bank (1 312 hlasů): tovární cartridge
-Yamaha DX7 ROM1A–ROM4B (`DX7_ROM…`) a banky přibalené k Dexedu (`Dexed_01`,
-`SynprezFM_01`–`32`). Zdroje a licence: `archive/banks/dexed/README.md`.
+**Nastavení:** `[audiopci] gain` (1,0), `path` (`audiopci`).
 
-**MIDI:** kanál `[dexed] channel` (0 = všechny).
+> **Stav (2026-12-09):** ověřeno host testem se **skutečnými bankami** 2M / 4M / 8M
+> (`tests/audiopci`): parser, všech 128 programů a bicí sada zní, výška A4,
+> smyčky, uvolnění, 32 hlasů ~10–13 ms CPU na 1 s zvuku na PC, paměť = velikost
+> banky (max. 8,3 MB). **Srovnání s ovladačem a Pi 3 zatím neověřeny**; engine
+> každých 10 s (při hraní) zapíše zátěž do logu.
 
-| Zpráva | Funkce |
+---
+
+## 3 · GZ-70SP (Casio GZ-70SP, GM modul)
+
+**Co to je:** levný General MIDI modul Casio z roku 1996 (24 hlasů, 16 kanálů,
+bicí na kanálu 10, bez efektů). Emuluje se **celý stroj** podle MAME
+(`src/mame/casio/ctk551.cpp`, stroj `gz70sp`, BSD-3-Clause): CPU **Casio GT913**
+(jádro Hitachi H8/300 na 15 MHz, časovače, sériový port – Olivier Galibert, Devin
+Acker) s **původním firmwarem** a zvukovou částí GT913 (24 hlasů DPCM, 144,2 kHz
+stereo). MIDI jde jako u originálu do sériového vstupu, GM zprávy (noty, program
+change, kontrolery, pitch bend, GM reset) zpracuje firmware sám. Výstup se
+převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
+
+**Potřebuje:** soubor `romsxgm.bin` ve složce `gz70sp/` na SD kartě
+(`[gz70sp] rom_path`): 2 097 152 B, CRC32 `c392cf89` – ROM ze softwarového
+syntezátoru **Casio SW-10** (karaoke LANA Lite, 1997), v níž je firmware GZ-70SP i
+všechny vzorky; MAME ji používá pro `gz70sp`. ROM se nepřibaluje (autorská práva,
+`gz70sp/README.txt`). Bez ní zůstane engine v menu jako `Missing gz70sp rom`
+(`romsxgm.bin -> gz70sp/`); jiný soubor správné velikosti s jiným CRC se zkusí
+(varování v logu).
+
+**Preset** = GM program na kanálu 1 (128 názvů GM), program change z MIDI se
+sleduje. Varianty nejsou.
+
+**Knoby / táhla:** K1 modulace, K2 panorama, K3 expression, K4 sustain; táhla =
+hlasitost kanálů 1–8, F9 bicí (kanál 10).
+
+**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 `GZ-70SP` a počet
+znějících hlasů čipu, vpravo úroveň výstupu.
+
+**Nastavení:** `[gz70sp] gain` (2,0), `rom_path` (`gz70sp`).
+
+**Výběr enginu SysExem:** `F0 7D 03 03 F7`.
+
+> **Stav (2026-12-11):** host test `tests/gz70sp` (náběh firmwaru 0,5 s
+> emulovaného času, ticho, A4 = 440 Hz, program change, bicí na kanálu 10, pan,
+> 16 hlasů a dozvuk, test bez ROM) a Windows build. Zátěž na PC ~110–125 ms CPU na
+> 1 s zvuku (asi třetina SC-55 mk2, emulace běží i v tichu). **Pi 3 neověřen** –
+> interpretovaný H8 na 15 MHz může být na hraně výkonu (viz `TODO_GZ70SP.md`).
+> Engine každých 10 s zapíše zátěž do logu. Podrobnosti: `README_GZ70SP.md`.
+
+---
+
+## 4 · OPL4 (Yamaha YMF278B + YRW801)
+
+**Co to je:** General MIDI modul na wavetable čipu Yamaha OPL4 (YMF278B) s GM ROM
+YRW801 (2 MB), jak ho měly karty SW20, SoundMan Wave nebo daughterboard OPL4-ML.
+Taková karta neměla vlastní procesor – GM přehrávač běžel v ovladači. Ten je
+převzatý z emulátoru 86Box (`midi_opl4.c`, **GPL-2.0-or-later**, podle přehrávače
+RoboPlay, Simplified BSD) včetně tabulek nástrojů YRW801 (`midi_opl4_yrw801.c`,
+z ovladače Linux `opl4`, ověřené proti Mediatrix PLAYMIDI). Čip emuluje **ymfm**
+(BSD-3) na 44,1 kHz, převzorkováno na výstupní frekvenci. 24 hlasů (nástroj má
+1–2 vrstvy), bicí na kanálu 10, bez efektů – CC 91 ≥ 64 jen zapne pseudo-reverb
+čipu.
+
+**Potřebuje:** vlastní ROM ve složce `opl4/` na SD kartě (`[opl4] rom_path`),
+viz `opl4/README.txt`:
+
+| Soubor | Co to je |
 |---|---|
-| program change 0–31 | hlas v aktuální bance (32–127 = hlasy dalších tří bank) |
-| CC 0 / 32 | bank select (MSB × 128 + LSB) |
-| CC 1 / 2 / 4 | mod wheel / breath / foot controller (modulace podle hlasu) |
-| aftertouch (kanálový) | modulace podle hlasu |
-| pitch bend | ± `pitch_bend_range` půltónů |
-| CC 5 / 65 | délka / zapnutí portamenta |
-| CC 64 / 66 | sustain / sostenuto |
-| CC 74 / 71 | cutoff / rezonance výstupního filtru |
-| CC 7 / 11 | hlasitost / expression |
-| SysEx Yamaha | změna parametru, hlas (163 B), banka 32 hlasů (4104 B) – banka se stane bankou „SysEx“ |
+| `yrw801.rom` | GM ROM YRW801-M, přesně 2 MB (2 097 152 B) – stejný soubor jako v 86Boxu `roms/sound/yamaha/yrw801.rom` (dump z karty) |
 
-**Tlačítka 3/4** (dříve tlačítko 2): další banka. **Displej:** číslo a název hlasu, název banky, úroveň.
+Bez ROM (nebo s jinou velikostí) engine zůstane vypnutý (log „OPL4 init failed“),
+ostatní enginy hrají dál. Na velikosti písmen nezáleží. Ve Windows patří ROM do
+`out\win\opl4\`.
 
-**Nastavení:** `[dexed] gain` (0,5), `channel`, `polyphony` (16), `engine`
-(0 moderní MSFA, 1 Mark I, 2 OPL), `pitch_bend_range` (2).
+**Tlačítka:** varianty nejsou (jedna ROM), preset = program na **kanálu 1** (128
+programů GM). **Displej:** číslo a název programu kanálu 1, pod ním
+„OPL4 YRW801“ s počtem znějících hlasů (x/24) a úroveň výstupu.
 
-## 4 · OPL3 (ymfm)
+**MIDI:** přehrávač zpracuje note on/off, program change, pitch bend, CC 1
+(vibrato), 6/38 + 100/101 (RPN: rozsah pitch bendu, jemné a hrubé ladění), 7, 10,
+11, 64, 91, 120, 121, 123–127; SysEx GM reset, XG system on, GM master volume
+a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu).
 
-**Co to je:** General MIDI na emulovaném čipu Yamaha YMF262 (OPL3) – zvuk karet
-AdLib a Sound Blaster z DOSových her a Doomu. 18 dvouoperátorových hlasů.
+**Nastavení:** `[opl4] gain` (1,0), `rom_path` (`opl4`).
 
-**Potřebuje:** nic – banka nástrojů DMXOPL3 (licence MIT) je vestavěná. Další
-banky DMX GENMIDI (`.op2`, 11 908 B) ve složce `opl3/` se přepínají tlačítky 3/4 (varianta).
-`tools/install_banks.py` nainstaluje 13 bank: Doom, Doom1, Heretic, Raptor, Strife
-(originální `.op2`) a převedené z formátu WOPL (libADLMIDI) – Apogee, FatMan,
-FatManMod, NguyenWohlstand, MSAdLib, DMXOPL3-GS, MasterOfMagic, Monopoly. Vlastní
-banky WOPL (OPL3 Bank Editor) převede `tools/wopl2op2.py vstup.wopl výstup.op2`
-(4operátorové nástroje se zjednoduší na 2 operátory).
+> **Výkon:** čip běží pořád. Na PC (Docker) ~30–40 ms CPU na 1 s zvuku při 16
+> notách (měřeno se syntetickou ROM, `tests/opl4`). **Zvuk s ROM YRW801 a Pi 3
+> zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
 
-**MIDI:** 16 kanálů, kanál 10 bicí (noty 35–81).
+## 5 · SC-55 (Nuked-SC55)
 
-| Zpráva | Funkce |
+**Co to je:** emulace zvukových modulů Roland Sound Canvas (SC-55 1991, SC-55mk2
+1993, CM-300 / SCC-1, SC-155) a ROMpleru JV-880 – emulátor Nuked-SC55 (nukeykt,
+**GPL-2.0-or-later** od 2026-09) spouští originální procesor H8/532, pomocný
+procesor MIDI (mk2) a zvukový čip PCM z ROM. Hraje tedy jako hardware: GS mapa
+(capital tones, variace, bicí sady), dozvuk a chorus jednotky, LCD. Kernel s tímto
+enginem se smí šířit (na rozdíl od enginu JV-880 nad starším mini-jv880); ROM
+dodává uživatel.
+
+**Potřebuje:** vlastní ROM ve složce `sc55/` na SD kartě (`[sc55] rom_path`), názvy
+podle README Nuked-SC55 (sekce Install). Každý model s kompletní sadou je
+**varianta**:
+
+| Model (`[sc55] model`) | Soubory |
 |---|---|
-| program change | nástroj GM |
-| pitch bend | ± `pitch_bend_range` (RPN 0 mění rozsah po kanálech) |
-| CC 7 / 11 | hlasitost / expression |
-| CC 10 | panorama (OPL3 umí jen vlevo / obě / vpravo) |
-| CC 64 | sustain |
-| CC 100 / 101 / 6 | RPN (rozsah pitch bendu) |
-| CC 121 | reset ovladačů |
-| SysEx GM / GS reset | vynuluje všechny kanály |
+| SC-55mk2 v1.01 (`mk2`), SC-155mk2 (`sc155mk2`, stejné ROM) | `rom1.bin` (R15199858), `rom2.bin` (R00233567), `rom_sm.bin` (R15199880), `waverom1.bin` (R15209359), `waverom2.bin` (R15279813) |
+| SC-55st v1.01 (`st`) | `rom1.bin`, `rom2_st.bin` (R00561413), `rom_sm.bin`, `waverom1.bin`, `waverom2.bin` |
+| SC-55 v1.00 / v1.21 / v2.0 (`mk1`) | `sc55_rom1.bin` (R15199748 / R15199778 / R15199799), `sc55_rom2.bin` (R1544925800 / R15209363 / R15209387), `sc55_waverom1.bin` (R15209276), `sc55_waverom2.bin` (R15209277), `sc55_waverom3.bin` (R15209281) |
+| CM-300 / SCC-1 v1.10 / v1.20, SCC-1A (`cm300`) | `cm300_rom1.bin` (R15199774; SCC-1A R00128523), `cm300_rom2.bin` (R15279809 / R15279812; SCC-1A R00128567), `cm300_waverom1.bin` (R15279806), `cm300_waverom2.bin` (R15279807), `cm300_waverom3.bin` (R15279808) |
+| SC-155 rev 1 / rev 2 (`sc155`) | `sc155_rom1.bin` (R15199799), `sc155_rom2.bin` (R15209361 / R15209400), `sc155_waverom1-3.bin` (jako SC-55) |
+| SCB-55 / RLP-3194 (`scb55`) | `scb55_rom1.bin` (R15199827), `scb55_rom2.bin` (R15279828), `scb55_waverom1.bin` (R15209359), `scb55_waverom2.bin` (R15279813) |
+| RLP-3237 (`rlp3237`) | `rlp3237_rom1.bin` (R15199827), `rlp3237_rom2.bin` (R15209486), `rlp3237_waverom1.bin` (R15279824) |
+| JV-880 v1.0.0 (`jv880`) | `jv880_rom1.bin` (R15199810), `jv880_rom2.bin` (R15209386), `jv880_waverom1.bin` (R15209312), `jv880_waverom2.bin` (R15209313); volitelně `jv880_waverom_expansion.bin`, `jv880_waverom_pcmcard.bin`. Hledá se v `sc55/` i v `jv880/` |
 
-**Tlačítka 3/4** (dříve tlačítko 2): další banka (vestavěná DMXOPL3, pak soubory `opl3/*.op2` podle
-názvu; na displeji „OPL <název>“). **Displej:** 16 sloupců úrovně kanálů.
+JV-880: `jv880_nvram.bin` (32 KB) vedle ROM je volitelný – bez něj engine při
+prvním startu modelu provede Utility → Factory preset a soubor uloží (stejný
+formát jako engine JV-880).
 
-**Nastavení:** `[opl3] gain` (1,0), `bank_file` (banka po zapnutí),
-`pitch_bend_range` (2).
+**Tlačítka:** varianta = model (přepnutí = nové načtení ROM a restart emulované
+jednotky, několik sekund), preset = program na **kanálu 1** (128 programů GS,
+názvy z LCD jednotky nebo z tabulky capital tones), u JV-880 vnitřní patch
+(64, režim Patch, název z LCD). **Displej:** SC-55 – řádek LCD jednotky (part,
+číslo a název nástroje), pod ním model a úroveň výstupu; modely bez displeje
+(CM-300, SC-55st, SCB-55) číslo a název programu; JV-880 – oba řádky jeho displeje.
 
-## 5 · MiniSynth (MiniSynth Pi)
+**MIDI:** vše jde nezměněně do emulované jednotky: 16 kanálů GS (bicí na kanálu
+10), program change, bank select (variace), kontrolery (modulace, hlasitost,
+panorama, expression, sustain, portamento, dozvuk CC 91, chorus CC 93, NRPN,
+RPN), GM / GS reset a Roland SysEx (GS, JV-880). Mk2 po zapnutí ukazuje úvodní
+animaci a MIDI přijímá zhruba po 3,5 s emulovaného času (engine na start čeká 4 s).
 
-**Co to je:** polyfonní virtuálně analogový syntezátor (VCO s LFO, filtr s obálkou,
-VCA s obálkou, dozvuk) z projektu MiniSynth Pi.
+**Nastavení:** `[sc55] gain` (1,0), `model` (`auto` = první kompletní sada v pořadí
+tabulky), `rom_path` (`sc55`).
 
-**Potřebuje:** patche `patch0.txt` … `patch47.txt` ve složce `minisynth/` (formát
-MiniSynth Pi). Přibaleno 6 ukázkových (DIGI-PIANO, CHIPTUNE80, POLY-BRASS,
-PIPE-ORGAN, STRNG-MACH, SPACE-PAD), chybějící čísla mají výchozí parametry.
-**Vyžaduje `sample_rate = 48000`.**
+> **Výkon:** emulace běží pořád, i v tichu (procesor, časovače a PCM čip po
+> instrukcích). Na PC (Docker) ~550 ms CPU na 1 s zvuku u SC-55mk2 (s pomocným
+> procesorem MIDI), ~330–360 ms u SC-55 / CM-300 a JV-880 (Mini-JV880 ~230 ms).
+> **Na Pi 3 zatím neověřeno – pravděpodobně nestíhá v reálném čase**; engine
+> každých 10 s zapíše zátěž do logu. Ladění A4: mk2 +2, SC-55 +7 (Square Wave),
+> CM-300 0, JV-880 +4 centy.
 
-| Zpráva | Funkce |
+## 6 · SC-88 (Roland SC-88 / SC-88Pro)
+
+**Co to je:** emulace GS modulů Roland Sound Canvas **SC-88** (1994) a
+**SC-88Pro** (1996) s původním firmwarem, port z MAME (`roland/roland_sc88.cpp`,
+AJR, superctr, BSD-3): CPU **H8/510** (jádro H8/500 společné s TG100), PCM čip
+**XP** (64 hlasů, filtr, efekty dozvuk / chorus / delay) a na Pro procesor
+inzertních efektů **LSP**. Sub-CPU modulu (příjem MIDI) je v MAME i tady nahrazen
+HLE. GS a General MIDI, 16 kanálů, bicí na kanálu 10, GS SysEx.
+
+**Jen Windows:** emulace potřebuje 0,4–0,7 jádra PC, na Raspberry Pi 3 odhadem
+150–400 % jádra. Na Pi je engine v menu jako `Too slow for Pi 3`.
+
+**Ovládání:** varianta (tlačítko 1) = model, pro který jsou na SD ROM (přepnutí =
+nové načtení ROM a náběh firmwaru). Preset = GM program na MIDI kanálu 1 (čísla
+mimo rozsah se zabalí); název je z tabulky GM.
+
+**Knoby a táhla:** K1–K8 modulace, panorama, dozvuk (CC 91), chorus (CC 93),
+cutoff, rezonance, náběh, uvolnění (CC 74, 71, 73, 72 – GS moduly této generace je nemají, engine je
+převede na GS NRPN 01 20 / 21 / 63 / 66); F1–F8 hlasitost kanálů 1–8, F9
+hlasitost (CC 7).
+
+**ROM** (sady MAME `sc88` a `sc88pro`, do složky `sc88/` na SD, poznají se podle
+CRC32, viz `sdcard/sc88/README.txt`): SC-88 = firmware 512 KB (1.04, 1.03, 1.02
+nebo VL) + 4 vlnové ROM po 2 MB; SC-88Pro = firmware 1 MB (1.04 nebo 1.02) + 5
+vlnových ROM po 4 MB. Bez úplné sady je engine v menu jako `Missing SC-88 ROMs`
+(`SC-88 ROMs -> sc88/`).
+
+**Nastavení:** `[sc88] gain` (2,0), `model` (`auto` = Pro, když má ROM; `sc88`,
+`sc88pro`), `rom_path` (`sc88`). Jako výchozí engine `default_synth = sc88`.
+
+**Výběr enginu SysExem:** `F0 7D 03 06 F7`.
+
+> **Stav (2026-12-15):** host test s ROM: **všech 6 firmwarů (SC-88 1.02 / 1.03 /
+> 1.04 / VL, SC-88Pro 1.02 / 1.04) nabíhá za 0,5–0,7 s a hraje z MIDI** (A4
+> 440,1 Hz); zátěž na PC SC-88 0,36–0,45 s, Pro 0,6–0,7 s CPU na 1 s zvuku.
+> Kontrola překladu pro aarch64, Windows build a regrese TG100 / XG / GZ-70SP /
+> Home Keys prošly. Windows verze nespuštěna, nikdo neposlouchal. Podrobnosti:
+> `README_SC88.md`.
+
+---
+
+## 7 · SoundScape (Ensoniq SoundScape S-2000)
+
+**Co to je:** emulace zvukové karty Ensoniq SoundScape S-2000 (1994) z emulátoru
+86Box (`snd_sscape.c`, **GPL-2.0-or-later**): hradlové pole ODIE, procesor 68EC000
+(Musashi) s originálním firmwarem z ovladače Ensoniq a wavetable čip OTTO ES5506
+(port z MAME) se vzorkovou ROM 2 MB. Hraje tedy jako karta: General MIDI, 32 hlasů,
+bicí na kanálu 10, bez efektů (dozvuk měla až SoundScape Elite). Firmware se do
+karty nahrává stejně jako v ovladači Linux ALSA (`sound/isa/sscape.c`): bootblock
+`scope.cod` podle ROM určí verzi kódu a nahraje se `sndscape.co<verze>`, MIDI jde
+přes port MPU-401 karty.
+
+**Potřebuje:** vlastní soubory ve složce `soundscape/` na SD kartě
+(`[soundscape] rom_path`), viz `soundscape/README.txt`:
+
+| Soubor | Co to je |
 |---|---|
-| program change 0–47 | patch |
-| CC 74 / 71 | cutoff / rezonance filtru |
-| CC 94 | rozladění oscilátorů |
-| CC 91 | hlasitost dozvuku |
-| CC 7 | hlasitost patche |
-| CC 64 | sustain |
+| `ensoniq.2m` | vzorková ROM karty, přesně 2 MB (2 097 152 B) – stejný soubor jako v 86Boxu `roms/sound/ensoniq/soundscape/ensoniq.2m` (dump z karty) |
+| `scope.cod` | bootblock z ovladače (256 B), vybere verzi kódu podle ROM |
+| `sndscape.co0` … `sndscape.co4` | kód procesoru z oficiálního ovladače (DOS `sndscape.zip`), bootblock vybere jeden |
+| `sndscape.cod` | volitelný jediný soubor kódu – použije se bez `scope.cod`, nebo když chybí `sndscape.co<verze>` |
 
-Změny přes CC platí pro aktivní patch do jeho dalšího výběru (neukládají se).
-Pitch bend a mod wheel MiniSynth nemá.
+Nutné jsou `ensoniq.2m` a aspoň jeden `sndscape.co?` / `sndscape.cod`. Bez nich
+engine zůstane vypnutý (log „SoundScape init failed“), ostatní enginy hrají dál.
+Na velikosti písmen nezáleží.
 
-**Tlačítka 3/4** (dříve tlačítko 2): další patch. **Displej:** číslo a název patche, počet hlasů, úroveň.
+**Tlačítka:** varianty nejsou (jedna karta, jeden firmware), preset = program na
+**kanálu 1** (128 programů GM, názvy z tabulky GM). **Displej:** číslo a název
+programu kanálu 1, pod ním „SoundScape S-2000“ a úroveň výstupu.
 
-**Nastavení:** `[minisynth] gain` (0,5), `channel` (0 = všechny), `polyphony` (8 –
-každý hlas je na CPU znatelný).
+**MIDI:** vše jde nezměněně do firmwaru karty (16 kanálů GM, program change,
+kontrolery, pitch bend, SysEx). Firmware sám rozhoduje, co přijímá; knoby posílají
+základní CC GM (modulace, panorama, expression, sustain).
 
-## 6 · Open303 (TB-303)
+**Nastavení:** `[soundscape] gain` (1,0), `rom_path` (`soundscape`).
 
-**Co to je:** emulace basového syntezátoru Roland TB-303 (acid). Jednohlasý:
-**překrývající se noty (legato) dělají slide**, **velocity 100 a víc hraje accent**.
+> **Výkon:** emulace běží pořád (68000 na 8 MHz a OTTO na 31,25 kHz při 32
+> hlasech, převzorkováno na výstupní frekvenci). Na PC (Docker) ~45–55 ms CPU na
+> 1 s zvuku s originálním firmwarem (měřeno bez vzorkové ROM). **Zvuk s ROM
+> a Pi 3 zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
 
-**Potřebuje:** nic. 6 vestavěných presetů: Classic, Acid Squelch, Square Bass,
-Soft Saw, Resonant Pluck, Band Pass.
+## 8 · TG100 (Yamaha TG100, GM modul)
 
-| Zpráva | Funkce |
-|---|---|
-| program change 0–5 | preset |
-| CC 74 | cutoff filtru (314–2394 Hz) |
-| CC 71 | rezonance |
-| CC 1 nebo 12 | envelope mod (jak moc obálka otvírá filtr) |
-| CC 75 | decay obálky filtru (200–2000 ms) |
-| CC 16 | síla accentu |
-| CC 70 | tvar vlny: pila (0) → čtverec (127) |
-| CC 5 | délka slidu (10–500 ms) |
-| CC 7 / 11 | hlasitost / expression |
-| CC 64 | sustain (drží noty, i slide mezi nimi) |
-| pitch bend | ± `pitch_bend_range` |
+**Co to je:** General MIDI modul Yamaha z roku 1991. Má 28 hlasů AWM, 16 kanálů,
+bicí na kanálu 10 a efektový procesor s dozvukem.
 
-**Tlačítka 3/4** (dříve tlačítko 2): další preset. **Displej:** preset, cutoff, rezonance, úroveň.
+Emuluje se **celý stroj** podle MAME (`src/mame/yamaha/tg100.cpp`, BSD-3-Clause)
+s **původním firmwarem**:
+- CPU **Hitachi H8/520** (H8/500 na 10 MHz – R. Belmont, AJR, Olivier Galibert);
+- zvukový čip **GEW8 / YMW258-F** (MultiPCM, 28 hlasů, 12bitové vzorky, 41,96 kHz);
+- efektový DSP **YM3413** (superctr);
+- EEPROM 93C46.
 
-**Nastavení:** `[open303] gain` (1,0), `channel` (0), `pitch_bend_range` (2).
+MIDI jde jako u originálu do sériového vstupu a GM zprávy zpracuje firmware sám.
+Výstup se převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
 
-## 7 · Plaits (Mutable Instruments)
+MAME vede TG100 jako „imperfect sound“: zvuk nemusí přesně odpovídat originálu.
 
-**Co to je:** makrooscilátor z modulu Plaits pro Eurorack – 24 syntézních modelů
-v jednom, tady polyfonně (každý hlas je celý Plaits). Klávesa = vstup TRIG,
-velocity = vstup LEVEL (u bicích síla úderu).
-**Vyžaduje `sample_rate = 48000`.**
+**Potřebuje:** ve složce `tg100/` na SD kartě (`[tg100] rom_path`) dva soubory s
+názvy jako v MAME (`tg100/README.txt`):
+- `xk731c0.ic4` – firmware, 131 072 B, CRC32 `8fb6139c`;
+- `xk992a0.ic6` – vzorky, 2 097 152 B, CRC32 `01dc6954`.
 
-Modely (program change 0–23, v `mt32-pi.cfg` a na displeji 1–24):
+ROM se nepřibalují (autorská práva). Bez nich zůstane engine v menu jako
+`Missing TG100 ROMs` (`TG100 ROMs -> tg100/`). Soubor se špatnou velikostí
+odmítne s hláškou `Wrong TG100 ROM size`. Soubor se správnou velikostí, ale
+jiným CRC zkusí a do logu zapíše varování.
 
-| | | | |
-|---|---|---|---|
-| 1 VA + filtr | 2 phase distortion | 3–5 six-op FM (3 banky) | 6 wave terrain |
-| 7 string machine | 8 chiptune | 9 virtuální analog | 10 waveshaping |
-| 11 dvouoperátorové FM | 12 granulární | 13 aditivní | 14 wavetable |
-| 15 akordy | 16 řeč | 17 swarm | 18 filtrovaný šum |
-| 19 částice | 20 struna | 21 modální rezonátor | 22–24 kick, snare, hi-hat |
+**Preset** = GM program na kanálu 1 (128 názvů GM). Program change z MIDI se
+sleduje. Varianty nejsou.
 
-| Zpráva | Funkce |
-|---|---|
-| program change 0–23 | model |
-| CC 70 | HARMONICS (význam podle modelu) |
-| CC 74 | TIMBRE (jas, index modulace…) |
-| CC 71 nebo 1 | MORPH (tvar, varianta…) |
-| CC 72 | DECAY – délka doznění |
-| CC 73 | barva low-pass gate (VCA → VCF) |
-| CC 7 / 11 | hlasitost / expression |
-| CC 64 | sustain |
-| pitch bend | ± `pitch_bend_range` |
+**Knoby / táhla:** K1 modulace, K2 panorama, K3 expression, K4 sustain, K5
+dozvuk; K6–K8 nic.
+- Na knobech jsou jen CC, které firmware podle testu zpracuje.
+- CC 71–74 (filtr, obálka) a CC 93 (chorus) TG100 ignoruje.
+- Táhla = hlasitost kanálů 1–8, F9 bicí (kanál 10).
 
-Modely 19–23 (částice, struna, modální, kick, snare) jsou výpočetně náročné a
-mají nejvýš 2 hlasy.
+**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 `TG100` a počet
+znějících hlasů čipu, vpravo úroveň výstupu.
 
-**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, počet hlasů, úroveň.
+**Nastavení:** `[tg100] gain` (2,0), `rom_path` (`tg100`).
 
-**Nastavení:** `[plaits] gain` (1,0), `channel` (0), `polyphony` (4), `model` (9 =
-virtuální analog), `pitch_bend_range` (2).
+**Výběr enginu SysExem:** `F0 7D 03 08 F7`.
 
-## 8 · AMY
+> **Stav (2026-12-11):** ověřeno host testem `tests/tg100`:
+> - náběh firmwaru (1,95 s emulovaného času, ~0,25 s na PC) a ticho;
+> - A4 = 440 Hz, program change, bicí na kanálu 10;
+> - pan s vypnutým dozvukem, 16 hlasů a doznění;
+> - zpracování CC a test bez ROM.
+>
+> Hotová je i kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
+> ~110 ms CPU na 1 s zvuku bez not a ~120 ms se 16 notami. **Pi 3 neověřen**
+> (viz `TODO_TG100.md`). Engine každých 10 s zapíše zátěž do logu.
+> Podrobnosti: `README_TG100.md`.
 
-**Co to je:** syntezátorová knihovna AMY – multitimbrálně **Juno-6 na kanálu 1**,
-**DX7 na kanálu 2** a **GM bicí na kanálu 10**, každý s vlastní sadou 128 patchů.
+## 9 · XG (Yamaha DB50XG / MU10 / MU50)
 
-**Potřebuje:** nic (patche i vzorky bicích jsou vestavěné).
+**Co to je:** XG moduly Yamaha z roku 1995 – zvuková karta **DB50XG** (dceřiná
+deska pro wavetable konektor) a stolní moduly **MU10** a **MU50**. Všechny mají
+stejný zvukový čip **SWP00** (AWM2, 32 hlasů, filtr, dozvuk, chorus a variační
+efekt) a stejnou 4MB vlnovou ROM, liší se firmwarem a ovládáním. Emuluje se
+**celý stroj** podle MAME (`src/mame/yamaha/ymmu10.cpp`, `ymmu50.cpp`,
+`src/devices/sound/swp00.cpp`, BSD-3-Clause): CPU **Hitachi H8/300H** (H83002 na
+12 MHz, MU50 H83003 na 10 MHz – Olivier Galibert) s **původním firmwarem**. MIDI
+jde jako u originálu do sériového vstupu, XG / GM zprávy a SysEx (XG System On,
+GM reset, parametry XG) zpracuje firmware sám. Výstup čipu (44,1 kHz) se
+převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
 
-| Zpráva | Funkce |
-|---|---|
-| program change (kanál 1) | patch Juno-6 0–127 |
-| program change (kanál 2) | patch DX7 0–127 |
-| CC 70 / 71 (kanál 1) | cutoff / rezonance filtru Juno-6 |
-| CC 64 | sustain |
-| pitch bend | podle patche |
-| SysEx | wire protokol AMY (pokročilé nastavení syntezátorů) |
+**Potřebuje:** ve složce `xg/` na SD kartě (`[xg] rom_path`) firmware aspoň
+jednoho modelu a vlnovou ROM (názvy souborů jako v MAME, `xg/README.txt`):
 
-Nota poslaná přesně se změnou programu se může ztratit (AMY ještě načítá patch) –
-viz `TODO_AMY.md`.
+| Model | Firmware (512 KB) | Vlnová ROM (4 MB, obsah stejný) |
+|---|---|---|
+| DB50XG | `xr253a0.ic7` (CRC32 `6c2a2c49`) | `xq730b0.ic9` + `xq731b0.ic10` |
+| MU10 | `xs289a0.ic07` (`6438c5a7`) | `xr709a0.ic11` |
+| MU50 | `xr174c0.ic7` (`902520a4`) | `xq057c0.ic18` + `xq058c0.ic19` |
 
-**Tlačítka 3/4** (dříve tlačítko 2): zobrazí patche kanálů 1 a 2. **Displej:** 16 sloupců úrovně kanálů.
+Stačí jedna sada vlnové ROM pro všechny modely. ROM se nepřibalují (autorská
+práva). Bez nich zůstane engine v menu jako `Missing XG ROMs` (`XG ROMs -> xg/`).
 
-**Nastavení:** `[amy] gain` (1,0), `juno_voices` (6), `dx7_voices` (6).
+**Varianta** = model, pro který je na SD firmware (tlačítko 1; přepnutí znamená
+nové načtení ROM a náběh firmwaru: DB50XG a MU10 ~0,1 s, **MU50 ~7 s emulovaného
+času** – firmware MU50 při startu dlouho čeká). **Preset** = GM program na kanálu
+1 (128 názvů GM), program change z MIDI se sleduje.
 
-## 9 · JV-880 (Mini-JV880) – jen lokální build
+**Knoby / táhla:** K1 modulace, K2 panorama, K3 dozvuk, K4 chorus, K5 jas, K6
+rezonance, K7 náběh, K8 uvolnění (CC GM / XG, zpracuje je firmware); táhla =
+hlasitost kanálů 1–8, F9 bicí (kanál 10).
+
+**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 model a počet
+znějících hlasů čipu, vpravo úroveň výstupu.
+
+**Nastavení:** `[xg] gain` (4,0 – čip je tichý, jedna nota má špičku ~0,03),
+`model` (`auto` = první model s ROM, `db50xg`, `mu10`, `mu50`), `rom_path` (`xg`).
+
+**Výběr enginu SysExem:** `F0 7D 03 09 F7`.
+
+> **Stav (2026-12-11):** host test `tests/xg` pro všechny tři modely (náběh
+> firmwaru, ticho, XG System On, A4 = 440 Hz ± 1,5 Hz, program change, bicí na
+> kanálu 10, pan, 16 hlasů a doznění, test bez ROM), kontrola překladu pro aarch64
+> a Windows build. Zátěž na PC ~90 ms CPU na 1 s zvuku bez not, ~135–160 ms se 16
+> notami. **Pi 3 neověřen** (viz `TODO_XG.md`). Engine každých 10 s zapíše zátěž
+> do logu. Podrobnosti: `README_XG.md`.
+
+---
+
+## 10 · Ensoniq (VFX / VFX-SD / SD-1 / SD-1 32)
+
+**Co to je:** syntezátory Ensoniq z let 1989–1991. Mají vzorkované a
+syntetické vlny („Transwave“), 6 vln na program, filtry, obálky a efektový
+procesor; 21 hlasů, SD-1 32 má 32. Číslo 39 patří enginu Home Keys.
+
+Emuluje se **celý stroj** podle MAME (`src/mame/ensoniq/esq5505.cpp`,
+BSD-3-Clause) s **původním firmwarem**:
+- CPU **68000** (Musashi z 86Box, MIT; druhá kopie s přejmenovanými symboly);
+- vzorkovací čip **ES5505 OTIS** (Aaron Giles), 29 762 Hz;
+- efektový DSP **ES5510 ESP** (Christian Brunschen): dozvuk, chorus, delay;
+- **MC68681 DUART**: MIDI, časovač, panel s VFD 2 × 40 znaků.
+
+MIDI jde jako u originálu do sériového vstupu, zpracuje ho firmware. Výstup se
+převzorkuje polyfázovým filtrem windowed-sinc. MAME vede všechny modely jako
+„imperfect sound“. Disketa a sekvencer modelů SD chybí, NVRAM se neukládá (po
+startu jsou v paměti tovární programy).
+
+**Potřebuje:** ROM ve složce `ensoniq/<model>/` na SD kartě (`[ensoniq]
+rom_path`), názvy jako v sadách MAME `vfx`, `vfxsd`, `sd1`, `sd132`; seznam je v
+`ensoniq/README.txt`. ROM se nepřibalují. Bez nich zůstane engine v menu jako
+`Missing Ensoniq ROMs` (`ROMs -> ensoniq/<mod>/`).
+
+**Varianta** = model, jehož ROM jsou na SD. Přepnutí znamená nový náběh firmwaru
+(~9 s emulovaného času, na PC 0,25 s, na Pi odhadem 2–3 s), mezitím ticho.
+
+**Preset** = jeden z 60 interních programů `INT0-1` až `INT9-6`. Názvy čte engine
+při náběhu z displeje. Program change vybírá program, čísla nad 59 se berou
+dokola.
+
+**MIDI:** všechny kanály se přemapují na základní kanál firmwaru 1 (`channel` =
+jen jeden kanál). SysEx jde do firmwaru beze změny.
+
+**Knoby / táhla:** K1 mod wheel, K2 breath, K3 foot, K4 sustain; F9 hlasitost.
+Zbytek nic.
+
+**Displej:**
+- řádek 1: banka, číslo a název programu;
+- řádek 2: model a počet znějících hlasů;
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[ensoniq]`:
+- `gain` (2,0);
+- `channel` (0 = všechny);
+- `model` (`auto`, `vfx`, `vfxsd`, `sd1`, `sd132`);
+- `effects` (`off`; ESP zhruba ztrojnásobí zátěž);
+- `rom_path` (`ensoniq`).
+
+**Výběr enginu SysExem:** `F0 7D 03 0A F7`.
+
+> **Stav (2026-12-15):** ověřeno host testem `tests/ensoniq` u všech 4 modelů:
+> - náběh firmwaru, obnova továrních programů, 60 názvů programů;
+> - program change vybere správný program (podtržení na VFD);
+> - A4 laděná, bez ořezu, s ESP i bez.
+>
+> Hotové jsou také kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
+> bez ESP ~5 % reálného času (SD-1 32 6–20 %), s ESP 13–29 %. Odhad pro Pi 3 je
+> bez ESP 35–65 % jádra, s ESP nereálné. **Pi 3 neověřeno** (viz
+> `TODO_ENSONIQ.md`). Podrobnosti: `README_ENSONIQ.md`.
+
+## 11 · Home Keys (domácí klávesy Casio GT913 a Yamaha)
+
+**Co to je:** emulace levných domácích kláves Casio z let 1995–2000 s čipem
+**GT913** (CPU H8/300 a 24hlasé přehrávání vzorků na jednom čipu) a jejich
+původním firmwarem, port z MAME (`casio/ctk551.cpp`, Devin Acker, BSD-3). Jádro
+GT913 je **společné s enginem GZ-70SP**. Modely: **CTK-551** (2000), **CTK-601**
+(1997), **CTK-630** (1995), **CTK-530** (1995) a **Celviano AP-10** (1995).
+Od 2026-12-15 i klávesy **Yamaha bez MIDI**: **PSR-11** (1986, HD6301Y0 + YM3812),
+**PSS-170** (1986, HD6301Y0 + YM2413; FM čipy z ymfm) a rodina GEW7 (W65C02 +
+12hlasé PCM): **PSR-150** (1992), **PSR-75** (1992), **PSR-110** (1993),
+**PSR-180**, **PSR-76**, **PSS-12**, **PSS-6** (1994), **PSR-190** a **PSR-78**
+(1996). Noty mačkají klávesy emulované matice (**bez dynamiky**,
+jeden zvuk na všech kanálech, polyfonii omezuje firmware), program change mačká
+tlačítka hlasů (PSR-11, PSS-12, PSS-6) nebo dvě číslice 00–99 (ostatní, u
+PSR-180 / 76 / 190 / 78 po tlačítku Voice). CC a knoby
+na Yamaha nefungují.
+
+**Ovládání:** varianta (tlačítko 1) = model, pro který je na SD ROM (přepnutí =
+nové načtení ROM a náběh firmwaru). Preset = hlas na MIDI kanálu 1, program change
+přepíná hlas (čísla mimo rozsah se zabalí). Klávesy přijímají MIDI na všech
+kanálech; `[homekeys] channel` 1–16 propustí jen jeden kanál (hraje jako kanál 1).
+
+**Knoby a táhla:** K1–K6 modulace, panorama, expression, sustain, dozvuk, chorus;
+F1–F8 hlasitost kanálů 1–8, F9 hlasitost (CC 7).
+
+**ROM** (názvy jako v MAME, do složky `homekeys/` na SD, viz
+`sdcard/homekeys/README.txt`): `msm538002e-t6gs.lsi2` (CTK-551, `66fc34cd`),
+`mx23c1610mc-12ca62.lsi3` (CTK-601, `23ae6ab1`), `mx23c1610mc-12ca20.lsi104`
+(CTK-630, `69ebc7e5`), `mx23c8100pc-12ca19.lsi102` (CTK-530, `961bff85`),
+`mx23c8100mc-12ca17.lsi303` (AP-10, `39caa214`); berou se i starší názvy ze sad
+MAME (`ctk551.lsi2`, `ctk601.lsi3`, `ctk630.lsi104`, `ctk530.lsi102`, `ap10.lsi303`).
+Yamaha: `yamaha6301y0a72.ic1` (PSR-11, 16 KB, `83937c8a`),
+`xc194a0_31y0b61p.ic1` (PSS-170, 16 KB, `b7601a8f`), `xl561a00.ic4` (PSR-150,
+512 KB, `ccb11ccf`), `xm041a00.ic2` (PSR-110, `b2db9672`), `xl437a00.ic4`
+(PSR-75, `75fba08f`), `xp687a00.ic6` (PSR-180, `df3a568d`), `xp686a00.ic6`
+(PSR-76, `0d5299fc`), `xp598a00.ic2` (PSS-12, `7e05f1cb`), `xp733a00.ic2`
+(PSS-6, `5a7ad160`), `xr814100.ic6` (PSR-190, `91743a1d`), `xr813100.ic6`
+(PSR-78, `cf1b959c`). Bez ROM je engine v menu jako
+`No Home Keys ROM`.
+
+**Nastavení:** `[homekeys] gain` (2,0), `channel` (0), `model` (`auto`, `ctk551`,
+`ctk601`, `ctk630`, `ctk530`, `ap10`, `psr11`, `pss170`, `psr150`, `psr110`,
+`psr75`, `psr180`, `psr76`, `pss12`, `pss6`, `psr190`, `psr78`), `rom_path`
+(`homekeys`).
+
+**Výběr enginu SysExem:** `F0 7D 03 0B F7`.
+
+> **Stav (2026-12-15):** host test s ROM: **CTK-551, CTK-601, CTK-530 a AP-10
+> hrají z MIDI**, s ROM z MAME 0.290 i CTK-630 (A4 439,65–440,10 Hz, zátěž na PC
+> 71–111 ms CPU na 1 s zvuku); hlasy přes MIDI: CTK-551 100 (s názvy), CTK-601
+> 128 GM (s názvy), CTK-630 100, CTK-530 64, AP-10 5. Regrese GZ-70SP,
+> `tests\infoscreen`, kontrola překladu pro aarch64 a Windows build prošly.
+> **Pi 3 neověřeno**. Yamaha: **PSR-11 a všech 9 modelů GEW7 hraje s firmwarem**
+> (host test, A4 = 440 Hz, zátěž na PC 30 / 64–89 ms CPU na 1 s zvuku); PSS-170
+> jen se syntetickou ROM (ROM nestažena), bicí automat DD-9 vynechán.
+> Průzkum dalších rodin (Casio WK-1800, CT-8000) a
+> jejich ROM: `README_HOMEKEYS.md`, plán `TODO_HOMEKEYS.md`.
+
+---
+
+## 12 · JV-880 (Mini-JV880) – jen lokální build
 
 **Co to je:** emulace ROMpleru Roland JV-880 (1992) včetně jeho vlastního
 firmwaru – emulátor Mini-JV880 (na bázi Nuked-SC55) spouští originální procesor a
@@ -545,62 +822,7 @@ displej JV-880 (zkrácený na šířku OLED).
 > **Výkon:** emulace je náročná (na PC 0,23 s CPU na 1 s zvuku). Na Pi 3 zatím
 > neověřeno – může nestíhat (Mini-JV880 sám rozkládá emulaci na dvě jádra).
 
-## 10 · Physical (Elements + Rings)
-
-**Co to je:** fyzikální modelování – zvuk vzniká tak, že **budič** (smyčec, dech,
-úder, drnknutí) rozkmitá **rezonátor** (struna, deska, trubice, zvon). Odpovídá
-oscilátorům Brass / Reed / Bowed / Plucked String syntezátorů Korg MOSS (Z1,
-Prophecy) a enginu STR-1 Korg Kronos. Jádro tvoří dva moduly Mutable
-Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–12).
-
-**Potřebuje:** nic. `sample_rate = 48000` (výchozí).
-
-**Modely** (program change 0–11 nebo tlačítka 3/4):
-
-| # | Model | Modul | Jak hraje |
-|---|---|---|---|
-| 1 | Bowed Str – smyčcová struna | Elements | zní, dokud držíš klávesu |
-| 2 | Flute – flétna (dech) | Elements | zní, dokud držíš klávesu |
-| 3 | Reed Brass – plátek / žestě (dech + trubice) | Elements | zní, dokud držíš klávesu |
-| 4 | Mallet – palička (marimba, vibrafon) | Elements | úder, doznívá |
-| 5 | Plucked Str – drnkaná struna | Elements | drnknutí, doznívá |
-| 6 | Bell – zvon | Elements | úder, dlouhé doznívání |
-| 7 | Modal Res – modální rezonátor | Rings | každá nota drnkne další strunu, struny doznívají |
-| 8 | Sympath Str – struna se sympatickými strunami | Rings | dtto |
-| 9 | Inharm Str – neharmonická struna | Rings | dtto |
-| 10 | FM Voice – FM hlas | Rings | dtto |
-| 11 | Sympath Chrd – sympatické struny laděné do akordu | Rings | dtto (akord volí CC 71) |
-| 12 | String Verb – struna s dozvukem | Rings | dtto |
-
-**MIDI:** kanál `[physical] channel` (0 = všechny).
-
-| Zpráva | Funkce |
-|---|---|
-| program change 0–11 | model (přepnutí vrátí parametry na hodnoty modelu) |
-| velocity | síla úderu / smyčce (Elements) |
-| CC 71 | geometrie rezonátoru (Elements: materiál od struny po zvon; Rings: struktura / akord) |
-| CC 74 | jas |
-| CC 72 | tlumení (délka doznívání) |
-| CC 70 | poloha budiče na rezonátoru |
-| CC 73 | barva budiče (Elements) |
-| CC 91 | prostor: stereo šířka a dozvuk (Elements) |
-| CC 1 | vibrato (mod wheel) |
-| CC 2 | tlak smyčce / dechu (breath controller, Elements) |
-| CC 7 / 11 | hlasitost / expression |
-| CC 64 | sustain (Elements) |
-| pitch bend | ± `pitch_bend_range` půltónů |
-
-**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, modul (Elements /
-Rings), počet znějících hlasů a úroveň.
-
-**Nastavení:** `[physical] gain` (1,0), `channel`, `polyphony` (hlasy Elements,
-4), `rings_polyphony` (struny Rings, 1–4), `model` (1–12), `pitch_bend_range` (2).
-
-> **Výkon:** na PC se 4 hlasy nejvýš 0,05 s CPU na 1 s zvuku (Reed Brass),
-> ostatní modely 0,01–0,04 s. Na Pi 3 zatím neověřeno – engine každých 10 s hry
-> zapisuje do logu zátěž („Render load …“); kdyby nestíhal, sniž `polyphony`.
-
-## 11 · ePiano (podle mda ePiano)
+## 13 · ePiano (podle mda ePiano)
 
 **Co to je:** elektrické piano **Fender Rhodes** ze vzorků – klasický plugin
 mda ePiano (Paul Kellett), převzatý z LV2 portu mda-lv2 (David Robillard,
@@ -638,78 +860,54 @@ znějících hlasů a úroveň.
 
 > **Výkon:** nejlehčí engine – na PC 1–5 ms CPU na 1 s zvuku (16 hlasů).
 
-## 12 · STK (Synthesis ToolKit)
+## 14 · Piano (podle mda Piano)
 
-**Co to je:** nástroje z knihovny **STK – Synthesis ToolKit in C++** (Perry R.
-Cook, Gary P. Scavone, licence MIT): fyzikální modely dechových a smyčcových
-nástrojů a strun (vlnovody), modální tyče a 4operátorová FM. Odpovídá
-oscilátorům Brass / Reed / Bowed / Plucked Korg MOSS (Z1, Prophecy, Kronos) a FM
-pianům EP-1 (Rhodes / Wurlitzer). Hraje vždy jeden nástroj, polyfonie je z více
-instancí téhož nástroje.
+**Co to je:** akustické piano ze vzorků – plugin mda Piano (Paul Kellett),
+sourozenec mda ePiano, z LV2 portu mda-lv2 (David Robillard, GPLv3+). 15 skupin
+kláves (jedna vrstva vzorků; síla úhozu mění hlasitost, tvrdost – posun skupin
+vzorků – a filtr „muffle“), obálky doznívání a uvolnění, natažené (stretch) a
+náhodné ladění, stereo simulátor (hřebenový filtr). Zvuk „ROM piano z 90. let“:
+tenčí, ale lehký.
 
-**Potřebuje:** nic – vlnové tabulky STK (`rawwaves`, 37 KB) jsou v kernelu.
+**Potřebuje:** nic – vzorky (1,17 MB) jsou v kernelu.
 
-**Nástroje** (program change 0–19 nebo tlačítka 3/4):
+**Programy** (program change 0–9 nebo tlačítka 3/4): 1 MDA Piano, 2 Plain Piano,
+3 Compressed Piano, 4 Dance Piano, 5 Concert Piano, 6 Dark Piano, 7 School Piano,
+8 Broken Piano (původních 8 z mda Piano), 9 Bright Piano, 10 Wide Grand (navíc).
 
-| # | Nástroj | Třída STK | Jak hraje |
-|---|---|---|---|
-| 1 | Clarinet – klarinet | `Clarinet` | dech, zní, dokud držíš klávesu |
-| 2 | Saxophone – saxofon | `Saxofony` | dech |
-| 3 | Flute – flétna | `Flute` | dech |
-| 4 | Blow Bottle – foukání do láhve | `BlowBotl` | dech (Helmholtzův rezonátor) |
-| 5 | Bowed String – smyčcová struna | `Bowed` | smyčec, zní, dokud držíš klávesu |
-| 6 | Stiff String – tuhá struna (klavírní) | `StifKarp` | drnknutí, uvolnění tlumí |
-| 7 | Sitar – sitár | `Sitar` | drnknutí |
-| 8 | Mandolin – mandolína | `Mandolin` | drnknutí 2 strun + vzorek těla, uvolnění tlumí |
-| 9 | Marimba | `ModalBar` 0 | úder, doznívá |
-| 10 | Vibraphone – vibrafon | `ModalBar` 1 | úder, doznívá |
-| 11 | Rhodes | `Rhodey` (FM) | elektrické piano |
-| 12 | Wurlitzer | `Wurley` (FM) | elektrické piano |
-| 13 | Tubular Bell – trubicový zvon | `TubeBell` (FM) | úder, dlouhé doznívání |
-| 14 | B3 Organ – varhany | `BeeThree` (FM) | zní, dokud držíš klávesu |
-| 15 | FM Voices – zpěv (samohlásky) | `FMVoices` (FM) | zní, dokud držíš klávesu |
-| 16 | Perc Flute – perkusivní flétna | `PercFlut` (FM) | zní, dokud držíš klávesu |
-| 17 | Heavy Metal – kovový FM zvuk | `HevyMetl` (FM) | zní, dokud držíš klávesu |
-| 18 | Tibetan Bowl – tibetská mísa | `BandedWG` 3 | úder; po uvolnění dozní během 2 s |
-| 19 | Moog – analogový syntezátor | `Moog` | zní, dokud držíš klávesu |
-| 20 | Shakers – chrastítka | `Shakers` | každá klávesa jiné chrastítko (maracas, kabasa, tamburína, rolničky, …) |
+**MIDI:** kanál `[piano] channel` (0 = všechny).
 
-STK Brass (žestě) chybí: při 48 kHz pod tónem A4 nezní (TODO_STK.md).
+| Zpráva | Funkce |
+|---|---|
+| program change 0–9 | program (přepnutí vrátí parametry na hodnoty programu) |
+| velocity | hlasitost, tvrdost (skupina vzorků) a jas |
+| CC 64 | damper (sustain) pedál – opakovaný úhoz stejné klávesy pod pedálem ztlumí předchozí úhoz (hlasy se nehromadí) |
+| CC 66 | sostenuto – drží jen klávesy stisknuté v okamžiku sešlápnutí |
+| CC 67 | soft pedál (ztlumí nové noty) |
+| CC 74 | jas (filtr muffle; 127 = otevřený) |
+| CC 71 | tvrdost (posun skupin vzorků) |
+| CC 73 / 72 | délka doznívání / uvolnění |
+| CC 76 | stereo šířka |
+| CC 77 | ladění ±50 centů (64 = 0), i pro znějící noty |
+| CC 78 / 94 | natažené / náhodné ladění |
+| CC 7 / 11 | hlasitost / expression |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off (pedály dál drží) |
+| pitch bend | ± `pitch_bend_range` půltónů |
 
-**MIDI:** kanál `[stk] channel` (0 = všechny). STK má vlastní čísla ovladačů;
-ACRSynth je převádí takto:
+Klávesy od D6 (MIDI 94) výš nemají dusítka jako u skutečného piana – doznívají
+i po uvolnění klávesy. Vzorky originálu hrají o 2,6–8,7 centu výš; engine je
+po skupinách kláves dolaďuje (A4 = 440 Hz, odchylka do 4 centů).
 
-| Zpráva | → STK | Funkce |
-|---|---|---|
-| program change 0–19 | – | nástroj (nové hlasy, ovladače CC 1 / 70–73 zůstanou) |
-| velocity | – | síla tónu (dech, smyčec, úder) |
-| CC 1 (mod wheel) | 1 | hloubka vibrata / LFO (Stiff String: roztažení alikvót, Mandolin: rozladění strun) |
-| CC 2 (breath) a channel pressure | 128 | tlak dechu / rychlost smyčce / hlasitost **znějících** not |
-| CC 70 | 2 | tuhost plátku (klarinet, saxofon), zpoždění trysky (flétna), tlak smyčce, tvrdost paličky, velikost těla (mandolína), index modulace (FM), samohláska (FM Voices), rezonance filtru (Moog), energie (Shakers); u Tibetan Bowl hodnota > 0 přepne úder na smyčec |
-| CC 71 | 4 | šum dechu, poloha smyčce / paličky / snímače / drnknutí, prolnutí operátorů (FM), rychlost filtru (Moog), tlumení (Shakers) |
-| CC 72 | 11 | rychlost vibrata / LFO, doznívání struny (Stiff String, Mandolin), poloha nátrubku (saxofon), počet zrnek (Shakers) |
-| CC 73 | 26 / 8 | Saxophone: otevření plátku; Marimba, Vibraphone: přímý zvuk paličky |
-| CC 7 / 11 | – | hlasitost / expression |
-| CC 64 | – | sustain |
-| CC 120 / 121 / 123 | – | all sound off / reset ovladačů / all notes off |
-| pitch bend | – | ± `pitch_bend_range` půltónů (ne Shakers) |
-
-**Tlačítka 3/4** (dříve tlačítko 2): další nástroj. **Displej:** číslo a název nástroje, počet
+**Tlačítka 3/4** (dříve tlačítko 2): další program. **Displej:** číslo a název programu, počet
 znějících hlasů a úroveň.
 
-**Nastavení:** `[stk] gain` (1,0), `channel`, `polyphony` (8, max 16),
-`program` (1–20), `pitch_bend_range` (2).
+**Nastavení:** `[piano] gain` (1,0), `channel` (0), `polyphony` (32, max 64),
+`program` (1–10), `pitch_bend_range` (2).
 
-> **Ladění:** nástroje se zpožďovací linkou (saxofon, flétna, struny, mandolína)
-> STK ladí o 10–40 centů vedle; ACRSynth to koriguje (A4 do ±3 centů). Hlasitosti
-> nástrojů jsou vyrovnané (akord 8 not ≈ 0,6).
->
-> **Výkon:** na PC (i5-3570) 12–65 ms CPU na 1 s zvuku s 8 hlasy (nejtěžší FM,
-> Tibetan Bowl, Bowed), STK počítá v `double`. Na Pi 3 zatím neověřeno – engine
-> každých 10 s hry zapisuje do logu zátěž („Render load …“); kdyby nestíhal,
-> sniž `polyphony`.
+> **Výkon:** lehký engine – na PC ~0,45 ms CPU na hlas a 1 s zvuku (64 hlasů
+> 21–29 ms, běžná hra 2–4 ms).
 
-## 13 · Aeolus (píšťalové varhany)
+## 15 · Aeolus (píšťalové varhany)
 
 **Co to je:** syntetizované píšťalové varhany podle **Aeolus** od Fonse
 Adriaensena (GPLv3+). Každý rejstřík je aditivní model píšťaly (až 64
@@ -786,7 +984,243 @@ Tempered**, 6 Vogel/Ahrend, 7 Vallotti, 8 Kellner, 9 Lehman, 10 Pure C/F/G).
 > každá držená klávesa × zapnutý rejstřík = jedna píšťala. Na Pi 3 zatím neověřeno
 > (log ukáže čas výpočtu tabulek „pipe waves in … ms“).
 
-## 14 · JX10 (virtuální analog podle mda JX10)
+## 16 · Combo (tranzistorové combo varhany)
+
+**Co to je:** vlastní model tranzistorových varhan 60. let. Generuje zvuk tak,
+jak ho vyráběly původní obvody, s hodnotami součástek z veřejně popsaných
+servisních údajů (modely jsou **přiblížení**, po dodání schémat se zpřesní;
+nový model se přidává jen daty, viz `README_COMBO.md`):
+- 12 oscilátorů nejvyšší oktávy, ostatní oktávy jsou děliče (flip-flopy) se
+  správnou fází, jako pásmově omezené obdélníky (PolyBLEP);
+- tvarovací RC/LC filtry spočítané z hodnot součástek (přenos → bilineární
+  transformace → bikvady), ověřené analyticky proti analogovému přenosu;
+- klíčování skoro okamžité, se zákmity kontaktu (Vox kliká);
+- vibrato = kmitočtová modulace hlavních oscilátorů (RC fázový oscilátor);
+- předzesilovač s mírnou saturací, jednoduchý **Leslie** a **dozvuk** (vlastní,
+  ne ze setBfree).
+
+Polyfonie: **všechny klávesy** (generátory jsou společné). Bez ROM a souborů.
+
+**Varianty (modely):**
+1. **Vox Continental**: táhla 16', 8', 4', IV, II, 2' a tónová táhla
+   flétna `~` a jazýček `M`, tvarování na kartách generátoru podle Thomas V301H.
+2. **Farfisa Compact**: flétny 16'/8'/4' s filtrem po oktávách, hoboj, trumpeta,
+   smyčce, piccolo, perkuse a basový manuál (klávesy pod C3).
+3. **Ace Tone**: jasnější hlasy (tibie, piccolo, hoboj, roh, violy) a vlastní
+   vibrato.
+4. **Yamaha YC**: měkká flétna 16'…2' s kvintami, brass a string, perkuse.
+
+Presety jsou registrace aktuálního modelu (9–10 na model, např. „Full Reed“,
+„Mellow Flute“). Seznam je v `README_COMBO.md`.
+
+**MIDI:**
+
+| Zpráva | Funkce |
+|---|---|
+| CC 102–109 | rejstříky F1–F8 modelu |
+| CC 76 / 77 | rychlost / hloubka vibrata |
+| CC 74 | jas |
+| CC 19 | saturace |
+| CC 1 | Leslie pomalu / rychle |
+| CC 92 | mix Leslie |
+| CC 91 | dozvuk |
+| CC 94 | ladění ±50 centů |
+| CC 80 | perkuse (Farfisa, Yamaha) |
+| CC 81 | basový manuál (Farfisa) |
+| CC 7, CC 11 | hlasitost, expression |
+| pitch bend | ohyb výšky |
+
+**Program change** vybere registraci (dokola, bez hlášky).
+
+**Knoby / táhla:**
+- K1–K8: vibrato rychlost / hloubka, jas, saturace, Leslie rychlost / mix,
+  dozvuk, ladění;
+- F1–F8: rejstříky;
+- F9: expression.
+
+**Displej:**
+- řádek 1: číslo a název registrace;
+- řádek 2: model a počet znějících kláves;
+- vpravo: úroveň výstupu.
+
+**Nastavení:** `[combo]`:
+- `gain` (1,0);
+- `channel` (0 = všechny);
+- `model` (1–4);
+- `preset`;
+- `pitch_bend_range` (2);
+- `reverb` (20);
+- `leslie` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 10 F7`.
+
+> **Stav (2026-12-14):** ověřeno host testem `tests/combo`:
+> - A4 = 440,000 Hz u všech modelů, oktávy přesně 2 : 1;
+> - 48 filtrů: číslicový návrh do 1 dB od analogového přenosu (30 Hz–5 kHz);
+> - vibrato 5,8 / 6,5 / 7,0 / 6,0 Hz podle modelu;
+> - 61 kláves najednou.
+>
+> Hotové jsou také:
+> - kontrola překladu pro aarch64;
+> - Windows build;
+> - demo WAVy v `out/combo/`.
+>
+> Zátěž na PC je 35–53 ms CPU na 1 s zvuku (61 kláves, Leslie a dozvuk).
+> **Pi 3 neověřeno** (viz `TODO_COMBO.md`). Podrobnosti: `README_COMBO.md`.
+
+## 17 · Hammond (setBfree)
+
+**Co to je:** model tónových varhan Hammond B-3 s Leslie reproduktorem, perkusí,
+vibratem/chorusem a overdrivem (setBfree, nástupce Beatrix).
+
+**Potřebuje:** nic. Volitelně `hammond/default.cfg` (mapování CC, ladění modelu) a
+`hammond/default.pgm` (128 registrací pro program change) – obojí je přibalené.
+
+**MIDI kanály:** horní manuál 1, dolní 2, pedál 3 (`[hammond] upper_channel`,
+`lower_channel`, `pedal_channel`). Pro hru z jedné klávesnice lze nastavit split
+(`split_pedals`, `split_lower` = MIDI číslo noty): pod `split_pedals` hraje pedál,
+pod `split_lower` dolní manuál, výš horní.
+
+**MIDI kontrolery** (na kanálu horního manuálu, podle `hammond/default.cfg`):
+
+| CC | Funkce |
+|---|---|
+| 70–78 | táhla horního manuálu 16′ 5⅓′ 8′ 4′ 2⅔′ 2′ 1⅗′ 1⅓′ 1′ (0 = vytažené naplno, 127 = zasunuté) |
+| 102–110 | táhla dolního manuálu (stejné pořadí) |
+| 111 / 112 | táhla pedálu 16′ / 8′ |
+| 1 | Leslie: 0–42 pomalu, 43–85 stop, 86–127 rychle |
+| 64 | Leslie pomalu/rychle (sustain pedál) |
+| 80 / 81 / 82 / 83 | perkuse: zapnout, hlasitost, doznívání, harmonická (2./3.) |
+| 92 | vibrato/chorus V1 C1 V2 C2 V3 C3 |
+| 30 / 31 | vibrato na dolním / horním manuálu |
+| 65 / 93 | overdrive zap/vyp, charakter overdrivu |
+| 91 | dozvuk |
+| 7 / 11 | hlasitost / swell pedál |
+| program change | registrace z `default.pgm` (PC 0 = registrace 1) |
+
+**Tlačítka 3/4** (dříve tlačítko 2): zobrazí číslo programu. **Displej:** 9 sloupců táhel horního
+manuálu, rychlost Leslie, perkuse a vibrato.
+
+**Nastavení:** `[hammond] gain` (0,5), kanály, split, `config_file`, `program_file`.
+Pozn.: s výchozím `gain = 0.5` je Hammond asi o 10 dB tišší než ostatní enginy
+(viz ukázka) – zesílení lze zvýšit.
+
+## 18 · Bristol (Minimoog, Prophet-5, OB-X, Juno-60, Odyssey…)
+
+**Co to je:** emulace klasických analogových syntezátorů z projektu **Bristol**
+(Nick Copeland, 1996–2012, GPLv3+, https://bristol.sourceforge.net, vydání 0.60.11).
+Bristol je linuxový program (JACK/ALSA, X11 GUI „brighton“, vlákna); převzaté je
+jen **jádro syntézy** – operátory (oscilátory, filtry Huovilainen / Chamberlin,
+obálky, LFO, šum, chorus) a algoritmy jednotlivých nástrojů – a **originální GUI
+soubory emulací bez oken**: panel každého nástroje převádí polohy ovladačů a
+**paměti** na parametry enginu přesně jako v Bristolu.
+
+**Varianty (tlačítko 1 → varianta) = emulovaný nástroj:**
+
+| Varianta | Originál | Hlasy | Presety |
+|---|---|---|---|
+| Minimoog | Moog Minimoog Model D | mono (vyšší nota má přednost) | 60 (`Mini 0`–`Mini 99`) |
+| Moog Voyager | Moog Voyager Electric Blue (Bristol „Explorer“) | mono | 1 (`Voyager 0`) |
+| Prophet-5 | Sequential Circuits Prophet-5 | `voices` (8) | 66 (`Prophet 11`–`Prophet 223`) |
+| OB-X | Oberheim OB-X | `voices` (8) | 21 (`OB-X 0`–`OB-X 41`) |
+| Juno-60 | Roland Juno-6 / Juno-60 (s chorusem) | `voices` (8) | 9 (`Juno 0`–`Juno 100`) |
+| ARP Odyssey | ARP Odyssey | mono | 8 (`Odyssey 1`–`Odyssey 88`) |
+
+**Presety** jsou paměti z distribuce Bristolu (`memory/<nástroj>/`) – bez jmen,
+proto `<nástroj> <číslo paměti>`. Některé jsou perkusivní nebo jen šum (OB-X 0, 13–15
+nemají v mixu oscilátor); výchozí preset varianty je znějící (Mini 1, OB-X 5,
+Juno 1, Odyssey 11). Prázdné paměti (Mini 3, 12) jsou vynechané.
+
+**Hra:** velocity (křivka Bristolu, kvadratická), CC 1 mod wheel (podle nástroje
+vibrato / modulace), CC 64 sustain, channel aftertouch, pitch bend ±2 půltóny
+(`pitch_bend_range`), program change = preset aktuální varianty. Mono nástroje
+hrají s prioritou vyšší noty a novým spuštěním obálek (jako Bristol s jedním
+hlasem: `-hnp -retrig -lvel`). Každá nota má malý náhodný
+**drift** ladění (`detune`, Bristol „-detune“; 25 = ±2,6 centu, 0 = přesně).
+SysEx se ignoruje.
+
+**MIDI CC (absolutně 0–127) = pohyb ovladače panelu:** **74** cutoff, **71**
+rezonance, **79** obálka filtru (contour / env amount), **73 / 75 / 72** náběh /
+pokles / uvolnění VCA (Minimoog: uvolnění je jen přepínač, CC 72 nic nedělá),
+**76** rychlost LFO (Minimoog: ladění oscilátoru 3), **5** glide, **94** ladění
+oscilátoru 2 (Juno nemá), 1, 7, 11, 64, 120, 121, 123. Knoby přepíšou hodnotu z
+paměti, další program change ji vrátí.
+
+**Displej:** řádek 1 preset (`Prophet 11`), řádek 2 nástroj a znějící hlasy /
+polyfonie (`Prophet-5  3/8`), vpravo úroveň výstupu.
+
+**Nastavení:** `[bristol] gain` (1,0), `voices` (1–16, 8; jen Prophet-5, OB-X,
+Juno-60), `channel` (0 = všechny), `pitch_bend_range` (2), `detune` (0–1000, 25),
+`variant` (`minimoog`, `voyager`, `prophet5`, `obx`, `juno60`, `odyssey`),
+`preset` (0 = výchozí preset varianty, jinak pořadí 1–66).
+
+> **Stav (2026-12-10):** host test `tests/bristol` (všech 165 presetů 6 nástrojů
+> zní, ladění A4, pitch bend, knoby, přepínání za hry, po startu žádná alokace) a
+> Windows build. Zátěž na PC ~4,7 ms CPU na 1 s zvuku na polyfonní hlas, mono
+> 7–16 ms (odhad Pi 3 ~5 % jádra na hlas, 8 hlasů ~40 %). **Pi 3 zatím
+> neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
+
+## 19 · CZ-101 (Casio CZ-101 / CZ-1000 / CZ-230S)
+
+**Co to je:** syntéza fázovým zkreslením (Phase Distortion) Casio z let 1984–85.
+Zvukový čip **NEC/Casio uPD933** je portovaný z MAME (`src/devices/sound/upd933.cpp`,
+Devin Acker, BSD-3-Clause) bez rozhraní MAME: 8 hlasů, nativní kmitočet 40 kHz,
+8 vln (pila, čtverec, puls, dvojitá sinusovka, „saw-pulse“ a 3 rezonanční s okny),
+obálky DCO / DCW / DCA v čipu, ring modulace a šumová modulace mezi hlasy.
+Firmware CZ (procesor uPD7810) se **neemuluje a ROM se nepoužívá**: převod tónu na
+registry čipu, osmikrokové obálky (sustain, end, uvolnění), vibrato, key follow,
+alokaci hlasů a MIDI dělá vlastní vrstva (`src/synth/cz101/cz101core.cpp`). Výstup
+čipu se převzorkuje na výstup polyfázovým filtrem windowed-sinc (jako TX81Z).
+
+**Varianty (tlačítko 1) = banky tónů:**
+
+| Varianta | Tóny |
+|---|---|
+| `CZ built-in` | 16 vlastních tónů (Brass, Strings, E.Piano, Synth Bass, Organ, Bell, Reso Lead, Clav, Sweep Pad, Noise Hit, Harpsichord, Flute, Choir, Sync Lead, Vibes, Pluck Bass) |
+| soubory `SD:cz101/*.syx` (podle názvu, max. 32) | až 64 tónů na soubor (libovolný počet zpráv za sebou) |
+| `SysEx tones` | tóny přijaté SysExem (na číslo podle `pp`, díry doplní výchozí tón) |
+
+Tovární tóny Casio se nepřibalují (autorská práva); vlastní banky se kopírují do
+`cz101/` na SD kartě (`cz101/README.txt`).
+
+**Formát SysEx:** tón CZ-101 / CZ-1000 / CZ-3000 / CZ-5000 `F0 44 00 00 7n 20 pp`
++ 256 nibblů + `F7` (264 B) nebo odpověď na „send“ `F0 44 00 00 7n 30` (263 B);
+tón **CZ-1** (`… 7n 21 pp` / `30`, 295–296 B) navíc s názvem 16 znaků a citlivostí
+na velocity. Tóny bez názvu dostanou `Tone 01`… (soubor) nebo `SysEx 01`… (SysEx).
+Rozložení dat a převodní tabulky (rate, level, vibrato) podle editoru Edisyn
+(Sean Luke, Apache-2.0). Kodér zpět do SysExu je jen pro test.
+
+**Hra:** monotimbrálně (jeden tón pro všechny noty, `channel` 0 = všechny kanály).
+Tón s výběrem linek **1, 2 nebo 1+1'** hraje 8 not (jeden hlas čipu na notu), tón
+**1+2'** 4 noty (dva hlasy na notu, linka 2 s rozladěním). Krade se nejdříve
+uvolněná, pak nejstarší nota. Pitch bend (`pitch_bend_range`), **mod wheel** přidá
+hloubku vibrata, CC 64 sustain, CC 7 / 11, program change = tón banky. Velocity
+CZ-101 neměl: citlivost zapne až knob K8 (CC 70) nebo tón CZ-1.
+
+**MIDI CC (relativně k tónu, 64 = hodnota tónu):** **74** hloubka DCW (jas),
+**71** rychlost obálky DCW, **73 / 72** náběh / uvolnění DCA, **94** rozladění
+linky 2 (±½ půltónu), **76 / 77** rychlost / hloubka vibrata; **70** citlivost na
+velocity (absolutně, 0 = bez); 1, 7, 11, 64, 120, 121, 123.
+
+**Displej:** řádek 1 číslo a název tónu (`01 Brass`), řádek 2 banka a znějící
+hlasy čipu (`CZ built-in  3/8`), vpravo úroveň výstupu.
+
+**Nastavení:** `[cz101] gain` (1,0), `channel` (0 = všechny), `bank` (`builtin`
+nebo název souboru banky bez `.syx`), `preset` (1–64), `pitch_bend_range` (2).
+
+**Výběr enginu SysExem:** `F0 7D 03 13 F7`.
+
+> **Stav (2026-12-11):** host test `tests/cz101` (SysEx všech formátů vč. CZ-1 a
+> zkrácené zprávy, ladění A4 = 440,00 Hz, pitch bend, všech 16 vestavěných tónů
+> zní a po uvolnění utichne, polyfonie 8 / 4, kradení, sustain, velocity) a Windows
+> build. Zátěž na PC ~13 ms CPU na 1 s zvuku s 8 hlasy, bez not ~8 ms. **Pi 3 ani
+> zvuk proti originálu zatím neověřeny**; obálky, vibrato a key follow mimo čip
+> jsou odhadem (viz `TODO_CZ101.md`). Engine každých 10 s zapíše zátěž do logu.
+> Podrobnosti: `README_CZ101.md`.
+
+---
+
+## 20 · JX10 (virtuální analog podle mda JX10)
 
 **Co to je:** polyfonní virtuální analogový syntezátor – plugin **mda JX10**
 (Paul Kellett), převzatý z LV2 portu mda-lv2 (David Robillard, GPLv3+). Náhrada
@@ -848,7 +1282,34 @@ znějících hlasů a úroveň.
 > **Výkon:** na PC 1–11 ms CPU na 1 s zvuku (akord 6 not), 8 hlasů ~5 ms. Na Pi 3
 > zatím neověřeno.
 
-## 15 · OB-Xd (Oberheim OB-X / OB-Xa)
+## 21 · MiniSynth (MiniSynth Pi)
+
+**Co to je:** polyfonní virtuálně analogový syntezátor (VCO s LFO, filtr s obálkou,
+VCA s obálkou, dozvuk) z projektu MiniSynth Pi.
+
+**Potřebuje:** patche `patch0.txt` … `patch47.txt` ve složce `minisynth/` (formát
+MiniSynth Pi). Přibaleno 6 ukázkových (DIGI-PIANO, CHIPTUNE80, POLY-BRASS,
+PIPE-ORGAN, STRNG-MACH, SPACE-PAD), chybějící čísla mají výchozí parametry.
+**Vyžaduje `sample_rate = 48000`.**
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–47 | patch |
+| CC 74 / 71 | cutoff / rezonance filtru |
+| CC 94 | rozladění oscilátorů |
+| CC 91 | hlasitost dozvuku |
+| CC 7 | hlasitost patche |
+| CC 64 | sustain |
+
+Změny přes CC platí pro aktivní patch do jeho dalšího výběru (neukládají se).
+Pitch bend a mod wheel MiniSynth nemá.
+
+**Tlačítka 3/4** (dříve tlačítko 2): další patch. **Displej:** číslo a název patche, počet hlasů, úroveň.
+
+**Nastavení:** `[minisynth] gain` (0,5), `channel` (0 = všechny), `polyphony` (8 –
+každý hlas je na CPU znatelný).
+
+## 22 · OB-Xd (Oberheim OB-X / OB-Xa)
 
 **Co to je:** emulace analogového polysyntezátoru **Oberheim OB-X / OB-Xa** –
 DSP pluginu **OB-Xd 2.10** (Filatov Vadim „2DaT“, discoDSP, GPLv3), náhrada
@@ -932,54 +1393,182 @@ držené / dostupné hlasy“ a úroveň.
 > logu („Render load …“). Rychlé aproximace tan / exp / atan v enginu ušetří
 > ~15 % instrukcí (na PC), výstup se liší o −66 dB.
 
-## 16 · Piano (podle mda Piano)
+## 23 · Open303 (TB-303)
 
-**Co to je:** akustické piano ze vzorků – plugin mda Piano (Paul Kellett),
-sourozenec mda ePiano, z LV2 portu mda-lv2 (David Robillard, GPLv3+). 15 skupin
-kláves (jedna vrstva vzorků; síla úhozu mění hlasitost, tvrdost – posun skupin
-vzorků – a filtr „muffle“), obálky doznívání a uvolnění, natažené (stretch) a
-náhodné ladění, stereo simulátor (hřebenový filtr). Zvuk „ROM piano z 90. let“:
-tenčí, ale lehký.
+**Co to je:** emulace basového syntezátoru Roland TB-303 (acid). Jednohlasý:
+**překrývající se noty (legato) dělají slide**, **velocity 100 a víc hraje accent**.
 
-**Potřebuje:** nic – vzorky (1,17 MB) jsou v kernelu.
-
-**Programy** (program change 0–9 nebo tlačítka 3/4): 1 MDA Piano, 2 Plain Piano,
-3 Compressed Piano, 4 Dance Piano, 5 Concert Piano, 6 Dark Piano, 7 School Piano,
-8 Broken Piano (původních 8 z mda Piano), 9 Bright Piano, 10 Wide Grand (navíc).
-
-**MIDI:** kanál `[piano] channel` (0 = všechny).
+**Potřebuje:** nic. 6 vestavěných presetů: Classic, Acid Squelch, Square Bass,
+Soft Saw, Resonant Pluck, Band Pass.
 
 | Zpráva | Funkce |
 |---|---|
-| program change 0–9 | program (přepnutí vrátí parametry na hodnoty programu) |
-| velocity | hlasitost, tvrdost (skupina vzorků) a jas |
-| CC 64 | damper (sustain) pedál – opakovaný úhoz stejné klávesy pod pedálem ztlumí předchozí úhoz (hlasy se nehromadí) |
-| CC 66 | sostenuto – drží jen klávesy stisknuté v okamžiku sešlápnutí |
-| CC 67 | soft pedál (ztlumí nové noty) |
-| CC 74 | jas (filtr muffle; 127 = otevřený) |
-| CC 71 | tvrdost (posun skupin vzorků) |
-| CC 73 / 72 | délka doznívání / uvolnění |
-| CC 76 | stereo šířka |
-| CC 77 | ladění ±50 centů (64 = 0), i pro znějící noty |
-| CC 78 / 94 | natažené / náhodné ladění |
+| program change 0–5 | preset |
+| CC 74 | cutoff filtru (314–2394 Hz) |
+| CC 71 | rezonance |
+| CC 1 nebo 12 | envelope mod (jak moc obálka otvírá filtr) |
+| CC 75 | decay obálky filtru (200–2000 ms) |
+| CC 16 | síla accentu |
+| CC 70 | tvar vlny: pila (0) → čtverec (127) |
+| CC 5 | délka slidu (10–500 ms) |
 | CC 7 / 11 | hlasitost / expression |
-| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off (pedály dál drží) |
+| CC 64 | sustain (drží noty, i slide mezi nimi) |
+| pitch bend | ± `pitch_bend_range` |
+
+**Tlačítka 3/4** (dříve tlačítko 2): další preset. **Displej:** preset, cutoff, rezonance, úroveň.
+
+**Nastavení:** `[open303] gain` (1,0), `channel` (0), `pitch_bend_range` (2).
+
+## 24 · Vector (Prophet VS / Wavestation)
+
+**Co to je:** vektorová syntéza ve stylu **Sequential Prophet VS** (1986) a **Korg
+Wavestation** – vlastní kód bez ROM (otevřená emulace těchto nástrojů neexistuje).
+Každý hlas má **4 oscilátory A–D** s jednocyklovými vlnami a mísí je podle polohy
+**X/Y** v „diamantu“ VS: **A vlevo, B nahoře, C vpravo, D dole**, ve středu všechny
+čtyři stejně. Poloha se skládá z **obálky vektoru** presetu, joysticku (knoby X/Y),
+mod wheelu (posun k C), aftertouche (posun k B) a LFO (krouží kolem středu). Pak
+4pólová rezonanční dolní propust s obálkou (jako VS), VCA s ADSR a stereo chorus.
+
+**Vlny (32, vlastní):** Sine, Triangle, Saw, Square, Pulse 25/10, Organ 1/2,
+Clarinet, Vox A/E/I/O/U (formanty), Glass 1/2, Bell, Digital 1/2, Metal, Brass,
+Strings, Reed, Clav, Bass, Saw octave, Quint, Comb, Air, Pad, Spectral, Grit.
+Generují se aditivně při startu (~30 ms) jako tabulky s **mipmapami po oktávách** –
+bez aliasingu i v nejvyšších polohách.
+
+**Obálka vektoru:** body 0–4 s časy přechodu. Po stisku jde poloha z bodu 0 přes 1
+a 2 do 3, při držení se může **opakovat smyčka** (od bodu 1 nebo 0 do 3, skokem nebo
+tam a zpět), po puštění jde do **bodu 4**. Knob *vector rate* zrychlí / zpomalí
+celou obálku i řady vln (¼× až 4×).
+
+**Varianty (tlačítko 1 → varianta) = režim:**
+
+| Varianta | Presety |
+|---|---|
+| Vector VS | VS Pad, Glass Choir, Evolution, Vox Sweep, Digital Bell, VS Bass, Brass Vector, Strings Vector, Spin Pad (LFO krouží), Organ Morph, Glass Harp, Metal Drift, Pluck Vector, Air Voices |
+| Wave sequence | oscilátory A a C hrají **řady vln** ve stylu Wavestation (krok = vlna, transpozice, délka a crossfade, smyčka): Glass Steps, Vowel Morph, Digi Arp, Organ Pulse, Bass Seq, Spectral Drift, Gamelan, Pulse Rhythm |
+
+**Hra:** 8 hlasů (`voices`, kradení: stejná nota, volný, nejstarší uvolněný,
+nejstarší), velocity = hlasitost a hloubka obálky filtru (podle presetu), CC 64
+sustain, pitch bend ±2 půltóny (`pitch_bend_range`), channel aftertouch = osa Y,
+program change = preset aktuálního režimu. SysEx se ignoruje.
+
+**MIDI CC (absolutně 0–127):** **16** joystick X, **17** joystick Y (64 = střed,
+přičte se k obálce vektoru), **18** rychlost obálky vektoru a řad vln (64 = jak v
+presetu), **74** cutoff, **71** rezonance, **73** náběh, **75** pokles (VCA i
+filtr), **72** uvolnění, **76** rychlost LFO (0,05–20 Hz), **79** obálka filtru
+(0–8 oktáv), **19** LFO na vektor (kruh), **77** vibrato (0–50 centů), **93**
+chorus, 1 mod wheel (X), 7, 11, 64, 120, 121, 123. Knoby přepíšou hodnoty presetu,
+program change je vrátí.
+
+**Displej:** řádek 1 název presetu, řádek 2 režim (`VS` / `WaveSeq`) a poloha
+vektoru naposledy zahrané noty (`X+0 Y-9`, −9 až +9), vpravo úroveň výstupu.
+
+**Nastavení:** `[vector] gain` (1,0), `voices` (1–8, 8), `channel` (0 = všechny),
+`pitch_bend_range` (2), `mode` (`vs` / `wavesequence`), `preset` (po startu, 1–14
+resp. 1–8).
+
+> **Stav (2026-12-10):** host test `tests/vector` (ladění, mipmapy bez aliasu,
+> vektor X/Y, obálka vektoru a smyčka, mod wheel, aftertouch, LFO, řady vln, všech
+> 22 presetů, velocity, sustain, kradení hlasů) a selftest Windows verze. Zátěž
+> na PC ~15–24 ms CPU na 1 s zvuku s 8 znějícími hlasy (odhad Pi 3 10–25 % jádra).
+> **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
+
+## 25 · DX7 (Synth_Dexed)
+
+**Co to je:** 6operátorová FM syntéza kompatibilní s Yamaha DX7 (jádro Dexed,
+stejné jako v MiniDexed). Elektrická piana, zvony, basy, žestě…
+
+**Potřebuje:** volitelně banky DX7 – soubory `.syx` (32 hlasů, přesně 4104 B) ve
+složce `dexed/`, řazené podle názvu. Bez bank hraje vestavěné FM piano.
+`tools/install_banks.py` nainstaluje 41 bank (1 312 hlasů): tovární cartridge
+Yamaha DX7 ROM1A–ROM4B (`DX7_ROM…`) a banky přibalené k Dexedu (`Dexed_01`,
+`SynprezFM_01`–`32`). Zdroje a licence: `archive/banks/dexed/README.md`.
+
+**MIDI:** kanál `[dexed] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–31 | hlas v aktuální bance (32–127 = hlasy dalších tří bank) |
+| CC 0 / 32 | bank select (MSB × 128 + LSB) |
+| CC 1 / 2 / 4 | mod wheel / breath / foot controller (modulace podle hlasu) |
+| aftertouch (kanálový) | modulace podle hlasu |
 | pitch bend | ± `pitch_bend_range` půltónů |
+| CC 5 / 65 | délka / zapnutí portamenta |
+| CC 64 / 66 | sustain / sostenuto |
+| CC 74 / 71 | cutoff / rezonance výstupního filtru |
+| CC 7 / 11 | hlasitost / expression |
+| SysEx Yamaha | změna parametru, hlas (163 B), banka 32 hlasů (4104 B) – banka se stane bankou „SysEx“ |
 
-Klávesy od D6 (MIDI 94) výš nemají dusítka jako u skutečného piana – doznívají
-i po uvolnění klávesy. Vzorky originálu hrají o 2,6–8,7 centu výš; engine je
-po skupinách kláves dolaďuje (A4 = 440 Hz, odchylka do 4 centů).
+**Tlačítka 3/4** (dříve tlačítko 2): další banka. **Displej:** číslo a název hlasu, název banky, úroveň.
 
-**Tlačítka 3/4** (dříve tlačítko 2): další program. **Displej:** číslo a název programu, počet
-znějících hlasů a úroveň.
+**Nastavení:** `[dexed] gain` (0,5), `channel`, `polyphony` (16), `engine`
+(0 moderní MSFA, 1 Mark I, 2 OPL), `pitch_bend_range` (2).
 
-**Nastavení:** `[piano] gain` (1,0), `channel` (0), `polyphony` (32, max 64),
-`program` (1–10), `pitch_bend_range` (2).
+## 26 · FM Chips (FM čipy Yamaha)
 
-> **Výkon:** lehký engine – na PC ~0,45 ms CPU na hlas a 1 s zvuku (64 hlasů
-> 21–29 ms, běžná hra 2–4 ms).
+**Co to je:** FM syntezátorové čipy Yamaha z konzolí, herních automatů a japonských
+počítačů hrané z MIDI. Čipy emuluje knihovna **ymfm** (Aaron Giles, BSD-3; stejná
+kopie `external/ymfm` jako u OPL3, IMFC a OPL4), obal čipu vychází z `ChipFm`
+z projektu ACRComp. Nad registry je MIDI vrstva (`src/synth/fmchips/`): noty se
+rozdělují na FM kanály čipu, každý MIDI kanál má vlastní nástroj, velocity a
+hlasitost řídí úroveň nosičů (total level), knoby mění parametry FM nástroje.
+Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
 
-## 17 · IMFC (IBM Music Feature Card)
+**Varianty (tlačítko 1 → varianta) = čip:**
+
+| Varianta | Kde byl | Takt | Kanály | Bicí (kanál 10) |
+|---|---|---|---|---|
+| YM2612 | Sega Mega Drive / Genesis (OPN2) | 7,67 MHz | 6 FM (4op), stereo | FM bicí na FM kanálech |
+| YM3438 | Mega Drive 2, CMOS OPN2 (čistší DAC) | 7,67 MHz | 6 FM, stereo | FM bicí |
+| YM2151 | arkády (Capcom, Sega, Konami…), Sharp X68000 (OPM) | 3,58 MHz | 8 FM (4op), stereo | FM bicí |
+| YM2413 | MSX-MUSIC, Sega Master System FM (OPLL) | 3,58 MHz | 6 FM (2op, ROM nástroje) | **rytmus čipu** (5 bicích) |
+| YM2203 | NEC PC-88 (OPN) | 3,99 MHz | 3 FM + 3 SSG (obdélník) | kopák a tomy FM, snare, hi-hat a činely **šum SSG** |
+| YM2608 | NEC PC-98, PC-9801-86 (OPNA) | 7,99 MHz | 6 FM + 3 SSG, stereo | jako YM2203 |
+| Y8950 | MSX-AUDIO (OPL + ADPCM) | 3,58 MHz | 6 FM (2op) | **rytmus čipu** (5 bicích) |
+
+OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. **YM2608:** rytmus
+čipu (ADPCM-A) potřebuje vnitřní ROM čipu, kterou ymfm nemá – bicí jsou proto jako
+u YM2203 (FM + šum SSG). Y8950 nemá vzorky ADPCM (bez RAM s daty).
+
+**Presety (nástroje):**
+
+| Čipy | Presety |
+|---|---|
+| YM2612, YM3438, YM2151, YM2203, YM2608 (4op) | MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums |
+| YM2203, YM2608 navíc | SSG Square (obdélník SSG s obálkou), SSG Blip (krátký obdélník o oktávu výš) – hrají na 3 kanálech SSG |
+| YM2413 | 15 vestavěných nástrojů čipu: Violin, Guitar, Piano, Flute, Clarinet, Oboe, Trumpet, Organ, Horn, Synthesizer, Harpsichord, Vibraphone, Synth Bass, Acoustic Bass, E.Guitar + FM Drums |
+| Y8950 (2op) | Piano, E.Piano, Organ, Bass, Synth Bass, Brass, Strings, Flute, Clarinet, Square Lead, Bell, Vibraphone, Guitar, FM Drums |
+
+Nástroje jsou napsané pro tento engine (žádná převzatá banka), basy hrají o oktávu
+níž, zvony výš. *FM Drums* = celá klávesnice jako sada bicích (jako kanál 10).
+
+**Tlačítka:** varianta = čip, preset = nástroj na **kanálu 1**. Každý MIDI kanál má
+vlastní nástroj (program change modulo počet presetů), kanál 10 jsou vždy bicí.
+**Displej:** číslo a název nástroje kanálu 1, pod ním čip a počet znějících
+kanálů (např. `YM2612 3/6`), vpravo úroveň výstupu.
+
+**Bicí (kanál 10):** 35/36 kopák, 37 obruč, 38/39/40 snare, 41/43 nízký, 45/47
+střední a 48/50 vysoký tom, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash,
+51/53/59 ride, 54 tamburína (hi-hat), 56 kravský zvon (obruč). YM2413 a Y8950 hrají
+rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů podle noty).
+
+**MIDI:** note on/off (velocity → úroveň nosičů), program change, pitch bend ±2
+půltóny, CC 1 (vibrato, softwarové ±0,5 půltónu), 7, 10 (panorama vlevo / oba /
+vpravo; YM2612, YM3438, YM2151, YM2608), 11, 64, 120, 121, 123, system reset a
+knoby relativně k nástroji (64 = beze změny): **CC 74** modulační index (TL
+modulátorů), **71** feedback, **70** algoritmus (Y8950: FM / aditivní), **73** náběh,
+**75** pokles, **72** uvolnění, **76** rychlost vibrata (2,75–11 Hz). YM2413 má jen
+ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
+
+**Nastavení:** `[fmchips] gain` (1,0), `chip` (čip po startu: `ym2612`, `ym3438`,
+`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`).
+
+> **Stav (2026-12-09):** host test `tests/fmchips` (ladění, bicí, pitch bend,
+> velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
+> na PC 7–28 ms CPU na 1 s zvuku (všechny kanály; nejvíc YM2608, nejméně Y8950).
+> **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
+
+## 27 · IMFC (IBM Music Feature Card)
 
 **Co to je:** FM karta IBM Music Feature Card (1987) – zvukový modul her Sierra
 (King's Quest IV, Space Quest III …). Jádrem je Yamaha FB-01: čip YM2164 (OPP,
@@ -1039,211 +1628,101 @@ konfigurace, 1–48).
 > ~35–60 ms CPU na 1 s zvuku při 8 hlasech (Docker, kolísá). Úroveň: nejhlasitější
 > akord 8 not (v127) ze všech 240 hlasů ~0,8, průměr ~0,37. A4 = 440 Hz (−0,5 centu).
 
-## 18 · SC-55 (Nuked-SC55)
+## 28 · OPL3 (ymfm)
 
-**Co to je:** emulace zvukových modulů Roland Sound Canvas (SC-55 1991, SC-55mk2
-1993, CM-300 / SCC-1, SC-155) a ROMpleru JV-880 – emulátor Nuked-SC55 (nukeykt,
-**GPL-2.0-or-later** od 2026-09) spouští originální procesor H8/532, pomocný
-procesor MIDI (mk2) a zvukový čip PCM z ROM. Hraje tedy jako hardware: GS mapa
-(capital tones, variace, bicí sady), dozvuk a chorus jednotky, LCD. Kernel s tímto
-enginem se smí šířit (na rozdíl od enginu JV-880 nad starším mini-jv880); ROM
-dodává uživatel.
+**Co to je:** General MIDI na emulovaném čipu Yamaha YMF262 (OPL3) – zvuk karet
+AdLib a Sound Blaster z DOSových her a Doomu. 18 dvouoperátorových hlasů.
 
-**Potřebuje:** vlastní ROM ve složce `sc55/` na SD kartě (`[sc55] rom_path`), názvy
-podle README Nuked-SC55 (sekce Install). Každý model s kompletní sadou je
-**varianta**:
+**Potřebuje:** nic – banka nástrojů DMXOPL3 (licence MIT) je vestavěná. Další
+banky DMX GENMIDI (`.op2`, 11 908 B) ve složce `opl3/` se přepínají tlačítky 3/4 (varianta).
+`tools/install_banks.py` nainstaluje 13 bank: Doom, Doom1, Heretic, Raptor, Strife
+(originální `.op2`) a převedené z formátu WOPL (libADLMIDI) – Apogee, FatMan,
+FatManMod, NguyenWohlstand, MSAdLib, DMXOPL3-GS, MasterOfMagic, Monopoly. Vlastní
+banky WOPL (OPL3 Bank Editor) převede `tools/wopl2op2.py vstup.wopl výstup.op2`
+(4operátorové nástroje se zjednoduší na 2 operátory).
 
-| Model (`[sc55] model`) | Soubory |
-|---|---|
-| SC-55mk2 v1.01 (`mk2`), SC-155mk2 (`sc155mk2`, stejné ROM) | `rom1.bin` (R15199858), `rom2.bin` (R00233567), `rom_sm.bin` (R15199880), `waverom1.bin` (R15209359), `waverom2.bin` (R15279813) |
-| SC-55st v1.01 (`st`) | `rom1.bin`, `rom2_st.bin` (R00561413), `rom_sm.bin`, `waverom1.bin`, `waverom2.bin` |
-| SC-55 v1.00 / v1.21 / v2.0 (`mk1`) | `sc55_rom1.bin` (R15199748 / R15199778 / R15199799), `sc55_rom2.bin` (R1544925800 / R15209363 / R15209387), `sc55_waverom1.bin` (R15209276), `sc55_waverom2.bin` (R15209277), `sc55_waverom3.bin` (R15209281) |
-| CM-300 / SCC-1 v1.10 / v1.20, SCC-1A (`cm300`) | `cm300_rom1.bin` (R15199774; SCC-1A R00128523), `cm300_rom2.bin` (R15279809 / R15279812; SCC-1A R00128567), `cm300_waverom1.bin` (R15279806), `cm300_waverom2.bin` (R15279807), `cm300_waverom3.bin` (R15279808) |
-| SC-155 rev 1 / rev 2 (`sc155`) | `sc155_rom1.bin` (R15199799), `sc155_rom2.bin` (R15209361 / R15209400), `sc155_waverom1-3.bin` (jako SC-55) |
-| SCB-55 / RLP-3194 (`scb55`) | `scb55_rom1.bin` (R15199827), `scb55_rom2.bin` (R15279828), `scb55_waverom1.bin` (R15209359), `scb55_waverom2.bin` (R15279813) |
-| RLP-3237 (`rlp3237`) | `rlp3237_rom1.bin` (R15199827), `rlp3237_rom2.bin` (R15209486), `rlp3237_waverom1.bin` (R15279824) |
-| JV-880 v1.0.0 (`jv880`) | `jv880_rom1.bin` (R15199810), `jv880_rom2.bin` (R15209386), `jv880_waverom1.bin` (R15209312), `jv880_waverom2.bin` (R15209313); volitelně `jv880_waverom_expansion.bin`, `jv880_waverom_pcmcard.bin`. Hledá se v `sc55/` i v `jv880/` |
-
-JV-880: `jv880_nvram.bin` (32 KB) vedle ROM je volitelný – bez něj engine při
-prvním startu modelu provede Utility → Factory preset a soubor uloží (stejný
-formát jako engine JV-880).
-
-**Tlačítka:** varianta = model (přepnutí = nové načtení ROM a restart emulované
-jednotky, několik sekund), preset = program na **kanálu 1** (128 programů GS,
-názvy z LCD jednotky nebo z tabulky capital tones), u JV-880 vnitřní patch
-(64, režim Patch, název z LCD). **Displej:** SC-55 – řádek LCD jednotky (part,
-číslo a název nástroje), pod ním model a úroveň výstupu; modely bez displeje
-(CM-300, SC-55st, SCB-55) číslo a název programu; JV-880 – oba řádky jeho displeje.
-
-**MIDI:** vše jde nezměněně do emulované jednotky: 16 kanálů GS (bicí na kanálu
-10), program change, bank select (variace), kontrolery (modulace, hlasitost,
-panorama, expression, sustain, portamento, dozvuk CC 91, chorus CC 93, NRPN,
-RPN), GM / GS reset a Roland SysEx (GS, JV-880). Mk2 po zapnutí ukazuje úvodní
-animaci a MIDI přijímá zhruba po 3,5 s emulovaného času (engine na start čeká 4 s).
-
-**Nastavení:** `[sc55] gain` (1,0), `model` (`auto` = první kompletní sada v pořadí
-tabulky), `rom_path` (`sc55`).
-
-> **Výkon:** emulace běží pořád, i v tichu (procesor, časovače a PCM čip po
-> instrukcích). Na PC (Docker) ~550 ms CPU na 1 s zvuku u SC-55mk2 (s pomocným
-> procesorem MIDI), ~330–360 ms u SC-55 / CM-300 a JV-880 (Mini-JV880 ~230 ms).
-> **Na Pi 3 zatím neověřeno – pravděpodobně nestíhá v reálném čase**; engine
-> každých 10 s zapíše zátěž do logu. Ladění A4: mk2 +2, SC-55 +7 (Square Wave),
-> CM-300 0, JV-880 +4 centy.
-
-## 19 · SoundScape (Ensoniq SoundScape S-2000)
-
-**Co to je:** emulace zvukové karty Ensoniq SoundScape S-2000 (1994) z emulátoru
-86Box (`snd_sscape.c`, **GPL-2.0-or-later**): hradlové pole ODIE, procesor 68EC000
-(Musashi) s originálním firmwarem z ovladače Ensoniq a wavetable čip OTTO ES5506
-(port z MAME) se vzorkovou ROM 2 MB. Hraje tedy jako karta: General MIDI, 32 hlasů,
-bicí na kanálu 10, bez efektů (dozvuk měla až SoundScape Elite). Firmware se do
-karty nahrává stejně jako v ovladači Linux ALSA (`sound/isa/sscape.c`): bootblock
-`scope.cod` podle ROM určí verzi kódu a nahraje se `sndscape.co<verze>`, MIDI jde
-přes port MPU-401 karty.
-
-**Potřebuje:** vlastní soubory ve složce `soundscape/` na SD kartě
-(`[soundscape] rom_path`), viz `soundscape/README.txt`:
-
-| Soubor | Co to je |
-|---|---|
-| `ensoniq.2m` | vzorková ROM karty, přesně 2 MB (2 097 152 B) – stejný soubor jako v 86Boxu `roms/sound/ensoniq/soundscape/ensoniq.2m` (dump z karty) |
-| `scope.cod` | bootblock z ovladače (256 B), vybere verzi kódu podle ROM |
-| `sndscape.co0` … `sndscape.co4` | kód procesoru z oficiálního ovladače (DOS `sndscape.zip`), bootblock vybere jeden |
-| `sndscape.cod` | volitelný jediný soubor kódu – použije se bez `scope.cod`, nebo když chybí `sndscape.co<verze>` |
-
-Nutné jsou `ensoniq.2m` a aspoň jeden `sndscape.co?` / `sndscape.cod`. Bez nich
-engine zůstane vypnutý (log „SoundScape init failed“), ostatní enginy hrají dál.
-Na velikosti písmen nezáleží.
-
-**Tlačítka:** varianty nejsou (jedna karta, jeden firmware), preset = program na
-**kanálu 1** (128 programů GM, názvy z tabulky GM). **Displej:** číslo a název
-programu kanálu 1, pod ním „SoundScape S-2000“ a úroveň výstupu.
-
-**MIDI:** vše jde nezměněně do firmwaru karty (16 kanálů GM, program change,
-kontrolery, pitch bend, SysEx). Firmware sám rozhoduje, co přijímá; knoby posílají
-základní CC GM (modulace, panorama, expression, sustain).
-
-**Nastavení:** `[soundscape] gain` (1,0), `rom_path` (`soundscape`).
-
-> **Výkon:** emulace běží pořád (68000 na 8 MHz a OTTO na 31,25 kHz při 32
-> hlasech, převzorkováno na výstupní frekvenci). Na PC (Docker) ~45–55 ms CPU na
-> 1 s zvuku s originálním firmwarem (měřeno bez vzorkové ROM). **Zvuk s ROM
-> a Pi 3 zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
-
-## 20 · OPL4 (Yamaha YMF278B + YRW801)
-
-**Co to je:** General MIDI modul na wavetable čipu Yamaha OPL4 (YMF278B) s GM ROM
-YRW801 (2 MB), jak ho měly karty SW20, SoundMan Wave nebo daughterboard OPL4-ML.
-Taková karta neměla vlastní procesor – GM přehrávač běžel v ovladači. Ten je
-převzatý z emulátoru 86Box (`midi_opl4.c`, **GPL-2.0-or-later**, podle přehrávače
-RoboPlay, Simplified BSD) včetně tabulek nástrojů YRW801 (`midi_opl4_yrw801.c`,
-z ovladače Linux `opl4`, ověřené proti Mediatrix PLAYMIDI). Čip emuluje **ymfm**
-(BSD-3) na 44,1 kHz, převzorkováno na výstupní frekvenci. 24 hlasů (nástroj má
-1–2 vrstvy), bicí na kanálu 10, bez efektů – CC 91 ≥ 64 jen zapne pseudo-reverb
-čipu.
-
-**Potřebuje:** vlastní ROM ve složce `opl4/` na SD kartě (`[opl4] rom_path`),
-viz `opl4/README.txt`:
-
-| Soubor | Co to je |
-|---|---|
-| `yrw801.rom` | GM ROM YRW801-M, přesně 2 MB (2 097 152 B) – stejný soubor jako v 86Boxu `roms/sound/yamaha/yrw801.rom` (dump z karty) |
-
-Bez ROM (nebo s jinou velikostí) engine zůstane vypnutý (log „OPL4 init failed“),
-ostatní enginy hrají dál. Na velikosti písmen nezáleží. Ve Windows patří ROM do
-`out\win\opl4\`.
-
-**Tlačítka:** varianty nejsou (jedna ROM), preset = program na **kanálu 1** (128
-programů GM). **Displej:** číslo a název programu kanálu 1, pod ním
-„OPL4 YRW801“ s počtem znějících hlasů (x/24) a úroveň výstupu.
-
-**MIDI:** přehrávač zpracuje note on/off, program change, pitch bend, CC 1
-(vibrato), 6/38 + 100/101 (RPN: rozsah pitch bendu, jemné a hrubé ladění), 7, 10,
-11, 64, 91, 120, 121, 123–127; SysEx GM reset, XG system on, GM master volume
-a XG master tune. Aftertouch a ostatní CC se ignorují (jako v 86Boxu).
-
-**Nastavení:** `[opl4] gain` (1,0), `rom_path` (`opl4`).
-
-> **Výkon:** čip běží pořád. Na PC (Docker) ~30–40 ms CPU na 1 s zvuku při 16
-> notách (měřeno se syntetickou ROM, `tests/opl4`). **Zvuk s ROM YRW801 a Pi 3
-> zatím neověřeny**; engine každých 10 s zapíše zátěž do logu.
-
-## 21 · SID (Commodore 64, reSIDfp)
-
-**Co to je:** zvukový čip **SID** počítače Commodore 64 – model **MOS 6581**
-(původní, „špinavější“ filtr) nebo **CSG 8580** (C64C, čistší filtr, jiné
-kombinované vlny). Čip emuluje **reSIDfp** z knihovny libresidfp 1.3.0 (Dag Lem,
-Antti Lankila, Leandro Nini; **GPL-2.0-or-later**) cyklus po cyklu (PAL 985 kHz),
-převzorkováno na výstup. Nad registry čipu je vlastní MIDI vrstva, která hraje
-jako hudební přehrávač C64: **3 hlasy** (čip má tři oscilátory), každý s vlnou
-trojúhelník / pila / puls / šum, obálkou ADSR, synchronizací a kruhovou modulací;
-jeden multimode filtr (LP / BP / HP / notch) společný pro hlasy.
-
-**Potřebuje:** nic (žádná ROM). Tabulky filtru obou modelů se počítají při startu
-(na PC ~0,5 s, na Pi 3 odhadem několik sekund; log „SID … tables N ms“).
-
-**Tlačítka:** varianta = model čipu (MOS 6581 / CSG 8580, přepne se hned, noty se
-utnou), preset = program. **Displej:** číslo a název programu, pod ním „SID 6581“
-nebo „SID 8580“ s počtem znějících hlasů (x/3) a úroveň výstupu.
-
-**Programy** (program change 0–8 nebo tlačítka 3/4):
-
-| # | Program | Režim | Co to je |
-|---|---|---|---|
-| 1 | Pulse Lead | 3 hlasy | puls s PWM (každý hlas s posunutou fází), zpožděné vibrato |
-| 2 | Saw Bass | 3 hlasy | pila přes dolní propust s rezonancí, filtr se při každé notě otevře a zavře |
-| 3 | Sync Lead | mono | hlas 1 synchronizovaný hlasem 3 (výška = nota, poměr slave 3,0 → 1,3 za 0,8 s) |
-| 4 | Ring Bell | mono | trojúhelník kruhově modulovaný hlasem 3 (poměr 2,83) – zvon / kov |
-| 5 | Filter Pad | 3 hlasy | puls s pomalou PWM, dolní propust s rezonancí a pomalým LFO, pomalý náběh |
-| 6 | Drum Kit | 3 hlasy | bicí podle čísla noty jako GM: 35/36 kopák, 37/38/40 virbl, 39 tlesk, 42/44 zavřený a 46 otevřený hi-hat, 41–50 tomy (výška podle noty), 49–59 činely, ostatní noty krátký „blip“ |
-| 7 | Arp Chords | mono | držené noty hraje jeden hlas jako rychlé arpeggio (krok 1 snímek = 20 ms, vzestupně), typický akord C64 |
-| 8 | Saw Brass | 3 hlasy | pila, filtr se při náběhu otevře |
-| 9 | Tri Flute | 3 hlasy | trojúhelník se zpožděným vibratem |
-
-V režimu **mono** (Sync, Ring, Arp) hraje hlas 1, u Sync a Ring je hlas 3 jen
-modulátor (neslyšet). Nová nota při držené předchozí jde legato (bez nového
-náběhu obálky). Bicí se hrají po snímcích 50 Hz (šum → pokles výšky jako v hudbě
-C64), note off je neovlivní.
-
-**MIDI:** kanál `[sid] channel` (0 = všechny).
+**MIDI:** 16 kanálů, kanál 10 bicí (noty 35–81).
 
 | Zpráva | Funkce |
 |---|---|
-| program change 0–8 | program (vrátí i parametry změněné knoby) |
-| velocity | výdrž obálky (sustain) a hloubka otevření filtru při náběhu – SID nemá hlasitost hlasu |
-| CC 1 | mod wheel: vibrato (až ±½ půltónu) nebo hloubka PWM, podle programu (Filter Pad a Arp Chords PWM) |
-| CC 74 / 71 | cutoff (11 bitů) / rezonance (0–15) |
-| CC 70 | šířka pulzu |
-| CC 80 | typ filtru: vypnutý / LP / BP / HP / notch (pět pásem 0–127) |
-| CC 73 / 75 / 79 / 72 | náběh / pokles / výdrž / uvolnění (ADSR 0–15, platí i pro znějící hlasy; Drum Kit má obálky bicích) |
-| CC 76 | rychlost LFO (vibrato, PWM, filtr) ¼× až 4× |
-| CC 77 | hloubka PWM |
-| CC 78 | rychlost arpeggia (127 = každý snímek, 0 = 8 snímků) |
-| CC 7 / 11 | hlasitost / expression (digitálně za čipem) |
+| program change | nástroj GM |
+| pitch bend | ± `pitch_bend_range` (RPN 0 mění rozsah po kanálech) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 10 | panorama (OPL3 umí jen vlevo / obě / vpravo) |
 | CC 64 | sustain |
-| pitch bend | ± `pitch_bend_range` půltónů |
-| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off |
+| CC 100 / 101 / 6 | RPN (rozsah pitch bendu) |
+| CC 121 | reset ovladačů |
+| SysEx GM / GS reset | vynuluje všechny kanály |
 
-> **Pozn. „ADSR bug“:** skutečný SID (a reSIDfp věrně) někdy začne notu až o
-> ~33 ms později, když se obálka přepne na rychlejší rychlost, než měla. Hudba C64
-> to řeší „hard restartem“ předem. Engine proto hlasu po doznění nastaví ADSR 0000
-> a vypne oscilátor; takový **připravený hlas** nabíhá hned (test ≤ 0,2 ms). Hlasy
-> se přidělují nejdřív připravené. Zpoždění může nastat jen u hlasu, který ještě
-> doznívá (rychlé opakování not, ukradený hlas).
+**Tlačítka 3/4** (dříve tlačítko 2): další banka (vestavěná DMXOPL3, pak soubory `opl3/*.op2` podle
+názvu; na displeji „OPL <název>“). **Displej:** 16 sloupců úrovně kanálů.
 
-**Nastavení:** `[sid] gain` (1,0), `channel` (0), `model` (`6581` / `8580`),
-`program` (1–9), `pitch_bend_range` (2).
+**Nastavení:** `[opl3] gain` (1,0), `bank_file` (banka po zapnutí),
+`pitch_bend_range` (2).
 
-> **Výkon:** čip se taktuje pořád (985 tis. cyklů/s i v tichu). Na PC (Docker,
-> i5-3570) 6581 ~85 ms, 8580 ~65 ms CPU na 1 s – **nejnáročnější z „malých“ enginů**;
-> na Pi 3 odhadem 45–70 % jednoho jádra, proto **jen jeden čip** (varianta 2× SID
-> není). Převzorkování lineární (DECIMATE), sinc (RESAMPLE) by stál o ~30 ms
-> víc. **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
+## 29 · TX81Z (Yamaha TX81Z / DX11, FB-01)
+
+**Co to je:** 4-operátorové FM syntezátory Yamaha konce 80. let. Zvukový čip
+emuluje knihovna **ymfm** (Aaron Giles, BSD-3, stejná kopie jako engine OPL3 /
+FM Chips): **YM2414 (OPZ)** z TX81Z a DX11 – 8 kanálů, 8 vln operátoru (W1–W8),
+pevná frekvence operátoru, jemné poměry (FINE), EG shift a „reverb rate“ – a
+**YM2164 (OPP)** z FB-01 (funkčně YM2151). Firmware originálů se neemuluje:
+převod hlasů na registry, alokaci not a ovladače dělá vlastní MIDI vrstva.
+Nativní kmitočet čipu (55,93 kHz OPZ při 3,579545 MHz, 62,5 kHz OPP při 4 MHz)
+se převzorkuje na výstup polyfázovým filtrem windowed-sinc (32 odboček, Kaiser).
+
+**Varianty (tlačítko 1) = banky hlasů**, čip podle banky:
+
+| Varianta | Čip | Hlasy |
+|---|---|---|
+| `TX81Z built-in` | OPZ | 10 vlastních hlasů (E.Piano, Wave Bass, Brass, Strings, Organ, Bell, Clav, Marimba, Sync Lead, Fix Tom) |
+| `FB-01 built-in` | OPP | stejné hlasy bez Fix Tom (OPP nemá pevnou frekvenci; vlny se ignorují) |
+| soubory `SD:tx81z/*.syx` (podle názvu, max. 32) | TX81Z / DX → OPZ, FB-01 → OPP | 32 (VMEM) / 48 (FB-01) |
+| `SysEx bank` / `SysEx voice` | podle zprávy | poslední banka nebo hlas přijatý SysExem |
+
+Tovární banky Yamaha (např. TX81Z ROM) se nepřibalují (autorská práva); vlastní
+banky se kopírují do `tx81z/` na SD kartě (`tx81z/README.txt`).
+
+**Banky SysEx:** TX81Z / DX11 / DX21 / DX27 / DX100 32hlasý bulk dump **VMEM**
+(`F0 43 0n 04 20 00`, 4104 B, kontrolní součet se ověřuje) – rozšíření TX81Z
+(**ACED**: vlna, pevná frekvence a rozsah, FINE, EG shift, reverb) je v bajtech
+73–81 každého hlasu, u bank DX21/27/100 nulové = sinus a výchozí hodnoty;
+**FB-01** banka 48 hlasů (`F0 43 75 0n 00 00 0m`, 6363 B, nebo forma bez `75`,
+6360 B; nibbly). Přes MIDI navíc jeden hlas **VCED** (101 B) s předcházejícím
+**ACED** (41 B, „LM  8976AE“) a jeden hlas FB-01 (139 B). Rozložení dat podle
+editoru Edisyn (Sean Luke, Apache-2.0).
+
+**Hra:** monotimbrálně (jeden hlas pro všechny noty, `channel` 0 = všechny
+kanály), 8 not = 8 kanálů čipu (krade se nejdříve uvolněná, pak nejstarší nota);
+velocity podle citlivosti operátorů (KVS), level scaling, transpozice a rozsah
+pitch bendu podle hlasu, **mod wheel** přidá hloubku LFO podle hlasu (MW PITCH /
+MW AMPLI; FB-01 jen vibrato), CC 64 sustain, CC 7 / 11, program change = hlas
+banky. Mono hlasy (příznak MONO) hrají poslední notu, po uvolnění se legato
+vrátí na drženou.
+
+**MIDI CC (relativně k hlasu, 64 = hodnota hlasu):** **70** algoritmus (±4),
+**71** feedback, **74** úroveň modulátorů (jas), **73 / 75 / 72** náběh / pokles
+(D1R i D2R) / uvolnění všech operátorů, **76** rychlost LFO, **77** hloubka LFO
+(PMD); 1, 7, 11, 64, 120, 121, 123.
+
+**Displej:** řádek 1 číslo a název hlasu (`01 E.Piano`), řádek 2 banka a znějící
+noty (`TX81Z built-in  3/8`), vpravo úroveň výstupu.
+
+**Nastavení:** `[tx81z] gain` (1,0), `channel` (0 = všechny), `bank` (`tx81z`,
+`fb01` nebo název souboru banky bez `.syx`), `preset` (1–48).
+
+**Výběr enginu SysExem:** `F0 7D 03 1D F7`.
+
+> **Stav (2026-12-11):** host test `tests/tx81z` (banky VMEM / VCED + ACED / FB-01,
+> ladění A4 obou čipů ±0,3 %, pevná frekvence, čistota převzorkování, všechny
+> vestavěné hlasy, velocity, pitch bend, knoby, polyfonie, mono) a Windows build.
+> Zátěž na PC ~25 ms CPU na 1 s zvuku s 8 notami, bez not ~8–9 ms (čip běží
+> pořád; odhad Pi 3 ~25–30 % jádra). **Pi 3 zatím neověřeno**; engine každých 10 s
+> zapíše zátěž do logu.
 
 ---
 
-## 22 · Chips (8bitové zvukové čipy)
+## 30 · Chips (8bitové zvukové čipy)
 
 **Co to je:** zvukové čipy 8bitových počítačů a konzolí hrané z MIDI. Emulace čipů
 jsou z projektu ACRComp (vlastní kód, `src/synth/chips/Chip*.cpp`), nad registry je
@@ -1323,359 +1802,81 @@ SysEx se ignoruje. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10
 
 ---
 
-## 23 · Theremin
+## 31 · SID (Commodore 64, reSIDfp)
 
-**Co to je:** monofonní theremin hratelný z MIDI klávesnice, vlastní DSP bez ROM
-(`src/synth/theremin/theremincore.cpp`, GPLv3+). Oscilátor napodobuje vlnu
-heterodynního thereminu (rozdíl dvou vysokofrekvenčních oscilátorů): sinus
-s vlastní fázovou modulací, od téměř čistého sinu po ostřejší tvar. Dál
-formantový filtr, jemný šum dechu a pomalá nestabilita výšky a lehké stereo echo.
+**Co to je:** zvukový čip **SID** počítače Commodore 64 – model **MOS 6581**
+(původní, „špinavější“ filtr) nebo **CSG 8580** (C64C, čistší filtr, jiné
+kombinované vlny). Čip emuluje **reSIDfp** z knihovny libresidfp 1.3.0 (Dag Lem,
+Antti Lankila, Leandro Nini; **GPL-2.0-or-later**) cyklus po cyklu (PAL 985 kHz),
+převzorkováno na výstup. Nad registry čipu je vlastní MIDI vrstva, která hraje
+jako hudební přehrávač C64: **3 hlasy** (čip má tři oscilátory), každý s vlnou
+trojúhelník / pila / puls / šum, obálkou ADSR, synchronizací a kruhovou modulací;
+jeden multimode filtr (LP / BP / HP / notch) společný pro hlasy.
 
-**Hraní:** výška je **jen z MIDI not** (plynulé ladění knobem engine nemá), mezi
-notami je vždy **glissando** – jeho délku nastavuje knob K1. Vede **poslední
-stisknutá klávesa** – nová nota během držení staré je legato, po uvolnění se výška
-vrátí na drženou notu. Vibrato pomalu nabíhá od začátku fráze (náběh táhlem F7).
-Velocity určuje hlasitost, aftertouch ji zvedne a prohloubí vibrato, modulační
-kolo přidá vibrato. **Pitch bend** má běžný rozsah ±2 půltóny
-(`pitch_bend_range`, RPN 0). **Anténa hlasitosti** = táhlo F1 (CC 2): podrž notu
-(nebo sustain pedál) a hlasitost hraj táhlem.
+**Potřebuje:** nic (žádná ROM). Tabulky filtru obou modelů se počítají při startu
+(na PC ~0,5 s, na Pi 3 odhadem několik sekund; log „SID … tables N ms“).
 
-**Varianty (modely):** **RCA** (klasický čistý, téměř sinus, teplý), **Etherwave**
-(podle Moog Etherwave: ostřejší, nesymetrický waveshaper), **Sci-Fi** (50. léta:
-druhý rozladěný oscilátor dává záznějovou „heterodynní“ vlnu). Změna varianty
-změní jen model aktuálního zvuku.
+**Tlačítka:** varianta = model čipu (MOS 6581 / CSG 8580, přepne se hned, noty se
+utnou), preset = program. **Displej:** číslo a název programu, pod ním „SID 6581“
+nebo „SID 8580“ s počtem znějících hlasů (x/3) a úroveň výstupu.
 
-**Presety** (program change 0–11, preset vybere i svůj model):
+**Programy** (program change 0–8 nebo tlačítka 3/4):
 
-| # | Preset | Model | Charakter |
+| # | Program | Režim | Co to je |
 |---|---|---|---|
-| 1 | Clara Rockmore | RCA | čistý, výrazné zpožděné vibrato, malé echo |
-| 2 | Classic RCA | RCA | téměř sinus, bez echa |
-| 3 | Cello-like | RCA | o oktávu níž, tmavý formant |
-| 4 | Vocal | RCA | silný formant („á“) |
-| 5 | Etherwave | Etherwave | jasnější klasika |
-| 6 | Bright Lead | Etherwave | ostrý sólový zvuk s echem |
-| 7 | Tannerin Pop | Etherwave | o oktávu výš, rychlý nástup, mělké vibrato |
-| 8 | Deep Bass | Etherwave | o dvě oktávy níž |
-| 9 | Spooky | Sci-Fi | pomalý nástup, hluboké vibrato, echo |
-| 10 | UFO | Sci-Fi | rychlé hluboké vibrato, dlouhé glissando, echo |
-| 11 | Space Echo | Sci-Fi | dlouhé echo s vysokou zpětnou vazbou |
-| 12 | Martian | Sci-Fi | ostrý, šum, výrazný formant |
+| 1 | Pulse Lead | 3 hlasy | puls s PWM (každý hlas s posunutou fází), zpožděné vibrato |
+| 2 | Saw Bass | 3 hlasy | pila přes dolní propust s rezonancí, filtr se při každé notě otevře a zavře |
+| 3 | Sync Lead | mono | hlas 1 synchronizovaný hlasem 3 (výška = nota, poměr slave 3,0 → 1,3 za 0,8 s) |
+| 4 | Ring Bell | mono | trojúhelník kruhově modulovaný hlasem 3 (poměr 2,83) – zvon / kov |
+| 5 | Filter Pad | 3 hlasy | puls s pomalou PWM, dolní propust s rezonancí a pomalým LFO, pomalý náběh |
+| 6 | Drum Kit | 3 hlasy | bicí podle čísla noty jako GM: 35/36 kopák, 37/38/40 virbl, 39 tlesk, 42/44 zavřený a 46 otevřený hi-hat, 41–50 tomy (výška podle noty), 49–59 činely, ostatní noty krátký „blip“ |
+| 7 | Arp Chords | mono | držené noty hraje jeden hlas jako rychlé arpeggio (krok 1 snímek = 20 ms, vzestupně), typický akord C64 |
+| 8 | Saw Brass | 3 hlasy | pila, filtr se při náběhu otevře |
+| 9 | Tri Flute | 3 hlasy | trojúhelník se zpožděným vibratem |
 
-**Displej:** číslo a název presetu, pod ním model a aktuální výška (nota a centy,
-např. `A4+3`) a úroveň výstupu.
+V režimu **mono** (Sync, Ring, Arp) hraje hlas 1, u Sync a Ring je hlas 3 jen
+modulátor (neslyšet). Nová nota při držené předchozí jde legato (bez nového
+náběhu obálky). Bicí se hrají po snímcích 50 Hz (šum → pokles výšky jako v hudbě
+C64), note off je neovlivní.
 
-**MIDI:** kanál `[theremin] channel` (0 = všechny). CC 1 vibrato navíc, 2 anténa
-hlasitosti (výchozí 127), 5 čas glissanda (5 ms–2 s), 7 hlasitost, 11 expression,
-17 šum a nestabilita, 18 čas echa (50–600 ms),
-19 zpětná vazba echa, 64 sustain, 70 tvar vlny, 71 síla formantu, 74 kmitočet
-formantu (200 Hz–4 kHz), 76 / 77 / 78 rychlost (2–10 Hz) / hloubka (0–100 centů) /
-náběh (0–2 s) vibrata, 91 mix echa, 6 + 100/101 (RPN 0 rozsah pitch bendu), 120,
-121, 123. Pitch bend, channel i polyfonní aftertouch (vedoucí nota). Program
-change vrátí knoby na hodnoty presetu.
+**MIDI:** kanál `[sid] channel` (0 = všechny).
 
-**Nastavení:** `[theremin] gain` (1,0), `channel` (0), `program` (1–12),
-`pitch_bend_range` (2, max 48).
+| Zpráva | Funkce |
+|---|---|
+| program change 0–8 | program (vrátí i parametry změněné knoby) |
+| velocity | výdrž obálky (sustain) a hloubka otevření filtru při náběhu – SID nemá hlasitost hlasu |
+| CC 1 | mod wheel: vibrato (až ±½ půltónu) nebo hloubka PWM, podle programu (Filter Pad a Arp Chords PWM) |
+| CC 74 / 71 | cutoff (11 bitů) / rezonance (0–15) |
+| CC 70 | šířka pulzu |
+| CC 80 | typ filtru: vypnutý / LP / BP / HP / notch (pět pásem 0–127) |
+| CC 73 / 75 / 79 / 72 | náběh / pokles / výdrž / uvolnění (ADSR 0–15, platí i pro znějící hlasy; Drum Kit má obálky bicích) |
+| CC 76 | rychlost LFO (vibrato, PWM, filtr) ¼× až 4× |
+| CC 77 | hloubka PWM |
+| CC 78 | rychlost arpeggia (127 = každý snímek, 0 = 8 snímků) |
+| CC 7 / 11 | hlasitost / expression (digitálně za čipem) |
+| CC 64 | sustain |
+| pitch bend | ± `pitch_bend_range` půltónů |
+| CC 120 / 121 / 123 | all sound off / reset ovladačů / all notes off |
 
-> **Výkon:** jeden hlas, výška se počítá jednou za 16 vzorků. Na PC (Docker)
-> ~2–3 ms CPU na 1 s zvuku včetně echa (`tests/theremin`). **Na Pi 3 zatím
-> neověřeno.**
+> **Pozn. „ADSR bug“:** skutečný SID (a reSIDfp věrně) někdy začne notu až o
+> ~33 ms později, když se obálka přepne na rychlejší rychlost, než měla. Hudba C64
+> to řeší „hard restartem“ předem. Engine proto hlasu po doznění nastaví ADSR 0000
+> a vypne oscilátor; takový **připravený hlas** nabíhá hned (test ≤ 0,2 ms). Hlasy
+> se přidělují nejdřív připravené. Zpoždění může nastat jen u hlasu, který ještě
+> doznívá (rychlé opakování not, ukradený hlas).
+
+**Nastavení:** `[sid] gain` (1,0), `channel` (0), `model` (`6581` / `8580`),
+`program` (1–9), `pitch_bend_range` (2).
+
+> **Výkon:** čip se taktuje pořád (985 tis. cyklů/s i v tichu). Na PC (Docker,
+> i5-3570) 6581 ~85 ms, 8580 ~65 ms CPU na 1 s – **nejnáročnější z „malých“ enginů**;
+> na Pi 3 odhadem 45–70 % jednoho jádra, proto **jen jeden čip** (varianta 2× SID
+> není). Převzorkování lineární (DECIMATE), sinc (RESAMPLE) by stál o ~30 ms
+> víc. **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
 
 ---
 
-## 24 · Sampler (Akai S1000/S3000, E-mu EIII / EIV)
-
-**Co to je:** přehrávač zvukových knihoven hardwarových samplerů – obrazů sample CD
-a disků **Akai S1000 / S3000** a **E-mu Emulator III (EIII / EIIIX / ESI)** a
-**Emulator IV / EOS** (E4, E64, E4X, E6400, E-Synth…). Obrazy se čtou přímo ze SD
-karty, nic se nepřevádí. Formáty podle open-source převodníku ConvertWithMoss
-(LGPL-3); přehrávač je vlastní: 32 hlasů, **8bodová okénková sinc interpolace
-podle čipu Akai L7A1045** ze S3000 (MAME, BSD-3), u S3000 jeho stavový filtr
-s rezonancí, u S1000 tři jednopólové stupně, obálky a filtr podle tabulek převzatých
-z firmwaru (časy obálek, mezní kmitočty, stupnice hlasitosti), LFO, smyčky
-(i se zlomkem vzorku), keygroupy / zóny a velocity vrstvy. E-mu: nativní 6úsekové
-obálky EOS, filtry LP / HP / BP, modulační kabely (rychlost, klávesa, LFO, obálky,
-mod wheel). **Věrnost:** efekty, Z-plane filtry E-mu, křížové prolínání vrstev
-a další detaily zatím nejsou – seznam v `TODO_SAMPLER.md`. Emulace celého S3000
-z MAME (cesta 2, s ROM přístroje) je budoucí položka tamtéž.
-
-**Potřebuje:** vlastní obrazy ve složce `sampler/` na SD kartě (`[sampler] path`),
-viz `sampler/README.txt`:
-
-| Formát | Soubory |
-|---|---|
-| Akai S1000 / S3000 | obraz CD / pevného disku `.iso`, `.img`, `.hda`, `.bin` (všechny oddíly A, B, …) |
-| E-mu EOS (EIV) | obraz CD / disku `.iso`, `.img`, `.hda` (souborový systém EMU3), samostatné banky `.e4b` |
-| E-mu EIII / EIIIX / ESI | obraz disku `.iso`, `.img`, `.hda`, samostatné banky `.e3b`, `.e3x`, `.esi` |
-
-**Jak připravit obraz sample CD:** Windows CD Akai ani E-mu nepřečte (vlastní
-souborový systém), proto se kopíruje **celý disk jako datový obraz se sektory
-2048 B**: např. ImgBurn → „Create image file from disc“ (ISO), v Linuxu
-`dd if=/dev/cdrom of=disk.iso bs=2048`. Obraz `.bin` / `.cue` se sektory 2352 B
-nefunguje – uložte ISO. Soubor zkopírujte do `sampler/` na SD kartě (ve Windows
-`out\win\sampler\`). Jeden obraz CD má 650–700 MB, FAT32 unese soubory do 4 GB.
-Obrazy jsou chráněná data: **nikdy do gitu ani do `sdcard\`**.
-
-**Tlačítka:** varianta = **svazek Akai** („A:STRINGS 1“ = oddíl A, svazek) / **banka
-E-mu**; s více obrazy je před názvem zkratka souboru. Preset = **program Akai /
-preset E-mu** s názvem z obrazu. Výběr presetu (tlačítko nebo program change)
-**načte jeho vzorky** do paměti – chvíli to trvá (čtení ze SD), starý program se
-uvolní předem. Program větší než `max_memory` se nenačte, OLED ukáže
-„Program too large“. Seznam svazků se čte při startu, seznam programů při výběru
-svazku, vzorky až při výběru programu.
-
-**Displej:** řádek 1 číslo a název programu, řádek 2 svazek / banka (nebo chyba
-načtení), vpravo úroveň výstupu.
-
-**MIDI:** note on/off (velocity vrstvy), program change (preset vybraného svazku),
-pitch bend (rozsah z programu), CC 1 (mod wheel → hloubka LFO podle programu),
-7, 10, 11, 64 (sustain), 120, 121, 123 a zvukové ovladače relativně k programu
-(64 = beze změny): CC 74 cutoff (±4 okt.), 71 rezonance, 79 hloubka obálky filtru,
-73 / 75 / 72 časy náběhu / poklesu / uvolnění (×1/8 … ×8), 76 rychlost LFO,
-77 hloubka LFO. Kanál `[sampler] midi_channel` (0 = všechny).
-
-**Nastavení:** `[sampler] gain` (1,0), `path` (`sampler`), `max_memory` (192 MB
-na jeden program), `midi_channel` (0).
-
-> **Stav (2026-12-09):** ověřeno host testem se **syntetickými obrazy** (Akai
-> S1000 / S3000, E-mu EOS na disku EMU3 i samostatná `.e4b`, EIIIX): názvy,
-> mapování not, vrstvy, smyčky, výška tónu, filtr, stereo. 32 hlasů ~55–60 ms CPU
-> na 1 s zvuku na PC. **Skutečná sample CD a Pi 3 zatím neověřeny**; engine
-> každých 10 s (při hraní) zapíše zátěž do logu.
-
-## 25 · AudioPCI (Ensoniq AudioPCI / Creative SB PCI64 / SB128)
-
-**Co to je:** General MIDI syntezátor zvukových karet Ensoniq AudioPCI (ES1370 /
-ES1371), Sound Blaster PCI64 / PCI128 a SB128. Karta sama syntezátor neměla – MIDI
-hrál **softwarový wavetable syntezátor v ovladači** (na CPU počítače) z bank ve
-formátu **ECW** (Ensoniq Concert Wavetable) o velikosti 2, 4 nebo 8 MB. ACRSynth
-hraje **přímo tyto banky**, nic se nepřevádí. Parser ECW je vlastní, podle
-specifikace J. N. Engelmanna z projektu ecw2sfz (public domain), doplněné
-měřením skutečných bank: ladění vzorků, smyčky se zlomkem vzorku, „rámce“
-smyček (EP, kytary: smyčka hraje poslední, nejtmavší rámec). Přehrávač je vlastní:
-32 hlasů, lineární interpolace, nástroje s 1–2 vrstvami (stereo / split / rozdělení
-klaviatury), obálky amplitudy a výšky tónu z banky, vibrato s náběhem, exkluzivní
-skupiny bicích (hi-hat), GS variace (CC 0) a bicí sady (program na kanálu 10)
-podle map banky. **Věrnost:** výška tónu je ověřená měřením (A4 = 440 Hz ±13 centů
-u 10 programů všech tří bank), **jednotky časů a úrovní obálek ECW nejsou nikde
-popsané – převod je odhad** (krok úrovně 0,75 dB, čas 12 ms·2^(t/8)); reverb /
-chorus ovladače a „wavetable obálka“ zatím nejsou – seznam v `TODO_AUDIOPCI.md`.
-
-**Potřebuje:** banky z ovladače ve složce `audiopci/` na SD kartě (`[audiopci]
-path`), viz `audiopci/README.txt`:
-
-| Soubor | Co to je |
-|---|---|
-| `eapci2m.ecw` | „2 MB Waveset ver 3“ (2,2 MB, © 1999 Creative) |
-| `eapci4m.ecw` | „4 Megabyte Waveset Version 3“ (5,0 MB, © 1997 ENSONIQ), 14 map programů (GS variace) |
-| `eapci8m.ecw` | „8 MB GM/GS Waveset ver 5“ (8,3 MB, © 1999 Creative), 14 map programů, 9 bicích sad |
-
-Stačí kterákoli z nich (jakýkoli soubor `*.ecw`, na velikosti písmen nezáleží).
-Banky jsou součástí ovladačů Ensoniq / Creative: **nikdy do gitu ani do
-`sdcard\`**. Bez banky engine zůstane v menu jako „Missing eapci*.ecw“
-(„.ecw -> audiopci/“). Ve Windows patří banky do `out\win\audiopci\`.
-
-**Tlačítka:** varianta = **banka** (řazené podle velikosti, při startu se načte
-největší; přepnutí načte celou banku do paměti – 8 MB, chvíli to trvá), preset =
-program na **kanálu 1** (128 programů GM).
-
-**Displej:** číslo a název programu kanálu 1, pod ním banka (`eapci8m`) s počtem
-znějících hlasů (x/32), vpravo úroveň výstupu.
-
-**MIDI:** note on/off, program change, bank select (CC 0 → mapa banky), pitch bend
-(RPN 0 rozsah, výchozí ±2), RPN 1 / 2 (jemné / hrubé ladění), CC 1 (vibrato podle
-citlivosti patche), 7, 10, 11, 64 (sustain), 120, 121, 123; bicí na **kanálu 10**;
-SysEx GM reset, GS reset a GM master volume. CC 91 / 93 (dozvuk, chorus) zatím
-bez účinku.
-
-**Nastavení:** `[audiopci] gain` (1,0), `path` (`audiopci`).
-
-> **Stav (2026-12-09):** ověřeno host testem se **skutečnými bankami** 2M / 4M / 8M
-> (`tests/audiopci`): parser, všech 128 programů a bicí sada zní, výška A4,
-> smyčky, uvolnění, 32 hlasů ~10–13 ms CPU na 1 s zvuku na PC, paměť = velikost
-> banky (max. 8,3 MB). **Srovnání s ovladačem a Pi 3 zatím neověřeny**; engine
-> každých 10 s (při hraní) zapíše zátěž do logu.
-
----
-
-## 26 · FM Chips (FM čipy Yamaha)
-
-**Co to je:** FM syntezátorové čipy Yamaha z konzolí, herních automatů a japonských
-počítačů hrané z MIDI. Čipy emuluje knihovna **ymfm** (Aaron Giles, BSD-3; stejná
-kopie `external/ymfm` jako u OPL3, IMFC a OPL4), obal čipu vychází z `ChipFm`
-z projektu ACRComp. Nad registry je MIDI vrstva (`src/synth/fmchips/`): noty se
-rozdělují na FM kanály čipu, každý MIDI kanál má vlastní nástroj, velocity a
-hlasitost řídí úroveň nosičů (total level), knoby mění parametry FM nástroje.
-Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
-
-**Varianty (tlačítko 1 → varianta) = čip:**
-
-| Varianta | Kde byl | Takt | Kanály | Bicí (kanál 10) |
-|---|---|---|---|---|
-| YM2612 | Sega Mega Drive / Genesis (OPN2) | 7,67 MHz | 6 FM (4op), stereo | FM bicí na FM kanálech |
-| YM3438 | Mega Drive 2, CMOS OPN2 (čistší DAC) | 7,67 MHz | 6 FM, stereo | FM bicí |
-| YM2151 | arkády (Capcom, Sega, Konami…), Sharp X68000 (OPM) | 3,58 MHz | 8 FM (4op), stereo | FM bicí |
-| YM2413 | MSX-MUSIC, Sega Master System FM (OPLL) | 3,58 MHz | 6 FM (2op, ROM nástroje) | **rytmus čipu** (5 bicích) |
-| YM2203 | NEC PC-88 (OPN) | 3,99 MHz | 3 FM + 3 SSG (obdélník) | kopák a tomy FM, snare, hi-hat a činely **šum SSG** |
-| YM2608 | NEC PC-98, PC-9801-86 (OPNA) | 7,99 MHz | 6 FM + 3 SSG, stereo | jako YM2203 |
-| Y8950 | MSX-AUDIO (OPL + ADPCM) | 3,58 MHz | 6 FM (2op) | **rytmus čipu** (5 bicích) |
-
-OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. **YM2608:** rytmus
-čipu (ADPCM-A) potřebuje vnitřní ROM čipu, kterou ymfm nemá – bicí jsou proto jako
-u YM2203 (FM + šum SSG). Y8950 nemá vzorky ADPCM (bez RAM s daty).
-
-**Presety (nástroje):**
-
-| Čipy | Presety |
-|---|---|
-| YM2612, YM3438, YM2151, YM2203, YM2608 (4op) | MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums |
-| YM2203, YM2608 navíc | SSG Square (obdélník SSG s obálkou), SSG Blip (krátký obdélník o oktávu výš) – hrají na 3 kanálech SSG |
-| YM2413 | 15 vestavěných nástrojů čipu: Violin, Guitar, Piano, Flute, Clarinet, Oboe, Trumpet, Organ, Horn, Synthesizer, Harpsichord, Vibraphone, Synth Bass, Acoustic Bass, E.Guitar + FM Drums |
-| Y8950 (2op) | Piano, E.Piano, Organ, Bass, Synth Bass, Brass, Strings, Flute, Clarinet, Square Lead, Bell, Vibraphone, Guitar, FM Drums |
-
-Nástroje jsou napsané pro tento engine (žádná převzatá banka), basy hrají o oktávu
-níž, zvony výš. *FM Drums* = celá klávesnice jako sada bicích (jako kanál 10).
-
-**Tlačítka:** varianta = čip, preset = nástroj na **kanálu 1**. Každý MIDI kanál má
-vlastní nástroj (program change modulo počet presetů), kanál 10 jsou vždy bicí.
-**Displej:** číslo a název nástroje kanálu 1, pod ním čip a počet znějících
-kanálů (např. `YM2612 3/6`), vpravo úroveň výstupu.
-
-**Bicí (kanál 10):** 35/36 kopák, 37 obruč, 38/39/40 snare, 41/43 nízký, 45/47
-střední a 48/50 vysoký tom, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash,
-51/53/59 ride, 54 tamburína (hi-hat), 56 kravský zvon (obruč). YM2413 a Y8950 hrají
-rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů podle noty).
-
-**MIDI:** note on/off (velocity → úroveň nosičů), program change, pitch bend ±2
-půltóny, CC 1 (vibrato, softwarové ±0,5 půltónu), 7, 10 (panorama vlevo / oba /
-vpravo; YM2612, YM3438, YM2151, YM2608), 11, 64, 120, 121, 123, system reset a
-knoby relativně k nástroji (64 = beze změny): **CC 74** modulační index (TL
-modulátorů), **71** feedback, **70** algoritmus (Y8950: FM / aditivní), **73** náběh,
-**75** pokles, **72** uvolnění, **76** rychlost vibrata (2,75–11 Hz). YM2413 má jen
-ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
-
-**Nastavení:** `[fmchips] gain` (1,0), `chip` (čip po startu: `ym2612`, `ym3438`,
-`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`).
-
-> **Stav (2026-12-09):** host test `tests/fmchips` (ladění, bicí, pitch bend,
-> velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
-> na PC 7–28 ms CPU na 1 s zvuku (všechny kanály; nejvíc YM2608, nejméně Y8950).
-> **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
-
-## 27 · Granular (Mutable Instruments Beads)
-
-**Co to je:** granulární syntéza – zvuk se skládá z mnoha krátkých „zrn“ vybraných
-ze zdrojového zvuku. Bloky DSP jsou beze změny z modulu **Mutable Instruments
-Beads** (nástupce Clouds, kód MIT, `external/eurorack/beads`): zpožďovací linka se
-zdrojem, přehrávače zrn (32 zrn na granulátor, obálka zrna podle textury,
-pozpátku, náhodnost), generátor spouštění zrn (pravidelně / náhodně), reverb a
-limitery. Vlastní je hra z klávesnice: **každá nota je granulátor** s výškou zrn
-podle noty, obálkou (náběh / uvolnění) a suchou cestou. Hat nemá audio vstup –
-zdrojem je zvuk ze SD karty nebo vestavěný zdroj, engine hraje i bez souborů.
-
-**Varianty (tlačítko 1 → varianta) = zdroj zrn:**
-
-| Varianta | Zdroj | Kořenová nota |
-|---|---|---|
-| Saw chord | generovaný akord Cmaj9 z rozladěných pil s pomalu se otevírajícím filtrem (4 s, smyčka) | C3 (48) |
-| Vowels | generovaný hlas – samohlásky a-e-i-o-u (pulzy hlasivek + formanty, 4 s) | C3 (48) |
-| Noise wind | generovaný vítr – šum přes bloudící rezonanční filtry, L a P jinak (4 s) | C4 (60) |
-| Beads waves | vestavěné vlny Beads (12 bank po 16 vlnách, zrna přímo z tabulek); **banku vybírá knob feedback**, pozice = vlna v bance | C3 (48) |
-| *soubory WAV* | `granular/*.wav` na SD kartě (Windows `out\win\granular\`) podle abecedy: PCM 8/16/24/32 bitů nebo float, mono / stereo, libovolný kmitočet (převzorkuje se na 48 kHz), nejvýš 10 s (delší = začátek), normalizace na -1 dB | blok `smpl` souboru, jinak C4 (60) |
-
-Zdroj (kromě vln Beads) se hraje jako smyčka do zpožďovací linky (10 s, 16 bitů
-stereo) – jako živý vstup Beads; **freeze** zápis zastaví a zrna pak čtou celý
-uložený zdroj (pozice 0 = začátek souboru). Bez freeze je pozice zpoždění za
-zapisovací hlavou a zpětná vazba vrací výstup zrn do linky.
-
-**Presety (sada nastavení):** Cloud pad, Shimmer (zrna o oktávu výš, zpětná vazba,
-velký reverb), Glitch (krátká pravidelná zrna, skoky výšky), Freeze, Texture
-(nejhustší náhodná zrna, velký rozptyl), Reverse (zrna pozpátku), Stutter
-(pravidelné opakování), Drone (dlouhá zrna o oktávu níž), Dry source (jen zdroj
-s výškou noty – kontrola zdroje). Preset nastaví všechny parametry; knoby je pak
-přepíšou absolutně.
-
-**Hra:** nota = výška zrn proti kořenové notě zdroje (kořen = původní výška),
-velocity = hlasitost a hustota zrn, CC 64 sustain, pitch bend ±2 půltóny
-(`pitch_bend_range`), 4 granulátory (`voices`, kradení nejtiššího uvolněného /
-nejstaršího). Suchá cesta (dry/wet) = zdroj přehrávaný s výškou noty (u vln Beads
-oscilátor Beads).
-
-**MIDI CC (absolutně 0–127):** **70** pozice, **71** velikost zrn (~8 ms až 4 s),
-**72** hustota, **73** textura (tvar obálky zrna), **74** výška zrn (64 = 0, ±24
-půltónů po půltónech), **75** rozptyl (náhodnost pozice a velikosti, šíře sterea),
-**76** zpětná vazba (vlny Beads: banka), **91** reverb, **77** dry/wet, **78** náběh
-(2 ms–4 s), **79** uvolnění (20 ms–8 s), **69** freeze (≥ 64 zapnuto), 7, 11, 120,
-121, 123; program change = preset. SysEx se ignoruje.
-
-**Displej:** řádek 1 název presetu a `FRZ` při freeze, řádek 2 zdroj (nebo chyba
-načtení WAV) a počet znějících zrn, vpravo úroveň výstupu.
-
-**Nastavení:** `[granular] gain` (1,0), `voices` (1–4, 4), `channel` (0 = všechny),
-`pitch_bend_range` (2), `path` (`granular`), `source` (zdroj po startu – název
-vestavěného zdroje nebo souboru, prázdné = Saw chord), `preset` (1–9).
-
-> **Stav (2026-12-10):** host test `tests/granular` (loader WAV, všechny zdroje ×
-> presety, ladění suché cesty i zrn, pitch bend, velocity, sustain, freeze,
-> kradení hlasů) a selftest Windows verze. Zátěž na PC ~43–65 ms CPU na 1 s
-> zvuku se 4 znějícími granulátory (odhad Pi 3 25–60 % jádra). **Pi 3 zatím
-> neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při přetížení
-> snížit `voices`.
-
-## 28 · Vector (Prophet VS / Wavestation)
-
-**Co to je:** vektorová syntéza ve stylu **Sequential Prophet VS** (1986) a **Korg
-Wavestation** – vlastní kód bez ROM (otevřená emulace těchto nástrojů neexistuje).
-Každý hlas má **4 oscilátory A–D** s jednocyklovými vlnami a mísí je podle polohy
-**X/Y** v „diamantu“ VS: **A vlevo, B nahoře, C vpravo, D dole**, ve středu všechny
-čtyři stejně. Poloha se skládá z **obálky vektoru** presetu, joysticku (knoby X/Y),
-mod wheelu (posun k C), aftertouche (posun k B) a LFO (krouží kolem středu). Pak
-4pólová rezonanční dolní propust s obálkou (jako VS), VCA s ADSR a stereo chorus.
-
-**Vlny (32, vlastní):** Sine, Triangle, Saw, Square, Pulse 25/10, Organ 1/2,
-Clarinet, Vox A/E/I/O/U (formanty), Glass 1/2, Bell, Digital 1/2, Metal, Brass,
-Strings, Reed, Clav, Bass, Saw octave, Quint, Comb, Air, Pad, Spectral, Grit.
-Generují se aditivně při startu (~30 ms) jako tabulky s **mipmapami po oktávách** –
-bez aliasingu i v nejvyšších polohách.
-
-**Obálka vektoru:** body 0–4 s časy přechodu. Po stisku jde poloha z bodu 0 přes 1
-a 2 do 3, při držení se může **opakovat smyčka** (od bodu 1 nebo 0 do 3, skokem nebo
-tam a zpět), po puštění jde do **bodu 4**. Knob *vector rate* zrychlí / zpomalí
-celou obálku i řady vln (¼× až 4×).
-
-**Varianty (tlačítko 1 → varianta) = režim:**
-
-| Varianta | Presety |
-|---|---|
-| Vector VS | VS Pad, Glass Choir, Evolution, Vox Sweep, Digital Bell, VS Bass, Brass Vector, Strings Vector, Spin Pad (LFO krouží), Organ Morph, Glass Harp, Metal Drift, Pluck Vector, Air Voices |
-| Wave sequence | oscilátory A a C hrají **řady vln** ve stylu Wavestation (krok = vlna, transpozice, délka a crossfade, smyčka): Glass Steps, Vowel Morph, Digi Arp, Organ Pulse, Bass Seq, Spectral Drift, Gamelan, Pulse Rhythm |
-
-**Hra:** 8 hlasů (`voices`, kradení: stejná nota, volný, nejstarší uvolněný,
-nejstarší), velocity = hlasitost a hloubka obálky filtru (podle presetu), CC 64
-sustain, pitch bend ±2 půltóny (`pitch_bend_range`), channel aftertouch = osa Y,
-program change = preset aktuálního režimu. SysEx se ignoruje.
-
-**MIDI CC (absolutně 0–127):** **16** joystick X, **17** joystick Y (64 = střed,
-přičte se k obálce vektoru), **18** rychlost obálky vektoru a řad vln (64 = jak v
-presetu), **74** cutoff, **71** rezonance, **73** náběh, **75** pokles (VCA i
-filtr), **72** uvolnění, **76** rychlost LFO (0,05–20 Hz), **79** obálka filtru
-(0–8 oktáv), **19** LFO na vektor (kruh), **77** vibrato (0–50 centů), **93**
-chorus, 1 mod wheel (X), 7, 11, 64, 120, 121, 123. Knoby přepíšou hodnoty presetu,
-program change je vrátí.
-
-**Displej:** řádek 1 název presetu, řádek 2 režim (`VS` / `WaveSeq`) a poloha
-vektoru naposledy zahrané noty (`X+0 Y-9`, −9 až +9), vpravo úroveň výstupu.
-
-**Nastavení:** `[vector] gain` (1,0), `voices` (1–8, 8), `channel` (0 = všechny),
-`pitch_bend_range` (2), `mode` (`vs` / `wavesequence`), `preset` (po startu, 1–14
-resp. 1–8).
-
-> **Stav (2026-12-10):** host test `tests/vector` (ladění, mipmapy bez aliasu,
-> vektor X/Y, obálka vektoru a smyčka, mod wheel, aftertouch, LFO, řady vln, všech
-> 22 presetů, velocity, sustain, kradení hlasů) a selftest Windows verze. Zátěž
-> na PC ~15–24 ms CPU na 1 s zvuku s 8 znějícími hlasy (odhad Pi 3 10–25 % jádra).
-> **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
-## 29 · Faust (fyzikální modely nástrojů)
+## 32 · Faust (fyzikální modely nástrojů)
 
 **Co to je:** nástroje jako **fyzikální modely** – vlnovody strun a trubic, modální
 rezonátory – napsané v jazyce **Faust** (GRAME, Lyon / CCRMA, Stanford). Modely
@@ -1741,676 +1942,7 @@ odchylku až ~20 centů (vlastnost modelu, viz `TODO_FAUST.md`).
 > **Pi 3 zatím neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při
 > přetížení snížit `voices`.
 
-## 30 · Tape (Mellotron / Chamberlin)
-
-**Co to je:** klávesy s pásky ve stylu **Mellotronu** a **Chamberlinu** – vlastní
-kód, otevřená emulace neexistuje. Každá klávesa má svůj „pásek“ = soubor WAV ze
-sady vzorků uživatele a přes něj **simulaci pásku**: omezená délka pásku (Mellotron
-8 s, pak nota utichne i s drženou klávesou), náběh hlavy (rampa a krátké podladění,
-než se pásek po přitlačení rozjede), **wow** (pomalé kolísání rychlosti – společný
-capstan + vlastní pásek každé klávesy), **flutter** (rychlé kolísání), nestejné
-ladění kláves (stálé pro klávesu), mírná saturace, šum pásku (roste s počtem
-hrajících pásků), tón (dolní propust hlavy) a rychlost motoru (±1 půltón).
-Vzorky se **nepřibalují** (nahrávky pásků Mellotronu jsou chráněné) – bez sady je
-engine v menu jako nedostupný (`No tape samples`, `WAV -> tape/<set>/`).
-Podrobnosti o sadách a modelu pásku: `README_TAPE.md`.
-
-**Varianty (tlačítko 1 → varianta) = sady pásků:** podsložky `tape/` na SD kartě
-(Windows `out\win\tape\`), např. `tape/M400 Strings/`, `tape/MkII Flute/`; název
-složky je název varianty. V sadě jeden WAV na klávesu, **nota z názvu souboru**
-(poslední název noty: `C3`, `F#4`, `Bb2`, `Fs3`, `Flute G2`, `fl_g2`, nebo číslo
-MIDI `043`), jinak z bloku `smpl`. Klávesa bez vzorku hraje nejbližší vzorek
-transponovaný. PCM 8–32 bitů / float, mono / stereo (smíchá se do mono), libovolný
-kmitočet (převzorkuje se na 48 kHz), nejvýš 12 s na soubor; sada se normalizuje
-společně (poměry hlasitostí kláves zůstanou). Přepnutí sady ji načte z karty
-(sekundy; 35 kláves × 8 s ≈ 27 MB RAM).
-
-**Presety (charakter pásku):** M400 Classic, MkII Vintage, Clean Tape, Worn Tapes,
-Seasick (silné wow), Short Tape (4 s), Chamberlin, Slow Motor, Fast Motor, Long
-Tape (12 s), Lo-Fi, Soft Attack. Preset nastaví všechny parametry, knoby je pak
-přepíšou absolutně, program change je vrátí.
-
-**Hra:** 35 hlasů (`voices`, jako 35 kláves M400), znovu stisknutá klávesa svůj
-pásek rychle dohraje a spustí od začátku, kradení nejstaršího (přednost mají
-doznívající). Velocity jen mírně (Mellotron dynamiku nemá: 75–100 %), CC 64 sustain
-(pásek stejně skončí), pitch bend ±2 půltóny (`pitch_bend_range`). SysEx se
-ignoruje.
-
-**MIDI CC (absolutně 0–127):** **16** wow (0–1 %), **17** flutter (0–0,3 %), **18**
-délka pásku (1–12 s, 81 ≈ 8 s), **73** náběh hlavy (1–150 ms), **74** tón
-(1,2–20 kHz, 127 = bez filtru), **19** saturace, **80** šum, **81** rychlost motoru
-(64 = jmenovitá, ±1 půltón), **72** uvolnění (10–600 ms), **82** nestejné ladění
-kláves (0–±25 centů), 7, 11, 64, 120, 121, 123; program change = preset.
-
-**Displej:** řádek 1 název presetu, řádek 2 sada a zbývající pásek nejdéle držené
-klávesy (při hře) nebo délka pásku (`Test Flute  8.0s`), vpravo úroveň výstupu.
-
-**Nastavení:** `[tape] gain` (1,0), `voices` (1–35, 35), `channel` (0 = všechny),
-`pitch_bend_range` (2), `path` (`tape`), `set` (sada po startu, prázdné = první),
-`preset` (1–12), `middle_c_octave` (4 = `C4` je nota 60, 3 = `C3` je nota 60).
-
-> **Stav (2026-12-10):** host test `tests/tape` (názvy not, loader, ladění, délka
-> pásku, wow / flutter, náběh, uvolnění, sustain, šum, saturace, tón, 12 presetů,
-> 35 hlasů) a selftest Windows verze se syntetickými sadami
-> (`tests/tape/make_tape_samples.py`) i bez sad (N/A). Zátěž na PC ~19 ms CPU na
-> 1 s zvuku s 35 znějícími pásky. **Pi 3 zatím neověřeno**, skutečné vzorky
-> Mellotronu nevyzkoušeny; engine každých 10 s hry zapíše zátěž do logu.
-
-## 31 · Bristol (Minimoog, Prophet-5, OB-X, Juno-60, Odyssey…)
-
-**Co to je:** emulace klasických analogových syntezátorů z projektu **Bristol**
-(Nick Copeland, 1996–2012, GPLv3+, https://bristol.sourceforge.net, vydání 0.60.11).
-Bristol je linuxový program (JACK/ALSA, X11 GUI „brighton“, vlákna); převzaté je
-jen **jádro syntézy** – operátory (oscilátory, filtry Huovilainen / Chamberlin,
-obálky, LFO, šum, chorus) a algoritmy jednotlivých nástrojů – a **originální GUI
-soubory emulací bez oken**: panel každého nástroje převádí polohy ovladačů a
-**paměti** na parametry enginu přesně jako v Bristolu.
-
-**Varianty (tlačítko 1 → varianta) = emulovaný nástroj:**
-
-| Varianta | Originál | Hlasy | Presety |
-|---|---|---|---|
-| Minimoog | Moog Minimoog Model D | mono (vyšší nota má přednost) | 60 (`Mini 0`–`Mini 99`) |
-| Moog Voyager | Moog Voyager Electric Blue (Bristol „Explorer“) | mono | 1 (`Voyager 0`) |
-| Prophet-5 | Sequential Circuits Prophet-5 | `voices` (8) | 66 (`Prophet 11`–`Prophet 223`) |
-| OB-X | Oberheim OB-X | `voices` (8) | 21 (`OB-X 0`–`OB-X 41`) |
-| Juno-60 | Roland Juno-6 / Juno-60 (s chorusem) | `voices` (8) | 9 (`Juno 0`–`Juno 100`) |
-| ARP Odyssey | ARP Odyssey | mono | 8 (`Odyssey 1`–`Odyssey 88`) |
-
-**Presety** jsou paměti z distribuce Bristolu (`memory/<nástroj>/`) – bez jmen,
-proto `<nástroj> <číslo paměti>`. Některé jsou perkusivní nebo jen šum (OB-X 0, 13–15
-nemají v mixu oscilátor); výchozí preset varianty je znějící (Mini 1, OB-X 5,
-Juno 1, Odyssey 11). Prázdné paměti (Mini 3, 12) jsou vynechané.
-
-**Hra:** velocity (křivka Bristolu, kvadratická), CC 1 mod wheel (podle nástroje
-vibrato / modulace), CC 64 sustain, channel aftertouch, pitch bend ±2 půltóny
-(`pitch_bend_range`), program change = preset aktuální varianty. Mono nástroje
-hrají s prioritou vyšší noty a novým spuštěním obálek (jako Bristol s jedním
-hlasem: `-hnp -retrig -lvel`). Každá nota má malý náhodný
-**drift** ladění (`detune`, Bristol „-detune“; 25 = ±2,6 centu, 0 = přesně).
-SysEx se ignoruje.
-
-**MIDI CC (absolutně 0–127) = pohyb ovladače panelu:** **74** cutoff, **71**
-rezonance, **79** obálka filtru (contour / env amount), **73 / 75 / 72** náběh /
-pokles / uvolnění VCA (Minimoog: uvolnění je jen přepínač, CC 72 nic nedělá),
-**76** rychlost LFO (Minimoog: ladění oscilátoru 3), **5** glide, **94** ladění
-oscilátoru 2 (Juno nemá), 1, 7, 11, 64, 120, 121, 123. Knoby přepíšou hodnotu z
-paměti, další program change ji vrátí.
-
-**Displej:** řádek 1 preset (`Prophet 11`), řádek 2 nástroj a znějící hlasy /
-polyfonie (`Prophet-5  3/8`), vpravo úroveň výstupu.
-
-**Nastavení:** `[bristol] gain` (1,0), `voices` (1–16, 8; jen Prophet-5, OB-X,
-Juno-60), `channel` (0 = všechny), `pitch_bend_range` (2), `detune` (0–1000, 25),
-`variant` (`minimoog`, `voyager`, `prophet5`, `obx`, `juno60`, `odyssey`),
-`preset` (0 = výchozí preset varianty, jinak pořadí 1–66).
-
-> **Stav (2026-12-10):** host test `tests/bristol` (všech 165 presetů 6 nástrojů
-> zní, ladění A4, pitch bend, knoby, přepínání za hry, po startu žádná alokace) a
-> Windows build. Zátěž na PC ~4,7 ms CPU na 1 s zvuku na polyfonní hlas, mono
-> 7–16 ms (odhad Pi 3 ~5 % jádra na hlas, 8 hlasů ~40 %). **Pi 3 zatím
-> neověřeno**; engine každých 10 s hry zapíše zátěž do logu.
-
-## 32 · TX81Z (Yamaha TX81Z / DX11, FB-01)
-
-**Co to je:** 4-operátorové FM syntezátory Yamaha konce 80. let. Zvukový čip
-emuluje knihovna **ymfm** (Aaron Giles, BSD-3, stejná kopie jako engine OPL3 /
-FM Chips): **YM2414 (OPZ)** z TX81Z a DX11 – 8 kanálů, 8 vln operátoru (W1–W8),
-pevná frekvence operátoru, jemné poměry (FINE), EG shift a „reverb rate“ – a
-**YM2164 (OPP)** z FB-01 (funkčně YM2151). Firmware originálů se neemuluje:
-převod hlasů na registry, alokaci not a ovladače dělá vlastní MIDI vrstva.
-Nativní kmitočet čipu (55,93 kHz OPZ při 3,579545 MHz, 62,5 kHz OPP při 4 MHz)
-se převzorkuje na výstup polyfázovým filtrem windowed-sinc (32 odboček, Kaiser).
-
-**Varianty (tlačítko 1) = banky hlasů**, čip podle banky:
-
-| Varianta | Čip | Hlasy |
-|---|---|---|
-| `TX81Z built-in` | OPZ | 10 vlastních hlasů (E.Piano, Wave Bass, Brass, Strings, Organ, Bell, Clav, Marimba, Sync Lead, Fix Tom) |
-| `FB-01 built-in` | OPP | stejné hlasy bez Fix Tom (OPP nemá pevnou frekvenci; vlny se ignorují) |
-| soubory `SD:tx81z/*.syx` (podle názvu, max. 32) | TX81Z / DX → OPZ, FB-01 → OPP | 32 (VMEM) / 48 (FB-01) |
-| `SysEx bank` / `SysEx voice` | podle zprávy | poslední banka nebo hlas přijatý SysExem |
-
-Tovární banky Yamaha (např. TX81Z ROM) se nepřibalují (autorská práva); vlastní
-banky se kopírují do `tx81z/` na SD kartě (`tx81z/README.txt`).
-
-**Banky SysEx:** TX81Z / DX11 / DX21 / DX27 / DX100 32hlasý bulk dump **VMEM**
-(`F0 43 0n 04 20 00`, 4104 B, kontrolní součet se ověřuje) – rozšíření TX81Z
-(**ACED**: vlna, pevná frekvence a rozsah, FINE, EG shift, reverb) je v bajtech
-73–81 každého hlasu, u bank DX21/27/100 nulové = sinus a výchozí hodnoty;
-**FB-01** banka 48 hlasů (`F0 43 75 0n 00 00 0m`, 6363 B, nebo forma bez `75`,
-6360 B; nibbly). Přes MIDI navíc jeden hlas **VCED** (101 B) s předcházejícím
-**ACED** (41 B, „LM  8976AE“) a jeden hlas FB-01 (139 B). Rozložení dat podle
-editoru Edisyn (Sean Luke, Apache-2.0).
-
-**Hra:** monotimbrálně (jeden hlas pro všechny noty, `channel` 0 = všechny
-kanály), 8 not = 8 kanálů čipu (krade se nejdříve uvolněná, pak nejstarší nota);
-velocity podle citlivosti operátorů (KVS), level scaling, transpozice a rozsah
-pitch bendu podle hlasu, **mod wheel** přidá hloubku LFO podle hlasu (MW PITCH /
-MW AMPLI; FB-01 jen vibrato), CC 64 sustain, CC 7 / 11, program change = hlas
-banky. Mono hlasy (příznak MONO) hrají poslední notu, po uvolnění se legato
-vrátí na drženou.
-
-**MIDI CC (relativně k hlasu, 64 = hodnota hlasu):** **70** algoritmus (±4),
-**71** feedback, **74** úroveň modulátorů (jas), **73 / 75 / 72** náběh / pokles
-(D1R i D2R) / uvolnění všech operátorů, **76** rychlost LFO, **77** hloubka LFO
-(PMD); 1, 7, 11, 64, 120, 121, 123.
-
-**Displej:** řádek 1 číslo a název hlasu (`01 E.Piano`), řádek 2 banka a znějící
-noty (`TX81Z built-in  3/8`), vpravo úroveň výstupu.
-
-**Nastavení:** `[tx81z] gain` (1,0), `channel` (0 = všechny), `bank` (`tx81z`,
-`fb01` nebo název souboru banky bez `.syx`), `preset` (1–48).
-
-**Výběr enginu SysExem:** `F0 7D 03 20 F7`.
-
-> **Stav (2026-12-11):** host test `tests/tx81z` (banky VMEM / VCED + ACED / FB-01,
-> ladění A4 obou čipů ±0,3 %, pevná frekvence, čistota převzorkování, všechny
-> vestavěné hlasy, velocity, pitch bend, knoby, polyfonie, mono) a Windows build.
-> Zátěž na PC ~25 ms CPU na 1 s zvuku s 8 notami, bez not ~8–9 ms (čip běží
-> pořád; odhad Pi 3 ~25–30 % jádra). **Pi 3 zatím neověřeno**; engine každých 10 s
-> zapíše zátěž do logu.
-
----
-
-## 33 · CZ-101 (Casio CZ-101 / CZ-1000 / CZ-230S)
-
-**Co to je:** syntéza fázovým zkreslením (Phase Distortion) Casio z let 1984–85.
-Zvukový čip **NEC/Casio uPD933** je portovaný z MAME (`src/devices/sound/upd933.cpp`,
-Devin Acker, BSD-3-Clause) bez rozhraní MAME: 8 hlasů, nativní kmitočet 40 kHz,
-8 vln (pila, čtverec, puls, dvojitá sinusovka, „saw-pulse“ a 3 rezonanční s okny),
-obálky DCO / DCW / DCA v čipu, ring modulace a šumová modulace mezi hlasy.
-Firmware CZ (procesor uPD7810) se **neemuluje a ROM se nepoužívá**: převod tónu na
-registry čipu, osmikrokové obálky (sustain, end, uvolnění), vibrato, key follow,
-alokaci hlasů a MIDI dělá vlastní vrstva (`src/synth/cz101/cz101core.cpp`). Výstup
-čipu se převzorkuje na výstup polyfázovým filtrem windowed-sinc (jako TX81Z).
-
-**Varianty (tlačítko 1) = banky tónů:**
-
-| Varianta | Tóny |
-|---|---|
-| `CZ built-in` | 16 vlastních tónů (Brass, Strings, E.Piano, Synth Bass, Organ, Bell, Reso Lead, Clav, Sweep Pad, Noise Hit, Harpsichord, Flute, Choir, Sync Lead, Vibes, Pluck Bass) |
-| soubory `SD:cz101/*.syx` (podle názvu, max. 32) | až 64 tónů na soubor (libovolný počet zpráv za sebou) |
-| `SysEx tones` | tóny přijaté SysExem (na číslo podle `pp`, díry doplní výchozí tón) |
-
-Tovární tóny Casio se nepřibalují (autorská práva); vlastní banky se kopírují do
-`cz101/` na SD kartě (`cz101/README.txt`).
-
-**Formát SysEx:** tón CZ-101 / CZ-1000 / CZ-3000 / CZ-5000 `F0 44 00 00 7n 20 pp`
-+ 256 nibblů + `F7` (264 B) nebo odpověď na „send“ `F0 44 00 00 7n 30` (263 B);
-tón **CZ-1** (`… 7n 21 pp` / `30`, 295–296 B) navíc s názvem 16 znaků a citlivostí
-na velocity. Tóny bez názvu dostanou `Tone 01`… (soubor) nebo `SysEx 01`… (SysEx).
-Rozložení dat a převodní tabulky (rate, level, vibrato) podle editoru Edisyn
-(Sean Luke, Apache-2.0). Kodér zpět do SysExu je jen pro test.
-
-**Hra:** monotimbrálně (jeden tón pro všechny noty, `channel` 0 = všechny kanály).
-Tón s výběrem linek **1, 2 nebo 1+1'** hraje 8 not (jeden hlas čipu na notu), tón
-**1+2'** 4 noty (dva hlasy na notu, linka 2 s rozladěním). Krade se nejdříve
-uvolněná, pak nejstarší nota. Pitch bend (`pitch_bend_range`), **mod wheel** přidá
-hloubku vibrata, CC 64 sustain, CC 7 / 11, program change = tón banky. Velocity
-CZ-101 neměl: citlivost zapne až knob K8 (CC 70) nebo tón CZ-1.
-
-**MIDI CC (relativně k tónu, 64 = hodnota tónu):** **74** hloubka DCW (jas),
-**71** rychlost obálky DCW, **73 / 72** náběh / uvolnění DCA, **94** rozladění
-linky 2 (±½ půltónu), **76 / 77** rychlost / hloubka vibrata; **70** citlivost na
-velocity (absolutně, 0 = bez); 1, 7, 11, 64, 120, 121, 123.
-
-**Displej:** řádek 1 číslo a název tónu (`01 Brass`), řádek 2 banka a znějící
-hlasy čipu (`CZ built-in  3/8`), vpravo úroveň výstupu.
-
-**Nastavení:** `[cz101] gain` (1,0), `channel` (0 = všechny), `bank` (`builtin`
-nebo název souboru banky bez `.syx`), `preset` (1–64), `pitch_bend_range` (2).
-
-**Výběr enginu SysExem:** `F0 7D 03 21 F7`.
-
-> **Stav (2026-12-11):** host test `tests/cz101` (SysEx všech formátů vč. CZ-1 a
-> zkrácené zprávy, ladění A4 = 440,00 Hz, pitch bend, všech 16 vestavěných tónů
-> zní a po uvolnění utichne, polyfonie 8 / 4, kradení, sustain, velocity) a Windows
-> build. Zátěž na PC ~13 ms CPU na 1 s zvuku s 8 hlasy, bez not ~8 ms. **Pi 3 ani
-> zvuk proti originálu zatím neověřeny**; obálky, vibrato a key follow mimo čip
-> jsou odhadem (viz `TODO_CZ101.md`). Engine každých 10 s zapíše zátěž do logu.
-> Podrobnosti: `README_CZ101.md`.
-
----
-
-## 34 · GZ-70SP (Casio GZ-70SP, GM modul)
-
-**Co to je:** levný General MIDI modul Casio z roku 1996 (24 hlasů, 16 kanálů,
-bicí na kanálu 10, bez efektů). Emuluje se **celý stroj** podle MAME
-(`src/mame/casio/ctk551.cpp`, stroj `gz70sp`, BSD-3-Clause): CPU **Casio GT913**
-(jádro Hitachi H8/300 na 15 MHz, časovače, sériový port – Olivier Galibert, Devin
-Acker) s **původním firmwarem** a zvukovou částí GT913 (24 hlasů DPCM, 144,2 kHz
-stereo). MIDI jde jako u originálu do sériového vstupu, GM zprávy (noty, program
-change, kontrolery, pitch bend, GM reset) zpracuje firmware sám. Výstup se
-převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
-
-**Potřebuje:** soubor `romsxgm.bin` ve složce `gz70sp/` na SD kartě
-(`[gz70sp] rom_path`): 2 097 152 B, CRC32 `c392cf89` – ROM ze softwarového
-syntezátoru **Casio SW-10** (karaoke LANA Lite, 1997), v níž je firmware GZ-70SP i
-všechny vzorky; MAME ji používá pro `gz70sp`. ROM se nepřibaluje (autorská práva,
-`gz70sp/README.txt`). Bez ní zůstane engine v menu jako `Missing gz70sp rom`
-(`romsxgm.bin -> gz70sp/`); jiný soubor správné velikosti s jiným CRC se zkusí
-(varování v logu).
-
-**Preset** = GM program na kanálu 1 (128 názvů GM), program change z MIDI se
-sleduje. Varianty nejsou.
-
-**Knoby / táhla:** K1 modulace, K2 panorama, K3 expression, K4 sustain; táhla =
-hlasitost kanálů 1–8, F9 bicí (kanál 10).
-
-**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 `GZ-70SP` a počet
-znějících hlasů čipu, vpravo úroveň výstupu.
-
-**Nastavení:** `[gz70sp] gain` (2,0), `rom_path` (`gz70sp`).
-
-**Výběr enginu SysExem:** `F0 7D 03 22 F7`.
-
-> **Stav (2026-12-11):** host test `tests/gz70sp` (náběh firmwaru 0,5 s
-> emulovaného času, ticho, A4 = 440 Hz, program change, bicí na kanálu 10, pan,
-> 16 hlasů a dozvuk, test bez ROM) a Windows build. Zátěž na PC ~110–125 ms CPU na
-> 1 s zvuku (asi třetina SC-55 mk2, emulace běží i v tichu). **Pi 3 neověřen** –
-> interpretovaný H8 na 15 MHz může být na hraně výkonu (viz `TODO_GZ70SP.md`).
-> Engine každých 10 s zapíše zátěž do logu. Podrobnosti: `README_GZ70SP.md`.
-
----
-
-## 35 · XG (Yamaha DB50XG / MU10 / MU50)
-
-**Co to je:** XG moduly Yamaha z roku 1995 – zvuková karta **DB50XG** (dceřiná
-deska pro wavetable konektor) a stolní moduly **MU10** a **MU50**. Všechny mají
-stejný zvukový čip **SWP00** (AWM2, 32 hlasů, filtr, dozvuk, chorus a variační
-efekt) a stejnou 4MB vlnovou ROM, liší se firmwarem a ovládáním. Emuluje se
-**celý stroj** podle MAME (`src/mame/yamaha/ymmu10.cpp`, `ymmu50.cpp`,
-`src/devices/sound/swp00.cpp`, BSD-3-Clause): CPU **Hitachi H8/300H** (H83002 na
-12 MHz, MU50 H83003 na 10 MHz – Olivier Galibert) s **původním firmwarem**. MIDI
-jde jako u originálu do sériového vstupu, XG / GM zprávy a SysEx (XG System On,
-GM reset, parametry XG) zpracuje firmware sám. Výstup čipu (44,1 kHz) se
-převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
-
-**Potřebuje:** ve složce `xg/` na SD kartě (`[xg] rom_path`) firmware aspoň
-jednoho modelu a vlnovou ROM (názvy souborů jako v MAME, `xg/README.txt`):
-
-| Model | Firmware (512 KB) | Vlnová ROM (4 MB, obsah stejný) |
-|---|---|---|
-| DB50XG | `xr253a0.ic7` (CRC32 `6c2a2c49`) | `xq730b0.ic9` + `xq731b0.ic10` |
-| MU10 | `xs289a0.ic07` (`6438c5a7`) | `xr709a0.ic11` |
-| MU50 | `xr174c0.ic7` (`902520a4`) | `xq057c0.ic18` + `xq058c0.ic19` |
-
-Stačí jedna sada vlnové ROM pro všechny modely. ROM se nepřibalují (autorská
-práva). Bez nich zůstane engine v menu jako `Missing XG ROMs` (`XG ROMs -> xg/`).
-
-**Varianta** = model, pro který je na SD firmware (tlačítko 1; přepnutí znamená
-nové načtení ROM a náběh firmwaru: DB50XG a MU10 ~0,1 s, **MU50 ~7 s emulovaného
-času** – firmware MU50 při startu dlouho čeká). **Preset** = GM program na kanálu
-1 (128 názvů GM), program change z MIDI se sleduje.
-
-**Knoby / táhla:** K1 modulace, K2 panorama, K3 dozvuk, K4 chorus, K5 jas, K6
-rezonance, K7 náběh, K8 uvolnění (CC GM / XG, zpracuje je firmware); táhla =
-hlasitost kanálů 1–8, F9 bicí (kanál 10).
-
-**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 model a počet
-znějících hlasů čipu, vpravo úroveň výstupu.
-
-**Nastavení:** `[xg] gain` (4,0 – čip je tichý, jedna nota má špičku ~0,03),
-`model` (`auto` = první model s ROM, `db50xg`, `mu10`, `mu50`), `rom_path` (`xg`).
-
-**Výběr enginu SysExem:** `F0 7D 03 23 F7`.
-
-> **Stav (2026-12-11):** host test `tests/xg` pro všechny tři modely (náběh
-> firmwaru, ticho, XG System On, A4 = 440 Hz ± 1,5 Hz, program change, bicí na
-> kanálu 10, pan, 16 hlasů a doznění, test bez ROM), kontrola překladu pro aarch64
-> a Windows build. Zátěž na PC ~90 ms CPU na 1 s zvuku bez not, ~135–160 ms se 16
-> notami. **Pi 3 neověřen** (viz `TODO_XG.md`). Engine každých 10 s zapíše zátěž
-> do logu. Podrobnosti: `README_XG.md`.
-
----
-
-## 36 · TG100 (Yamaha TG100, GM modul)
-
-**Co to je:** General MIDI modul Yamaha z roku 1991. Má 28 hlasů AWM, 16 kanálů,
-bicí na kanálu 10 a efektový procesor s dozvukem.
-
-Emuluje se **celý stroj** podle MAME (`src/mame/yamaha/tg100.cpp`, BSD-3-Clause)
-s **původním firmwarem**:
-- CPU **Hitachi H8/520** (H8/500 na 10 MHz – R. Belmont, AJR, Olivier Galibert);
-- zvukový čip **GEW8 / YMW258-F** (MultiPCM, 28 hlasů, 12bitové vzorky, 41,96 kHz);
-- efektový DSP **YM3413** (superctr);
-- EEPROM 93C46.
-
-MIDI jde jako u originálu do sériového vstupu a GM zprávy zpracuje firmware sám.
-Výstup se převzorkuje na výstupní kmitočet polyfázovým filtrem windowed-sinc.
-
-MAME vede TG100 jako „imperfect sound“: zvuk nemusí přesně odpovídat originálu.
-
-**Potřebuje:** ve složce `tg100/` na SD kartě (`[tg100] rom_path`) dva soubory s
-názvy jako v MAME (`tg100/README.txt`):
-- `xk731c0.ic4` – firmware, 131 072 B, CRC32 `8fb6139c`;
-- `xk992a0.ic6` – vzorky, 2 097 152 B, CRC32 `01dc6954`.
-
-ROM se nepřibalují (autorská práva). Bez nich zůstane engine v menu jako
-`Missing TG100 ROMs` (`TG100 ROMs -> tg100/`). Soubor se špatnou velikostí
-odmítne s hláškou `Wrong TG100 ROM size`. Soubor se správnou velikostí, ale
-jiným CRC zkusí a do logu zapíše varování.
-
-**Preset** = GM program na kanálu 1 (128 názvů GM). Program change z MIDI se
-sleduje. Varianty nejsou.
-
-**Knoby / táhla:** K1 modulace, K2 panorama, K3 expression, K4 sustain, K5
-dozvuk; K6–K8 nic.
-- Na knobech jsou jen CC, které firmware podle testu zpracuje.
-- CC 71–74 (filtr, obálka) a CC 93 (chorus) TG100 ignoruje.
-- Táhla = hlasitost kanálů 1–8, F9 bicí (kanál 10).
-
-**Displej:** řádek 1 číslo a název programu kanálu 1, řádek 2 `TG100` a počet
-znějících hlasů čipu, vpravo úroveň výstupu.
-
-**Nastavení:** `[tg100] gain` (2,0), `rom_path` (`tg100`).
-
-**Výběr enginu SysExem:** `F0 7D 03 24 F7`.
-
-> **Stav (2026-12-11):** ověřeno host testem `tests/tg100`:
-> - náběh firmwaru (1,95 s emulovaného času, ~0,25 s na PC) a ticho;
-> - A4 = 440 Hz, program change, bicí na kanálu 10;
-> - pan s vypnutým dozvukem, 16 hlasů a doznění;
-> - zpracování CC a test bez ROM.
->
-> Hotová je i kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
-> ~110 ms CPU na 1 s zvuku bez not a ~120 ms se 16 notami. **Pi 3 neověřen**
-> (viz `TODO_TG100.md`). Engine každých 10 s zapíše zátěž do logu.
-> Podrobnosti: `README_TG100.md`.
-
-## 37 · Pd (Pure Data, libpd)
-
-**Co to je:** Pure Data (Miller Puckette) je vizuální jazyk pro syntézu zvuku.
-Engine hraje **vlastní patche** `.pd` ze SD karty přes **libpd** 0.16.1 s jádrem
-**pure-data 0.56-5** (obojí BSD-3-Clause). Jádro Pd je přeložené beze změny, bez
-GUI a bez externals: patch smí používat jen **vanilla objekty**. Patch lze
-připravit a vyzkoušet v desktopovém Pure Data a zkopírovat na SD kartu.
-
-**Složky:** `pd/<banka>/<patch>.pd` (`[pd] path`). Podsložka = **varianta**
-(banka), soubor = **preset** (patch). Soubory začínající `_` jsou abstrakce (ne
-presety), `pd/lib/` jsou sdílené abstrakce (např. dozvuk `rev3~`). Přibalená
-dema: `synth/poly_saw` (subtraktivní, 8 hlasů), `synth/fm_bell` (FM),
-`synth/pad_reverb` (pad + `rev3~`), `drums/drums` (bicí na notách 35–46).
-
-**MIDI:** všechny zprávy jdou do patche (`[notein]`, `[ctlin]`, `[bendin]`
-0–16383, `[touchin]`, `[polytouchin]`, `[midiin]`, `[sysexin]`). **Program
-change** přepne patch v bance (dokola) a do patche nejde. CC 120 / 123 uvolní
-držené noty. Bez patche je engine `No Pd patches` (`.pd patches -> pd/<bank>/`).
-
-**Knoby / táhla:** K1–K8 posílají CC 20–27 a F1–F8 CC 70–77 beze změny, význam
-určí patch přes `[ctlin]`. **F9 = CC 7** = hlasitost enginu. Knoby dem viz
-`README_PD.md`.
-
-**Displej:** řádek 1 název patche, řádek 2 banka (a `E<n>`, když n objektů
-patche nešlo vytvořit), vpravo úroveň výstupu.
-
-**Nastavení:** `[pd] gain` (1,0), `path` (`pd`), `bank`, `patch` (výchozí banka a
-patch, prázdné = první).
-
-**Výběr enginu SysExem:** `F0 7D 03 25 F7`.
-
-**Nefunguje:** externals, `[readsf~]` / `[writesf~]` (vlákna), síť, `[adc~]`,
-výstup MIDI, GUI okna (GUI objekty fungují jako ovladače bez okna).
-
-> **Stav (2026-12-11):** ověřeno host testem `tests/pd`:
-> - A4 = 440 Hz (poly_saw, fm_bell), pitch bend +2 = 493,9 Hz;
-> - CC 20 mění jas, CC 123 a přepnutí patche uvolní noty, ticho po uvolnění;
-> - dozvuk doznívá, bicí hrají, bez ořezu; chyby (chybí soubor, není patch,
->   neznámý objekt).
->
-> Hotová je kontrola překladu pro aarch64 (jádro Pd ~764 KB kódu) a Windows build.
-> Zátěž na PC 2–13 ms CPU na 1 s zvuku podle patche. **Pi 3 ani Windows exe
-> neověřeny** (viz `TODO_PD.md`). Podrobnosti: `README_PD.md`.
-
----
-
-## 38 · Combo (tranzistorové combo varhany)
-
-**Co to je:** vlastní model tranzistorových varhan 60. let. Generuje zvuk tak,
-jak ho vyráběly původní obvody, s hodnotami součástek z veřejně popsaných
-servisních údajů (modely jsou **přiblížení**, po dodání schémat se zpřesní;
-nový model se přidává jen daty, viz `README_COMBO.md`):
-- 12 oscilátorů nejvyšší oktávy, ostatní oktávy jsou děliče (flip-flopy) se
-  správnou fází, jako pásmově omezené obdélníky (PolyBLEP);
-- tvarovací RC/LC filtry spočítané z hodnot součástek (přenos → bilineární
-  transformace → bikvady), ověřené analyticky proti analogovému přenosu;
-- klíčování skoro okamžité, se zákmity kontaktu (Vox kliká);
-- vibrato = kmitočtová modulace hlavních oscilátorů (RC fázový oscilátor);
-- předzesilovač s mírnou saturací, jednoduchý **Leslie** a **dozvuk** (vlastní,
-  ne ze setBfree).
-
-Polyfonie: **všechny klávesy** (generátory jsou společné). Bez ROM a souborů.
-
-**Varianty (modely):**
-1. **Vox Continental**: táhla 16', 8', 4', IV, II, 2' a tónová táhla
-   flétna `~` a jazýček `M`, tvarování na kartách generátoru podle Thomas V301H.
-2. **Farfisa Compact**: flétny 16'/8'/4' s filtrem po oktávách, hoboj, trumpeta,
-   smyčce, piccolo, perkuse a basový manuál (klávesy pod C3).
-3. **Ace Tone**: jasnější hlasy (tibie, piccolo, hoboj, roh, violy) a vlastní
-   vibrato.
-4. **Yamaha YC**: měkká flétna 16'…2' s kvintami, brass a string, perkuse.
-
-Presety jsou registrace aktuálního modelu (9–10 na model, např. „Full Reed“,
-„Mellow Flute“). Seznam je v `README_COMBO.md`.
-
-**MIDI:**
-
-| Zpráva | Funkce |
-|---|---|
-| CC 102–109 | rejstříky F1–F8 modelu |
-| CC 76 / 77 | rychlost / hloubka vibrata |
-| CC 74 | jas |
-| CC 19 | saturace |
-| CC 1 | Leslie pomalu / rychle |
-| CC 92 | mix Leslie |
-| CC 91 | dozvuk |
-| CC 94 | ladění ±50 centů |
-| CC 80 | perkuse (Farfisa, Yamaha) |
-| CC 81 | basový manuál (Farfisa) |
-| CC 7, CC 11 | hlasitost, expression |
-| pitch bend | ohyb výšky |
-
-**Program change** vybere registraci (dokola, bez hlášky).
-
-**Knoby / táhla:**
-- K1–K8: vibrato rychlost / hloubka, jas, saturace, Leslie rychlost / mix,
-  dozvuk, ladění;
-- F1–F8: rejstříky;
-- F9: expression.
-
-**Displej:**
-- řádek 1: číslo a název registrace;
-- řádek 2: model a počet znějících kláves;
-- vpravo: úroveň výstupu.
-
-**Nastavení:** `[combo]`:
-- `gain` (1,0);
-- `channel` (0 = všechny);
-- `model` (1–4);
-- `preset`;
-- `pitch_bend_range` (2);
-- `reverb` (20);
-- `leslie` (0).
-
-**Výběr enginu SysExem:** `F0 7D 03 26 F7`.
-
-> **Stav (2026-12-14):** ověřeno host testem `tests/combo`:
-> - A4 = 440,000 Hz u všech modelů, oktávy přesně 2 : 1;
-> - 48 filtrů: číslicový návrh do 1 dB od analogového přenosu (30 Hz–5 kHz);
-> - vibrato 5,8 / 6,5 / 7,0 / 6,0 Hz podle modelu;
-> - 61 kláves najednou.
->
-> Hotové jsou také:
-> - kontrola překladu pro aarch64;
-> - Windows build;
-> - demo WAVy v `out/combo/`.
->
-> Zátěž na PC je 35–53 ms CPU na 1 s zvuku (61 kláves, Leslie a dozvuk).
-> **Pi 3 neověřeno** (viz `TODO_COMBO.md`). Podrobnosti: `README_COMBO.md`.
-
-## 39 · Home Keys (domácí klávesy Casio GT913 a Yamaha)
-
-**Co to je:** emulace levných domácích kláves Casio z let 1995–2000 s čipem
-**GT913** (CPU H8/300 a 24hlasé přehrávání vzorků na jednom čipu) a jejich
-původním firmwarem, port z MAME (`casio/ctk551.cpp`, Devin Acker, BSD-3). Jádro
-GT913 je **společné s enginem GZ-70SP**. Modely: **CTK-551** (2000), **CTK-601**
-(1997), **CTK-630** (1995), **CTK-530** (1995) a **Celviano AP-10** (1995).
-Od 2026-12-15 i klávesy **Yamaha bez MIDI**: **PSR-11** (1986, HD6301Y0 + YM3812),
-**PSS-170** (1986, HD6301Y0 + YM2413; FM čipy z ymfm) a rodina GEW7 (W65C02 +
-12hlasé PCM): **PSR-150** (1992), **PSR-75** (1992), **PSR-110** (1993),
-**PSR-180**, **PSR-76**, **PSS-12**, **PSS-6** (1994), **PSR-190** a **PSR-78**
-(1996). Noty mačkají klávesy emulované matice (**bez dynamiky**,
-jeden zvuk na všech kanálech, polyfonii omezuje firmware), program change mačká
-tlačítka hlasů (PSR-11, PSS-12, PSS-6) nebo dvě číslice 00–99 (ostatní, u
-PSR-180 / 76 / 190 / 78 po tlačítku Voice). CC a knoby
-na Yamaha nefungují.
-
-**Ovládání:** varianta (tlačítko 1) = model, pro který je na SD ROM (přepnutí =
-nové načtení ROM a náběh firmwaru). Preset = hlas na MIDI kanálu 1, program change
-přepíná hlas (čísla mimo rozsah se zabalí). Klávesy přijímají MIDI na všech
-kanálech; `[homekeys] channel` 1–16 propustí jen jeden kanál (hraje jako kanál 1).
-
-**Knoby a táhla:** K1–K6 modulace, panorama, expression, sustain, dozvuk, chorus;
-F1–F8 hlasitost kanálů 1–8, F9 hlasitost (CC 7).
-
-**ROM** (názvy jako v MAME, do složky `homekeys/` na SD, viz
-`sdcard/homekeys/README.txt`): `msm538002e-t6gs.lsi2` (CTK-551, `66fc34cd`),
-`mx23c1610mc-12ca62.lsi3` (CTK-601, `23ae6ab1`), `mx23c1610mc-12ca20.lsi104`
-(CTK-630, `69ebc7e5`), `mx23c8100pc-12ca19.lsi102` (CTK-530, `961bff85`),
-`mx23c8100mc-12ca17.lsi303` (AP-10, `39caa214`); berou se i starší názvy ze sad
-MAME (`ctk551.lsi2`, `ctk601.lsi3`, `ctk630.lsi104`, `ctk530.lsi102`, `ap10.lsi303`).
-Yamaha: `yamaha6301y0a72.ic1` (PSR-11, 16 KB, `83937c8a`),
-`xc194a0_31y0b61p.ic1` (PSS-170, 16 KB, `b7601a8f`), `xl561a00.ic4` (PSR-150,
-512 KB, `ccb11ccf`), `xm041a00.ic2` (PSR-110, `b2db9672`), `xl437a00.ic4`
-(PSR-75, `75fba08f`), `xp687a00.ic6` (PSR-180, `df3a568d`), `xp686a00.ic6`
-(PSR-76, `0d5299fc`), `xp598a00.ic2` (PSS-12, `7e05f1cb`), `xp733a00.ic2`
-(PSS-6, `5a7ad160`), `xr814100.ic6` (PSR-190, `91743a1d`), `xr813100.ic6`
-(PSR-78, `cf1b959c`). Bez ROM je engine v menu jako
-`No Home Keys ROM`.
-
-**Nastavení:** `[homekeys] gain` (2,0), `channel` (0), `model` (`auto`, `ctk551`,
-`ctk601`, `ctk630`, `ctk530`, `ap10`, `psr11`, `pss170`, `psr150`, `psr110`,
-`psr75`, `psr180`, `psr76`, `pss12`, `pss6`, `psr190`, `psr78`), `rom_path`
-(`homekeys`).
-
-**Výběr enginu SysExem:** `F0 7D 03 27 F7`.
-
-> **Stav (2026-12-15):** host test s ROM: **CTK-551, CTK-601, CTK-530 a AP-10
-> hrají z MIDI**, s ROM z MAME 0.290 i CTK-630 (A4 439,65–440,10 Hz, zátěž na PC
-> 71–111 ms CPU na 1 s zvuku); hlasy přes MIDI: CTK-551 100 (s názvy), CTK-601
-> 128 GM (s názvy), CTK-630 100, CTK-530 64, AP-10 5. Regrese GZ-70SP,
-> `tests\infoscreen`, kontrola překladu pro aarch64 a Windows build prošly.
-> **Pi 3 neověřeno**. Yamaha: **PSR-11 a všech 9 modelů GEW7 hraje s firmwarem**
-> (host test, A4 = 440 Hz, zátěž na PC 30 / 64–89 ms CPU na 1 s zvuku); PSS-170
-> jen se syntetickou ROM (ROM nestažena), bicí automat DD-9 vynechán.
-> Průzkum dalších rodin (Casio WK-1800, CT-8000) a
-> jejich ROM: `README_HOMEKEYS.md`, plán `TODO_HOMEKEYS.md`.
-
----
-
-## 40 · Ensoniq (VFX / VFX-SD / SD-1 / SD-1 32)
-
-**Co to je:** syntezátory Ensoniq z let 1989–1991. Mají vzorkované a
-syntetické vlny („Transwave“), 6 vln na program, filtry, obálky a efektový
-procesor; 21 hlasů, SD-1 32 má 32. Číslo 39 patří enginu Home Keys.
-
-Emuluje se **celý stroj** podle MAME (`src/mame/ensoniq/esq5505.cpp`,
-BSD-3-Clause) s **původním firmwarem**:
-- CPU **68000** (Musashi z 86Box, MIT; druhá kopie s přejmenovanými symboly);
-- vzorkovací čip **ES5505 OTIS** (Aaron Giles), 29 762 Hz;
-- efektový DSP **ES5510 ESP** (Christian Brunschen): dozvuk, chorus, delay;
-- **MC68681 DUART**: MIDI, časovač, panel s VFD 2 × 40 znaků.
-
-MIDI jde jako u originálu do sériového vstupu, zpracuje ho firmware. Výstup se
-převzorkuje polyfázovým filtrem windowed-sinc. MAME vede všechny modely jako
-„imperfect sound“. Disketa a sekvencer modelů SD chybí, NVRAM se neukládá (po
-startu jsou v paměti tovární programy).
-
-**Potřebuje:** ROM ve složce `ensoniq/<model>/` na SD kartě (`[ensoniq]
-rom_path`), názvy jako v sadách MAME `vfx`, `vfxsd`, `sd1`, `sd132`; seznam je v
-`ensoniq/README.txt`. ROM se nepřibalují. Bez nich zůstane engine v menu jako
-`Missing Ensoniq ROMs` (`ROMs -> ensoniq/<mod>/`).
-
-**Varianta** = model, jehož ROM jsou na SD. Přepnutí znamená nový náběh firmwaru
-(~9 s emulovaného času, na PC 0,25 s, na Pi odhadem 2–3 s), mezitím ticho.
-
-**Preset** = jeden z 60 interních programů `INT0-1` až `INT9-6`. Názvy čte engine
-při náběhu z displeje. Program change vybírá program, čísla nad 59 se berou
-dokola.
-
-**MIDI:** všechny kanály se přemapují na základní kanál firmwaru 1 (`channel` =
-jen jeden kanál). SysEx jde do firmwaru beze změny.
-
-**Knoby / táhla:** K1 mod wheel, K2 breath, K3 foot, K4 sustain; F9 hlasitost.
-Zbytek nic.
-
-**Displej:**
-- řádek 1: banka, číslo a název programu;
-- řádek 2: model a počet znějících hlasů;
-- vpravo: úroveň výstupu.
-
-**Nastavení:** `[ensoniq]`:
-- `gain` (2,0);
-- `channel` (0 = všechny);
-- `model` (`auto`, `vfx`, `vfxsd`, `sd1`, `sd132`);
-- `effects` (`off`; ESP zhruba ztrojnásobí zátěž);
-- `rom_path` (`ensoniq`).
-
-**Výběr enginu SysExem:** `F0 7D 03 28 F7`.
-
-> **Stav (2026-12-15):** ověřeno host testem `tests/ensoniq` u všech 4 modelů:
-> - náběh firmwaru, obnova továrních programů, 60 názvů programů;
-> - program change vybere správný program (podtržení na VFD);
-> - A4 laděná, bez ořezu, s ESP i bez.
->
-> Hotové jsou také kontrola překladu pro aarch64 a Windows build. Zátěž na PC je
-> bez ESP ~5 % reálného času (SD-1 32 6–20 %), s ESP 13–29 %. Odhad pro Pi 3 je
-> bez ESP 35–65 % jádra, s ESP nereálné. **Pi 3 neověřeno** (viz
-> `TODO_ENSONIQ.md`). Podrobnosti: `README_ENSONIQ.md`.
-
-## 41 · SC-88 (Roland SC-88 / SC-88Pro)
-
-**Co to je:** emulace GS modulů Roland Sound Canvas **SC-88** (1994) a
-**SC-88Pro** (1996) s původním firmwarem, port z MAME (`roland/roland_sc88.cpp`,
-AJR, superctr, BSD-3): CPU **H8/510** (jádro H8/500 společné s TG100), PCM čip
-**XP** (64 hlasů, filtr, efekty dozvuk / chorus / delay) a na Pro procesor
-inzertních efektů **LSP**. Sub-CPU modulu (příjem MIDI) je v MAME i tady nahrazen
-HLE. GS a General MIDI, 16 kanálů, bicí na kanálu 10, GS SysEx.
-
-**Jen Windows:** emulace potřebuje 0,4–0,7 jádra PC, na Raspberry Pi 3 odhadem
-150–400 % jádra. Na Pi je engine v menu jako `Too slow for Pi 3`.
-
-**Ovládání:** varianta (tlačítko 1) = model, pro který jsou na SD ROM (přepnutí =
-nové načtení ROM a náběh firmwaru). Preset = GM program na MIDI kanálu 1 (čísla
-mimo rozsah se zabalí); název je z tabulky GM.
-
-**Knoby a táhla:** K1–K8 modulace, panorama, dozvuk (CC 91), chorus (CC 93),
-cutoff, rezonance, náběh, uvolnění (CC 74, 71, 73, 72 – GS moduly této generace je nemají, engine je
-převede na GS NRPN 01 20 / 21 / 63 / 66); F1–F8 hlasitost kanálů 1–8, F9
-hlasitost (CC 7).
-
-**ROM** (sady MAME `sc88` a `sc88pro`, do složky `sc88/` na SD, poznají se podle
-CRC32, viz `sdcard/sc88/README.txt`): SC-88 = firmware 512 KB (1.04, 1.03, 1.02
-nebo VL) + 4 vlnové ROM po 2 MB; SC-88Pro = firmware 1 MB (1.04 nebo 1.02) + 5
-vlnových ROM po 4 MB. Bez úplné sady je engine v menu jako `Missing SC-88 ROMs`
-(`SC-88 ROMs -> sc88/`).
-
-**Nastavení:** `[sc88] gain` (2,0), `model` (`auto` = Pro, když má ROM; `sc88`,
-`sc88pro`), `rom_path` (`sc88`). Jako výchozí engine `default_synth = sc88`.
-
-**Výběr enginu SysExem:** `F0 7D 03 29 F7`.
-
-> **Stav (2026-12-15):** host test s ROM: **všech 6 firmwarů (SC-88 1.02 / 1.03 /
-> 1.04 / VL, SC-88Pro 1.02 / 1.04) nabíhá za 0,5–0,7 s a hraje z MIDI** (A4
-> 440,1 Hz); zátěž na PC SC-88 0,36–0,45 s, Pro 0,6–0,7 s CPU na 1 s zvuku.
-> Kontrola překladu pro aarch64, Windows build a regrese TG100 / XG / GZ-70SP /
-> Home Keys prošly. Windows verze nespuštěna, nikdo neposlouchal. Podrobnosti:
-> `README_SC88.md`.
-
----
-
-## 42 · Guitar (fyzikální model kytary)
+## 33 · Guitar (fyzikální model kytary)
 
 **Co to je:** vlastní fyzikální model akustických a elektrických kytar (žádný
 kód ze STK, Rings ani Guitarix):
@@ -2484,7 +2016,7 @@ nejhlubší struny, akord zopakovaný do 350 ms jde nahoru.
 - `amp` (on / off – zesilovač elektrických a basových presetů);
 - `reverb` (20).
 
-**Výběr enginu SysExem:** `F0 7D 03 2A F7`.
+**Výběr enginu SysExem:** `F0 7D 03 21 F7`.
 
 > **Stav (2026-12-15):** ověřeno host testem `tests/guitar` u všech 20 kytar:
 > - ladění každé struny (prázdná a 7. pražec) 0,0 centu, ohyb +2 půltóny přesně;
@@ -2500,7 +2032,428 @@ nejhlubší struny, akord zopakovaný do 350 ms jde nahoru.
 
 ---
 
-## 43 · Csound (vlastní nástroje v souborech .csd)
+## 34 · Physical (Elements + Rings)
+
+**Co to je:** fyzikální modelování – zvuk vzniká tak, že **budič** (smyčec, dech,
+úder, drnknutí) rozkmitá **rezonátor** (struna, deska, trubice, zvon). Odpovídá
+oscilátorům Brass / Reed / Bowed / Plucked String syntezátorů Korg MOSS (Z1,
+Prophecy) a enginu STR-1 Korg Kronos. Jádro tvoří dva moduly Mutable
+Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–12).
+
+**Potřebuje:** nic. `sample_rate = 48000` (výchozí).
+
+**Modely** (program change 0–11 nebo tlačítka 3/4):
+
+| # | Model | Modul | Jak hraje |
+|---|---|---|---|
+| 1 | Bowed Str – smyčcová struna | Elements | zní, dokud držíš klávesu |
+| 2 | Flute – flétna (dech) | Elements | zní, dokud držíš klávesu |
+| 3 | Reed Brass – plátek / žestě (dech + trubice) | Elements | zní, dokud držíš klávesu |
+| 4 | Mallet – palička (marimba, vibrafon) | Elements | úder, doznívá |
+| 5 | Plucked Str – drnkaná struna | Elements | drnknutí, doznívá |
+| 6 | Bell – zvon | Elements | úder, dlouhé doznívání |
+| 7 | Modal Res – modální rezonátor | Rings | každá nota drnkne další strunu, struny doznívají |
+| 8 | Sympath Str – struna se sympatickými strunami | Rings | dtto |
+| 9 | Inharm Str – neharmonická struna | Rings | dtto |
+| 10 | FM Voice – FM hlas | Rings | dtto |
+| 11 | Sympath Chrd – sympatické struny laděné do akordu | Rings | dtto (akord volí CC 71) |
+| 12 | String Verb – struna s dozvukem | Rings | dtto |
+
+**MIDI:** kanál `[physical] channel` (0 = všechny).
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–11 | model (přepnutí vrátí parametry na hodnoty modelu) |
+| velocity | síla úderu / smyčce (Elements) |
+| CC 71 | geometrie rezonátoru (Elements: materiál od struny po zvon; Rings: struktura / akord) |
+| CC 74 | jas |
+| CC 72 | tlumení (délka doznívání) |
+| CC 70 | poloha budiče na rezonátoru |
+| CC 73 | barva budiče (Elements) |
+| CC 91 | prostor: stereo šířka a dozvuk (Elements) |
+| CC 1 | vibrato (mod wheel) |
+| CC 2 | tlak smyčce / dechu (breath controller, Elements) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 64 | sustain (Elements) |
+| pitch bend | ± `pitch_bend_range` půltónů |
+
+**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, modul (Elements /
+Rings), počet znějících hlasů a úroveň.
+
+**Nastavení:** `[physical] gain` (1,0), `channel`, `polyphony` (hlasy Elements,
+4), `rings_polyphony` (struny Rings, 1–4), `model` (1–12), `pitch_bend_range` (2).
+
+> **Výkon:** na PC se 4 hlasy nejvýš 0,05 s CPU na 1 s zvuku (Reed Brass),
+> ostatní modely 0,01–0,04 s. Na Pi 3 zatím neověřeno – engine každých 10 s hry
+> zapisuje do logu zátěž („Render load …“); kdyby nestíhal, sniž `polyphony`.
+
+## 35 · STK (Synthesis ToolKit)
+
+**Co to je:** nástroje z knihovny **STK – Synthesis ToolKit in C++** (Perry R.
+Cook, Gary P. Scavone, licence MIT): fyzikální modely dechových a smyčcových
+nástrojů a strun (vlnovody), modální tyče a 4operátorová FM. Odpovídá
+oscilátorům Brass / Reed / Bowed / Plucked Korg MOSS (Z1, Prophecy, Kronos) a FM
+pianům EP-1 (Rhodes / Wurlitzer). Hraje vždy jeden nástroj, polyfonie je z více
+instancí téhož nástroje.
+
+**Potřebuje:** nic – vlnové tabulky STK (`rawwaves`, 37 KB) jsou v kernelu.
+
+**Nástroje** (program change 0–19 nebo tlačítka 3/4):
+
+| # | Nástroj | Třída STK | Jak hraje |
+|---|---|---|---|
+| 1 | Clarinet – klarinet | `Clarinet` | dech, zní, dokud držíš klávesu |
+| 2 | Saxophone – saxofon | `Saxofony` | dech |
+| 3 | Flute – flétna | `Flute` | dech |
+| 4 | Blow Bottle – foukání do láhve | `BlowBotl` | dech (Helmholtzův rezonátor) |
+| 5 | Bowed String – smyčcová struna | `Bowed` | smyčec, zní, dokud držíš klávesu |
+| 6 | Stiff String – tuhá struna (klavírní) | `StifKarp` | drnknutí, uvolnění tlumí |
+| 7 | Sitar – sitár | `Sitar` | drnknutí |
+| 8 | Mandolin – mandolína | `Mandolin` | drnknutí 2 strun + vzorek těla, uvolnění tlumí |
+| 9 | Marimba | `ModalBar` 0 | úder, doznívá |
+| 10 | Vibraphone – vibrafon | `ModalBar` 1 | úder, doznívá |
+| 11 | Rhodes | `Rhodey` (FM) | elektrické piano |
+| 12 | Wurlitzer | `Wurley` (FM) | elektrické piano |
+| 13 | Tubular Bell – trubicový zvon | `TubeBell` (FM) | úder, dlouhé doznívání |
+| 14 | B3 Organ – varhany | `BeeThree` (FM) | zní, dokud držíš klávesu |
+| 15 | FM Voices – zpěv (samohlásky) | `FMVoices` (FM) | zní, dokud držíš klávesu |
+| 16 | Perc Flute – perkusivní flétna | `PercFlut` (FM) | zní, dokud držíš klávesu |
+| 17 | Heavy Metal – kovový FM zvuk | `HevyMetl` (FM) | zní, dokud držíš klávesu |
+| 18 | Tibetan Bowl – tibetská mísa | `BandedWG` 3 | úder; po uvolnění dozní během 2 s |
+| 19 | Moog – analogový syntezátor | `Moog` | zní, dokud držíš klávesu |
+| 20 | Shakers – chrastítka | `Shakers` | každá klávesa jiné chrastítko (maracas, kabasa, tamburína, rolničky, …) |
+
+STK Brass (žestě) chybí: při 48 kHz pod tónem A4 nezní (TODO_STK.md).
+
+**MIDI:** kanál `[stk] channel` (0 = všechny). STK má vlastní čísla ovladačů;
+ACRSynth je převádí takto:
+
+| Zpráva | → STK | Funkce |
+|---|---|---|
+| program change 0–19 | – | nástroj (nové hlasy, ovladače CC 1 / 70–73 zůstanou) |
+| velocity | – | síla tónu (dech, smyčec, úder) |
+| CC 1 (mod wheel) | 1 | hloubka vibrata / LFO (Stiff String: roztažení alikvót, Mandolin: rozladění strun) |
+| CC 2 (breath) a channel pressure | 128 | tlak dechu / rychlost smyčce / hlasitost **znějících** not |
+| CC 70 | 2 | tuhost plátku (klarinet, saxofon), zpoždění trysky (flétna), tlak smyčce, tvrdost paličky, velikost těla (mandolína), index modulace (FM), samohláska (FM Voices), rezonance filtru (Moog), energie (Shakers); u Tibetan Bowl hodnota > 0 přepne úder na smyčec |
+| CC 71 | 4 | šum dechu, poloha smyčce / paličky / snímače / drnknutí, prolnutí operátorů (FM), rychlost filtru (Moog), tlumení (Shakers) |
+| CC 72 | 11 | rychlost vibrata / LFO, doznívání struny (Stiff String, Mandolin), poloha nátrubku (saxofon), počet zrnek (Shakers) |
+| CC 73 | 26 / 8 | Saxophone: otevření plátku; Marimba, Vibraphone: přímý zvuk paličky |
+| CC 7 / 11 | – | hlasitost / expression |
+| CC 64 | – | sustain |
+| CC 120 / 121 / 123 | – | all sound off / reset ovladačů / all notes off |
+| pitch bend | – | ± `pitch_bend_range` půltónů (ne Shakers) |
+
+**Tlačítka 3/4** (dříve tlačítko 2): další nástroj. **Displej:** číslo a název nástroje, počet
+znějících hlasů a úroveň.
+
+**Nastavení:** `[stk] gain` (1,0), `channel`, `polyphony` (8, max 16),
+`program` (1–20), `pitch_bend_range` (2).
+
+> **Ladění:** nástroje se zpožďovací linkou (saxofon, flétna, struny, mandolína)
+> STK ladí o 10–40 centů vedle; ACRSynth to koriguje (A4 do ±3 centů). Hlasitosti
+> nástrojů jsou vyrovnané (akord 8 not ≈ 0,6).
+>
+> **Výkon:** na PC (i5-3570) 12–65 ms CPU na 1 s zvuku s 8 hlasy (nejtěžší FM,
+> Tibetan Bowl, Bowed), STK počítá v `double`. Na Pi 3 zatím neověřeno – engine
+> každých 10 s hry zapisuje do logu zátěž („Render load …“); kdyby nestíhal,
+> sniž `polyphony`.
+
+## 36 · AMY
+
+**Co to je:** syntezátorová knihovna AMY – multitimbrálně **Juno-6 na kanálu 1**,
+**DX7 na kanálu 2** a **GM bicí na kanálu 10**, každý s vlastní sadou 128 patchů.
+
+**Potřebuje:** nic (patche i vzorky bicích jsou vestavěné).
+
+| Zpráva | Funkce |
+|---|---|
+| program change (kanál 1) | patch Juno-6 0–127 |
+| program change (kanál 2) | patch DX7 0–127 |
+| CC 70 / 71 (kanál 1) | cutoff / rezonance filtru Juno-6 |
+| CC 64 | sustain |
+| pitch bend | podle patche |
+| SysEx | wire protokol AMY (pokročilé nastavení syntezátorů) |
+
+Nota poslaná přesně se změnou programu se může ztratit (AMY ještě načítá patch) –
+viz `TODO_AMY.md`.
+
+**Tlačítka 3/4** (dříve tlačítko 2): zobrazí patche kanálů 1 a 2. **Displej:** 16 sloupců úrovně kanálů.
+
+**Nastavení:** `[amy] gain` (1,0), `juno_voices` (6), `dx7_voices` (6).
+
+## 37 · Plaits (Mutable Instruments)
+
+**Co to je:** makrooscilátor z modulu Plaits pro Eurorack – 24 syntézních modelů
+v jednom, tady polyfonně (každý hlas je celý Plaits). Klávesa = vstup TRIG,
+velocity = vstup LEVEL (u bicích síla úderu).
+**Vyžaduje `sample_rate = 48000`.**
+
+Modely (program change 0–23, v `mt32-pi.cfg` a na displeji 1–24):
+
+| | | | |
+|---|---|---|---|
+| 1 VA + filtr | 2 phase distortion | 3–5 six-op FM (3 banky) | 6 wave terrain |
+| 7 string machine | 8 chiptune | 9 virtuální analog | 10 waveshaping |
+| 11 dvouoperátorové FM | 12 granulární | 13 aditivní | 14 wavetable |
+| 15 akordy | 16 řeč | 17 swarm | 18 filtrovaný šum |
+| 19 částice | 20 struna | 21 modální rezonátor | 22–24 kick, snare, hi-hat |
+
+| Zpráva | Funkce |
+|---|---|
+| program change 0–23 | model |
+| CC 70 | HARMONICS (význam podle modelu) |
+| CC 74 | TIMBRE (jas, index modulace…) |
+| CC 71 nebo 1 | MORPH (tvar, varianta…) |
+| CC 72 | DECAY – délka doznění |
+| CC 73 | barva low-pass gate (VCA → VCF) |
+| CC 7 / 11 | hlasitost / expression |
+| CC 64 | sustain |
+| pitch bend | ± `pitch_bend_range` |
+
+Modely 19–23 (částice, struna, modální, kick, snare) jsou výpočetně náročné a
+mají nejvýš 2 hlasy.
+
+**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, počet hlasů, úroveň.
+
+**Nastavení:** `[plaits] gain` (1,0), `channel` (0), `polyphony` (4), `model` (9 =
+virtuální analog), `pitch_bend_range` (2).
+
+## 38 · Granular (Mutable Instruments Beads)
+
+**Co to je:** granulární syntéza – zvuk se skládá z mnoha krátkých „zrn“ vybraných
+ze zdrojového zvuku. Bloky DSP jsou beze změny z modulu **Mutable Instruments
+Beads** (nástupce Clouds, kód MIT, `external/eurorack/beads`): zpožďovací linka se
+zdrojem, přehrávače zrn (32 zrn na granulátor, obálka zrna podle textury,
+pozpátku, náhodnost), generátor spouštění zrn (pravidelně / náhodně), reverb a
+limitery. Vlastní je hra z klávesnice: **každá nota je granulátor** s výškou zrn
+podle noty, obálkou (náběh / uvolnění) a suchou cestou. Hat nemá audio vstup –
+zdrojem je zvuk ze SD karty nebo vestavěný zdroj, engine hraje i bez souborů.
+
+**Varianty (tlačítko 1 → varianta) = zdroj zrn:**
+
+| Varianta | Zdroj | Kořenová nota |
+|---|---|---|
+| Saw chord | generovaný akord Cmaj9 z rozladěných pil s pomalu se otevírajícím filtrem (4 s, smyčka) | C3 (48) |
+| Vowels | generovaný hlas – samohlásky a-e-i-o-u (pulzy hlasivek + formanty, 4 s) | C3 (48) |
+| Noise wind | generovaný vítr – šum přes bloudící rezonanční filtry, L a P jinak (4 s) | C4 (60) |
+| Beads waves | vestavěné vlny Beads (12 bank po 16 vlnách, zrna přímo z tabulek); **banku vybírá knob feedback**, pozice = vlna v bance | C3 (48) |
+| *soubory WAV* | `granular/*.wav` na SD kartě (Windows `out\win\granular\`) podle abecedy: PCM 8/16/24/32 bitů nebo float, mono / stereo, libovolný kmitočet (převzorkuje se na 48 kHz), nejvýš 10 s (delší = začátek), normalizace na -1 dB | blok `smpl` souboru, jinak C4 (60) |
+
+Zdroj (kromě vln Beads) se hraje jako smyčka do zpožďovací linky (10 s, 16 bitů
+stereo) – jako živý vstup Beads; **freeze** zápis zastaví a zrna pak čtou celý
+uložený zdroj (pozice 0 = začátek souboru). Bez freeze je pozice zpoždění za
+zapisovací hlavou a zpětná vazba vrací výstup zrn do linky.
+
+**Presety (sada nastavení):** Cloud pad, Shimmer (zrna o oktávu výš, zpětná vazba,
+velký reverb), Glitch (krátká pravidelná zrna, skoky výšky), Freeze, Texture
+(nejhustší náhodná zrna, velký rozptyl), Reverse (zrna pozpátku), Stutter
+(pravidelné opakování), Drone (dlouhá zrna o oktávu níž), Dry source (jen zdroj
+s výškou noty – kontrola zdroje). Preset nastaví všechny parametry; knoby je pak
+přepíšou absolutně.
+
+**Hra:** nota = výška zrn proti kořenové notě zdroje (kořen = původní výška),
+velocity = hlasitost a hustota zrn, CC 64 sustain, pitch bend ±2 půltóny
+(`pitch_bend_range`), 4 granulátory (`voices`, kradení nejtiššího uvolněného /
+nejstaršího). Suchá cesta (dry/wet) = zdroj přehrávaný s výškou noty (u vln Beads
+oscilátor Beads).
+
+**MIDI CC (absolutně 0–127):** **70** pozice, **71** velikost zrn (~8 ms až 4 s),
+**72** hustota, **73** textura (tvar obálky zrna), **74** výška zrn (64 = 0, ±24
+půltónů po půltónech), **75** rozptyl (náhodnost pozice a velikosti, šíře sterea),
+**76** zpětná vazba (vlny Beads: banka), **91** reverb, **77** dry/wet, **78** náběh
+(2 ms–4 s), **79** uvolnění (20 ms–8 s), **69** freeze (≥ 64 zapnuto), 7, 11, 120,
+121, 123; program change = preset. SysEx se ignoruje.
+
+**Displej:** řádek 1 název presetu a `FRZ` při freeze, řádek 2 zdroj (nebo chyba
+načtení WAV) a počet znějících zrn, vpravo úroveň výstupu.
+
+**Nastavení:** `[granular] gain` (1,0), `voices` (1–4, 4), `channel` (0 = všechny),
+`pitch_bend_range` (2), `path` (`granular`), `source` (zdroj po startu – název
+vestavěného zdroje nebo souboru, prázdné = Saw chord), `preset` (1–9).
+
+> **Stav (2026-12-10):** host test `tests/granular` (loader WAV, všechny zdroje ×
+> presety, ladění suché cesty i zrn, pitch bend, velocity, sustain, freeze,
+> kradení hlasů) a selftest Windows verze. Zátěž na PC ~43–65 ms CPU na 1 s
+> zvuku se 4 znějícími granulátory (odhad Pi 3 25–60 % jádra). **Pi 3 zatím
+> neověřeno**; engine každých 10 s hry zapíše zátěž do logu – při přetížení
+> snížit `voices`.
+
+## 39 · Sampler (Akai S1000/S3000, E-mu EIII / EIV)
+
+**Co to je:** přehrávač zvukových knihoven hardwarových samplerů – obrazů sample CD
+a disků **Akai S1000 / S3000** a **E-mu Emulator III (EIII / EIIIX / ESI)** a
+**Emulator IV / EOS** (E4, E64, E4X, E6400, E-Synth…). Obrazy se čtou přímo ze SD
+karty, nic se nepřevádí. Formáty podle open-source převodníku ConvertWithMoss
+(LGPL-3); přehrávač je vlastní: 32 hlasů, **8bodová okénková sinc interpolace
+podle čipu Akai L7A1045** ze S3000 (MAME, BSD-3), u S3000 jeho stavový filtr
+s rezonancí, u S1000 tři jednopólové stupně, obálky a filtr podle tabulek převzatých
+z firmwaru (časy obálek, mezní kmitočty, stupnice hlasitosti), LFO, smyčky
+(i se zlomkem vzorku), keygroupy / zóny a velocity vrstvy. E-mu: nativní 6úsekové
+obálky EOS, filtry LP / HP / BP, modulační kabely (rychlost, klávesa, LFO, obálky,
+mod wheel). **Věrnost:** efekty, Z-plane filtry E-mu, křížové prolínání vrstev
+a další detaily zatím nejsou – seznam v `TODO_SAMPLER.md`. Emulace celého S3000
+z MAME (cesta 2, s ROM přístroje) je budoucí položka tamtéž.
+
+**Potřebuje:** vlastní obrazy ve složce `sampler/` na SD kartě (`[sampler] path`),
+viz `sampler/README.txt`:
+
+| Formát | Soubory |
+|---|---|
+| Akai S1000 / S3000 | obraz CD / pevného disku `.iso`, `.img`, `.hda`, `.bin` (všechny oddíly A, B, …) |
+| E-mu EOS (EIV) | obraz CD / disku `.iso`, `.img`, `.hda` (souborový systém EMU3), samostatné banky `.e4b` |
+| E-mu EIII / EIIIX / ESI | obraz disku `.iso`, `.img`, `.hda`, samostatné banky `.e3b`, `.e3x`, `.esi` |
+
+**Jak připravit obraz sample CD:** Windows CD Akai ani E-mu nepřečte (vlastní
+souborový systém), proto se kopíruje **celý disk jako datový obraz se sektory
+2048 B**: např. ImgBurn → „Create image file from disc“ (ISO), v Linuxu
+`dd if=/dev/cdrom of=disk.iso bs=2048`. Obraz `.bin` / `.cue` se sektory 2352 B
+nefunguje – uložte ISO. Soubor zkopírujte do `sampler/` na SD kartě (ve Windows
+`out\win\sampler\`). Jeden obraz CD má 650–700 MB, FAT32 unese soubory do 4 GB.
+Obrazy jsou chráněná data: **nikdy do gitu ani do `sdcard\`**.
+
+**Tlačítka:** varianta = **svazek Akai** („A:STRINGS 1“ = oddíl A, svazek) / **banka
+E-mu**; s více obrazy je před názvem zkratka souboru. Preset = **program Akai /
+preset E-mu** s názvem z obrazu. Výběr presetu (tlačítko nebo program change)
+**načte jeho vzorky** do paměti – chvíli to trvá (čtení ze SD), starý program se
+uvolní předem. Program větší než `max_memory` se nenačte, OLED ukáže
+„Program too large“. Seznam svazků se čte při startu, seznam programů při výběru
+svazku, vzorky až při výběru programu.
+
+**Displej:** řádek 1 číslo a název programu, řádek 2 svazek / banka (nebo chyba
+načtení), vpravo úroveň výstupu.
+
+**MIDI:** note on/off (velocity vrstvy), program change (preset vybraného svazku),
+pitch bend (rozsah z programu), CC 1 (mod wheel → hloubka LFO podle programu),
+7, 10, 11, 64 (sustain), 120, 121, 123 a zvukové ovladače relativně k programu
+(64 = beze změny): CC 74 cutoff (±4 okt.), 71 rezonance, 79 hloubka obálky filtru,
+73 / 75 / 72 časy náběhu / poklesu / uvolnění (×1/8 … ×8), 76 rychlost LFO,
+77 hloubka LFO. Kanál `[sampler] midi_channel` (0 = všechny).
+
+**Nastavení:** `[sampler] gain` (1,0), `path` (`sampler`), `max_memory` (192 MB
+na jeden program), `midi_channel` (0).
+
+> **Stav (2026-12-09):** ověřeno host testem se **syntetickými obrazy** (Akai
+> S1000 / S3000, E-mu EOS na disku EMU3 i samostatná `.e4b`, EIIIX): názvy,
+> mapování not, vrstvy, smyčky, výška tónu, filtr, stereo. 32 hlasů ~55–60 ms CPU
+> na 1 s zvuku na PC. **Skutečná sample CD a Pi 3 zatím neověřeny**; engine
+> každých 10 s (při hraní) zapíše zátěž do logu.
+
+## 40 · Tape (Mellotron / Chamberlin)
+
+**Co to je:** klávesy s pásky ve stylu **Mellotronu** a **Chamberlinu** – vlastní
+kód, otevřená emulace neexistuje. Každá klávesa má svůj „pásek“ = soubor WAV ze
+sady vzorků uživatele a přes něj **simulaci pásku**: omezená délka pásku (Mellotron
+8 s, pak nota utichne i s drženou klávesou), náběh hlavy (rampa a krátké podladění,
+než se pásek po přitlačení rozjede), **wow** (pomalé kolísání rychlosti – společný
+capstan + vlastní pásek každé klávesy), **flutter** (rychlé kolísání), nestejné
+ladění kláves (stálé pro klávesu), mírná saturace, šum pásku (roste s počtem
+hrajících pásků), tón (dolní propust hlavy) a rychlost motoru (±1 půltón).
+Vzorky se **nepřibalují** (nahrávky pásků Mellotronu jsou chráněné) – bez sady je
+engine v menu jako nedostupný (`No tape samples`, `WAV -> tape/<set>/`).
+Podrobnosti o sadách a modelu pásku: `README_TAPE.md`.
+
+**Varianty (tlačítko 1 → varianta) = sady pásků:** podsložky `tape/` na SD kartě
+(Windows `out\win\tape\`), např. `tape/M400 Strings/`, `tape/MkII Flute/`; název
+složky je název varianty. V sadě jeden WAV na klávesu, **nota z názvu souboru**
+(poslední název noty: `C3`, `F#4`, `Bb2`, `Fs3`, `Flute G2`, `fl_g2`, nebo číslo
+MIDI `043`), jinak z bloku `smpl`. Klávesa bez vzorku hraje nejbližší vzorek
+transponovaný. PCM 8–32 bitů / float, mono / stereo (smíchá se do mono), libovolný
+kmitočet (převzorkuje se na 48 kHz), nejvýš 12 s na soubor; sada se normalizuje
+společně (poměry hlasitostí kláves zůstanou). Přepnutí sady ji načte z karty
+(sekundy; 35 kláves × 8 s ≈ 27 MB RAM).
+
+**Presety (charakter pásku):** M400 Classic, MkII Vintage, Clean Tape, Worn Tapes,
+Seasick (silné wow), Short Tape (4 s), Chamberlin, Slow Motor, Fast Motor, Long
+Tape (12 s), Lo-Fi, Soft Attack. Preset nastaví všechny parametry, knoby je pak
+přepíšou absolutně, program change je vrátí.
+
+**Hra:** 35 hlasů (`voices`, jako 35 kláves M400), znovu stisknutá klávesa svůj
+pásek rychle dohraje a spustí od začátku, kradení nejstaršího (přednost mají
+doznívající). Velocity jen mírně (Mellotron dynamiku nemá: 75–100 %), CC 64 sustain
+(pásek stejně skončí), pitch bend ±2 půltóny (`pitch_bend_range`). SysEx se
+ignoruje.
+
+**MIDI CC (absolutně 0–127):** **16** wow (0–1 %), **17** flutter (0–0,3 %), **18**
+délka pásku (1–12 s, 81 ≈ 8 s), **73** náběh hlavy (1–150 ms), **74** tón
+(1,2–20 kHz, 127 = bez filtru), **19** saturace, **80** šum, **81** rychlost motoru
+(64 = jmenovitá, ±1 půltón), **72** uvolnění (10–600 ms), **82** nestejné ladění
+kláves (0–±25 centů), 7, 11, 64, 120, 121, 123; program change = preset.
+
+**Displej:** řádek 1 název presetu, řádek 2 sada a zbývající pásek nejdéle držené
+klávesy (při hře) nebo délka pásku (`Test Flute  8.0s`), vpravo úroveň výstupu.
+
+**Nastavení:** `[tape] gain` (1,0), `voices` (1–35, 35), `channel` (0 = všechny),
+`pitch_bend_range` (2), `path` (`tape`), `set` (sada po startu, prázdné = první),
+`preset` (1–12), `middle_c_octave` (4 = `C4` je nota 60, 3 = `C3` je nota 60).
+
+> **Stav (2026-12-10):** host test `tests/tape` (názvy not, loader, ladění, délka
+> pásku, wow / flutter, náběh, uvolnění, sustain, šum, saturace, tón, 12 presetů,
+> 35 hlasů) a selftest Windows verze se syntetickými sadami
+> (`tests/tape/make_tape_samples.py`) i bez sad (N/A). Zátěž na PC ~19 ms CPU na
+> 1 s zvuku s 35 znějícími pásky. **Pi 3 zatím neověřeno**, skutečné vzorky
+> Mellotronu nevyzkoušeny; engine každých 10 s hry zapíše zátěž do logu.
+
+## 41 · Theremin
+
+**Co to je:** monofonní theremin hratelný z MIDI klávesnice, vlastní DSP bez ROM
+(`src/synth/theremin/theremincore.cpp`, GPLv3+). Oscilátor napodobuje vlnu
+heterodynního thereminu (rozdíl dvou vysokofrekvenčních oscilátorů): sinus
+s vlastní fázovou modulací, od téměř čistého sinu po ostřejší tvar. Dál
+formantový filtr, jemný šum dechu a pomalá nestabilita výšky a lehké stereo echo.
+
+**Hraní:** výška je **jen z MIDI not** (plynulé ladění knobem engine nemá), mezi
+notami je vždy **glissando** – jeho délku nastavuje knob K1. Vede **poslední
+stisknutá klávesa** – nová nota během držení staré je legato, po uvolnění se výška
+vrátí na drženou notu. Vibrato pomalu nabíhá od začátku fráze (náběh táhlem F7).
+Velocity určuje hlasitost, aftertouch ji zvedne a prohloubí vibrato, modulační
+kolo přidá vibrato. **Pitch bend** má běžný rozsah ±2 půltóny
+(`pitch_bend_range`, RPN 0). **Anténa hlasitosti** = táhlo F1 (CC 2): podrž notu
+(nebo sustain pedál) a hlasitost hraj táhlem.
+
+**Varianty (modely):** **RCA** (klasický čistý, téměř sinus, teplý), **Etherwave**
+(podle Moog Etherwave: ostřejší, nesymetrický waveshaper), **Sci-Fi** (50. léta:
+druhý rozladěný oscilátor dává záznějovou „heterodynní“ vlnu). Změna varianty
+změní jen model aktuálního zvuku.
+
+**Presety** (program change 0–11, preset vybere i svůj model):
+
+| # | Preset | Model | Charakter |
+|---|---|---|---|
+| 1 | Clara Rockmore | RCA | čistý, výrazné zpožděné vibrato, malé echo |
+| 2 | Classic RCA | RCA | téměř sinus, bez echa |
+| 3 | Cello-like | RCA | o oktávu níž, tmavý formant |
+| 4 | Vocal | RCA | silný formant („á“) |
+| 5 | Etherwave | Etherwave | jasnější klasika |
+| 6 | Bright Lead | Etherwave | ostrý sólový zvuk s echem |
+| 7 | Tannerin Pop | Etherwave | o oktávu výš, rychlý nástup, mělké vibrato |
+| 8 | Deep Bass | Etherwave | o dvě oktávy níž |
+| 9 | Spooky | Sci-Fi | pomalý nástup, hluboké vibrato, echo |
+| 10 | UFO | Sci-Fi | rychlé hluboké vibrato, dlouhé glissando, echo |
+| 11 | Space Echo | Sci-Fi | dlouhé echo s vysokou zpětnou vazbou |
+| 12 | Martian | Sci-Fi | ostrý, šum, výrazný formant |
+
+**Displej:** číslo a název presetu, pod ním model a aktuální výška (nota a centy,
+např. `A4+3`) a úroveň výstupu.
+
+**MIDI:** kanál `[theremin] channel` (0 = všechny). CC 1 vibrato navíc, 2 anténa
+hlasitosti (výchozí 127), 5 čas glissanda (5 ms–2 s), 7 hlasitost, 11 expression,
+17 šum a nestabilita, 18 čas echa (50–600 ms),
+19 zpětná vazba echa, 64 sustain, 70 tvar vlny, 71 síla formantu, 74 kmitočet
+formantu (200 Hz–4 kHz), 76 / 77 / 78 rychlost (2–10 Hz) / hloubka (0–100 centů) /
+náběh (0–2 s) vibrata, 91 mix echa, 6 + 100/101 (RPN 0 rozsah pitch bendu), 120,
+121, 123. Pitch bend, channel i polyfonní aftertouch (vedoucí nota). Program
+change vrátí knoby na hodnoty presetu.
+
+**Nastavení:** `[theremin] gain` (1,0), `channel` (0), `program` (1–12),
+`pitch_bend_range` (2, max 48).
+
+> **Výkon:** jeden hlas, výška se počítá jednou za 16 vzorků. Na PC (Docker)
+> ~2–3 ms CPU na 1 s zvuku včetně echa (`tests/theremin`). **Na Pi 3 zatím
+> neověřeno.**
+
+---
+
+## 42 · Csound (vlastní nástroje v souborech .csd)
 
 **Co to je:** knihovna [Csound](https://csound.com) 7.0.0 (LGPL 2.1+) bez
 pluginů, s jedinou opravou pádu opcodu `midion`. Hraje nástroje napsané v jazyce Csound jako textové soubory
@@ -2540,7 +2493,7 @@ demo nástroje: pitch bend ±2 půltóny, CC 64 sustain.
 - `path` (`csound`);
 - `bank`, `preset` (po startu, prázdné = první).
 
-**Výběr enginu SysExem:** `F0 7D 03 2B F7`.
+**Výběr enginu SysExem:** `F0 7D 03 2A F7`.
 
 > **Stav (2026-12-15):** ověřeno host testem `tests/csound`:
 > - všech 12 přibalených `.csd` se přeloží, hraje a utichne;
@@ -2554,6 +2507,52 @@ demo nástroje: pitch bend ±2 půltóny, CC 64 sustain.
 > (~2,9 MB kódu) a Windows build. **Kernel Pi se nestavěl, Pi 3 neověřeno**
 > (viz `TODO_CSOUND.md`). Podrobnosti a psaní vlastních `.csd`:
 > `README_CSOUND.md`.
+
+---
+
+## 43 · Pd (Pure Data, libpd)
+
+**Co to je:** Pure Data (Miller Puckette) je vizuální jazyk pro syntézu zvuku.
+Engine hraje **vlastní patche** `.pd` ze SD karty přes **libpd** 0.16.1 s jádrem
+**pure-data 0.56-5** (obojí BSD-3-Clause). Jádro Pd je přeložené beze změny, bez
+GUI a bez externals: patch smí používat jen **vanilla objekty**. Patch lze
+připravit a vyzkoušet v desktopovém Pure Data a zkopírovat na SD kartu.
+
+**Složky:** `pd/<banka>/<patch>.pd` (`[pd] path`). Podsložka = **varianta**
+(banka), soubor = **preset** (patch). Soubory začínající `_` jsou abstrakce (ne
+presety), `pd/lib/` jsou sdílené abstrakce (např. dozvuk `rev3~`). Přibalená
+dema: `synth/poly_saw` (subtraktivní, 8 hlasů), `synth/fm_bell` (FM),
+`synth/pad_reverb` (pad + `rev3~`), `drums/drums` (bicí na notách 35–46).
+
+**MIDI:** všechny zprávy jdou do patche (`[notein]`, `[ctlin]`, `[bendin]`
+0–16383, `[touchin]`, `[polytouchin]`, `[midiin]`, `[sysexin]`). **Program
+change** přepne patch v bance (dokola) a do patche nejde. CC 120 / 123 uvolní
+držené noty. Bez patche je engine `No Pd patches` (`.pd patches -> pd/<bank>/`).
+
+**Knoby / táhla:** K1–K8 posílají CC 20–27 a F1–F8 CC 70–77 beze změny, význam
+určí patch přes `[ctlin]`. **F9 = CC 7** = hlasitost enginu. Knoby dem viz
+`README_PD.md`.
+
+**Displej:** řádek 1 název patche, řádek 2 banka (a `E<n>`, když n objektů
+patche nešlo vytvořit), vpravo úroveň výstupu.
+
+**Nastavení:** `[pd] gain` (1,0), `path` (`pd`), `bank`, `patch` (výchozí banka a
+patch, prázdné = první).
+
+**Výběr enginu SysExem:** `F0 7D 03 2B F7`.
+
+**Nefunguje:** externals, `[readsf~]` / `[writesf~]` (vlákna), síť, `[adc~]`,
+výstup MIDI, GUI okna (GUI objekty fungují jako ovladače bez okna).
+
+> **Stav (2026-12-11):** ověřeno host testem `tests/pd`:
+> - A4 = 440 Hz (poly_saw, fm_bell), pitch bend +2 = 493,9 Hz;
+> - CC 20 mění jas, CC 123 a přepnutí patche uvolní noty, ticho po uvolnění;
+> - dozvuk doznívá, bicí hrají, bez ořezu; chyby (chybí soubor, není patch,
+>   neznámý objekt).
+>
+> Hotová je kontrola překladu pro aarch64 (jádro Pd ~764 KB kódu) a Windows build.
+> Zátěž na PC 2–13 ms CPU na 1 s zvuku podle patche. **Pi 3 ani Windows exe
+> neověřeny** (viz `TODO_PD.md`). Podrobnosti: `README_PD.md`.
 
 ---
 

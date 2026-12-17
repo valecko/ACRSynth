@@ -1,4 +1,4 @@
-# TX81Z – 4-operátorová FM Yamaha (engine 32)
+# TX81Z – 4-operátorová FM Yamaha (engine 29)
 
 Uživatelský popis (varianty, CC, nastavení) je v `README_ACRSynth.md`, kapitola
 „32 · TX81Z“. Tady je stavba enginu a zdroje.

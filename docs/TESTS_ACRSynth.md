@@ -292,3 +292,28 @@ sh tests/mame/mame_status.sh 148ff819fe7d13dde7a208f65566f4e747b5f3c5 <scratch>/
 Použito pro výběr dalších enginů z MAME (14. 12. 2026): ze 437 strojů 12 výrobců
 hraje 37 (Casio 19, Ensoniq 5, Roland 5, Sequential 3, Alesis 2, Linn, Novation,
 Oberheim po 1); Korg, Kawai, E-mu, Akai, Quasimidi bez funkčního zvuku.
+
+## 2026-12-17 09-00-00 renumber – přečíslování enginů podle druhu
+- Stav: **NÁSTROJ** · Opakovat: ne · Prostředí: Win + Docker · Klíče: RENUMBER, TSYNTH, SYSEX, MENU, CONTROLLERMAP
+
+Jednorázové přečíslování 44 enginů (0 MT-32, 1 SoundFont, pak GM a jiné moduly, klávesy, piana,
+varhany, klasické syntezátory, FM, čipy, fyzikální modely, makrooscilátory, vzorky, ostatní,
+programovatelné; ve skupině podle abecedy). Seznamy OLD/NEW jsou v `renumber_code.py`.
+
+- `tests/renumber/renumber_code.py` – přeskládá `TSynth` (`synth.h`), `ENUM_SYSTEMDEFAULTSYNTH`
+  (`config.h`), profily v `controllermap.cpp` (doplní `TSynth` do profilu) a seznam v host testu.
+- `tests/renumber/renumber_docs.py` – kapitoly a SysEx v `docs/README_ACRSynth.md`, tabulka SysEx
+  v `ACRSynth_changes.md`, `docs/PREHLED_ENGINU.html`, `docs/POPIS_ENGINU.html`,
+  `site/engines_en.json`, SysEx v `site/data/engines/*.json` a čísla v `docs/README_<ENGINE>.md`.
+  Historické záznamy (deníky, starší oddíly internals, rešerše) nemění.
+
+```powershell
+C:\ProgramData\anaconda3\python.exe -I tests\renumber\renumber_code.py .
+C:\ProgramData\anaconda3\python.exe -I tests\renumber\renumber_docs.py .
+C:\ProgramData\anaconda3\python.exe -I site\build_site.py "2026-12-16 18-42"
+C:\ProgramData\anaconda3\python.exe -I site\tools\readme_engine_table.py
+```
+
+Ověření: host test `tests/infoscreen/build_infoscreen_test.sh` (profily v novém pořadí, kontrola
+`Engine` profilu), syntax aarch64 (`cc_check_aarch64.sh`: mt32pi, controllermap, panel, config,
+infoscreen), Windows build. Na desce neověřeno (buildy Pi pozastavené).

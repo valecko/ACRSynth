@@ -60,7 +60,7 @@
    "rom": "ROM is required and is not included. Copy the ROM of each model you own to homekeys/ on the SD card ([homekeys] rom_path), file names as in MAME (older MAME names such as ctk551.lsi2 are accepted too): CTK-551: msm538002e-t6gs.lsi2 (1,048,576 B, CRC32 66fc34cd); CTK-601: mx23c1610mc-12ca62.lsi3 (2,097,152 B, CRC32 23ae6ab1); CTK-630: mx23c1610mc-12ca20.lsi104 (2,097,152 B, CRC32 69ebc7e5); CTK-530: mx23c8100pc-12ca19.lsi102 (1,048,576 B, CRC32 961bff85); Celviano AP-10: mx23c8100mc-12ca17.lsi303 (1,048,576 B, CRC32 39caa214); PSR-11: yamaha6301y0a72.ic1 (16 KB, CRC32 83937c8a); PSS-170: xc194a0_31y0b61p.ic1 (16 KB, CRC32 b7601a8f); PSR-150: xl561a00.ic4 (512 KB, CRC32 ccb11ccf); PSR-75: xl437a00.ic4 (256 KB, CRC32 75fba08f); PSR-110: xm041a00.ic2 (512 KB, CRC32 b2db9672); PSR-180: xp687a00.ic6 (512 KB, CRC32 df3a568d); PSR-76: xp686a00.ic6 (512 KB, CRC32 0d5299fc); PSS-12: xp598a00.ic2 (256 KB, CRC32 7e05f1cb); PSS-6: xp733a00.ic2 (128 KB, CRC32 5a7ad160); PSR-190: xr814100.ic6 (512 KB, CRC32 91743a1d); PSR-78: xr813100.ic6 (512 KB, CRC32 cf1b959c). Without any ROM the engine stays in the menu as 'No Home Keys ROM'.",
    "notes": [
     "Settings in [homekeys]: gain (2.0), channel (0 = all; 1-16 passes one channel, played as channel 1), model (auto, ctk551, ctk601, ctk630, ctk530, ap10, psr11, pss170, psr150, psr110, psr75, psr180, psr76, pss12, pss6, psr190, psr78), rom_path (homekeys).",
-    "Engine selection by SysEx: F0 7D 03 27 F7.",
+    "Engine selection by SysEx: F0 7D 03 0B F7.",
     "Voice counts for PSR-110 and PSR-75 are unverified. PSS-12 / PSS-6: only the 6 voice buttons (variations and the second page are not available)."
    ]
   },
@@ -149,7 +149,7 @@
    "rom": "ROM je potřeba a není přibalená. ROM každého modelu, který vlastníte, zkopírujte do homekeys/ na SD kartě ([homekeys] rom_path), názvy souborů jako v MAME (berou se i starší názvy, např. ctk551.lsi2): CTK-551: msm538002e-t6gs.lsi2 (1 048 576 B, CRC32 66fc34cd); CTK-601: mx23c1610mc-12ca62.lsi3 (2 097 152 B, CRC32 23ae6ab1); CTK-630: mx23c1610mc-12ca20.lsi104 (2 097 152 B, CRC32 69ebc7e5); CTK-530: mx23c8100pc-12ca19.lsi102 (1 048 576 B, CRC32 961bff85); Celviano AP-10: mx23c8100mc-12ca17.lsi303 (1 048 576 B, CRC32 39caa214); PSR-11: yamaha6301y0a72.ic1 (16 KB, CRC32 83937c8a); PSS-170: xc194a0_31y0b61p.ic1 (16 KB, CRC32 b7601a8f); PSR-150: xl561a00.ic4 (512 KB, CRC32 ccb11ccf); PSR-75: xl437a00.ic4 (256 KB, CRC32 75fba08f); PSR-110: xm041a00.ic2 (512 KB, CRC32 b2db9672); PSR-180: xp687a00.ic6 (512 KB, CRC32 df3a568d); PSR-76: xp686a00.ic6 (512 KB, CRC32 0d5299fc); PSS-12: xp598a00.ic2 (256 KB, CRC32 7e05f1cb); PSS-6: xp733a00.ic2 (128 KB, CRC32 5a7ad160); PSR-190: xr814100.ic6 (512 KB, CRC32 91743a1d); PSR-78: xr813100.ic6 (512 KB, CRC32 cf1b959c). Bez ROM zůstane engine v menu jako 'No Home Keys ROM'.",
    "notes": [
     "Nastavení v [homekeys]: gain (2,0), channel (0 = všechny; 1-16 propustí jeden kanál, hraje jako kanál 1), model (auto, ctk551, ctk601, ctk630, ctk530, ap10, psr11, pss170, psr150, psr110, psr75, psr180, psr76, pss12, pss6, psr190, psr78), rom_path (homekeys).",
-    "Výběr enginu SysExem: F0 7D 03 27 F7.",
+    "Výběr enginu SysExem: F0 7D 03 0B F7.",
     "Počty hlasů PSR-110 a PSR-75 nejsou ověřené. PSS-12 / PSS-6: jen 6 tlačítek hlasů (variace a druhá stránka nejsou)."
    ]
   },

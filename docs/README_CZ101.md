@@ -1,4 +1,4 @@
-# CZ-101 – fázové zkreslení Casio (engine 33)
+# CZ-101 – fázové zkreslení Casio (engine 19)
 
 Uživatelský popis (varianty, CC, nastavení) je v `README_ACRSynth.md`, kapitola
 „33 · CZ-101“. Tady je stavba enginu a zdroje.

@@ -41,7 +41,7 @@
    "notes": [
     "Settings in [csound]: gain (1.0), path (csound), bank and preset (after start; empty = first).",
     "Switching a preset compiles the file (about 7 ms on a PC).",
-    "Engine selection by SysEx: F0 7D 03 2B F7.",
+    "Engine selection by SysEx: F0 7D 03 2A F7.",
     "Writing your own instruments: README_CSOUND.md."
    ]
   },
@@ -99,7 +99,7 @@
    "notes": [
     "Nastavení v [csound]: gain (1,0), path (csound), bank a preset (po startu; prázdné = první).",
     "Přepnutí presetu = kompilace souboru (~7 ms na PC).",
-    "Výběr enginu SysExem: F0 7D 03 2B F7.",
+    "Výběr enginu SysExem: F0 7D 03 2A F7.",
     "Psaní vlastních nástrojů: README_CSOUND.md."
    ]
   },

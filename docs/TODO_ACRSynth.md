@@ -125,6 +125,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   stahuje GeneralUser GS z Google Drive (gdown), přejmenovat na ACRSynth a
   zvážit, jestli SoundFont stahovat jinak.
 
+- **Ověřit přečíslování enginů na desce** (navrženo 2026-12-17): po obnovení buildů Pi projít
+  tlačítkem 1 celé menu (pořadí podle `TSynth`, skupiny `SF …` za SoundFontem), SysEx
+  `F0 7D 03 xx F7` s novými čísly a `default_synth` z `mt32-pi.cfg`.
+
 ## deník
 
 - 2026-12-06: build v Dockeru po přesunu do `D:\Sources\CPP\ACRSynth` ověřen
@@ -180,3 +184,5 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   MinGW ve `win/build_win.sh`, engine 1 ve `win/hat.cpp` se skupinami, variantami,
   presety a SysEx `02`. Render test do WAV `tests/soundfont/build_render_test.sh`
   OK (Linux v Dockeru), Windows build OK. TinySoundFont nebyl potřeba.
+- 2026-12-17: enginy přečíslované podle druhu (0 MT-32, 1 SoundFont, …, 43 Pd); pořadí menu
+  = `TSynth`, kód, dokumentace i web. Ověřeno host testem, aarch64 syntaxí a Windows buildem.

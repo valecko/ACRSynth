@@ -40,7 +40,7 @@
    "rom": "No ROM needed. Without any patch the engine shows 'No Pd patches' (copy .pd patches to pd/<bank>/ on the SD card). Files starting with _ are abstractions (not presets); pd/lib/ holds shared abstractions.",
    "notes": [
     "Settings in [pd]: gain (1.0), path (pd), bank and patch (default bank and patch; empty = first).",
-    "Engine selection by SysEx: F0 7D 03 25 F7."
+    "Engine selection by SysEx: F0 7D 03 2B F7."
    ]
   },
   "credits": [
@@ -102,7 +102,7 @@
    "rom": "ROM není potřeba. Bez patche engine ukáže 'No Pd patches' (nahrajte patche .pd do pd/<banka>/ na SD kartě). Soubory začínající _ jsou abstrakce (ne presety); pd/lib/ jsou sdílené abstrakce.",
    "notes": [
     "Nastavení v [pd]: gain (1,0), path (pd), bank a patch (výchozí banka a patch; prázdné = první).",
-    "Výběr enginu SysExem: F0 7D 03 25 F7."
+    "Výběr enginu SysExem: F0 7D 03 2B F7."
    ]
   },
   "credits": [

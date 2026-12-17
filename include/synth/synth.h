@@ -23,52 +23,58 @@
 #ifndef _synth_h
 #define _synth_h
 
+// ACRSynth: hodnota = číslo enginu v menu a v SysEx F0 7D 03 xx F7. Pořadí enginů v menu
+// se řídí jen tímto výčtem (CPanel řadí podle něj); při přečíslování přeskládej výčet
+// a ENUM_SYSTEMDEFAULTSYNTH v config.h (hlídá to static_assert v config.cpp).
 enum class TSynth
 {
-	MT32,
-	SoundFont,
-	Hammond,
-	Dexed,
-	OPL3,
-	MiniSynth,
-	Open303,
-	Plaits,
-	Amy,
-	JV880, // only built with JV880=1 (ACRSYNTH_JV880)
-	Physical,
-	EPiano,
-	Stk,
-	Aeolus,
-	JX10,
-	Obxd,
-	Piano,
-	Imfc,
-	SC55,
-	SoundScape,
-	OPL4,
-	SID,
-	Chips,
-	Theremin, // 23
-	Sampler,  // 24
-	AudioPCI, // 25
-	FMChips,  // 26
-	Granular, // 27
-	Vector,   // 28
-	Faust,    // 29
-	Tape,     // 30
-	Bristol,  // 31
-	TX81Z,    // 32
-	CZ101,    // 33
-	GZ70SP,   // 34
-	XG,       // 35
-	TG100,    // 36
-	Pd,       // 37
-	Combo,    // 38
-	HomeKeys, // 39
-	Ensoniq,  // 40
-	SC88,     // 41
-	Guitar,   // 42
-	Csound,   // 43
+	MT32,      // 0
+	SoundFont, // 1
+	AudioPCI,  // 2
+	GZ70SP,    // 3
+	OPL4,      // 4
+	SC55,      // 5
+	SC88,      // 6
+	SoundScape,// 7
+	TG100,     // 8
+	XG,        // 9
+	Ensoniq,   // 10
+	HomeKeys,  // 11
+	JV880,     // 12 // only built with JV880=1 (ACRSYNTH_JV880)
+	EPiano,    // 13
+	Piano,     // 14
+	Aeolus,    // 15
+	Combo,     // 16
+	Hammond,   // 17
+	Bristol,   // 18
+	CZ101,     // 19
+	JX10,      // 20
+	MiniSynth, // 21
+	Obxd,      // 22
+	Open303,   // 23
+	Vector,    // 24
+	Dexed,     // 25
+	FMChips,   // 26
+	Imfc,      // 27
+	OPL3,      // 28
+	TX81Z,     // 29
+	Chips,     // 30
+	SID,       // 31
+	Faust,     // 32
+	Guitar,    // 33
+	Physical,  // 34
+	Stk,       // 35
+	Amy,       // 36
+	Plaits,    // 37
+	Granular,  // 38
+	Sampler,   // 39
+	Tape,      // 40
+	Theremin,  // 41
+	Csound,    // 42
+	Pd,        // 43
 };
+
+// ACRSynth: poslední engine (počet enginů = LastSynth + 1)
+constexpr TSynth LastSynth = TSynth::Pd;
 
 #endif

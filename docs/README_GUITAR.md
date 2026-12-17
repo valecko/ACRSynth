@@ -1,4 +1,4 @@
-# ACRSynth – engine 42 · Guitar (fyzikální model kytary)
+# ACRSynth – engine 33 · Guitar (fyzikální model kytary)
 
 Vlastní fyzikální model akustických a elektrických kytar: struny, úder trsátkem
 nebo prsty, rezonance těla, snímače na své poloze, volitelně zesilovač
@@ -8,7 +8,7 @@ z literatury, viz „Zdroje“.
 
 - Kód: `src/synth/guitar/guitarcore.cpp` (DSP), `src/synth/guitar/guitarmodels.cpp`
   (data), `include/synth/guitar/guitarcore.h`, obal `src/synth/guitarsynth.cpp`.
-- Číslo enginu `42`, `default_synth = guitar`, SysEx `F0 7D 03 2A F7`.
+- Číslo enginu `42`, `default_synth = guitar`, SysEx `F0 7D 03 21 F7`.
 - Testy: `tests/guitar/` (deník `TESTS_GUITAR.md`), úkoly `TODO_GUITAR.md`.
 
 ## Model

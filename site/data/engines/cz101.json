@@ -70,7 +70,7 @@
    "rom": "No ROM needed: the original firmware is not emulated. Casio factory tones are not included (copyright); the engine has 16 built-in tones of its own. Own banks (.syx, up to 64 tones per file, max. 32 files) go to cz101/ on the SD card.",
    "notes": [
     "Settings in [cz101]: gain (1.0), channel (0 = all), bank (builtin or file name without .syx), preset (1-64), pitch_bend_range (2).",
-    "Engine selection by SysEx: F0 7D 03 21 F7.",
+    "Engine selection by SysEx: F0 7D 03 13 F7.",
     "Tones without a name get Tone 01... (file) or SysEx 01... (SysEx)."
    ]
   },
@@ -169,7 +169,7 @@
    "rom": "ROM není potřeba: původní firmware se neemuluje. Tovární tóny Casio nejsou přibalené (autorská práva), engine má 16 vlastních vestavěných tónů. Vlastní banky (.syx, až 64 tónů na soubor, max. 32 souborů) patří do cz101/ na SD kartě.",
    "notes": [
     "Nastavení v [cz101]: gain (1,0), channel (0 = všechny), bank (builtin nebo název souboru bez .syx), preset (1-64), pitch_bend_range (2).",
-    "Výběr enginu SysExem: F0 7D 03 21 F7.",
+    "Výběr enginu SysExem: F0 7D 03 13 F7.",
     "Tóny bez názvu dostanou Tone 01... (soubor) nebo SysEx 01... (SysEx)."
    ]
   },

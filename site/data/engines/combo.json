@@ -90,7 +90,7 @@
    "rom": "No ROM needed and no data files.",
    "notes": [
     "Settings in [combo]: gain (1.0), channel (0 = all), model (1-4), preset, pitch_bend_range (2), reverb (20), leslie (0).",
-    "Engine selection by SysEx: F0 7D 03 26 F7.",
+    "Engine selection by SysEx: F0 7D 03 10 F7.",
     "Register lists of every model are in README_COMBO.md."
    ]
   },
@@ -203,7 +203,7 @@
    "rom": "ROM ani datové soubory nejsou potřeba.",
    "notes": [
     "Nastavení v [combo]: gain (1,0), channel (0 = všechny), model (1-4), preset, pitch_bend_range (2), reverb (20), leslie (0).",
-    "Výběr enginu SysExem: F0 7D 03 26 F7.",
+    "Výběr enginu SysExem: F0 7D 03 10 F7.",
     "Seznamy rejstříků všech modelů jsou v README_COMBO.md."
    ]
   },

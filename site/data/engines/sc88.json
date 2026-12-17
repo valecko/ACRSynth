@@ -48,7 +48,7 @@
    "rom": "ROM is required and is not included. Copy the files of the MAME sets sc88 and/or sc88pro into the folder sc88/ (on the SD card, or the folder in the Windows version). They are recognised by CRC32, the file names do not matter. SC-88: firmware 512 KB (roland_sc88-control-1.04.ic17, CRC32 979b6c09; or 1.03, 1.02 or the VL firmware) plus all four 2 MB wave ROMs (sc88-pcm-ic-325.ic14 f9dd9e49, -326.ic8 05f939f2, -327.ic7 a6fc7393, -328.ic6 7bc514aa). SC-88Pro: firmware 1 MB (roland_sc88pro-1.04.ic26, 820824d2; or 1.02) plus all five 4 MB wave ROMs (roland-r01017834-378.ic20 84dfea65, -r01017845-379.ic21 60210227, -r01124778-519.ic22 5f883ddd, -r01124789-520.ic23 ecb4dd39, -r01124790-521.ic24 93541e95). Without a complete set the engine stays in the menu as 'Missing SC-88 ROMs'.",
    "notes": [
     "Settings in [sc88]: gain (2.0), model (auto, sc88, sc88pro), rom_path (sc88). It can be the start engine with default_synth = sc88.",
-    "Engine selection by SysEx: F0 7D 03 29 F7."
+    "Engine selection by SysEx: F0 7D 03 06 F7."
    ]
   },
   "credits": [
@@ -112,7 +112,7 @@
    "rom": "ROM je potřeba a není přibalená. Soubory sad MAME sc88 a/nebo sc88pro zkopírujte do složky sc88/ (na SD kartě, ve Windows verzi do složky vedle programu). Poznají se podle CRC32, na názvech nezáleží. SC-88: firmware 512 KB (roland_sc88-control-1.04.ic17, CRC32 979b6c09; nebo 1.03, 1.02 či firmware VL) a všechny čtyři vlnové ROM po 2 MB (sc88-pcm-ic-325.ic14 f9dd9e49, -326.ic8 05f939f2, -327.ic7 a6fc7393, -328.ic6 7bc514aa). SC-88Pro: firmware 1 MB (roland_sc88pro-1.04.ic26, 820824d2; nebo 1.02) a všech pět vlnových ROM po 4 MB (roland-r01017834-378.ic20 84dfea65, -r01017845-379.ic21 60210227, -r01124778-519.ic22 5f883ddd, -r01124789-520.ic23 ecb4dd39, -r01124790-521.ic24 93541e95). Bez úplné sady zůstane engine v menu jako 'Missing SC-88 ROMs'.",
    "notes": [
     "Nastavení v [sc88]: gain (2,0), model (auto, sc88, sc88pro), rom_path (sc88). Může být výchozím enginem: default_synth = sc88.",
-    "Výběr enginu SysExem: F0 7D 03 29 F7."
+    "Výběr enginu SysExem: F0 7D 03 06 F7."
    ]
   },
   "credits": [

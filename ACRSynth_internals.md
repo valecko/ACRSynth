@@ -1460,6 +1460,20 @@
 - **Nový engine:** při selhání nastavit `m_pInitError` a s ROM doplnit řádek do
   `CPanel::NeedFor`; když byl v plánovaných, odebrat ho z `AddPlannedEngines`.
 
+## Číslování enginů (2026-12-17)
+- Číslo enginu = hodnota `TSynth` (`include/synth/synth.h`) = SysEx `F0 7D 03 xx F7`; 0 MT-32 a 1 SoundFont
+  zůstávají jako v mt32-pi. Enginy jsou seřazené podle druhu a ve skupině podle abecedy.
+- Přečíslování = přeskládat jen `TSynth` a `ENUM_SYSTEMDEFAULTSYNTH` (`include/config.h`) ve stejném pořadí.
+  `static_assert` v `src/config.cpp` hlídá shodu (Windows převádí `default_synth` číslem).
+  `constexpr TSynth LastSynth` = poslední engine (meze smyček místo pevného enginu).
+- `CPanel::AddEngine` řadí vkládání podle `TSynth` (stabilně, skupiny `SF …` zůstanou za SoundFontem),
+  pořadí volání v `mt32pi.cpp` a `win/hat.cpp` nehraje roli.
+- Profily `CControllerMap` nesou vlastní `TSynth Engine`, `GetProfile` hledá podle něj;
+  `static_assert` hlídá počet profilů (`LastSynth + 1`), host test `tests/infoscreen` i přiřazení.
+- Nástroje: `tests/renumber/renumber_code.py` (kód) a `tests/renumber/renumber_docs.py` (README,
+  PREHLED/POPIS, web, `site/engines_en.json`); pak `site/build_site.py <verze>` a
+  `site/tools/readme_engine_table.py`. Historické záznamy (deníky, starší oddíly tady) mají původní čísla.
+
 ## Jednotné ovládání presetů (2026-12-11)
 
 - Program change v enginech už nevolá `ReportStatus()` (přechodná hláška přes

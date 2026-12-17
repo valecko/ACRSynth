@@ -1,4 +1,4 @@
-# SC-88 – Roland Sound Canvas SC-88 / SC-88Pro (engine 41)
+# SC-88 – Roland Sound Canvas SC-88 / SC-88Pro (engine 6)
 
 Uživatelský popis (ROM, knoby, nastavení) je v `README_ACRSynth.md`, kapitola
 „41 · SC-88“. Tady je stavba enginu, zdroje a měření zátěže.
