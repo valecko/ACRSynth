@@ -4,6 +4,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## new features
 
+- **Kandidáti z 86Box** (navrženo 2026-12-18): podrobnosti v `docs\NAVRH_MT32PI_SETBFREE.md`,
+  „Další zvukové karty z 86Box“. Malé: varianty enginu OPL3 Creative CQM (Nuked CQM) a ESS ESFM
+  (ESFMu), obě LGPL-2.1+ bez dat; bicí YM2608 ve FM Chips z ROM `ym2608_adpcm_rom.bin`.
+  Větší (nové enginy s GM přehrávačem): Sound Blaster AWE32/AWE64 (`snd_emu8k.c`, ROM
+  `AWE32.RAW`), Gravis UltraSound / InterWave (`snd_gus.c`, patche `.pat` nebo `IWROM.BIN`).
+  Stažení ROM jen se schválením uživatele.
 - **Skupiny SoundFontů jako samostatné enginy** (navrženo 2026-12-11, zadání
   uživatele): ~90 SoundFontů z archive.org (`free-soundfonts-sf2-2019-04`, rešerše
   v `docs\SOUNDFONTY.md`) rozdělit do podsložek `soundfonts/<skupina>/` (např.

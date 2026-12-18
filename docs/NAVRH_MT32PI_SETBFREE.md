@@ -341,6 +341,27 @@ Postup pro každý engine stejný jako u setBfree: knihovna `.a` → třída
 `C<Engine>Synth : public CSynthBase` → `TSynth::<Engine>` → sekce v
 `mt32-pi.cfg` → zařazení do cyklu přepínání a SysEx.
 
+### Další zvukové karty z 86Box (průzkum 2026-12-18)
+Zdroj: archivní ZIP 86Box `397e850f` (`archive\src\86box\`), adresář `src/sound/`. Kandidáti,
+které ACRSynth ještě nemá, seřazení podle poměru přínosu a práce:
+
+| Pořadí | Engine / změna | Co to je | Soubor v 86Box | Licence | Data | Práce |
+|---|---|---|---|---|---|---|
+| 1 | **Creative CQM** (varianta OPL3) | klon OPL3 v pozdních Sound Blasterech (ViBRA 16XV, AWE64), jiný zvuk než OPL3 | `snd_cqm_nuked.c` (Nuked CQM) | LGPL-2.1+ | nic | malá: jiný čip pod GM přehrávačem OPL3 |
+| 2 | **ESS ESFM** (varianta OPL3) | rozšířený klon OPL3 (ES1868, ES1869 a další ESS) | `esfmu/` (ESFMu) | LGPL-2.1+ | nic | malá v režimu OPL3; vlastní režim ESFM (4op) potřebuje banky z ovladačů ESS |
+| 3 | **Sound Blaster AWE32 / AWE64** (EMU8000) | 32 hlasů, GM z ROM, SoundFonty v RAM | `snd_emu8k.c` (z PCem) | GPL-2.0+ | ROM `AWE32.RAW` (1 MB) | střední: čip hotový, chybí GM přehrávač (jako `midi_opl4.c` u OPL4) |
+| 4 | **Gravis UltraSound / InterWave** | GF1 (GUS, MAX, ACE, Extreme), InterWave (GUS PnP) | `snd_gus.c` | GPL-2.0+ | patche `.pat` (GF1) nebo ROM `IWROM.BIN` (InterWave) | střední až větší: GM přehrávač s načítáním patchů |
+| 5 | **Bicí YM2608 ve FM Chips** | rytmus čipu (ADPCM-A) z vnitřní ROM | `snd_pc98_86.c` (`ym2608_adpcm_rom.bin`) | – | ROM uživatele | malá: dnes bicí jen FM + šum SSG |
+
+Okrajově: řečový čip TMS5220 (`snd_tms5220.c`, BSD-3, port MAME; bez ROM řeči jen data LPC),
+prostorový efekt YM7128 z AdLib Gold (`snd_ym7128.c`) jako efekt pro OPL3.
+
+Nemá smysl: čipy, které už jsou v enginech (CMS / Game Blaster = SAA1099, Tandy PSSJ, IBM PS/1
+a Tandy LPT = SN76489 → Chips; SSI-2001 → SID; desky PC-98 = YM2203 / YM2608 → FM Chips;
+Mindscape Music Board, TexElec SAAYM = AY + SAA1099), a karty bez vlastního syntezátoru
+(Vortex2, AWE64D / EMU8008, AC'97, CMI8x38, Solo-1, OPTi, YMF7xx, AD18xx, CS423x, Covox,
+Disney Sound Source, MSound, IBM ACPA). ROM pro AWE32, GUS ani YM2608 v `archive\roms\` nejsou.
+
 ## Otevřené otázky
 
 - Typ MIDI klávesnice nebo seznam CC, která posílají táhla a tlačítka.
