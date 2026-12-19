@@ -79,7 +79,9 @@ public:
 		ENUM(Tape, tape)            \
 		ENUM(Theremin, theremin)    \
 		ENUM(Csound, csound)        \
-		ENUM(Pd, pd)
+		ENUM(Pd, pd)                \
+		ENUM(AWE32, awe32)          \
+		ENUM(GUS, gus)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

@@ -113,6 +113,11 @@ if [ -d /src/sdcard/opl4 ]; then
     mkdir -p $OUT/opl4
     cp -rn /src/sdcard/opl4/. $OUT/opl4/
 fi
+# FM Chips: the same for the user's optional YM2608 rhythm ROM ($OUT/fmchips)
+if [ -d /src/sdcard/fmchips ]; then
+    mkdir -p $OUT/fmchips
+    cp -rn /src/sdcard/fmchips/. $OUT/fmchips/
+fi
 # Sampler: the same for the user's sample CD / disk images ($OUT/sampler, never in git)
 if [ -d /src/sdcard/sampler ]; then
     mkdir -p $OUT/sampler
@@ -122,6 +127,16 @@ fi
 if [ -d /src/sdcard/audiopci ]; then
     mkdir -p $OUT/audiopci
     cp -rn /src/sdcard/audiopci/. $OUT/audiopci/
+fi
+# AWE32: the same for the user's AWE32.RAW and SoundFont banks ($OUT/awe32, never in git)
+if [ -d /src/sdcard/awe32 ]; then
+    mkdir -p $OUT/awe32
+    cp -rn /src/sdcard/awe32/. $OUT/awe32/
+fi
+# GUS: the same for the user's GF1 patch sets ($OUT/gus, never in git)
+if [ -d /src/sdcard/gus ]; then
+    mkdir -p $OUT/gus
+    cp -rn /src/sdcard/gus/. $OUT/gus/
 fi
 # Granular: the user's WAV files ($OUT/granular, never in git; tests/granular writes test WAVs there)
 if [ -d /src/sdcard/granular ]; then

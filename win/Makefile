@@ -35,6 +35,12 @@ FAUSTGEN	:= $(addprefix src/synth/faust/gen/faust_,strings.cpp flute.cpp clarine
 		   guitar.cpp nylonguitar.cpp harp.cpp reverb.cpp)
 # OPL4: C wrapper that compiles the unchanged 86Box YRW801 tables
 OPL4EMU		:= src/synth/opl4/opl4emu_yrw801.c
+# OPL3 clones: Nuked CQM and ESFMu (LGPL-2.1+), C cores copied from 86Box
+OPL3CLONES	:= src/synth/opl3/cqm/snd_cqm_nuked.c src/synth/opl3/esfmu/esfm.c src/synth/opl3/esfmu/esfm_registers.c
+# AWE32: EMU8000 of 86Box (snd_emu8k.c, GPL-2.0+)
+AWE32EMU	:= src/synth/awe32/emu8k/snd_emu8k.c
+# GUS: GF1 of 86Box (from snd_gus.c, GPL-2.0+)
+GUSEMU		:= src/synth/gus/gf1/gf1.c
 # SID: reSIDfp (libresidfp 1.3.0, copy in src/synth/sid/residfp)
 RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)) \
 		   src/synth/sid/residfp/resample/SincResampler.cpp
@@ -97,7 +103,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/sc88synth.cpp src/synth/sc88/sc88core.cpp src/synth/sc88/sc88cpu.cpp \
 		   src/synth/sc88/roland_xp.cpp src/synth/sc88/roland_lsp.cpp \
 		   src/synth/guitarsynth.cpp src/synth/guitar/guitarcore.cpp src/synth/guitar/guitarmodels.cpp \
-		   src/synth/csoundsynth.cpp src/synth/csound/csoundcore.cpp
+		   src/synth/csoundsynth.cpp src/synth/csound/csoundcore.cpp \
+		   src/synth/awe32synth.cpp src/synth/awe32/awe32core.cpp src/synth/awe32/sf2bank.cpp \
+		   src/synth/gussynth.cpp src/synth/gus/guscore.cpp src/synth/gus/guspatch.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -106,6 +114,8 @@ CORE		+= src/synth/jv880synth.cpp src/synth/jv880/jv880core.cpp
 endif
 CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy/amyglue.o $(OBJ)/inih/ini.o \
 		   $(addprefix $(OBJ)/core/,$(SSCAPEEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(ENSEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(OPL4EMU:.c=.o)) \
+		   $(addprefix $(OBJ)/core/,$(OPL3CLONES:.c=.o)) $(addprefix $(OBJ)/core/,$(AWE32EMU:.c=.o)) \
+		   $(addprefix $(OBJ)/core/,$(GUSEMU:.c=.o)) \
 		   $(addprefix $(OBJ)/core/,$(BRISTOLC:.c=.o))
 
 # --- engine libraries (unchanged sources) -------------------------------------
@@ -241,6 +251,21 @@ $(OBJ)/core/src/synth/opl4/%.o: $(SRC)/src/synth/opl4/%.c
 	@mkdir -p $(dir $@)
 	@echo "  CC    opl4/$*"
 	@$(CC) $(CFLAGS) $(OPL4_FLAGS) -c -o $@ $<
+
+$(OBJ)/core/src/synth/opl3/%.o: $(SRC)/src/synth/opl3/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    opl3/$*"
+	@$(CC) $(CFLAGS) -w -c -o $@ $<
+
+$(OBJ)/core/src/synth/awe32/%.o: $(SRC)/src/synth/awe32/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    awe32/$*"
+	@$(CC) $(CFLAGS) -w -c -o $@ $<
+
+$(OBJ)/core/src/synth/gus/%.o: $(SRC)/src/synth/gus/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    gus/$*"
+	@$(CC) $(CFLAGS) -w -c -o $@ $<
 
 # Bristol: -fcommon for the tentative definitions in the bristol headers (as Kernel.mk)
 $(OBJ)/core/src/synth/bristol/%.o: $(SRC)/src/synth/bristol/%.c

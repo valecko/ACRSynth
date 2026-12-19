@@ -43,6 +43,9 @@ OBJS		:=	src/config.o \
 			src/synth/open303/open303core.o \
 			src/synth/open303synth.o \
 			src/synth/opl3/oplmidi.o \
+			src/synth/opl3/cqm/snd_cqm_nuked.o \
+			src/synth/opl3/esfmu/esfm.o \
+			src/synth/opl3/esfmu/esfm_registers.o \
 			src/synth/opl3synth.o \
 			src/synth/plaits/plaitscore.o \
 			src/synth/plaitssynth.o \
@@ -214,6 +217,14 @@ OBJS		:=	src/config.o \
 			src/synth/csound/csoundcompat.o \
 			src/synth/csound/csoundcore.o \
 			src/synth/csoundsynth.o \
+			src/synth/awe32/emu8k/snd_emu8k.o \
+			src/synth/awe32/sf2bank.o \
+			src/synth/awe32/awe32core.o \
+			src/synth/awe32synth.o \
+			src/synth/gus/gf1/gf1.o \
+			src/synth/gus/guspatch.o \
+			src/synth/gus/guscore.o \
+			src/synth/gussynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -224,6 +235,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/net/*.d src/net/*.o \
 			src/synth/*.d src/synth/*.o \
 			src/synth/opl3/*.d src/synth/opl3/*.o \
+			src/synth/opl3/cqm/*.d src/synth/opl3/cqm/*.o \
+			src/synth/opl3/esfmu/*.d src/synth/opl3/esfmu/*.o \
 			src/synth/minisynth/*.d src/synth/minisynth/*.o \
 			src/synth/open303/*.d src/synth/open303/*.o \
 			src/synth/plaits/*.d src/synth/plaits/*.o \
@@ -266,6 +279,10 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/sc88/*.d src/synth/sc88/*.o \
 			src/synth/guitar/*.d src/synth/guitar/*.o \
 			src/synth/csound/*.d src/synth/csound/*.o \
+			src/synth/awe32/*.d src/synth/awe32/*.o \
+			src/synth/awe32/emu8k/*.d src/synth/awe32/emu8k/*.o \
+			src/synth/gus/*.d src/synth/gus/*.o \
+			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -506,6 +523,10 @@ endif
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w
 $(YMFM_OBJS): CFLAGS += -w
+# OPL3 clones (variants of the OPL3 engine): Nuked CQM and ESFMu, LGPL-2.1+ C cores
+# copied from 86Box (tests/opl3/extract_86box_fm.py), compiled without warnings
+OPL3_CLONE_OBJS	:=	src/synth/opl3/cqm/snd_cqm_nuked.o src/synth/opl3/esfmu/esfm.o src/synth/opl3/esfmu/esfm_registers.o
+$(OPL3_CLONE_OBJS) $(OPL3_CLONE_OBJS:.o=.d): CFLAGS += -w
 src/synth/tx81z/tx81zymfm.o src/synth/tx81z/tx81zymfm.d: CFLAGS += -w
 # XG: swp00.cpp is a mechanical port of MAME (tests/xg/port_swp00.py)
 src/synth/xg/swp00.o src/synth/xg/swp00.d: CFLAGS += -Wno-sign-compare
@@ -617,6 +638,10 @@ src/synth/ensoniq/ensoniqcore.o src/synth/ensoniq/ensoniqcore.d: CFLAGS += $(SSC
 OPL4_FLAGS	:=	-iquote $(B86HOME)/src/sound -I $(B86HOME)/src/include
 src/synth/opl4/opl4emu_yrw801.o src/synth/opl4/opl4emu_yrw801.d: CFLAGS += -w $(OPL4_FLAGS)
 src/synth/opl4/opl4core.o src/synth/opl4/opl4core.d: CFLAGS += $(OPL4_FLAGS)
+# AWE32: EMU8000 of 86Box (snd_emu8k.c, taken code with one ACRSynth patch) -w
+src/synth/awe32/emu8k/snd_emu8k.o src/synth/awe32/emu8k/snd_emu8k.d: CFLAGS += -w
+# GUS: GF1 of 86Box (gf1.c extracted from snd_gus.c, taken code with ACRSynth patches) -w
+src/synth/gus/gf1/gf1.o src/synth/gus/gf1/gf1.d: CFLAGS += -w
 # SID: reSIDfp (libresidfp 1.3.0) copied into src/synth/sid/residfp (headers in
 # include/synth/sid/residfp, siddefs-fp.h without threads / exceptions);
 # third-party code: -w. sidcore.cpp (MIDI layer) needs the same include paths.

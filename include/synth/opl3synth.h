@@ -5,7 +5,8 @@
 // Copyright (C) 2020-2023 Dale Whinham <daleyo@gmail.com>
 //
 // ACRSynth: Yamaha OPL3 (YMF262) General MIDI engine, chip emulated by ymfm
-// (https://github.com/aaronsgiles/ymfm), instruments from a DMX GENMIDI bank.
+// (https://github.com/aaronsgiles/ymfm) or by the OPL3 clones Creative CQM and
+// ESS ESFM (variants), instruments from a DMX GENMIDI bank.
 //
 // This file is part of mt32-pi.
 //
@@ -70,6 +71,7 @@ private:
 	bool LoadBankFile(const char* pPath);
 	void ScanBanks();
 	bool SelectBank(size_t nBank);
+	void GetBankName(char* pBuffer, size_t nSize) const;
 
 	COPLMidi* m_pOPL;
 	bool m_bCustomBank;

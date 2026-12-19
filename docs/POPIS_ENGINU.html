@@ -73,6 +73,8 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-41"><span class="n">41</span> Theremin</a></li>
 <li><a href="#e-42"><span class="n">42</span> Csound</a></li>
 <li><a href="#e-43"><span class="n">43</span> Pd</a></li>
+<li><a href="#e-44"><span class="n">44</span> AWE32</a></li>
+<li><a href="#e-45"><span class="n">45</span> GUS</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -379,6 +381,20 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Pure Data je vizuální jazyk pro syntézu zvuku od Millera Puckette. Engine nehraje pevný nástroj, ale vlastní patche <code>.pd</code> uživatele, které lze připravit a vyzkoušet v desktopovém Pure Data a zkopírovat na SD kartu. Pd běží přes knihovnu libpd 0.16.1 s jádrem pure-data 0.56-5.</p>
 <p>Způsob syntézy určuje patch, přibalená dema ukazují subtraktivní syntézu, FM, pad s dozvukem <code>rev3~</code> a bicí. Jádro Pd je přeložené beze změny, bez GUI a bez externals, takže patch smí používat jen vanilla objekty; chybějící sockety, vlákna a další funkce newlib nahrazují náhradní hlavičky a prázdné funkce. Výstup <code>[dac~]</code> se čte přes FIFO bloků 64 vzorků a Pd počítá DSP stále, i bez not.</p>
 <p>Varianta je banka (podsložka <code>pd/</code>) a preset je patch v ní; program change přepíná patch v bance dokola a do patche se neposílá. Všechny ostatní MIDI zprávy jdou do patche (<code>[notein]</code>, <code>[ctlin]</code>, <code>[bendin]</code>…), knoby K1–K8 a táhla F1–F8 posílají CC 20–27 a 70–77 beze změny, jejich význam určí patch, a F9 je hlasitost enginu (CC 7). Nefungují externals, <code>[readsf~]</code> / <code>[writesf~]</code>, síť, <code>[adc~]</code> ani výstup MIDI. Engine prošel host testem a kontrolou překladu pro aarch64; Pi 3 ani Windows exe zatím ověřené nejsou.</p>
+</section>
+<section id="e-44">
+<h2><span class="n">44</span> AWE32 <code>awe32</code></h2>
+<p class="meta"><b>Základ:</b> emulace EMU8000 z 86Boxu (původně PCem, AWE32Emu) a vlastní GM přehrávač SoundFontů · <b>Licence:</b> GPL-2.0+ · <b>Hlasy:</b> 32 · <b>Potřebuje:</b> banky <code>.sf2</code> ve složce <code>awe32/</code>, pro GM banku karty i ROM <code>AWE32.RAW</code></p>
+<p>Engine napodobuje zvukové karty Creative Sound Blaster AWE32 a AWE64 s wavetable čipem E-mu EMU8000: 32 hlasů s interpolací, rezonanční filtr na hlas, dvě LFO, dvě obálky a chorus a reverb v čipu. Čip sám hraje jen vzorky; General MIDI dělal ovladač, který do čipu nahrál SoundFont banku. ACRSynth to dělá stejně.</p>
+<p>Emulace čipu je převzatá z 86Boxu beze změny kromě úpravy výkonu (koeficienty filtru z tabulky). Nad ní je vlastní přehrávač: parser SoundFont 2, přidělování hlasů s kradením, převod obálek a LFO na registry čipu, exkluzivní třídy a bicí na kanálu 10. Banky s vlastními vzorky se nahrají do RAM čipu (až 28 MB), banka karty <code>SYNTHGM.SF2</code> používá vzorky z 1 MB ROM <code>AWE32.RAW</code>.</p>
+<p>Varianta je banka (soubor <code>.sf2</code>), preset je program kanálu 1. Knoby ovládají modulaci, panorama, dozvuk, chorus, expression a sustain, táhla hlasitost kanálů. Se skutečnou ROM a na desce zatím neověřeno.</p>
+</section>
+<section id="e-45">
+<h2><span class="n">45</span> GUS <code>gus</code></h2>
+<p class="meta"><b>Základ:</b> emulace čipu GF1 z 86Boxu (původně PCem) a vlastní GM přehrávač patchů Gravis · <b>Licence:</b> GPL-2.0+ · <b>Hlasy:</b> 14–32 · <b>Potřebuje:</b> sadu patchů <code>.pat</code> s <code>ultrasnd.ini</code> nebo konfigurací TiMidity <code>.cfg</code> ve složce <code>gus/</code> (např. freepats)</p>
+<p>Engine napodobuje zvukovou kartu Gravis UltraSound s wavetable čipem GF1: 14–32 hlasů ze vzorků v 1 MB RAM karty, smyčky, rampy hlasitosti a 16 poloh panoramy, bez filtru a efektů. Čím víc hlasů, tím nižší vzorkovací kmitočet čipu (14 hlasů 44,1 kHz, 32 hlasů 19,3 kHz), jako na kartě. General MIDI dělal ovladač, který do RAM nahrával patche Gravis; ACRSynth to dělá stejně.</p>
+<p>Ze zdrojů 86Boxu je převzatá jen syntéza hlasů (s úpravou pro plných 16 bitů vzorků). Nad ní je vlastní přehrávač: parser patchů GF1PATCH110, sady podle <code>ultrasnd.ini</code> nebo TiMidity, obálky jako rampy čipu, vibrato a tremolo, bicí na kanálu 10 a správa 1 MB RAM (patche se nahrávají podle potřeby, nejdéle nepoužité se uvolní).</p>
+<p>Varianta je sada patchů (soubor <code>.cfg</code> / <code>.ini</code>), preset je program kanálu 1. Knoby ovládají modulaci, panorama, expression, hlasitost a sustain, táhla hlasitost kanálů. Se skutečnou sadou a na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

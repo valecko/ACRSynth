@@ -2,8 +2,10 @@
 // oplmidi.h
 //
 // ACRSynth: General MIDI player for a Yamaha YMF262 (OPL3), emulated by ymfm
-// (https://github.com/aaronsgiles/ymfm). Instruments come from a DMX GENMIDI
-// (.op2) bank. Portable C++ without Circle dependencies, so the same code runs
+// (https://github.com/aaronsgiles/ymfm), or by one of the OPL3-compatible clones
+// Creative CQM (Nuked CQM) and ESS ESFM in OPL3 mode (ESFMu), both LGPL-2.1+ cores
+// copied from 86Box (src/synth/opl3/cqm, src/synth/opl3/esfmu). Instruments come
+// from a DMX GENMIDI (.op2) bank. Portable C++ without Circle dependencies, so the same code runs
 // in the host test (tests/opl3).
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
@@ -20,7 +22,25 @@
 class COPLMidi : public ymfm::ymfm_interface
 {
 public:
+	// Emulated chip under the GM player (all run at OPLClock / 288 = 49716 Hz)
+	enum class TChip : uint8_t
+	{
+		YMF262, // Yamaha OPL3, ymfm
+		CQM,    // Creative CQM (CT1747 and later Vibra chips), Nuked CQM
+		ESFM,   // ESS ESFM in OPL3 compatible mode, ESFMu
+	};
+	static constexpr unsigned ChipCount = 3;
+	static const char* GetChipName(TChip Chip);
+
 	COPLMidi(unsigned nOutputSampleRate);
+	~COPLMidi();
+	COPLMidi(const COPLMidi&) = delete;
+	COPLMidi& operator=(const COPLMidi&) = delete;
+
+	// Switch the chip: all voices stop, MIDI channel state (programs, controllers) stays.
+	// Returns false if the chip cannot be allocated (the current chip stays).
+	bool SetChip(TChip Chip);
+	TChip GetChip() const { return m_Chip; }
 
 	// Load a DMX GENMIDI bank (#OPL_II#, 175 instruments); returns false if invalid
 	bool LoadBank(const uint8_t* pData, size_t nSize);
@@ -99,6 +119,11 @@ private:
 		uint8_t BlockFnumHi; // last value of reg 0xB0 without key-on bit
 	};
 
+	struct TCQM;
+	struct TESFM;
+
+	void ResetChip();
+	void GenerateSample(int32_t* pSample);
 	void WriteReg(unsigned nReg, uint8_t nValue);
 	void NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity);
 	void NoteOff(uint8_t nChannel, uint8_t nNote);
@@ -111,7 +136,10 @@ private:
 	void UpdatePan(unsigned nIndex);
 	const TInstrument* GetInstrument(uint8_t nChannel, uint8_t nNote) const;
 
-	ymfm::ymf262 m_Chip;
+	TChip m_Chip;
+	ymfm::ymf262 m_YMF262;
+	TCQM* m_pCQM;   // allocated on first use
+	TESFM* m_pESFM; // allocated on first use
 	TInstrument m_Bank[BankInstruments];
 	bool m_bBankLoaded;
 

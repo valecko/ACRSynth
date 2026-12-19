@@ -348,6 +348,20 @@ namespace
 		  CC(25, "Pd CC 25"), CC(26, "Pd CC 26"), CC(27, "Pd CC 27")},
 		 {CC(70, "Pd CC 70"), CC(71, "Pd CC 71"), CC(72, "Pd CC 72"), CC(73, "Pd CC 73"), CC(74, "Pd CC 74"),
 		  CC(75, "Pd CC 75"), CC(76, "Pd CC 76"), CC(77, "Pd CC 77"), CC(7, "Volume")}},
+
+		// 44 AWE32 (EMU8000 z 86Boxu, banky SoundFont): GM s reverbem a chorusem čipu,
+		// táhla = mixpult GM (kanály 1-8, bicí 10); knoby = CC, které přehrávač zpracuje
+		// (CC 91 / 93 = úroveň efektu pro nové noty jako v ovladači AWE32)
+		{TSynth::AWE32,
+		 {CC(1, "Modulation"), CC(10, "Pan"), CC(91, "Reverb send"), CC(93, "Chorus send"), CC(11, "Expression"),
+		  CC(64, "Sustain"), N, N},
+		 GM_MIXER_FADERS},
+
+		// 45 GUS (GF1 z 86Boxu, patche .pat): GM bez efektů (GF1 žádné nemá),
+		// táhla = mixpult GM (kanály 1-8, bicí 10); knoby = CC, které přehrávač zpracuje
+		{TSynth::GUS,
+		 {CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS

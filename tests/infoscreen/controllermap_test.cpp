@@ -21,7 +21,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -287,6 +287,22 @@ int main()
 	CHECK(Map.Translate(TSynth::Csound, nMessage) && nMessage == CCMessage(0, 77, 64), "Csound fader 8 -> CC 77 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 110);
 	CHECK(Map.Translate(TSynth::Csound, nMessage) && nMessage == CCMessage(0, 7, 110), "Csound fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// AWE32: knob 3 -> CC 91 (reverb), knob 4 -> CC 93 (chorus), táhlo 9 -> hlasitost bicích
+	nMessage = CCMessage(0, 22, 80);
+	CHECK(Map.Translate(TSynth::AWE32, nMessage) && nMessage == CCMessage(0, 91, 80), "AWE32 knob 3 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 50);
+	CHECK(Map.Translate(TSynth::AWE32, nMessage) && nMessage == CCMessage(0, 93, 50), "AWE32 knob 4 -> CC 93 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::AWE32, nMessage) && nMessage == CCMessage(9, 7, 90), "AWE32 fader 9 -> drums volume (got %08X)", nMessage);
+
+	// GUS: knob 1 -> CC 1 (modulace = vibrato), knob 4 -> CC 7, táhlo 1 -> hlasitost kanálu 1
+	nMessage = CCMessage(0, 20, 64);
+	CHECK(Map.Translate(TSynth::GUS, nMessage) && nMessage == CCMessage(0, 1, 64), "GUS knob 1 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 100);
+	CHECK(Map.Translate(TSynth::GUS, nMessage) && nMessage == CCMessage(0, 7, 100), "GUS knob 4 -> CC 7 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 90);
+	CHECK(Map.Translate(TSynth::GUS, nMessage) && nMessage == CCMessage(0, 7, 90), "GUS fader 1 -> ch1 volume (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

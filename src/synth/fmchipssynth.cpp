@@ -25,6 +25,7 @@
 
 #include <circle/logger.h>
 #include <circle/timer.h>
+#include <fatfs/ff.h>
 
 #include <cmath>
 #include <cstdio>
@@ -57,6 +58,39 @@ namespace
 	constexpr float SilenceThreshold = 1.0f / 32768.0f;
 	constexpr unsigned LoadReportSeconds = 10;
 	constexpr u8 PresetChannel = 0;
+
+	// Vnitřní ROM rytmu YM2608 (název jako v 86Boxu / MAME); není volně šiřitelná,
+	// uživatel ji nahraje sám. Bez ní hraje YM2608 bicí z FM + šumu SSG.
+	const char* const RhythmRomPath = "SD:fmchips/ym2608_adpcm_rom.bin";
+
+	void LoadRhythmRom(CFMChipsCore& Core)
+	{
+		FIL File;
+		if (f_open(&File, RhythmRomPath, FA_READ | FA_OPEN_EXISTING) != FR_OK)
+		{
+			LOGNOTE("No %s, YM2608 drums use FM + SSG", RhythmRomPath);
+			return;
+		}
+
+		const size_t nSize = f_size(&File);
+		u8* pData = nSize == CFMChipsCore::RhythmRomSize ? new (std::nothrow) u8[nSize] : nullptr;
+		UINT nRead = 0;
+		const bool bOk = pData && f_read(&File, pData, nSize, &nRead) == FR_OK && nRead == nSize;
+		f_close(&File);
+
+		if (bOk && Core.LoadRhythmRom(pData, nSize))
+		{
+			const u32 nCrc = CFMChipsCore::Crc32(pData, nSize);
+			if (nCrc == CFMChipsCore::RhythmRomCrc)
+				LOGNOTE("YM2608 rhythm ROM loaded");
+			else
+				LOGWARN("YM2608 rhythm ROM loaded, unknown CRC32 %08X (expected %08X)", nCrc, CFMChipsCore::RhythmRomCrc);
+		}
+		else
+			LOGWARN("Cannot use %s (%u bytes, expected %u)", RhythmRomPath, static_cast<unsigned>(nSize),
+			        static_cast<unsigned>(CFMChipsCore::RhythmRomSize));
+		delete[] pData;
+	}
 }
 
 CFMChipsSynth::CFMChipsSynth(unsigned nSampleRate)
@@ -93,6 +127,8 @@ bool CFMChipsSynth::Initialize()
 	}
 
 	m_pCore = new (std::nothrow) CFMChipsCore(m_nSampleRate);
+	if (m_pCore)
+		LoadRhythmRom(*m_pCore);
 	if (!m_pCore || !m_pCore->SetChip(static_cast<unsigned>(nChip)))
 	{
 		m_pInitError = "Out of memory";

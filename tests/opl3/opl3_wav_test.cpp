@@ -1,9 +1,10 @@
 //
 // opl3_wav_test.cpp
 //
-// ACRSynth host test for the OPL3 engine core (src/synth/opl3/oplmidi.cpp + ymfm):
-// plays a short General MIDI sequence with the built-in DMXOPL3 bank and writes
-// opl3_test.wav (48 kHz stereo).
+// ACRSynth host test for the OPL3 engine core (src/synth/opl3/oplmidi.cpp + ymfm,
+// Nuked CQM, ESFMu): plays the same short General MIDI sequence with the built-in
+// DMXOPL3 bank on each chip and writes opl3_test.wav, opl3_cqm_test.wav and
+// opl3_esfm_test.wav (48 kHz stereo).
 //
 // Checks:
 //   1. bank loads (175 instruments, names)
@@ -13,6 +14,8 @@
 //   5. sustain pedal holds notes; all voices silent after release + AllNotesOff
 //   6. voice stealing with more than 18 notes does not crash, voice count <= 18
 //   7. render time per second of audio (host speed, for reference)
+//   8. no NaN / Inf in the output
+//   9. switching the chip keeps the channel program and plays on the new chip
 //
 // Build: tests/opl3/build_opl3_test.sh (g++ in the mt32pi-build Docker image)
 //
@@ -38,6 +41,7 @@ struct TStats
 
 static std::vector<int16_t> Wav;
 static double RenderSeconds = 0, RenderedAudio = 0;
+static bool NonFinite = false;
 
 static TStats Render(COPLMidi& Opl, float nSeconds)
 {
@@ -53,6 +57,8 @@ static TStats Render(COPLMidi& Opl, float nSeconds)
 	for (size_t i = 0; i < nFrames; ++i)
 	{
 		const float l = Buffer[i * 2], r = Buffer[i * 2 + 1];
+		if (!std::isfinite(l) || !std::isfinite(r))
+			NonFinite = true;
 		S.Peak = std::fmax(S.Peak, std::fmax(std::fabs(l), std::fabs(r)));
 		S.SumSq += l * l;
 		if ((l >= 0) != (S.Last >= 0))
@@ -94,10 +100,15 @@ static bool WriteWav(const char* pPath)
 	return true;
 }
 
-int main(int argc, char** argv)
+// One run of the GM sequence on the selected chip; returns the CPU time per second of audio
+static double RunSequence(COPLMidi::TChip Chip, const char* pOut)
 {
-	const char* pOut = argc > 1 ? argv[1] : "opl3_test.wav";
+	Wav.clear();
+	RenderSeconds = RenderedAudio = 0;
+	NonFinite = false;
+
 	COPLMidi Opl(SampleRate);
+	Check(Opl.SetChip(Chip), "chip selected");
 
 	printf("1. bank\n");
 	Check(Opl.LoadBank(GenMidiDMXOPL3, sizeof(GenMidiDMXOPL3)), "DMXOPL3 GENMIDI.op2 loads");
@@ -181,10 +192,53 @@ int main(int argc, char** argv)
 	Opl.AllNotesOff(false);
 	Render(Opl, 1.0f);
 
-	printf("7. speed: %.3f s CPU per s of audio (host)\n", RenderSeconds / RenderedAudio);
+	const double nSpeed = RenderSeconds / RenderedAudio;
+	printf("7. speed: %.4f s CPU per s of audio (host)\n", nSpeed);
+
+	printf("8. output\n");
+	Check(!NonFinite, "no NaN / Inf");
 
 	if (!WriteWav(pOut))
-		return 2;
-	printf("Wrote %s (%.1f s)\n%s (%d failures)\n", pOut, Wav.size() / 2.0 / SampleRate, Failures ? "CHYBA" : "OK", Failures);
+		Check(false, "WAV written");
+	else
+		printf("   wrote %s (%.1f s)\n", pOut, Wav.size() / 2.0 / SampleRate);
+	return nSpeed;
+}
+
+int main(int argc, char** argv)
+{
+	const char* pDir = argc > 1 ? argv[1] : ".";
+	const COPLMidi::TChip Chips[] = {COPLMidi::TChip::YMF262, COPLMidi::TChip::CQM, COPLMidi::TChip::ESFM};
+	const char* const Files[] = {"opl3_test.wav", "opl3_cqm_test.wav", "opl3_esfm_test.wav"};
+	double Speed[3];
+
+	for (unsigned c = 0; c < 3; ++c)
+	{
+		printf("=== chip %s ===\n", COPLMidi::GetChipName(Chips[c]));
+		char Path[512];
+		snprintf(Path, sizeof(Path), "%s/%s", pDir, Files[c]);
+		Speed[c] = RunSequence(Chips[c], Path);
+	}
+
+	printf("=== 9. chip switch ===\n");
+	{
+		COPLMidi Opl(SampleRate);
+		Opl.LoadBank(GenMidiDMXOPL3, sizeof(GenMidiDMXOPL3));
+		Opl.ShortMessage(Msg(0xC0, 19)); // church organ
+		Opl.ShortMessage(Msg(0x90, 60, 100));
+		Render(Opl, 0.2f);
+		Check(Opl.SetChip(COPLMidi::TChip::ESFM), "switch to ESFM");
+		Check(Opl.GetActiveVoices() == 0 && Opl.GetProgram(0) == 19, "voices stopped, program kept");
+		Opl.ShortMessage(Msg(0x90, 60, 100));
+		TStats S = Render(Opl, 0.3f);
+		Check(S.Peak > 0.02f && S.Peak < 1.0f, "note plays after the switch");
+		Check(Opl.SetChip(COPLMidi::TChip::CQM) && Opl.GetChip() == COPLMidi::TChip::CQM, "switch to CQM");
+		Opl.ShortMessage(Msg(0x90, 64, 100));
+		S = Render(Opl, 0.3f);
+		Check(S.Peak > 0.02f && S.Peak < 1.0f, "note plays after the second switch");
+	}
+
+	printf("Speed relative to ymfm OPL3: CQM %.2fx, ESFM %.2fx\n", Speed[1] / Speed[0], Speed[2] / Speed[0]);
+	printf("%s (%d failures)\n", Failures ? "CHYBA" : "OK", Failures);
 	return Failures ? 1 : 0;
 }

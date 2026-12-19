@@ -30,6 +30,8 @@ public:
 	// Několik nativních vzorků bez výstupu: čip zpracuje vypnutí klíče před novým úhozem
 	virtual void Step() = 0;
 	virtual void Reset() = 0;
+	// ROM rytmu ADPCM-A (YM2608), nullptr = bez ROM (čte se 0)
+	virtual void SetRhythmRom(const uint8_t* pRom) = 0;
 };
 
 namespace
@@ -55,6 +57,7 @@ namespace
 	public:
 		TYmfmEmu(uint32_t nClock, unsigned nRate)
 			: m_Chip(*this),
+			  m_pRhythmRom(nullptr),
 			  m_nPhase(0),
 			  m_nLastL(0),
 			  m_nLastR(0)
@@ -75,6 +78,16 @@ namespace
 		{
 			m_Chip.reset();
 			SetMinFidelity(m_Chip);
+		}
+
+		virtual void SetRhythmRom(const uint8_t* pRom) override { m_pRhythmRom = pRom; }
+
+		// ymfm_interface: vnitřní ROM rytmu YM2608 (ymfm ji nemá, adresy 0x0000-0x1FFF)
+		virtual uint8_t ymfm_external_read(ymfm::access_class Type, uint32_t nAddress) override
+		{
+			if (Type == ymfm::ACCESS_ADPCM_A && m_pRhythmRom && nAddress < CFMChipsCore::RhythmRomSize)
+				return m_pRhythmRom[nAddress];
+			return 0;
 		}
 
 		virtual void Step() override
@@ -140,6 +153,7 @@ namespace
 		}
 
 		T m_Chip;
+		const uint8_t* m_pRhythmRom;
 		typename T::output_data m_Out;
 		uint32_t m_nStep;
 		uint32_t m_nPhase;
@@ -192,6 +206,12 @@ namespace
 	constexpr float TomBaseNote = 48.0f;
 	// Rytmus Y8950 je proti melodii hlasitý: útlum 6 dB (0,75 dB kroky)
 	constexpr int RhythmOPLAtten = 8;
+
+	// YM2608 ADPCM-A: celková hlasitost rytmu 0x11 (0x3F = 0 dB, krok 0,75 dB).
+	// 0x38 = -5,25 dB: vzorek v plném rozkmitu dá při velocity 127 a CC 7 = 100 špičku ~0,24
+	// (FM kopák ~0,10) a hlasitý akord + kopák + snare zůstane pod 1 (tests/fmchips, syntetická
+	// ROM). Se skutečnou ROM ještě neověřeno.
+	constexpr uint8_t AdpcmTotalLevel = 0x38;
 }
 
 CFMChipsCore::CFMChipsCore(unsigned nSampleRate)
@@ -210,6 +230,7 @@ CFMChipsCore::CFMChipsCore(unsigned nSampleRate)
 	  m_nRhythmPending(0),
 	  m_bPending(false),
 	  m_nSSGMixer(0x3F),
+	  m_bRhythmRom(false),
 	  m_nTickLeft(0)
 {
 	m_nTickStep = (m_nSampleRate << 8) / ControlRate;
@@ -224,6 +245,33 @@ CFMChipsCore::CFMChipsCore(unsigned nSampleRate)
 CFMChipsCore::~CFMChipsCore()
 {
 	delete m_pEmu;
+}
+
+uint32_t CFMChipsCore::Crc32(const uint8_t* pData, size_t nSize)
+{
+	uint32_t nCrc = 0xFFFFFFFF;
+	for (size_t i = 0; i < nSize; ++i)
+	{
+		nCrc ^= pData[i];
+		for (unsigned k = 0; k < 8; ++k)
+			nCrc = (nCrc >> 1) ^ (0xEDB88320 & (0u - (nCrc & 1)));
+	}
+	return ~nCrc;
+}
+
+bool CFMChipsCore::LoadRhythmRom(const uint8_t* pRom, size_t nSize)
+{
+	if (!pRom || nSize != RhythmRomSize)
+		return false;
+	memcpy(m_RhythmRom, pRom, RhythmRomSize);
+	m_bRhythmRom = true;
+	// aktuální čip: rytmus začne hrát s novou inicializací
+	if (m_pEmu && m_Family == FamOPNA)
+	{
+		m_pEmu->SetRhythmRom(m_RhythmRom);
+		AllSoundOff();
+	}
+	return true;
 }
 
 const char* CFMChipsCore::GetChipName(unsigned nChip)
@@ -261,6 +309,8 @@ bool CFMChipsCore::SetChip(unsigned nChip)
 	}
 	if (!m_pEmu)
 		return false;
+	if (nChip == YM2608 && m_bRhythmRom)
+		m_pEmu->SetRhythmRom(m_RhythmRom);
 
 	m_nChip = nChip;
 	m_nClock = nClock;
@@ -369,6 +419,12 @@ void CFMChipsCore::ChipInit()
 				Write(0, 0x07, m_nSSGMixer);
 				for (unsigned i = 0; i < 3; ++i)
 					Write(0, 0x08 + i, 0);
+			}
+			if (m_Family == FamOPNA && m_bRhythmRom)
+			{
+				Write(0, 0x11, AdpcmTotalLevel);
+				for (unsigned i = 0; i < 6; ++i)
+					Write(0, 0x18 + i, 0xC0 | 0x1F); // L + P, plná hlasitost nástroje
 			}
 			break;
 
@@ -503,13 +559,16 @@ void CFMChipsCore::DrumOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 	if (!pDrum)
 		return;
 
-	if (m_bRhythm)
+	if (m_bRhythm || (m_Family == FamOPNA && m_bRhythmRom))
 	{
 		TVoice Probe = {};
 		Probe.nMidiChannel = nChannel;
 		Probe.nVelocity = nVelocity;
 		const uint8_t nAtten = static_cast<uint8_t>(Attenuation(Probe));
-		RhythmHit(pDrum->nRhythmBit, nAtten, static_cast<uint8_t>(pDrum->nNote));
+		if (m_bRhythm)
+			RhythmHit(pDrum->nRhythmBit, nAtten, static_cast<uint8_t>(pDrum->nNote));
+		else
+			AdpcmRhythmHit(pDrum->nAdpcm, nAtten, m_Channels[nChannel].nPan);
 		return;
 	}
 
@@ -1105,6 +1164,17 @@ void CFMChipsCore::SSGUpdate(unsigned nVoice)
 	}
 	m_nSSGMixer = nMixer;
 	WriteIfChanged(0, 0x07, nMixer);
+}
+
+void CFMChipsCore::AdpcmRhythmHit(uint8_t nInstrument, uint8_t nAtten, uint8_t nPan)
+{
+	// 0x18-0x1D: pan L/P (bity 7/6) a hlasitost nástroje 0-31 (krok 0,75 dB jako nAtten);
+	// pan CC 10 jen tři polohy (čip nemá jemnější)
+	const uint8_t nPanBits = nPan < 43 ? 0x80 : nPan > 84 ? 0x40 : 0xC0;
+	const uint8_t nLevel = static_cast<uint8_t>(31 - Clamp<int>(nAtten, 0, 31));
+	WriteIfChanged(0, 0x18 + nInstrument, nPanBits | nLevel);
+	// 0x10: klíč (bit 7 = 0), nový úhoz vzorek spustí od začátku; vzorky jsou jednorázové
+	Write(0, 0x10, 1u << nInstrument);
 }
 
 void CFMChipsCore::RhythmHit(uint8_t nBit, uint8_t nAtten, uint8_t nNote)

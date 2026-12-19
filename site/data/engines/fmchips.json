@@ -6,7 +6,7 @@
   "summary": "Yamaha FM chips of consoles, arcade machines and Japanese computers (YM2612, YM2151, YM2413, YM2203, YM2608, Y8950) played from MIDI.",
   "what": [
    "FM synthesizer chips from consoles, arcade machines and Japanese home computers played from MIDI. Each MIDI channel has its own instrument; notes are spread over the FM channels of the chip, velocity and volume control the level of the carriers (total level) and the knobs change the parameters of the FM instrument. Envelopes, LFO and modulation are computed by the chip, so the sound is the sound of the chip.",
-   "YM2203 and YM2608 also have SSG square channels (SSG Square, SSG Blip presets). YM2413 and Y8950 play the rhythm section of the chip (5 drums); on the other chips drums are FM sounds (and SSG noise on YM2203 / YM2608). The YM2608 ADPCM rhythm needs the chip's internal ROM which ymfm does not have, and the Y8950 has no ADPCM sample data."
+   "YM2203 and YM2608 also have SSG square channels (SSG Square, SSG Blip presets). YM2413 and Y8950 play the rhythm section of the chip (5 drums); on the other chips drums are FM sounds (and SSG noise on YM2203 / YM2608). With the optional internal rhythm ROM of the chip (ym2608_adpcm_rom.bin, 8 KB, not included) the YM2608 plays its own six ADPCM drums (bass drum, snare, top cymbal, hi-hat, tom, rim shot); without it the YM2608 drums are FM + SSG noise like on the YM2203. The Y8950 has no ADPCM sample data."
   ],
   "origin": [
    "The chips are emulated by the ymfm library by Aaron Giles (BSD-3-Clause; the same copy is used by the OPL3, IMFC and OPL4 engines). The chip wrapper is based on ChipFm from the author's ACRComp project. The MIDI layer, the instruments (written for this engine, no borrowed banks) and the controls are own code."
@@ -77,7 +77,7 @@
     "Y8950 (MSX-AUDIO, OPL + ADPCM, 3.58 MHz): 6 two-operator channels, chip rhythm of 5 drums"
    ],
    "buttons": "Button 1 selects the chip (variant), then the instrument of MIDI channel 1 (preset); buttons 3/4 move down/up. The OLED shows the instrument number and name, below it the chip and number of sounding channels (e.g. YM2612 3/6).",
-   "rom": "No ROM and no files are needed.",
+   "rom": "No ROM is needed. Optional: the YM2608 rhythm ROM ym2608_adpcm_rom.bin (8192 bytes, the same file as in 86Box and MAME) in the fmchips folder of the SD card (next to ACRSynth.exe on Windows) enables the chip's own drums.",
    "notes": [
     "Presets: MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums (YM2612, YM3438, YM2151, YM2203, YM2608); YM2413 offers its 15 built-in instruments (Violin ... E.Guitar) and its knobs have no effect; Y8950 has 14 two-operator instruments.",
     "OPL2 / OPL3 are played by the OPL3 engine and OPL4 (YMF278B) by the OPL4 engine.",
@@ -110,7 +110,7 @@
   "summary": "FM čipy Yamaha z konzolí, herních automatů a japonských počítačů (YM2612, YM2151, YM2413, YM2203, YM2608, Y8950) hrané z MIDI.",
   "what": [
    "FM syntezátorové čipy z konzolí, herních automatů a japonských domácích počítačů hrané z MIDI. Každý MIDI kanál má vlastní nástroj; noty se rozdělují na FM kanály čipu, velocity a hlasitost řídí úroveň nosičů (total level) a knoby mění parametry FM nástroje. Obálky, LFO a modulaci počítá čip, zvuk je tedy zvuk čipu.",
-   "YM2203 a YM2608 mají navíc obdélníkové kanály SSG (presety SSG Square, SSG Blip). YM2413 a Y8950 hrají rytmickou sekci čipu (5 bicích); na ostatních čipech jsou bicí FM zvuky (a šum SSG u YM2203 / YM2608). Rytmus ADPCM čipu YM2608 potřebuje vnitřní ROM čipu, kterou ymfm nemá, a Y8950 nemá data vzorků ADPCM."
+   "YM2203 a YM2608 mají navíc obdélníkové kanály SSG (presety SSG Square, SSG Blip). YM2413 a Y8950 hrají rytmickou sekci čipu (5 bicích); na ostatních čipech jsou bicí FM zvuky (a šum SSG u YM2203 / YM2608). S volitelnou vnitřní ROM rytmu čipu (ym2608_adpcm_rom.bin, 8 KB, není přiložená) hraje YM2608 svých šest bicích ADPCM (kopák, snare, činel, hi-hat, tom, rim shot); bez ní jsou bicí YM2608 z FM a šumu SSG jako u YM2203. Y8950 nemá data vzorků ADPCM."
   ],
   "origin": [
    "Čipy emuluje knihovna ymfm Aarona Gilese (BSD-3-Clause; stejnou kopii používají enginy OPL3, IMFC a OPL4). Obal čipu vychází z ChipFm z autorova projektu ACRComp. MIDI vrstva, nástroje (napsané pro tento engine, žádná převzatá banka) a ovládání jsou vlastní kód."
@@ -181,7 +181,7 @@
     "Y8950 (MSX-AUDIO, OPL + ADPCM, 3,58 MHz): 6 dvouoperátorových kanálů, rytmus čipu o 5 bicích"
    ],
    "buttons": "Tlačítko 1 vybírá čip (varianta), pak nástroj MIDI kanálu 1 (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje číslo a název nástroje, pod ním čip a počet znějících kanálů (např. YM2612 3/6).",
-   "rom": "Žádné ROM ani soubory nejsou potřeba.",
+   "rom": "ROM není potřeba. Volitelně: ROM rytmu YM2608 ym2608_adpcm_rom.bin (8192 B, stejný soubor jako v 86Boxu a MAME) ve složce fmchips na SD kartě (ve Windows vedle ACRSynth.exe) zapne vlastní bicí čipu.",
    "notes": [
     "Presety: MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums (YM2612, YM3438, YM2151, YM2203, YM2608); YM2413 nabízí svých 15 vestavěných nástrojů (Violin … E.Guitar) a jeho knoby nepůsobí; Y8950 má 14 dvouoperátorových nástrojů.",
     "OPL2 / OPL3 hraje engine OPL3 a OPL4 (YMF278B) engine OPL4.",

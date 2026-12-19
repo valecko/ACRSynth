@@ -87,6 +87,7 @@ struct TFMDrum
 	uint16_t nLengthMs;   // po této době se klíč pustí (FM) / doznění (SSG)
 	uint8_t nNoise;       // SSG: perioda šumu (snare, činely)
 	uint16_t nToneHz;     // SSG: tón přimíchaný k šumu (0 = jen šum)
+	uint8_t nAdpcm;       // YM2608 s ROM rytmu: nástroj ADPCM-A (0 BD, 1 SD, 2 TOP, 3 HH, 4 TOM, 5 RIM)
 };
 
 extern const TFMChipsPreset FMBank4[];

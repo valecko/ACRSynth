@@ -4,7 +4,7 @@
 // ACRSynth: host test jádra enginu FM Chips (CFMChipsCore + ymfm) – bez Circle,
 // v kontejneru mt32pi-build (tests/fmchips/build_fmchips_test.sh).
 //
-//   fmchips_wav_test <out dir>
+//   fmchips_wav_test <out dir> [ym2608_adpcm_rom.bin]
 //
 // Pro každý čip (variantu):
 // - ticho na začátku, každý preset zní (A4 a akord), ladění A4 (autokorelace,
@@ -18,6 +18,18 @@
 //   čipů (všechny kanály, nejlepší ze 3 běhů)
 // - RMS akordu C dur (porovnání hlasitosti čipů, Chips[].nGain ve fmchipscore.cpp)
 // - demo WAV <out dir>/fmchips_<čip>.wav (melodie přes presety, bicí)
+//
+// Rytmus YM2608 (ROM ADPCM-A):
+// - bez ROM: bicí hrají FM + SSG (obsadí kanál), špatná velikost ROM se odmítne
+// - syntetická ROM (6 oblastí se sinusem o periodě 96/n vzorku, kodér ADPCM-A
+//   zde v testu): každá GM nota zazní z ADPCM-A (žádný FM/SSG kanál), poměr
+//   kmitočtů ukáže, který z 6 nástrojů hraje (mapování GM -> BD/SD/TOP/HH/TOM/RIM),
+//   velocity tišší, žádné NaN, špička < 1
+// - skutečná ROM (2. argument, výchozí /src/archive/roms/fmchips/ym2608_adpcm_rom.bin;
+//   když chybí, SKIP): velikost, CRC32, 6 nástrojů zní, celý test čipu znovu,
+//   WAV <out dir>/fmchips_YM2608_rhythm.wav a fmchips_YM2608_rom.wav; syntetická ROM se
+//   uloží do <out dir>/fmchips_synthetic_rhythm_rom.bin (podaná jako 2. argument ověří
+//   tuto větev i bez skutečné ROM)
 //
 // Návratový kód 0 = vše OK, 1 = některá kontrola selhala.
 //
@@ -189,7 +201,15 @@ namespace
 
 	bool HasWord(const char* pName, const char* pWord) { return std::strstr(pName, pWord) != nullptr; }
 
-	void TestChip(CFMChipsCore& Core, unsigned nChip, const std::string& OutDir)
+	bool AllFinite(const std::vector<float>& S)
+	{
+		for (float x : S)
+			if (!std::isfinite(x))
+				return false;
+		return true;
+	}
+
+	void TestChip(CFMChipsCore& Core, unsigned nChip, const std::string& OutDir, const char* pSuffix = "")
 	{
 		printf("== %s\n", CFMChipsCore::GetChipName(nChip));
 		Check(Core.SetChip(nChip), "SetChip(%u), %u channels", nChip, Core.GetChannelCount());
@@ -337,7 +357,195 @@ namespace
 		}
 		Core.AllSoundOff();
 		Core.ShortMessage(Msg(0xC0, 0));
-		WriteWav(OutDir + "/fmchips_" + CFMChipsCore::GetChipName(nChip) + ".wav", Demo);
+		WriteWav(OutDir + "/fmchips_" + CFMChipsCore::GetChipName(nChip) + pSuffix + ".wav", Demo);
+	}
+
+	// ---- rytmus YM2608 (ADPCM-A) ------------------------------------------------------
+
+	// Oblasti nástrojů ve vnitřní ROM (jako ym2608::reset v ymfm), konec včetně
+	constexpr uint16_t RomStart[6] = {0x0000, 0x01C0, 0x0440, 0x1B80, 0x1D00, 0x1F80};
+	constexpr uint16_t RomEnd[6] = {0x01BF, 0x043F, 0x1B7F, 0x1CFF, 0x1F7F, 0x1FFF};
+	const char* const RomNames[6] = {"BD", "SD", "TOP", "HH", "TOM", "RIM"};
+
+	// Kodér ADPCM-A: přesný obraz dekodéru ymfm (adpcm_a_channel::clock), vybírá nejbližší nibble
+	void EncodeAdpcmA(const std::vector<int>& Samples, uint8_t* pOut)
+	{
+		static const uint16_t Steps[49] = {16,  17,  19,  21,  23,  25,  28,  31,  34,  37,  41,  45,  50,
+		                                   55,  60,  66,  73,  80,  88,  97,  107, 118, 130, 143, 157, 173,
+		                                   190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598,
+		                                   658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552};
+		static const int StepInc[8] = {-1, -1, -1, -1, 2, 5, 7, 9};
+		int nAcc = 0, nStep = 0;
+		for (size_t i = 0; i < Samples.size(); ++i)
+		{
+			int nBest = 0, nBestErr = 1 << 30, nBestAcc = 0;
+			for (int d = 0; d < 16; ++d)
+			{
+				int nDelta = (2 * (d & 7) + 1) * Steps[nStep] / 8;
+				if (d & 8)
+					nDelta = -nDelta;
+				const int nNew = (nAcc + nDelta) & 0xFFF;
+				const int nSigned = nNew >= 0x800 ? nNew - 0x1000 : nNew;
+				const int nErr = std::abs(nSigned - Samples[i]);
+				if (nErr < nBestErr)
+				{
+					nBestErr = nErr;
+					nBest = d;
+					nBestAcc = nNew;
+				}
+			}
+			nAcc = nBestAcc;
+			nStep = std::min(48, std::max(0, nStep + StepInc[nBest & 7]));
+			if (i % 2 == 0)
+				pOut[i / 2] = static_cast<uint8_t>(nBest << 4);
+			else
+				pOut[i / 2] |= static_cast<uint8_t>(nBest);
+		}
+	}
+
+	// Kmitočet z průchodů nulou mezi prvním a posledním (Hz), 0 = málo průchodů
+	float CrossingHz(const std::vector<float>& S)
+	{
+		long nFirst = -1, nLast = -1;
+		unsigned n = 0;
+		for (size_t i = 2; i < S.size(); i += 2)
+			if ((S[i] >= 0) != (S[i - 2] >= 0) && std::fabs(S[i] - S[i - 2]) > 1e-3f)
+			{
+				if (nFirst < 0)
+					nFirst = static_cast<long>(i / 2);
+				nLast = static_cast<long>(i / 2);
+				++n;
+			}
+		return n >= 4 && nLast > nFirst ? (n - 1) * 0.5f * SampleRate / (nLast - nFirst) : 0.0f;
+	}
+
+	// Jeden úder na kanálu 10: špička, kmitočet a počet obsazených kanálů FM/SSG
+	struct THit
+	{
+		float nPeak, nHz;
+		unsigned nChannels;
+		bool bFinite;
+	};
+
+	THit Hit(CFMChipsCore& Core, uint8_t nNote, uint8_t nVelocity, std::vector<float>* pDemo = nullptr)
+	{
+		Core.ShortMessage(Msg(0x99, nNote, nVelocity));
+		const unsigned nChannels = Core.GetActiveChannels();
+		std::vector<float> S = Render(Core, 0.25f);
+		Core.ShortMessage(Msg(0x89, nNote));
+		if (pDemo)
+			pDemo->insert(pDemo->end(), S.begin(), S.end());
+		Render(Core, 0.6f);
+		return {Peak(S), CrossingHz(S), nChannels, AllFinite(S)};
+	}
+
+	// GM nota -> očekávaný nástroj ADPCM-A (mapování v fmchipspatches.cpp, README sekce FM Chips)
+	struct TGmDrum
+	{
+		uint8_t nNote;
+		uint8_t nInstrument;
+	};
+	const TGmDrum GmToAdpcm[] = {{35, 0}, {36, 0}, {37, 5}, {38, 1}, {39, 1}, {40, 1}, {41, 4}, {42, 3},
+	                             {43, 4}, {44, 3}, {45, 4}, {46, 3}, {47, 4}, {48, 4}, {49, 2}, {50, 4},
+	                             {51, 2}, {52, 2}, {53, 2}, {54, 3}, {55, 2}, {56, 5}, {57, 2}, {59, 2}};
+
+	void TestRhythmRom(CFMChipsCore& Core, const std::string& OutDir, const std::string& RomPath)
+	{
+		printf("== YM2608 rhythm ROM (ADPCM-A)\n");
+
+		// bez ROM: FM + SSG bicí, ROM špatné velikosti se odmítne
+		std::vector<uint8_t> Rom(CFMChipsCore::RhythmRomSize);
+		Check(!Core.HasRhythmRom() && !Core.LoadRhythmRom(Rom.data(), 4096) && !Core.HasRhythmRom(),
+		      "no ROM by default, 4096-byte ROM rejected");
+		Core.SetChip(CFMChipsCore::YM2608);
+		THit Fallback = Hit(Core, 36, 110);
+		Check(Fallback.nPeak > 0.02f && Fallback.nChannels > 0, "fallback: kick sounds from FM (%u channel), peak %.3f",
+		      Fallback.nChannels, Fallback.nPeak);
+		Fallback = Hit(Core, 42, 110);
+		Check(Fallback.nPeak > 0.02f && Fallback.nChannels > 0, "fallback: hi-hat sounds from SSG (%u channel), peak %.3f",
+		      Fallback.nChannels, Fallback.nPeak);
+
+		// syntetická ROM: oblast i = sinus s periodou 96/Mul[i] vzorku, 90 % rozkmitu; TOM a RIM
+		// čip přehrává poloviční rychlostí (ymfm: kanály 4 a 5 každý druhý takt), proto 10 a 12
+		// -> slyšený poměr kmitočtů proti BD je 1..6 = číslo nástroje + 1
+		static const unsigned Mul[6] = {1, 2, 3, 4, 10, 12};
+		for (unsigned i = 0; i < 6; ++i)
+		{
+			const size_t nSamples = (RomEnd[i] + 1u - RomStart[i]) * 2u;
+			std::vector<int> S(nSamples);
+			for (size_t k = 0; k < nSamples; ++k)
+				S[k] = static_cast<int>(0.9 * 2047 * std::sin(2 * 3.14159265358979 * Mul[i] * k / 96.0));
+			EncodeAdpcmA(S, &Rom[RomStart[i]]);
+		}
+		Check(Core.LoadRhythmRom(Rom.data(), Rom.size()) && Core.HasRhythmRom(), "synthetic ROM loaded");
+		// uložená syntetická ROM jde podat jako 2. argument (ověření větve skutečné ROM bez ROM)
+		if (FILE* pRomFile = fopen((OutDir + "/fmchips_synthetic_rhythm_rom.bin").c_str(), "wb"))
+		{
+			fwrite(Rom.data(), 1, Rom.size(), pRomFile);
+			fclose(pRomFile);
+		}
+
+		const THit Base = Hit(Core, 36, 127);
+		Check(Base.nHz > 0 && Base.nPeak > 0.05f && Base.nPeak < 1.0f && Base.nChannels == 0 && Base.bFinite,
+		      "ADPCM-A BD: %.0f Hz, peak %.3f (full-scale sample, velocity 127), no FM/SSG channel", Base.nHz, Base.nPeak);
+		for (const TGmDrum& Drum : GmToAdpcm)
+		{
+			const THit H = Hit(Core, Drum.nNote, 127);
+			const float nRatio = Base.nHz > 0 ? H.nHz / Base.nHz : 0.0f;
+			const int nInstrument = static_cast<int>(std::lround(nRatio)) - 1;
+			Check(nInstrument == Drum.nInstrument && H.nChannels == 0 && H.bFinite && H.nPeak > 0.05f && H.nPeak < 1.0f,
+			      "GM %u -> %s (ratio %.2f, expected %s), peak %.3f", Drum.nNote,
+			      nInstrument >= 0 && nInstrument < 6 ? RomNames[nInstrument] : "?", nRatio, RomNames[Drum.nInstrument],
+			      H.nPeak);
+		}
+		const THit Soft = Hit(Core, 38, 30);
+		const THit Loud = Hit(Core, 38, 127);
+		Check(Soft.nPeak < Loud.nPeak * 0.5f && Soft.nPeak > 0.0f, "velocity 30 peak %.3f < velocity 127 peak %.3f",
+		      Soft.nPeak, Loud.nPeak);
+		Core.SetChip(CFMChipsCore::YM2612);
+		const THit Other = Hit(Core, 36, 110);
+		Check(Other.nChannels > 0, "YM2612 ignores the rhythm ROM (FM kick, %u channel)", Other.nChannels);
+
+		// skutečná ROM (není v gitu, dodá uživatel do archive/roms/fmchips/)
+		FILE* pFile = fopen(RomPath.c_str(), "rb");
+		if (!pFile)
+		{
+			printf("  [SKIP] no real ROM at %s\n", RomPath.c_str());
+			return;
+		}
+		std::vector<uint8_t> Real(CFMChipsCore::RhythmRomSize + 1);
+		const size_t nSize = fread(Real.data(), 1, Real.size(), pFile);
+		fclose(pFile);
+		const uint32_t nCrc = CFMChipsCore::Crc32(Real.data(), nSize);
+		Check(nSize == CFMChipsCore::RhythmRomSize, "real ROM %s: %u bytes", RomPath.c_str(), static_cast<unsigned>(nSize));
+		printf("  real ROM CRC32 %08X (%s)\n", nCrc, nCrc == CFMChipsCore::RhythmRomCrc ? "known dump" : "UNKNOWN dump");
+		Check(Core.LoadRhythmRom(Real.data(), nSize), "real ROM loaded");
+
+		Core.SetChip(CFMChipsCore::YM2608);
+		std::vector<float> Demo;
+		const uint8_t Keys[6] = {36, 38, 49, 42, 45, 37}; // BD SD TOP HH TOM RIM
+		for (unsigned i = 0; i < 6; ++i)
+		{
+			const THit H = Hit(Core, Keys[i], 110, &Demo);
+			Check(H.nPeak > 0.01f && H.nPeak < 1.0f && H.nChannels == 0 && H.bFinite, "real ROM %s (GM %u), peak %.3f",
+			      RomNames[i], Keys[i], H.nPeak);
+		}
+		// rytmus: BD/SD + HH, dvakrát
+		for (unsigned i = 0; i < 16; ++i)
+		{
+			if (i % 4 == 0)
+				Core.ShortMessage(Msg(0x99, 36, 110));
+			if (i % 4 == 2)
+				Core.ShortMessage(Msg(0x99, 38, 110));
+			Core.ShortMessage(Msg(0x99, 42, 80));
+			if (i == 15)
+				Core.ShortMessage(Msg(0x99, 49, 110));
+			Render(Core, 0.15f, Demo);
+		}
+		Render(Core, 1.0f, Demo);
+		Check(AllFinite(Demo) && Peak(Demo) < 1.0f, "real ROM beat: peak %.3f, no NaN", Peak(Demo));
+		WriteWav(OutDir + "/fmchips_YM2608_rhythm.wav", Demo);
+		TestChip(Core, CFMChipsCore::YM2608, OutDir, "_rom");
 	}
 }
 
@@ -351,6 +559,12 @@ int main(int argc, char** argv)
 	double nWorstMs = 0;
 	for (unsigned nChip = 0; nChip < CFMChipsCore::ChipCount; ++nChip)
 		TestChip(Core, nChip, OutDir);
+
+	// rytmus YM2608 až po testu bez ROM (vlastní instance jádra, benchmark zůstane bez ROM)
+	{
+		CFMChipsCore RhythmCore(SampleRate);
+		TestRhythmRom(RhythmCore, OutDir, argc > 2 ? argv[2] : "/src/archive/roms/fmchips/ym2608_adpcm_rom.bin");
+	}
 
 	// Zátěž: všechny kanály drží akord (preset 0), nejlepší ze 3 běhů po 1 s
 	printf("== load benchmark (all channels sounding, best of 3 x 1 s)\n");

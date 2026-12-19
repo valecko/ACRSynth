@@ -98,6 +98,8 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::HomeKeys: return "ROMs -> homekeys/";
 		case TSynth::Ensoniq: return "ROMs -> ensoniq/<mod>/";
 		case TSynth::SC88: return "SC-88 ROMs -> sc88/";
+		case TSynth::AWE32: return ".sf2/ROM -> awe32/";
+		case TSynth::GUS: return ".pat+cfg -> gus/";
 		default: return "See log for details";
 	}
 }

@@ -69,6 +69,8 @@
 #include "synth/sc88synth.h"
 #include "synth/guitarsynth.h"
 #include "synth/csoundsynth.h"
+#include "synth/awe32synth.h"
+#include "synth/gussynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -219,6 +221,8 @@ namespace
 		CSC88Synth* m_pSC88Synth = nullptr;
 		CGuitarSynth* m_pGuitarSynth = nullptr;
 		CCsoundSynth* m_pCsoundSynth = nullptr;
+		CAwe32Synth* m_pAWE32Synth = nullptr;
+		CGusSynth* m_pGUSSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -322,6 +326,8 @@ namespace
 		m_pSC88Synth = InitEngine(TSynth::SC88, new CSC88Synth(nRate), "SC-88");
 		m_pGuitarSynth = InitEngine(TSynth::Guitar, new CGuitarSynth(nRate), "Guitar");
 		m_pCsoundSynth = InitEngine(TSynth::Csound, new CCsoundSynth(nRate), "Csound");
+		m_pAWE32Synth = InitEngine(TSynth::AWE32, new CAwe32Synth(nRate), "AWE32");
+		m_pGUSSynth = InitEngine(TSynth::GUS, new CGusSynth(nRate), "GUS");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -399,6 +405,8 @@ namespace
 		m_Panel.AddEngine(TSynth::SC88, m_pSC88Synth, "SC-88");
 		m_Panel.AddEngine(TSynth::Guitar, m_pGuitarSynth, "Guitar");
 		m_Panel.AddEngine(TSynth::Csound, m_pCsoundSynth, "Csound");
+		m_Panel.AddEngine(TSynth::AWE32, m_pAWE32Synth, "AWE32");
+		m_Panel.AddEngine(TSynth::GUS, m_pGUSSynth, "GUS");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -453,6 +461,8 @@ namespace
 			case TSynth::SC88: return m_pSC88Synth;
 			case TSynth::Guitar: return m_pGuitarSynth;
 			case TSynth::Csound: return m_pCsoundSynth;
+			case TSynth::AWE32: return m_pAWE32Synth;
+			case TSynth::GUS: return m_pGUSSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -506,6 +516,8 @@ namespace
 		if (p == m_pSC88Synth) return "SC-88";
 		if (p == m_pGuitarSynth) return "Guitar";
 		if (p == m_pCsoundSynth) return "Csound";
+		if (p == m_pAWE32Synth) return "AWE32";
+		if (p == m_pGUSSynth) return "GUS";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -554,7 +566,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif

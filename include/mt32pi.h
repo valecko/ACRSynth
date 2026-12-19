@@ -98,6 +98,8 @@
 #include "synth/sc88synth.h"
 #include "synth/guitarsynth.h"
 #include "synth/csoundsynth.h"
+#include "synth/awe32synth.h"
+#include "synth/gussynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -201,6 +203,8 @@ private:
 	bool InitSC88Synth();
 	bool InitGuitarSynth();
 	bool InitCsoundSynth();
+	bool InitAWE32Synth();
+	bool InitGUSSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -359,6 +363,8 @@ private:
 	CSC88Synth* m_pSC88Synth;
 	CGuitarSynth* m_pGuitarSynth;
 	CCsoundSynth* m_pCsoundSynth;
+	CAwe32Synth* m_pAWE32Synth;
+	CGusSynth* m_pGUSSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

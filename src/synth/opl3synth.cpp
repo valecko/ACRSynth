@@ -5,7 +5,8 @@
 // Copyright (C) 2020-2023 Dale Whinham <daleyo@gmail.com>
 //
 // ACRSynth: Yamaha OPL3 (YMF262) General MIDI engine, chip emulated by ymfm
-// (https://github.com/aaronsgiles/ymfm), instruments from a DMX GENMIDI bank.
+// (https://github.com/aaronsgiles/ymfm) or by the OPL3 clones Creative CQM and
+// ESS ESFM (variants), instruments from a DMX GENMIDI bank.
 //
 // This file is part of mt32-pi.
 //
@@ -356,7 +357,7 @@ void COPL3Synth::ReportStatus() const
 		return;
 
 	char Text[24];
-	snprintf(Text, sizeof(Text), "OPL3 %.14s", m_pOPL->GetProgramName(0));
+	snprintf(Text, sizeof(Text), "%s %.14s", COPLMidi::GetChipName(m_pOPL->GetChip()), m_pOPL->GetProgramName(0));
 	m_pUI->ShowSystemMessage(Text);
 }
 
@@ -395,19 +396,40 @@ namespace
 	}
 }
 
-// ACRSynth: varianta = banka (0 = vestavěná DMXOPL3 nebo banka z konfigurace,
-// 1.. = soubory *.op2 v SD:opl3), preset = GM program na MIDI kanálu 1
+// ACRSynth: varianta = čip × banka. Nejdřív všechny banky na OPL3 (ymfm) jako dřív
+// (0 = vestavěná DMXOPL3 nebo banka z konfigurace, 1.. = soubory *.op2 v SD:opl3),
+// pak stejné banky na Creative CQM a nakonec na ESS ESFM. Preset = GM program na
+// MIDI kanálu 1.
 size_t COPL3Synth::GetVariantCount() const
 {
-	return m_pOPL ? m_nBanks + 1 : 0;
+	return m_pOPL ? (m_nBanks + 1) * COPLMidi::ChipCount : 0;
 }
 
 size_t COPL3Synth::GetVariantIndex() const
 {
-	return m_nCurrentBank;
+	const size_t nChip = m_pOPL ? static_cast<size_t>(m_pOPL->GetChip()) : 0;
+	return nChip * (m_nBanks + 1) + m_nCurrentBank;
 }
 
 void COPL3Synth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	// Na klonech OPL3 předpona čipu, např. "CQM DMXOPL3", "ESFM GENMIDI"
+	const COPLMidi::TChip Chip = m_pOPL ? m_pOPL->GetChip() : COPLMidi::TChip::YMF262;
+	char BankName[BankNameSize];
+	GetBankName(BankName, sizeof(BankName));
+
+	if (Chip == COPLMidi::TChip::YMF262)
+	{
+		CopyDisplayName(pBuffer, nSize, BankName);
+		return;
+	}
+
+	char Text[BankNameSize + 8];
+	snprintf(Text, sizeof(Text), "%s %s", COPLMidi::GetChipName(Chip), BankName);
+	CopyDisplayName(pBuffer, nSize, Text);
+}
+
+void COPL3Synth::GetBankName(char* pBuffer, size_t nSize) const
 {
 	if (m_nCurrentBank > 0 && m_pBankNames)
 	{
@@ -441,8 +463,25 @@ bool COPL3Synth::SetVariant(size_t nIndex)
 	if (nIndex >= GetVariantCount())
 		return false;
 
+	const size_t nBank = nIndex % (m_nBanks + 1);
+	const COPLMidi::TChip Chip = static_cast<COPLMidi::TChip>(nIndex / (m_nBanks + 1));
+
 	// Při chybě zůstává nahraná původní banka (LoadBank ověřuje hlavičku před přepsáním)
-	return SelectBank(nIndex);
+	if (nBank != m_nCurrentBank && !SelectBank(nBank))
+		return false;
+
+	if (Chip == m_pOPL->GetChip())
+		return true;
+
+	m_Lock.Acquire();
+	const bool bResult = m_pOPL->SetChip(Chip);
+	m_Lock.Release();
+
+	if (bResult)
+		LOGNOTE("OPL chip: %s", COPLMidi::GetChipName(Chip));
+	else
+		LOGWARN("Out of memory for the %s chip", COPLMidi::GetChipName(Chip));
+	return bResult;
 }
 
 size_t COPL3Synth::GetPresetCount() const

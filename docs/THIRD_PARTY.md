@@ -40,6 +40,10 @@ Original copyright headers are kept in the sources.
 | [ConvertWithMoss](https://github.com/git-moss/ConvertWithMoss) (format parsing) | Sampler | LGPL-3.0 |
 | [Csound](https://csound.com) | Csound | LGPL-2.1-or-later |
 | DMXOPL3 bank | OPL3 | MIT |
+| [Nuked CQM](https://github.com/86Box/86Box/blob/master/src/sound/snd_cqm_nuked.c) (Alexey Khokholov, Miran Grca; copy from 86Box, chip core only) | OPL3 (variant CQM) | LGPL-2.1-or-later |
+| [ESFMu](https://github.com/Kagamiin/ESFMu) (Kagamiin; contains Nuked OPL3 code by Nuke.YKT; copy from 86Box) | OPL3 (variant ESFM) | LGPL-2.1-or-later |
+| [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_emu8k.c) EMU8000 (`snd_emu8k.c/.h`, originally PCem / AWE32Emu; copy from 86Box `397e850f`, one ACRSynth performance patch) | AWE32 | GPL-2.0-or-later |
+| [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_gus.c) GF1 (`gf1.c/.h`: voice synthesis extracted from `snd_gus.c` (Sarah Walker, Miran Grca and others); 86Box `397e850f`, ACRSynth patches for 16-bit samples) | GUS | GPL-2.0-or-later |
 
 ## ROMs and other non-distributable data
 

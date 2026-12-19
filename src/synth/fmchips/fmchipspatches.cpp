@@ -125,17 +125,28 @@ namespace
 
 	constexpr uint8_t BD = 0x10, SD = 0x08, TOM = 0x04, CY = 0x02, HH = 0x01;
 
-	//                         typ         rytmus  patch           nota  sweep  ms  šum  tón
-	const TFMDrum GmKick = {DrumKick, BD, PatchKick, 31.0f, 24.0f, 400, 0, 0};
-	const TFMDrum GmSnare = {DrumSnare, SD, PatchSnare, 55.0f, 7.0f, 300, 6, 190};
-	const TFMDrum GmStick = {DrumSnare, SD, PatchSnare, 62.0f, 3.0f, 100, 2, 400};
-	const TFMDrum GmTomLow = {DrumTom, TOM, PatchTom, 43.0f, 7.0f, 500, 0, 0};
-	const TFMDrum GmTomMid = {DrumTom, TOM, PatchTom, 48.0f, 7.0f, 450, 0, 0};
-	const TFMDrum GmTomHigh = {DrumTom, TOM, PatchTom, 53.0f, 7.0f, 400, 0, 0};
-	const TFMDrum GmHatClosed = {DrumHat, HH, PatchHatClosed, 96.0f, 0.0f, 60, 1, 0};
-	const TFMDrum GmHatOpen = {DrumHat, HH, PatchHatOpen, 96.0f, 0.0f, 350, 1, 0};
-	const TFMDrum GmCrash = {DrumCymbal, CY, PatchCymbal, 90.0f, 0.0f, 1500, 2, 0};
-	const TFMDrum GmRide = {DrumCymbal, CY, PatchCymbal, 93.0f, 0.0f, 700, 1, 0};
+	// Nástroje ROM rytmu YM2608 (ADPCM-A); tomy mají jednu výšku, hi-haty jeden vzorek
+	enum : uint8_t
+	{
+		AdpcmBD,
+		AdpcmSD,
+		AdpcmTOP,
+		AdpcmHH,
+		AdpcmTOM,
+		AdpcmRIM
+	};
+
+	//                         typ         rytmus  patch           nota  sweep  ms  šum  tón  ADPCM-A
+	const TFMDrum GmKick = {DrumKick, BD, PatchKick, 31.0f, 24.0f, 400, 0, 0, AdpcmBD};
+	const TFMDrum GmSnare = {DrumSnare, SD, PatchSnare, 55.0f, 7.0f, 300, 6, 190, AdpcmSD};
+	const TFMDrum GmStick = {DrumSnare, SD, PatchSnare, 62.0f, 3.0f, 100, 2, 400, AdpcmRIM};
+	const TFMDrum GmTomLow = {DrumTom, TOM, PatchTom, 43.0f, 7.0f, 500, 0, 0, AdpcmTOM};
+	const TFMDrum GmTomMid = {DrumTom, TOM, PatchTom, 48.0f, 7.0f, 450, 0, 0, AdpcmTOM};
+	const TFMDrum GmTomHigh = {DrumTom, TOM, PatchTom, 53.0f, 7.0f, 400, 0, 0, AdpcmTOM};
+	const TFMDrum GmHatClosed = {DrumHat, HH, PatchHatClosed, 96.0f, 0.0f, 60, 1, 0, AdpcmHH};
+	const TFMDrum GmHatOpen = {DrumHat, HH, PatchHatOpen, 96.0f, 0.0f, 350, 1, 0, AdpcmHH};
+	const TFMDrum GmCrash = {DrumCymbal, CY, PatchCymbal, 90.0f, 0.0f, 1500, 2, 0, AdpcmTOP};
+	const TFMDrum GmRide = {DrumCymbal, CY, PatchCymbal, 93.0f, 0.0f, 700, 1, 0, AdpcmTOP};
 
 	// GM noty 35-59
 	const TFMDrum* const DrumMap[] = {

@@ -72,9 +72,11 @@ enum class TSynth
 	Theremin,  // 41
 	Csound,    // 42
 	Pd,        // 43
+	AWE32,     // 44
+	GUS,       // 45
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Pd;
+constexpr TSynth LastSynth = TSynth::GUS;
 
 #endif

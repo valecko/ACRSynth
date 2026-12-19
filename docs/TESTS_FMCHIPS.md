@@ -3,7 +3,8 @@
 Čipy YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608 a Y8950 z knihovny ymfm
 (`external/ymfm`, `81aec25`), MIDI vrstva `CFMChipsCore`
 (`src/synth/fmchips/fmchipscore.cpp`), nástroje `fmchipspatches.cpp`, obal
-`CFMChipsSynth`. Žádné ROM ani soubory na SD kartě.
+`CFMChipsSynth`. Bez povinných ROM; volitelná ROM rytmu YM2608
+`fmchips/ym2608_adpcm_rom.bin` (od 2026-12-18).
 
 Ve worktree (souběh s AudioPCI) se příkazy spouštějí se svazkem
 `mt32pi-work-fmchips` a cestou worktree místo `D:\Sources\CPP\ACRSynth`.
@@ -86,3 +87,37 @@ render 18,8 ms na 1 s; varianty 1–7 OK a presety v každé variantě (≤ 16) 
 nejnižší špička 0,144 (akord + snare). Ostatní enginy beze změny proti hlavní
 složce: JX10 preset 47 „TICHO“ (známé), MT-32, SC-55, SoundScape, OPL4, Sampler a
 JV-880 bez ROM / dat `N/A`.
+
+## 2026-12-18 19-55-00 fmchips_wav_test – rytmus YM2608 (ROM ADPCM-A)
+- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: FMCHIPS, YM2608, ADPCM, ROM, BICÍ
+
+Rozšíření `tests/fmchips/fmchips_wav_test.cpp` (oddíl „YM2608 rhythm ROM“, běží
+po testu všech čipů bez ROM ve vlastní instanci jádra). Skript přijímá volitelnou
+cestu k ROM (v kontejneru), výchozí `/src/archive/roms/fmchips/ym2608_adpcm_rom.bin`:
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out\fmchips_test:/out" mt32pi-build sh /src/tests/fmchips/build_fmchips_test.sh
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out\fmchips_test:/out" mt32pi-build sh /src/tests/fmchips/build_fmchips_test.sh /out/fmchips_synthetic_rhythm_rom.bin
+```
+
+- **Bez ROM (fallback):** ROM 4096 B se odmítne; kopák zní z FM a hi-hat ze SSG
+  (obsadí kanál), všechny dřívější kontroly YM2608 beze změny → OK.
+- **Syntetická ROM** (kodér ADPCM-A v testu = obraz dekodéru ymfm; oblast nástroje
+  n = sinus 90 % rozkmitu, TOM a RIM s ohledem na poloviční rychlost přehrávání):
+  každá GM nota 35–57, 59 hraje z ADPCM-A (žádný FM/SSG kanál), poměr kmitočtů
+  proti BD určí nástroj → mapování BD/SD/TOP/HH/TOM/RIM sedí pro všech 24 not;
+  špička BD 0,24 (velocity 127, CC 7 = 100), velocity 30 → 0,03; YM2612 ROM
+  ignoruje. Syntetická ROM se uloží do `out/fmchips_test/fmchips_synthetic_rhythm_rom.bin`.
+- **Větev skutečné ROM** ověřená syntetickou ROM jako souborem (2. příkaz):
+  velikost, CRC32 (`74E926D8`, „UNKNOWN dump“ – očekávané), 6 nástrojů zní
+  (špička 0,18–0,19), rytmus bez NaN (špička 0,27), celý test YM2608 znovu s ROM
+  (`fmchips_YM2608_rom.wav`): hlasitý akord + kopák + snare špička 0,94 < 1.
+  První běh s celkovou hlasitostí 0x3A dal 1,02 → snížena na 0x38.
+- Výsledek 2026-12-18: oba běhy **ALL OK (0 failures)**; skutečná ROM `[SKIP]`
+  (v `archive/roms/fmchips/` zatím není) – proto ČÁSTEČNĚ. Až ji uživatel dodá,
+  stačí 1. příkaz; zkontrolovat CRC32 `23C9E0D8`, špičky 6 nástrojů a poslechem
+  `out/fmchips_test/fmchips_YM2608_rhythm.wav` (hlasitost rytmu proti FM).
+- Buildy 2026-12-18: Windows (`win/build_win.sh`, `mt32pi-win`) OK, archiv
+  `out\builds\ACRSynth 2026-12-18 19-43.exe`, složka `out\win\fmchips\README.txt`;
+  Pi kernel (`docker/build_hammond.sh`) OK, `out/kernel8.img` 6 432 234 B (gzip),
+  kernel end 0xEA7378 < limit 0x1880000. `out/sdcard/` se neaktualizovalo.

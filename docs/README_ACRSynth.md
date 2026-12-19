@@ -12,7 +12,7 @@ se přepíná tlačítkem nebo SysExem.
 | 1 | **SoundFont** (`soundfont`) | General MIDI přehrávač SoundFontů (FluidSynth) | 256 | soubor `.sf2` na SD |
 | 2 | **Hammond** (`hammond`) | tónové varhany s Leslie (setBfree) | všechny klávesy | nic (cfg/pgm volitelně) |
 | 3 | **DX7** (`dexed`) | 6operátorová FM syntéza, Yamaha DX7 (Synth_Dexed) | 16 | banky `.syx` (volitelně) |
-| 4 | **OPL3** (`opl3`) | General MIDI na čipu Yamaha OPL3 – AdLib/Sound Blaster (ymfm) | 18 | nic (banka vestavěná) |
+| 4 | **OPL3** (`opl3`) | General MIDI na čipu Yamaha OPL3 – AdLib/Sound Blaster (ymfm; varianty Creative CQM a ESS ESFM) | 18 | nic (banka vestavěná) |
 | 5 | **MiniSynth** (`minisynth`) | polyfonní virtuální analog (MiniSynth Pi) | 8 | patche na SD (6 přibaleno) |
 | 6 | **Open303** (`open303`) | basový syntezátor TB-303 | 1 | nic |
 | 7 | **Plaits** (`plaits`) | makrooscilátor Mutable Instruments, 24 modelů | 4 | nic |
@@ -34,7 +34,7 @@ se přepíná tlačítkem nebo SysExem.
 | 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 | 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
 | 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
-| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic |
+| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic (volitelně ROM rytmu YM2608) |
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
@@ -52,6 +52,8 @@ se přepíná tlačítkem nebo SysExem.
 | 41 | **SC-88** (`sc88`) | **GS moduly Roland SC-88 a SC-88Pro** (1994 / 1996): emulace celého stroje z MAME (BSD-3) – CPU **H8/510** s původním firmwarem, PCM čip **XP** (64 hlasů, dozvuk, chorus, delay) a na Pro inzertní efekty **LSP**; GS a General MIDI, 16 kanálů, bicí na kanálu 10; model = varianta. **Jen Windows** (na Pi 3 příliš pomalé) | 64 | firmware a vlnové ROM na SD |
 | 42 | **Guitar** (`guitar`) | **fyzikální model kytary** (vlastní kód): struny jako smyčky se zpožděním (rozšířený Karplus-Strong, přesné ladění allpassem), úder trsátkem / prsty se silou a místem úderu, **rezonance těla** (dreadnought, klasická, jumbo, archtop, semi, solid), **snímače na své poloze** (single coil, P90, humbucker, piezo, mikrofon), volitelně **zesilovač** s reprobednou a dozvuk; 6 strun E A D G H E (12strunná, basa 4), strum; typ = varianta (Acoustic, Archtop, Electric, Bass), kytara = preset (20) | 6 strun (12strunná 12) | nic |
 | 43 | **Csound** (`csound`) | **Csound 7** (LGPL 2.1+): hraje **vlastní nástroje** v textových souborech `.csd` ze SD karty (bez souborových opcodů, pluginů a GUI); MIDI do Csoundu (`massign`, `midinoteon`, `ctrl7`…), knoby a táhla jako kanály `k1`–`k8`, `f1`–`f8` (`chnget`); podsložka = varianta (banka), `.csd` = preset; 12 nástrojů v 5 bankách (vlastní demo a upravené ze sbírek FLOSS Manual a csound-explore: syntezátory, FM piana, smyčec, bicí, dron) | podle `.csd` (demo bez omezení) | `.csd` na SD (demo přibalené) |
+| 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
+| 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -207,6 +209,8 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Theremin | **délka klouzání (glide)**, rychlost vibrata, hloubka vibrata, tvar vlny, formant, šum / nestabilita, mix echa | **anténa hlasitosti**, hlasitost, expression, čas echa, zpětná vazba echa, síla formantu, náběh vibrata |
 | Sampler | cutoff, rezonance, obálka filtru, náběh, pokles, uvolnění, rychlost LFO, hloubka LFO (vše relativně k programu, střed = beze změny) | hlasitost, expression, mod wheel, panorama |
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -1523,12 +1527,27 @@ Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
 | YM2151 | arkády (Capcom, Sega, Konami…), Sharp X68000 (OPM) | 3,58 MHz | 8 FM (4op), stereo | FM bicí |
 | YM2413 | MSX-MUSIC, Sega Master System FM (OPLL) | 3,58 MHz | 6 FM (2op, ROM nástroje) | **rytmus čipu** (5 bicích) |
 | YM2203 | NEC PC-88 (OPN) | 3,99 MHz | 3 FM + 3 SSG (obdélník) | kopák a tomy FM, snare, hi-hat a činely **šum SSG** |
-| YM2608 | NEC PC-98, PC-9801-86 (OPNA) | 7,99 MHz | 6 FM + 3 SSG, stereo | jako YM2203 |
+| YM2608 | NEC PC-98, PC-9801-86 (OPNA) | 7,99 MHz | 6 FM + 3 SSG, stereo | s ROM **rytmus čipu** (6 bicích ADPCM-A), bez ROM jako YM2203 |
 | Y8950 | MSX-AUDIO (OPL + ADPCM) | 3,58 MHz | 6 FM (2op) | **rytmus čipu** (5 bicích) |
 
-OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. **YM2608:** rytmus
-čipu (ADPCM-A) potřebuje vnitřní ROM čipu, kterou ymfm nemá – bicí jsou proto jako
-u YM2203 (FM + šum SSG). Y8950 nemá vzorky ADPCM (bez RAM s daty).
+OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. Y8950 nemá vzorky
+ADPCM (bez RAM s daty).
+
+**Rytmus YM2608 (volitelná ROM):** YM2608 má vnitřní ROM se 6 bicími ADPCM-A
+(bass drum, snare, top cymbal, hi-hat, tom, rim shot); ymfm ji neobsahuje a ROM
+není volně šiřitelná. Když ji uživatel nahraje na SD kartu do
+**`fmchips/ym2608_adpcm_rom.bin`** (ve Windows vedle `ACRSynth.exe` do
+`fmchips\`; přesně 8192 B, stejný soubor jako v 86Boxu
+`roms/sound/yamaha/ym2608_adpcm_rom.bin` a v MAME, CRC32 `23C9E0D8`), hraje
+varianta YM2608 kanál 10 vlastním rytmem čipu (kanály FM a SSG zůstanou volné pro
+melodii). Bez ROM (nebo s jinou velikostí) jsou bicí YM2608 jako u YM2203 (FM +
+šum SSG) a nic jiného se nemění; jiný dump se stejnou velikostí se použije a
+log ohlásí neznámé CRC32. Klíč v `mt32-pi.cfg` není. Mapování GM not na 6
+nástrojů čipu: 35/36 → BD; 38/39/40 → SD; 37 a 56 (kravský zvon) → RIM; 41, 43,
+45, 47, 48, 50 → TOM (čip má jednu výšku tomu, všechny tomy znějí stejně); 42, 44,
+46 a 54 (tamburína) → HH (jeden vzorek, otevřený hi-hat zní jako zavřený); 49,
+51, 52, 53, 55, 57, 59 → TOP (činel). Velocity, CC 7 a CC 11 řídí hlasitost
+nástroje (32 kroků po 0,75 dB), CC 10 panorama (vlevo / oba / vpravo).
 
 **Presety (nástroje):**
 
@@ -1550,7 +1569,8 @@ kanálů (např. `YM2612 3/6`), vpravo úroveň výstupu.
 **Bicí (kanál 10):** 35/36 kopák, 37 obruč, 38/39/40 snare, 41/43 nízký, 45/47
 střední a 48/50 vysoký tom, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash,
 51/53/59 ride, 54 tamburína (hi-hat), 56 kravský zvon (obruč). YM2413 a Y8950 hrají
-rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů podle noty).
+rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů podle noty),
+YM2608 s ROM svých 6 bicích ADPCM-A (mapování výše).
 
 **MIDI:** note on/off (velocity → úroveň nosičů), program change, pitch bend ±2
 půltóny, CC 1 (vibrato, softwarové ±0,5 půltónu), 7, 10 (panorama vlevo / oba /
@@ -1567,6 +1587,9 @@ ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
 > velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
 > na PC 7–28 ms CPU na 1 s zvuku (všechny kanály; nejvíc YM2608, nejméně Y8950).
 > **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
+> **Rytmus YM2608 (2026-12-18):** host test se syntetickou ROM (mapování 6
+> nástrojů, velocity, fallback bez ROM) a Windows build; se skutečnou ROM a na
+> desce zatím neověřeno (hlasitost rytmu proti FM je nastavená odhadem).
 
 ## 27 · IMFC (IBM Music Feature Card)
 
@@ -1656,6 +1679,25 @@ banky WOPL (OPL3 Bank Editor) převede `tools/wopl2op2.py vstup.wopl výstup.op2
 
 **Tlačítka 3/4** (dříve tlačítko 2): další banka (vestavěná DMXOPL3, pak soubory `opl3/*.op2` podle
 názvu; na displeji „OPL <název>“). **Displej:** 16 sloupců úrovně kanálů.
+
+**Varianty (tlačítko 1) = čip × banka** (od 2026-12-18). Stejný GM přehrávač a stejné
+banky, jen jiný emulovaný čip pod nimi. Nejdřív všechny banky na OPL3 (pořadí jako dřív),
+pak tytéž banky na CQM a nakonec na ESFM; přepnutí čipu zastaví znějící noty, programy
+a ovladače kanálů zůstanou.
+
+| Varianty (název na displeji) | Čip | Emulace |
+|---|---|---|
+| `DMXOPL3`, `<banka>` | Yamaha YMF262 (OPL3) – AdLib, Sound Blaster 16 | ymfm (BSD-3) |
+| `CQM DMXOPL3`, `CQM <banka>` | Creative CQM – klon OPL3 v pozdních Sound Blasterech (ViBRA 16XV, AWE64) | Nuked CQM 0.9 beta (LGPL-2.1+, kopie z 86Box) |
+| `ESFM DMXOPL3`, `ESFM <banka>` | ESS ESFM v režimu kompatibilním s OPL3 (ES1688, ES1788, ES1868) | ESFMu (LGPL-2.1+, kopie z 86Box) |
+
+Všechny tři čipy běží na 49 716 Hz; CQM a ESFM mají na výstupu +6 dB, aby hrály stejně
+hlasitě jako ymfm. Vlastní režim ESFM (4 operátory, banky z ovladačů ESS) se nepoužívá.
+
+> **Výkon (host test, PC x86):** ymfm 23–29 ms, CQM 86–102 ms, ESFM 118–186 ms CPU na
+> 1 s zvuku (CQM ~3,5×, ESFM ~5–6× víc než ymfm). Odhad Pi 3 (7–10× PC): ymfm 16–29 %,
+> CQM 60–100 %, **ESFM 80–190 % jednoho jádra** – na desce zatím neověřeno, ESFM může
+> na Pi 3 trhat.
 
 **Nastavení:** `[opl3] gain` (1,0), `bank_file` (banka po zapnutí),
 `pitch_bend_range` (2).
@@ -2553,6 +2595,109 @@ výstup MIDI, GUI okna (GUI objekty fungují jako ovladače bez okna).
 > Hotová je kontrola překladu pro aarch64 (jádro Pd ~764 KB kódu) a Windows build.
 > Zátěž na PC 2–13 ms CPU na 1 s zvuku podle patche. **Pi 3 ani Windows exe
 > neověřeny** (viz `TODO_PD.md`). Podrobnosti: `README_PD.md`.
+
+## 44 · AWE32 (Creative Sound Blaster AWE32 / AWE64, EMU8000)
+
+**Co to je:** zvuková karta Sound Blaster AWE32 (1994) a AWE64 měla wavetable čip
+**E-mu EMU8000**: 32 hlasů, interpolace vzorků, rezonanční filtr na hlas, 2 LFO,
+2 obálky (hlasitost a filtr/výška), chorus a reverb v čipu. Čip sám hraje jen
+vzorky; General MIDI dělal **ovladač**, který do čipu nahrál **SoundFont** banku.
+ACRSynth to dělá stejně: emulace čipu je **`snd_emu8k.c` z 86Boxu** (původně PCem,
+GPL-2.0+, commit `397e850f`), převzatá beze změny kromě jedné úpravy výkonu
+(koeficienty filtru z tabulky místo `pow`/`sin` pro každý vzorek, odchylka
+< 0,1 centu). Nad čipem je vlastní přehrávač GM: parser **SF2** (generátory
+nástrojů a presetů, zóny podle klávesy a velocity), přidělování 32 hlasů s
+kradením, obálky a LFO převedené na registry čipu, exkluzivní třídy (hi-hat),
+pitch bend, bicí na kanálu 10 (banka 128).
+
+**Potřebuje:** složku `awe32/` na SD kartě (`[awe32] path`), viz
+`awe32/README.txt`:
+
+| Soubor | Co to je |
+|---|---|
+| `*.sf2` | SoundFont 2 banka. **S vlastními vzorky** jde do RAM čipu (max. 28 MB jako na kartě) a nic dalšího nepotřebuje – např. 1MB GM banka pro AWE (`Creative_1mgm.sf2` ve `soundfonts\Cards`) |
+| `AWE32.RAW` | dump 1 MB GM ROM karty (1 048 576 B, dump AWE-DUMP 1 048 574 B také). Potřeba jen pro banky se vzorky v ROM, tj. `SYNTHGM.SF2` z ovladače (původní GM zvuk karty) |
+
+ROM ani banky se **nikdy nedávají do gitu ani do `sdcard\`**. SoundFont 1
+(`*.SBK` prvních ovladačů) zatím není – převést na `.sf2`. Bez hratelné banky
+zůstane engine v menu jako „Missing AWE32.RAW“ (jen ROM bez banky: „Missing SF2
+bank“), hint „.sf2/ROM -> awe32/“. Ve Windows patří soubory do `out\win\awe32\`.
+
+**Tlačítka:** varianta = **banka** (`.sf2` řazené podle názvu, při startu se
+načte první, která jde načíst; banka ROM bez `AWE32.RAW` se odmítne), preset =
+program na **kanálu 1** (128 programů GM).
+
+**Displej:** číslo a název programu kanálu 1, pod ním banka s počtem znějících
+hlasů (x/32), vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change, bank select (CC 0, chybějící banka → 0),
+pitch bend (RPN 0 rozsah), CC 1 (vibrato), 7, 10, 11, 64, 91 (dozvuk), 93
+(chorus), 120, 121, 123; bicí na **kanálu 10**; GM reset a GM master volume.
+
+**Nastavení:** `[awe32] gain` (1,0), `path` (`awe32`), `reverb` (typ 0–7, výchozí
+4 Hall 2), `chorus` (typ 0–7, výchozí 2 Chorus 3) – presety ovladače AWE32.
+
+**Výběr enginu SysExem:** `F0 7D 03 2C F7`.
+
+> **Stav (2026-12-18):** ověřeno host testem `tests/awe32` (čip 86Boxu +
+> přehrávač, syntetická banka v RAM i syntetická ROM): A4 = 440,0 Hz, pitch bend
+> +2 = 493,6 Hz, ticho po uvolnění, 32 hlasů s kradením; s bankou
+> `Creative_1mgm.sf2` hraje demo GM (piano, smyčce, flétna, bas, bicí), flétna
+> A4 = 440,7 Hz, 32 hlasů smyčců ~8 % reálného času na PC → **odhad Pi 3 55–80 %
+> jádra** (neověřeno). **Neověřeno: skutečná `AWE32.RAW` + `SYNTHGM.SF2`, Pi 3,
+> poslech ve Windows exe** (viz `TODO_AWE32.md`).
+
+## 45 · GUS (Gravis UltraSound, GF1)
+
+**Co to je:** zvuková karta Gravis UltraSound (1992, GUS MAX 1994) měla wavetable
+čip **GF1**: 14–32 hlasů ze vzorků v RAM karty (max. 1 MB), smyčky (i
+obousměrné), rampy hlasitosti (obálky) a 16 poloh panoramy, bez filtru a efektů.
+Čím víc aktivních hlasů, tím nižší vzorkovací kmitočet čipu (14 hlasů 44,1 kHz,
+32 hlasů 19,3 kHz). Čip sám hraje jen vzorky; General MIDI dělal **ovladač**,
+který do RAM nahrával **patche Gravis** (`.pat`) podle tabulky `ultrasnd.ini`.
+ACRSynth to dělá stejně: hlasy GF1 jsou z **`snd_gus.c` z 86Boxu** (GPL-2.0+,
+commit `397e850f`, jen syntéza hlasů bez ISA/DMA/IRQ, s úpravou pro plných
+16 bitů vzorků), nad nimi vlastní přehrávač GM: parser patchů GF1PATCH110
+(vzorky podle rozsahu kmitočtů, smyčky, 6bodová obálka, tremolo a vibrato),
+pravidla TiMidity pro obálky a bicí, správa 1 MB RAM jako ovladač (patche se
+nahrávají podle potřeby, nejdéle nepoužité se uvolní).
+
+**Potřebuje:** složku `gus/` na SD kartě (`[gus] path`), viz `gus/README.txt`:
+
+| Soubor | Co to je |
+|---|---|
+| `*.cfg` | konfigurace TiMidity (`bank 0`, `drumset 0`, `dir`, `source`, volby `amp=`, `pan=`, `note=`, `keep=`, `strip=`). Doporučená sada **freepats** (GPL-2.0+, <http://freepats.zenvoid.org/>): `freepats.cfg` + složky `Tone_000`, `Drum_000` |
+| `ultrasnd.ini` | sada ovladače Gravis (`[Melodic Patches]`, `[Drum Patches]`), patche vedle nebo ve složce `midi/` – např. původní patche `ULTRASND\MIDI` vlastní karty |
+
+Patche se **nikdy nedávají do gitu ani do `sdcard\`** (kromě sad s volnou
+licencí, ani ty ale ACRSynth nedistribuuje). Bez sady zůstane engine v menu
+jako „Missing GUS patches“, hint „.pat+cfg -> gus/“. Ve Windows patří soubory
+do `out\win\gus\`.
+
+**Tlačítka:** varianta = **sada patchů** (soubory `.cfg` / `.ini` řazené podle
+názvu, při startu se načte první, která jde načíst), preset = program na
+**kanálu 1** (128 programů GM).
+
+**Displej:** číslo a název programu kanálu 1, pod ním sada s počtem znějících
+hlasů (x/hlasů čipu), vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change, pitch bend (RPN 0 rozsah, RPN 1/2 jemné
+a hrubé ladění), CC 1 (vibrato), 7, 10, 11, 64, 120, 121, 123; bicí na
+**kanálu 10** (hrají na kořeni vzorku, pokud sada neurčí `note=`); GM / GS
+reset a GM master volume. Banky (CC 0) se nepoužívají – jako ovladač Gravis.
+
+**Nastavení:** `[gus] gain` (1,0), `path` (`gus`), `voices` (14–32, výchozí
+24 = 25,7 kHz).
+
+**Výběr enginu SysExem:** `F0 7D 03 2D F7`.
+
+> **Stav (2026-12-18):** ověřeno host testem `tests/gus` se syntetickými
+> patchi (GF1 86Boxu + přehrávač): A4 = 440 Hz ±0,4 Hz pro 14, 24 i 32 hlasů,
+> smyčka, náběh a uvolnění obálky (ticho, volné hlasy), pitch bend, 8bitový
+> vzorek bez znaménka s obousměrnou smyčkou, bicí, `ultrasnd.ini` i TiMidity
+> `.cfg`, 10 patchů po 200 kB v 1 MB RAM. 32 hlasů < 1 % reálného času na PC →
+> **odhad Pi 3 5–10 % jádra** (neověřeno). **Neověřeno: skutečná sada patchů
+> (freepats / Gravis), Pi 3, poslech ve Windows exe** (viz `TODO_GUS.md`).
 
 ---
 

@@ -9,7 +9,7 @@
    "Instrument banks are swapped with the buttons: the built-in DMXOPL3 bank or DMX GENMIDI files (.op2) from the SD card."
   ],
   "origin": [
-   "The chip is emulated by ymfm by Aaron Giles. The default instruments come from DMXOPL3; the project's tools can also install game banks (Doom, Heretic, Raptor ...) and convert WOPL banks from libADLMIDI."
+   "The chip is emulated by ymfm by Aaron Giles, the CQM variant by Nuked CQM and the ESFM variant by ESFMu (both taken from 86Box). The default instruments come from DMXOPL3; the project's tools can also install game banks (Doom, Heretic, Raptor ...) and convert WOPL banks from libADLMIDI."
   ],
   "controls": {
    "knobs": [
@@ -51,7 +51,8 @@
     ]
    ],
    "variants": [
-    "Variant = instrument bank: built-in DMXOPL3, then opl3/*.op2 files sorted by name (shown as \"OPL <name>\")"
+    "Variant = instrument bank: built-in DMXOPL3, then opl3/*.op2 files sorted by name (shown as \"OPL <name>\")",
+    "After the OPL3 banks the same banks follow on the OPL3 clones Creative CQM (late Sound Blasters: ViBRA 16XV, AWE64) and ESS ESFM in OPL3 mode, shown as \"CQM <bank>\" and \"ESFM <bank>\""
    ],
    "buttons": "Button 1 selects the engine, then the bank; buttons 3/4 move to the previous / next bank. The display shows 16 channel level columns.",
    "rom": "No ROM. DMXOPL3 is built in. Extra banks are DMX GENMIDI files (.op2, 11908 bytes) in opl3/. tools/install_banks.py installs 13 banks (Doom, Heretic, Raptor, Strife and others converted from WOPL). The game banks are not freely licensed: keep them local.",
@@ -66,6 +67,18 @@
     "Aaron Giles",
     "BSD-3-Clause",
     "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Nuked CQM",
+    "Alexey Khokholov (Nuke.YKT), Miran Grca (86Box)",
+    "LGPL-2.1-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "ESFMu",
+    "Kagamiin (based on Nuked OPL3 by Nuke.YKT)",
+    "LGPL-2.1-or-later",
+    "https://github.com/Kagamiin/ESFMu"
    ],
    [
     "DMXOPL3",
@@ -94,7 +107,7 @@
    "Banky nástrojů se přepínají tlačítky: vestavěná banka DMXOPL3 nebo soubory DMX GENMIDI (.op2) z SD karty."
   ],
   "origin": [
-   "Čip emuluje ymfm Aarona Gilese. Výchozí nástroje pocházejí z DMXOPL3; nástroje projektu umí nainstalovat i herní banky (Doom, Heretic, Raptor ...) a převést banky WOPL z libADLMIDI."
+   "Čip emuluje ymfm Aarona Gilese, variantu CQM Nuked CQM a variantu ESFM ESFMu (obě převzaté z 86Boxu). Výchozí nástroje pocházejí z DMXOPL3; nástroje projektu umí nainstalovat i herní banky (Doom, Heretic, Raptor ...) a převést banky WOPL z libADLMIDI."
   ],
   "controls": {
    "knobs": [
@@ -136,7 +149,8 @@
     ]
    ],
    "variants": [
-    "Varianta = banka nástrojů: vestavěná DMXOPL3, pak soubory opl3/*.op2 podle názvu (na displeji „OPL <název>“)"
+    "Varianta = banka nástrojů: vestavěná DMXOPL3, pak soubory opl3/*.op2 podle názvu (na displeji „OPL <název>“)",
+    "Za bankami OPL3 následují tytéž banky na klonech OPL3 Creative CQM (pozdní Sound Blastery: ViBRA 16XV, AWE64) a ESS ESFM v režimu OPL3, na displeji „CQM <banka>“ a „ESFM <banka>“"
    ],
    "buttons": "Tlačítko 1 vybírá engine, pak banku; tlačítka 3/4 přepínají na předchozí / další banku. Displej ukazuje 16 sloupců úrovně kanálů.",
    "rom": "ROM není potřeba. DMXOPL3 je vestavěná. Další banky jsou soubory DMX GENMIDI (.op2, 11908 B) ve složce opl3/. tools/install_banks.py nainstaluje 13 bank (Doom, Heretic, Raptor, Strife a další převedené z WOPL). Herní banky nejsou volně šiřitelné: nechte je jen lokálně.",
@@ -151,6 +165,18 @@
     "Aaron Giles",
     "BSD-3-Clause",
     "https://github.com/aaronsgiles/ymfm"
+   ],
+   [
+    "Nuked CQM",
+    "Alexey Khokholov (Nuke.YKT), Miran Grca (86Box)",
+    "LGPL-2.1-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "ESFMu",
+    "Kagamiin (založeno na Nuked OPL3 od Nuke.YKT)",
+    "LGPL-2.1-or-later",
+    "https://github.com/Kagamiin/ESFMu"
    ],
    [
     "DMXOPL3",

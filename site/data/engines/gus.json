@@ -1,0 +1,169 @@
+{
+ "n": 45,
+ "id": "gus",
+ "name": "GUS",
+ "en": {
+  "summary": "General MIDI on the GF1 wavetable chip of the Gravis UltraSound, playing Gravis patches (.pat) like the card's driver.",
+  "what": [
+   "The Gravis UltraSound (1992, GUS MAX 1994) had the GF1 wavetable chip: 14 to 32 voices from samples in up to 1 MB of card RAM, loops (also bidirectional), volume ramps and 16 pan positions, no filter and no effects. The more voices are active, the lower the chip's sample rate (14 voices 44.1 kHz, 32 voices 19.3 kHz). General MIDI came from the driver, which loaded Gravis patches into the card RAM. ACRSynth does the same.",
+   "A patch set is either a Gravis ultrasnd.ini or a TiMidity configuration (.cfg, for example freepats). Patches are loaded into the 1 MB RAM on demand; the least recently used ones are dropped, as with the driver.",
+   "Verified on the PC with synthetic patches (A4 = 440 Hz for 14, 24 and 32 voices, loops, envelopes, drums, RAM management; 32 voices under 1 % of real time). A real patch set and the Raspberry Pi 3 are unverified."
+  ],
+  "origin": [
+   "The voice synthesis of the GF1 is taken from snd_gus.c of 86Box (originally PCem), without the ISA, DMA, IRQ and codec parts, with a patch to read full 16-bit samples. The patch loader (GF1PATCH110, TiMidity rules for envelopes and drums) and the General MIDI player on top of the chip are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) Modulation / vibrato",
+    "K2 (CC 10) Pan",
+    "K3 (CC 11) Expression",
+    "K4 (CC 7) Volume",
+    "K5 (CC 64) Sustain"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10"
+   ],
+   "cc": [
+    [
+     "1",
+     "Vibrato (up to 50 cents)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Volume / pan / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "RPN 0 / 1 / 2",
+     "Pitch bend range / fine tune / coarse tune"
+    ],
+    [
+     "program change",
+     "General MIDI program (128); drums on channel 10"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Variant = patch set (*.cfg / ultrasnd.ini sorted by name); the first set that loads is used at start."
+   ],
+   "buttons": "Button 1 selects the patch set (variant) and the program of channel 1 (preset, 128 General MIDI programs); buttons 3/4 move down/up. The OLED shows the program and below it the set with the number of sounding voices.",
+   "rom": "Nothing is included. Copy a patch set into the gus/ folder on the SD card ([gus] path); on Windows into out\\win\\gus\\. Recommended: freepats (GPL-2.0+, freepats.zenvoid.org) - freepats.cfg with the folders Tone_000 and Drum_000. The original Gravis patches (ULTRASND\\MIDI with ultrasnd.ini) only from your own card. Without a set the engine stays in the menu as 'Missing GUS patches'.",
+   "notes": [
+    "Config: [gus] gain, path (gus), voices (14-32, default 24 = 25.7 kHz).",
+    "SysEx F0 7D 03 2D F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (snd_gus.c, Gravis UltraSound emulation)",
+    "86Box contributors; originally PCem (Sarah Walker)",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "TiMidity (rules for GUS patches)",
+    "Tuukka Toivonen",
+    "GPL-2.0-or-later",
+    "http://timidity.sourceforge.net/"
+   ],
+   [
+    "Gravis UltraSound, GF1",
+    "Advanced Gravis Computer Technology / Forte Technologies (the emulated chip; patches not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "General MIDI na wavetable čipu GF1 karty Gravis UltraSound, hrající patche Gravis (.pat) jako ovladač karty.",
+  "what": [
+   "Gravis UltraSound (1992, GUS MAX 1994) měl wavetable čip GF1: 14 až 32 hlasů ze vzorků v až 1 MB RAM karty, smyčky (i obousměrné), rampy hlasitosti a 16 poloh panoramy, bez filtru a efektů. Čím víc aktivních hlasů, tím nižší vzorkovací kmitočet čipu (14 hlasů 44,1 kHz, 32 hlasů 19,3 kHz). General MIDI dělal ovladač, který do RAM karty nahrával patche Gravis. ACRSynth to dělá stejně.",
+   "Sada patchů je buď ultrasnd.ini ovladače Gravis, nebo konfigurace TiMidity (.cfg, např. freepats). Patche se nahrávají do 1 MB RAM podle potřeby; nejdéle nepoužité se uvolní jako v ovladači.",
+   "Ověřeno na PC se syntetickými patchi (A4 = 440 Hz pro 14, 24 i 32 hlasů, smyčky, obálky, bicí, správa RAM; 32 hlasů pod 1 % reálného času). Skutečná sada patchů a Raspberry Pi 3 zatím neověřeny."
+  ],
+  "origin": [
+   "Syntéza hlasů GF1 je převzatá ze snd_gus.c z 86Boxu (původně PCem), bez částí ISA, DMA, IRQ a kodeku, s úpravou pro čtení plných 16 bitů vzorků. Loader patchů (GF1PATCH110, pravidla TiMidity pro obálky a bicí) a GM přehrávač nad čipem jsou vlastní."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) modulace / vibrato",
+    "K2 (CC 10) panorama",
+    "K3 (CC 11) expression",
+    "K4 (CC 7) hlasitost",
+    "K5 (CC 64) sustain"
+   ],
+   "faders": [
+    "F1–F8 (CC 70–77) hlasitost MIDI kanálů 1–8, F9 (CC 78) hlasitost bicího kanálu 10"
+   ],
+   "cc": [
+    [
+     "1",
+     "Vibrato (až 50 centů)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Hlasitost / panorama / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "RPN 0 / 1 / 2",
+     "Rozsah pitch bendu / jemné / hrubé ladění"
+    ],
+    [
+     "program change",
+     "Program General MIDI (128); bicí na kanálu 10"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Varianta = sada patchů (*.cfg / ultrasnd.ini řazené podle názvu); při startu se použije první, která jde načíst."
+   ],
+   "buttons": "Tlačítko 1 vybírá sadu patchů (varianta) a program kanálu 1 (preset, 128 programů General MIDI); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje program a pod ním sadu s počtem znějících hlasů.",
+   "rom": "Nic není přiloženo. Sada patchů patří do složky gus/ na SD kartě ([gus] path), ve Windows do out\\win\\gus\\. Doporučená sada: freepats (GPL-2.0+, freepats.zenvoid.org) – freepats.cfg se složkami Tone_000 a Drum_000. Původní patche Gravis (ULTRASND\\MIDI s ultrasnd.ini) jen z vlastní karty. Bez sady zůstane engine v menu jako „Missing GUS patches“.",
+   "notes": [
+    "Nastavení: [gus] gain, path (gus), voices (14–32, výchozí 24 = 25,7 kHz).",
+    "SysEx F0 7D 03 2D F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (snd_gus.c, emulace Gravis UltraSound)",
+    "přispěvatelé 86Boxu; původně PCem (Sarah Walker)",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "TiMidity (pravidla pro patche GUS)",
+    "Tuukka Toivonen",
+    "GPL-2.0-or-later",
+    "http://timidity.sourceforge.net/"
+   ],
+   [
+    "Gravis UltraSound, GF1",
+    "Advanced Gravis Computer Technology / Forte Technologies (emulovaný čip; patche nejsou přiloženy)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}

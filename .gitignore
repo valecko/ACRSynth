@@ -25,12 +25,24 @@ sdcard/soundscape/*
 # Yamaha YRW801 (OPL4) ROM is never committed
 sdcard/opl4/*
 !sdcard/opl4/README.txt
+# Yamaha YM2608 rhythm ROM (FM Chips) is never committed
+!sdcard/fmchips/
+sdcard/fmchips/*
+!sdcard/fmchips/README.txt
 # Sample CD / disk images (Akai, E-mu) are never committed
 sdcard/sampler/*
 !sdcard/sampler/README.txt
 # Ensoniq / Creative ECW banks (AudioPCI driver) are never committed
 sdcard/audiopci/*
 !sdcard/audiopci/README.txt
+# AWE32 GM ROM (AWE32.RAW) and SoundFont banks are never committed
+!sdcard/awe32/
+sdcard/awe32/*
+!sdcard/awe32/README.txt
+# GUS patch sets (.pat, ultrasnd.ini / timidity.cfg) are never committed
+!sdcard/gus/
+sdcard/gus/*
+!sdcard/gus/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*

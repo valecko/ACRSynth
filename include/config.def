@@ -397,6 +397,19 @@ CFG(bank,			CString,			CsoundBank,				""						)
 CFG(preset,			CString,			CsoundPreset,				""						)
 END_SECTION
 
+BEGIN_SECTION(awe32)
+CFG(gain,			float,				AWE32Gain,				1.0f						)
+CFG(path,			CString,			AWE32Path,				"awe32"						)
+CFG(reverb,			int,				AWE32Reverb,				4						)
+CFG(chorus,			int,				AWE32Chorus,				2						)
+END_SECTION
+
+BEGIN_SECTION(gus)
+CFG(gain,			float,				GUSGain,				1.0f						)
+CFG(path,			CString,			GUSPath,				"gus"						)
+CFG(voices,			int,				GUSVoices,				24						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

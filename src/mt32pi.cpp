@@ -166,7 +166,9 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pEnsoniqSynth(nullptr),
 	  m_pSC88Synth(nullptr),
 	  m_pGuitarSynth(nullptr),
-	  m_pCsoundSynth(nullptr)
+	  m_pCsoundSynth(nullptr),
+	  m_pAWE32Synth(nullptr),
+	  m_pGUSSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -459,6 +461,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitGuitarSynth();
 	LCDLog(TLCDLogType::Startup, "Init Csound");
 	InitCsoundSynth();
+	LCDLog(TLCDLogType::Startup, "Init AWE32");
+	InitAWE32Synth();
+	LCDLog(TLCDLogType::Startup, "Init GUS");
+	InitGUSSynth();
 
 	LCDLog(TLCDLogType::Startup, "Init SC-88");
 	InitSC88Synth();
@@ -529,6 +535,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::SC88, m_pSC88Synth, "SC-88");
 	m_Panel.AddEngine(TSynth::Guitar, m_pGuitarSynth, "Guitar");
 	m_Panel.AddEngine(TSynth::Csound, m_pCsoundSynth, "Csound");
+	m_Panel.AddEngine(TSynth::AWE32, m_pAWE32Synth, "AWE32");
+	m_Panel.AddEngine(TSynth::GUS, m_pGUSSynth, "GUS");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -619,6 +627,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pGuitarSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Csound)
 		m_pCurrentSynth = m_pCsoundSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::AWE32)
+		m_pCurrentSynth = m_pAWE32Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::GUS)
+		m_pCurrentSynth = m_pGUSSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -715,6 +727,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pGuitarSynth;
 		else if (m_pCsoundSynth)
 			m_pCurrentSynth = m_pCsoundSynth;
+		else if (m_pAWE32Synth)
+			m_pCurrentSynth = m_pAWE32Synth;
+		else if (m_pGUSSynth)
+			m_pCurrentSynth = m_pGUSSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1601,6 +1617,44 @@ bool CMT32Pi::InitCsoundSynth()
 	return true;
 }
 
+bool CMT32Pi::InitAWE32Synth()
+{
+	assert(m_pAWE32Synth == nullptr);
+
+	m_pAWE32Synth = new CAwe32Synth(m_pConfig->AudioSampleRate);
+	if (!m_pAWE32Synth->Initialize())
+	{
+		LOGWARN("AWE32 init failed");
+		m_Panel.SetInitError(TSynth::AWE32, m_pAWE32Synth->GetInitError());
+		delete m_pAWE32Synth;
+		m_pAWE32Synth = nullptr;
+		return false;
+	}
+
+	m_pAWE32Synth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitGUSSynth()
+{
+	assert(m_pGUSSynth == nullptr);
+
+	m_pGUSSynth = new CGusSynth(m_pConfig->AudioSampleRate);
+	if (!m_pGUSSynth->Initialize())
+	{
+		LOGWARN("GUS init failed");
+		m_Panel.SetInitError(TSynth::GUS, m_pGUSSynth->GetInitError());
+		delete m_pGUSSynth;
+		m_pGUSSynth = nullptr;
+		return false;
+	}
+
+	m_pGUSSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1835,6 +1889,8 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pSC88Synth, TSynth::SC88, "SC-88"},
 		{m_pGuitarSynth, TSynth::Guitar, "Guitar"},
 		{m_pCsoundSynth, TSynth::Csound, "Csound"},
+		{m_pAWE32Synth, TSynth::AWE32, "AWE32"},
+		{m_pGUSSynth, TSynth::GUS, "GUS"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2513,6 +2569,10 @@ void CMT32Pi::ProcessEventQueue()
 					m_pGuitarSynth->AllSoundOff();
 				if (m_pCsoundSynth)
 					m_pCsoundSynth->AllSoundOff();
+				if (m_pAWE32Synth)
+					m_pAWE32Synth->AllSoundOff();
+				if (m_pGUSSynth)
+					m_pGUSSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2642,6 +2702,10 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pGuitarSynth;
 	else if (NewSynth == TSynth::Csound)
 		pNewSynth = m_pCsoundSynth;
+	else if (NewSynth == TSynth::AWE32)
+		pNewSynth = m_pAWE32Synth;
+	else if (NewSynth == TSynth::GUS)
+		pNewSynth = m_pGUSSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2709,6 +2773,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::SC88      ? "SC-88 mode"
 	                    : NewSynth == TSynth::Guitar    ? "Guitar mode"
 	                    : NewSynth == TSynth::Csound    ? "Csound mode"
+	                    : NewSynth == TSynth::AWE32     ? "AWE32 mode"
+	                    : NewSynth == TSynth::GUS       ? "GUS mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2855,6 +2921,10 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pGuitarSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pCsoundSynth)
 		m_pCsoundSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pAWE32Synth)
+		m_pAWE32Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pGUSSynth)
+		m_pGUSSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

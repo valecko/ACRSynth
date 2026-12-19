@@ -26,6 +26,22 @@
   - Hlasitost: GM křivka 40·log10(velocity·volume·expression) v krocích 0,75 dB
     přičtená k úrovni nosiče (u aditivního spojení i modulátoru).
   - ymfm běží na 49 716 Hz (14,318 MHz / 288), na výstup lineární interpolace.
+  - **Klony OPL3 jako varianty** (2026-12-18): `COPLMidi::SetChip` přepíná mezi ymfm,
+    Nuked CQM (`src/synth/opl3/cqm/`) a ESFMu (`src/synth/opl3/esfmu/`), obě C jádra
+    LGPL-2.1+ zkopírovaná z 86Box `397e850f` skriptem `tests/opl3/extract_86box_fm.py`.
+    ESFMu je samostatné (beze změny); `snd_cqm_nuked.c/.h` obsahují i ovladač 86Boxu
+    (porty, časovače, `snd_worker`, `pc_timer_t`) – ten je odříznutý, úpravy mají
+    komentář `ACRSynth:`. Přeložené s `-w` (`OPL3_CLONE_OBJS` v `Kernel.mk`,
+    `OPL3CLONES` ve `win/Makefile`). Stav klonů se alokuje až při prvním výběru
+    (CQM ~33 KB kvůli frontě zápisů, kterou nepoužíváme).
+  - Poučení: registry se zapisují přímo (`CQM_WriteReg`, `ESFM_write_reg`), ne přes
+    bufferované varianty 86Boxu (ty zpožďují zápis o vzorky kvůli časování CPU hosta).
+    ESFM po resetu je v režimu emulace OPL3 (stejná mapa 0x000–0x1FF, bit NEW v 0x105);
+    do nativního režimu by ho přepnul až zápis 0x105 s bitem 7. Obě jádra dávají při
+    stejných registrech asi poloviční úroveň než ymfm → `COPLMidi::Render` je násobí 2.
+    86Box navíc výstup CQM dělí 2 – to vynecháváme.
+  - Varianta = čip × banka (index `čip·(banky+1) + banka`), takže dosavadní varianty
+    (banky na ymfm) zůstaly na svých indexech. Zátěž: CQM ~3,5×, ESFM ~5–6× ymfm.
 - **MiniSynth** (2026-12-06): `CMiniSynthSynth` (`src/synth/minisynthsynth.cpp`)
   obaluje jádro `CMiniSynthCore` (`src/synth/minisynth/minisynthcore.cpp`).
   MiniSynth Pi jako submodul `external/minisynth` (`b8bfff3`); moduly `CVoice`,
@@ -712,6 +728,21 @@
     nástroje a rytmus YM2413 jinak nejde hned ztlumit).
   - YM2608: rytmus ADPCM-A potřebuje vnitřní ROM čipu – ymfm ji nemá (čte přes
     `ymfm_external_read`, vrací 0) → bicí jako YM2203 (FM + šum SSG).
+    **Doplněno 2026-12-18:** `CFMChipsSynth::Initialize` načte volitelnou
+    `SD:fmchips/ym2608_adpcm_rom.bin` (8192 B; CRC32 proti `23C9E0D8` z MAME jen
+    do logu) do `CFMChipsCore::LoadRhythmRom` (kopie 8 KB v jádře).
+    `TYmfmEmu::ymfm_external_read` vrací pro `ACCESS_ADPCM_A` bajt ROM (adresy
+    0x0000–0x1FFF; oblasti nástrojů nastavuje sám `ym2608::reset`), ostatní čipy
+    a typy dál 0. S ROM `ChipInit` zapíše 0x11 (celková hlasitost 0x38) a
+    0x18–0x1D (L+P, 0x1F) a `DrumOn` místo FM/SSG hlasu zapíše 0x18+n (pan CC 10,
+    hlasitost 31 − útlum v krocích 0,75 dB) a klíč 0x10 = `1 << n` (bit 7 = 0;
+    ymfm vzorek při novém klíči spustí od začátku). GM nota → nástroj je nové pole
+    `TFMDrum::nAdpcm` (`fmchipspatches.cpp`). Bez ROM se nic z toho nezapisuje
+    (beze změny proti dřívějšku).
+  - Poučení (ADPCM-A v ymfm): kanály 4 a 5 (TOM, RIM) taktuje ymfm každý druhý
+    takt obálky – hrají poloviční vzorkovací frekvencí (jako čip). Syntetická ROM
+    v `tests/fmchips` to musí zohlednit. Výstup ADPCM-A přičítá ymfm k FM L/P
+    (`m_last_fm`), takže mix OPNA (`MixOPNA`) se nemění.
   - Číslování: `TSynth::FMChips` = 26 (`F0 7D 03 1A F7`), za AudioPCI (25).
   - Pi kernel nestavěn: překlad s přepínači kernelu ověřuje
     `tests/fmchips/check_aarch64.sh` (~93 KB kódu včetně ymfm OPN/SSG).
@@ -1408,6 +1439,65 @@
     prohozené bajty slov.
   - Poučení: firmware ze samých nul v testu bez ROM uteče do oblasti IO; čekací
     smyčka `BRA -2` na vektoru resetu dá stabilní stroj pro test sub-CPU.
+- **AWE32** (2026-12-18): `CAwe32Synth` (`src/synth/awe32synth.cpp`, vzor AudioPCI)
+  obaluje `CAwe32Core` (`src/synth/awe32/awe32core.cpp`, bez Circle, host test
+  `tests/awe32`). Čip EMU8000 je `snd_emu8k.c/.h` z 86Box `397e850f` (GPL-2.0+)
+  v `src/synth/awe32/emu8k/`, vybalený skriptem `tests/awe32/extract_86box_emu8k.py`
+  ze ZIPu v `archive/src/86box/`; includy 86Boxu nahrazuje `emu8k_port.h` (stuby
+  `io_sethandler`, `timer`, `snd_worker`, `rom_fopen` → NULL, `getenv` → NULL kvůli
+  výpisu stavu `EMU8K_STATE_DUMP`). Přeloženo s `-w` (`Kernel.mk`, `AWE32EMU` ve
+  `win/Makefile`).
+  - **Ovládání čipu:** jen přes porty karty (`emu8k_outw`/`emu8k_inw`, PTR 0xE22
+    = `(reg << 5) | hlas`, DATA0–3), jako ovladač – vnitřní struktury se nečtou
+    kromě `voice[].env_engine_on` / `vol_*` (konec hlasu). Render: `emu8k->clock`
+    ukazuje na vlastní čítač, `pos = 0`, vynulovat `buffer`, `chorus_in_buffer`,
+    `reverb_in_buffer`, nastavit čítač na počet vzorků a volat `emu8k_update`
+    (bloky po 64 vzorcích, výstup int32 stereo). Čip běží na 44 100 Hz, výstup
+    se lineárně převzorkuje.
+  - **GM přehrávač:** vlastní parser SF2 (`src/synth/awe32/sf2bank.cpp`,
+    generátory nástroje + presetu, globální zóny, výchozí modulátory), 32 hlasů
+    s kradením, exkluzivní třídy, bicí kanál 10 = banka 128. Vzorky banky se
+    kopírují do RAM čipu za ROM (RAM zaokrouhlená na 128 KB, max. 28 MB);
+    vzorky typu ROM (`sfSampleType` 0x8000) míří do 1 MB ROM `AWE32.RAW`.
+    Banka se mění tak, že se čip znovu vytvoří (`emu8k_init` s novou velikostí
+    RAM). Převody jednotek SF2 → registry jsou v hlavičce `awe32core.cpp`.
+  - **Patch výkonu (`ACRSynth:` v `snd_emu8k.c`):** Chamberlinův filtr počítal
+    koeficienty pro každý vzorek a hlas přes `pow`/`sin`/`log2` (gprof: ~74 %
+    času). Při 44 100 Hz se berou z tabulky (256 kroků na oktávu, interpolace,
+    odchylka < 0,1 centu); jinak původní vzorce. Spolu s flush-to-zero
+    (`EnableFlushToZero`, jako Bristol – denormály v dozvuku) zátěž 32 hlasů
+    na PC z 20–32 % na 8 % reálného času.
+  - Bez ROM engine funguje s bankami s vlastními vzorky; chyba init jen bez
+    hratelné banky (`Missing AWE32.RAW` / `Missing SF2 bank` / `Bad SF2 banks`).
+  - Číslování: `TSynth::AWE32` = 44 (`F0 7D 03 2C F7`), na konci za Pd –
+    koordinátor ho může přeřadit ke kartám (AudioPCI, OPL4, SoundScape).
+- **GUS** (2026-12-18): `CGusSynth` (`src/synth/gussynth.cpp`, vzor AWE32) obaluje
+  `CGusCore` (`src/synth/gus/guscore.cpp`) a `CGusPatchSet`
+  (`src/synth/gus/guspatch.cpp`), obojí bez Circle (host test `tests/gus`).
+  Čip GF1 je `src/synth/gus/gf1/gf1.c/.h` – ručně vybraná syntéza hlasů z
+  `snd_gus.c` 86Box `397e850f` (GPL-2.0+): registry hlasů přes porty
+  0x302–0x305 (`gf1_write`/`gf1_read`), `gf1_poll_wave` (jeden vzorek čipu),
+  tabulky `gusfreqs` a `vol16bit`. Bez ISA, DMA, IRQ, časovačů, MIDI UART, kodeku
+  a InterWave. Přeloženo s `-w`.
+  - **Úpravy GF1 (`ACRSynth:` v `gf1.c`):** 16bitové vzorky se čtou celé (86Box
+    bere jen horní bajt), 8bitové `<< 8`; hlasitost a panorama v `double`
+    (stejné tabulky, bez ořezu na 16 bitů na hlas); smyčka hlasů jen do
+    aktivního počtu (`voices`). Výstup `out_l/out_r` místo bufferu karty.
+  - **Přehrávač:** jako ovladač, jen přes registry čipu. Obálka = 6 bodů patche
+    převedených na rampy (rychlost = registr 0x06 přímo z patche, cíl = offset
+    + dB hlasitosti / 0,0235 dB na krok), stav hlasů každých 32 vzorků čipu
+    (konec vzorku, další bod obálky, vibrato/tremolo zápisem FC / hlasitosti).
+    Pravidla TiMidity 0.2i (sustain u smyčky, bicí bez smyčky a obálky, odhad
+    podivných obálek: samé rychlosti 0x3F „??????“ obálku vypnou). Kmitočet
+    čipu `gusfreqs[voices-14]`, výstup lineárně převzorkovaný.
+  - **RAM 1 MB:** patch = souvislý blok (vzorky zarovnané na 32 B), 16bitový
+    vzorek nepřekročí banku 256 kB (delší se při načtení převede na 8 bitů);
+    nahrává se při program change a note-on, uvolňují se nejdéle nepoužité
+    patche, které nehrají. Celá sada (data patchů) je v RAM Pi.
+  - Číslování: `TSynth::GUS` = 45 (`F0 7D 03 2D F7`), na konci za AWE32.
+  - Poučení: v kernelu Pi (newlib, `-ffreestanding`) `<cmath>` nemá `std::lround`,
+    `std::fmin`, `std::fmax` (host g++ ano) – používat globální `lround`/`lroundf`,
+    `fminf`, `fmaxf`.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

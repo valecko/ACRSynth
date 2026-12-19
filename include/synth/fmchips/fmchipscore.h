@@ -5,8 +5,8 @@
 // YM2203, YM2608, Y8950) emulované knihovnou ymfm (external/ymfm, BSD-3) s MIDI
 // vrstvou nad registry: alokace not na FM kanály, nástroj na každém MIDI kanálu,
 // velocity a hlasitost → total level nosičů, pitch bend, softwarové vibrato,
-// sustain, pan a bicí z kanálu 10 (rytmus YM2413 / Y8950, jinak FM bicí a u OPN /
-// OPNA šum SSG).
+// sustain, pan a bicí z kanálu 10 (rytmus YM2413 / Y8950, u YM2608 s ROM rytmu
+// ADPCM-A čipu, jinak FM bicí a u OPN / OPNA šum SSG).
 //
 // Obal čipu vychází z FmChip v ACRComp (src/sound/ChipFm.cpp, vlastní kód
 // uživatele). Jádro nezávisí na Circle (host test tests/fmchips); zámky, zátěž
@@ -46,6 +46,12 @@ public:
 	static constexpr unsigned MaxPresets = 16;
 	static constexpr unsigned ControlRate = 240; // takty MIDI vrstvy za sekundu
 
+	// Vnitřní ROM rytmu YM2608 (ADPCM-A: BD, SD, TOP, HH, TOM, RIM), soubor
+	// ym2608_adpcm_rom.bin; CRC32 dumpu podle MAME (jiný dump se jen zaloguje)
+	static constexpr size_t RhythmRomSize = 8192;
+	static constexpr uint32_t RhythmRomCrc = 0x23C9E0D8;
+	static uint32_t Crc32(const uint8_t* pData, size_t nSize);
+
 	CFMChipsCore(unsigned nSampleRate);
 	~CFMChipsCore();
 
@@ -55,6 +61,11 @@ public:
 	static const char* GetChipName(unsigned nChip);
 	// Čip podle klíče v mt32-pi.cfg ("ym2612", "ym2413" …); -1 = neznámý
 	static int FindChip(const char* pKey);
+
+	// ROM rytmu YM2608 (zkopíruje se); false = špatná velikost, rytmus zůstane FM + SSG.
+	// Bez ROM hraje YM2608 bicí jako ostatní OPN (FM + šum SSG).
+	bool LoadRhythmRom(const uint8_t* pRom, size_t nSize);
+	bool HasRhythmRom() const { return m_bRhythmRom; }
 
 	// Presety (nástroje) platné pro aktuální čip
 	unsigned GetPresetCount() const { return m_nPresetCount; }
@@ -135,6 +146,7 @@ private:
 	void SetFrequency(unsigned nVoice, float nHz, float nNote);
 	void SSGUpdate(unsigned nVoice);
 	void RhythmHit(uint8_t nBit, uint8_t nAtten, uint8_t nNote);
+	void AdpcmRhythmHit(uint8_t nInstrument, uint8_t nAtten, uint8_t nPan);
 	void RemoveDC(float* pOut, size_t nFrames);
 	void Write(unsigned nPort, uint8_t nAddr, uint8_t nValue);
 	void WriteIfChanged(unsigned nPort, uint8_t nAddr, uint8_t nValue);
@@ -164,6 +176,10 @@ private:
 	bool m_bPending;
 
 	uint8_t m_nSSGMixer;
+
+	// ROM rytmu YM2608 (čte ji ymfm přes ymfm_external_read, ACCESS_ADPCM_A)
+	uint8_t m_RhythmRom[RhythmRomSize];
+	bool m_bRhythmRom;
 
 	uint16_t m_Shadow[2][256]; // poslední zapsané hodnoty (0xFFFF = neznámá)
 

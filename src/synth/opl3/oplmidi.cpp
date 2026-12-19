@@ -1,8 +1,8 @@
 //
 // oplmidi.cpp
 //
-// ACRSynth: General MIDI player for a Yamaha YMF262 (OPL3), emulated by ymfm.
-// See oplmidi.h.
+// ACRSynth: General MIDI player for a Yamaha YMF262 (OPL3), emulated by ymfm,
+// Nuked CQM or ESFMu. See oplmidi.h.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
@@ -11,6 +11,20 @@
 
 #include <cmath>
 #include <cstring>
+
+#include "cqm/snd_cqm_nuked.h"
+#include "esfmu/esfm.h"
+
+// Chip state of the OPL3 clones (C structs, allocated only when the chip is selected)
+struct COPLMidi::TCQM
+{
+	cqm_t Chip;
+};
+
+struct COPLMidi::TESFM
+{
+	esfm_chip Chip;
+};
 
 namespace
 {
@@ -30,10 +44,28 @@ namespace
 	inline unsigned RegCarrier(unsigned nVoice) { return RegModulator(nVoice) + 3; }
 
 	inline uint16_t ReadU16(const uint8_t* p) { return static_cast<uint16_t>(p[0] | (p[1] << 8)); }
+
+	constexpr unsigned ChipSampleRate = COPLMidi::OPLClock / 288;
+}
+
+const char* COPLMidi::GetChipName(TChip Chip)
+{
+	switch (Chip)
+	{
+		case TChip::CQM:
+			return "CQM";
+		case TChip::ESFM:
+			return "ESFM";
+		default:
+			return "OPL3";
+	}
 }
 
 COPLMidi::COPLMidi(unsigned nOutputSampleRate)
-	: m_Chip(*this),
+	: m_Chip(TChip::YMF262),
+	  m_YMF262(*this),
+	  m_pCQM(nullptr),
+	  m_pESFM(nullptr),
 	  m_Bank{},
 	  m_bBankLoaded(false),
 	  m_Channels{},
@@ -46,6 +78,28 @@ COPLMidi::COPLMidi(unsigned nOutputSampleRate)
 	  m_NextSample{0.0f, 0.0f}
 {
 	Reset();
+}
+
+COPLMidi::~COPLMidi()
+{
+	delete m_pCQM;
+	delete m_pESFM;
+}
+
+bool COPLMidi::SetChip(TChip Chip)
+{
+	// Allocate the clone's state on first use (CQM ~33 KB with its write buffer)
+	if (Chip == TChip::CQM && !m_pCQM)
+		m_pCQM = new TCQM;
+	else if (Chip == TChip::ESFM && !m_pESFM)
+		m_pESFM = new TESFM;
+
+	if ((Chip == TChip::CQM && !m_pCQM) || (Chip == TChip::ESFM && !m_pESFM))
+		return false;
+
+	m_Chip = Chip;
+	ResetChip();
+	return true;
 }
 
 bool COPLMidi::LoadBank(const uint8_t* pData, size_t nSize)
@@ -88,21 +142,73 @@ bool COPLMidi::LoadBank(const uint8_t* pData, size_t nSize)
 
 void COPLMidi::WriteReg(unsigned nReg, uint8_t nValue)
 {
+	switch (m_Chip)
+	{
+		case TChip::CQM:
+			CQM_WriteReg(&m_pCQM->Chip, static_cast<uint16_t>(nReg), nValue);
+			return;
+
+		case TChip::ESFM:
+			// OPL3 compatible ("emulation") mode: same 0x000-0x1FF register map
+			ESFM_write_reg(&m_pESFM->Chip, static_cast<uint16_t>(nReg), nValue);
+			return;
+
+		default:
+			break;
+	}
+
 	if (nReg & 0x100)
 	{
-		m_Chip.write(2, nReg & 0xFF);
-		m_Chip.write(3, nValue);
+		m_YMF262.write(2, nReg & 0xFF);
+		m_YMF262.write(3, nValue);
 	}
 	else
 	{
-		m_Chip.write(0, nReg & 0xFF);
-		m_Chip.write(1, nValue);
+		m_YMF262.write(0, nReg & 0xFF);
+		m_YMF262.write(1, nValue);
 	}
 }
 
-void COPLMidi::Reset()
+void COPLMidi::GenerateSample(int32_t* pSample)
 {
-	m_Chip.reset();
+	switch (m_Chip)
+	{
+		case TChip::CQM:
+			CQM_Generate(&m_pCQM->Chip, pSample);
+			return;
+
+		case TChip::ESFM:
+			ESFM_generate(&m_pESFM->Chip, pSample);
+			return;
+
+		default:
+		{
+			ymfm::ymf262::output_data Output;
+			m_YMF262.generate(&Output);
+			pSample[0] = Output.data[0];
+			pSample[1] = Output.data[1];
+			return;
+		}
+	}
+}
+
+void COPLMidi::ResetChip()
+{
+	switch (m_Chip)
+	{
+		case TChip::CQM:
+			CQM_Reset(&m_pCQM->Chip, ChipSampleRate, ChipSampleRate);
+			break;
+
+		case TChip::ESFM:
+			// ES1688/ES1788/ES1868 revision: proper sample clipping
+			ESFM_init_with_rev(&m_pESFM->Chip, ESFM_REV_ES16XX_ES17XX_ES1868);
+			break;
+
+		default:
+			m_YMF262.reset();
+			break;
+	}
 
 	WriteReg(0x105, 0x01); // OPL3 mode (all 8 waveforms, stereo, 18 channels)
 	WriteReg(0x104, 0x00); // no 4-operator channels
@@ -119,6 +225,13 @@ void COPLMidi::Reset()
 		WriteReg(RegBank(i) + 0xB0 + RegChannel(i), 0x00);
 		m_Voices[i] = TVoice{};
 	}
+
+	m_PrevSample[0] = m_PrevSample[1] = m_NextSample[0] = m_NextSample[1] = 0.0f;
+}
+
+void COPLMidi::Reset()
+{
+	ResetChip();
 
 	for (TChannel& Channel : m_Channels)
 	{
@@ -465,18 +578,22 @@ void COPLMidi::ShortMessage(uint32_t nMessage)
 
 void COPLMidi::Render(float* pOutBuffer, size_t nFrames)
 {
-	ymfm::ymf262::output_data Output;
+	int32_t Sample[2];
+
+	// Nuked CQM and ESFMu output about half the level of ymfm with the same registers
+	// (host test tests/opl3): +6 dB so that switching the chip keeps the loudness
+	const float nScale = (m_Chip == TChip::YMF262 ? 1.0f : 2.0f) / 32768.0f;
 
 	for (size_t i = 0; i < nFrames; ++i)
 	{
 		// Linear interpolation from the OPL3 rate (~49716 Hz) to the output rate
 		while (m_nPhase >= 1.0)
 		{
-			m_Chip.generate(&Output);
+			GenerateSample(Sample);
 			m_PrevSample[0] = m_NextSample[0];
 			m_PrevSample[1] = m_NextSample[1];
-			m_NextSample[0] = Output.data[0] / 32768.0f;
-			m_NextSample[1] = Output.data[1] / 32768.0f;
+			m_NextSample[0] = Sample[0] * nScale;
+			m_NextSample[1] = Sample[1] * nScale;
 			m_nPhase -= 1.0;
 		}
 

@@ -42,5 +42,7 @@
 "40":"Mellotron / Chamberlin tape keyboard",
 "41":"Monophonic theremin with glissando and vibrato",
 "42":"Instruments written in Csound 7 (.csd files from the SD card), 5 demos",
-"43":"Pure Data patches loaded from the SD card (libpd), 4 demo patches"
+"43":"Pure Data patches loaded from the SD card (libpd), 4 demo patches",
+"44":"General MIDI on the E-mu EMU8000 chip (Sound Blaster AWE32 / AWE64) with SoundFonts",
+"45":"General MIDI on the GF1 chip (Gravis UltraSound) with Gravis .pat patches"
 }

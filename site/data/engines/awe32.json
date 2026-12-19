@@ -1,0 +1,187 @@
+{
+ "n": 44,
+ "id": "awe32",
+ "name": "AWE32",
+ "en": {
+  "summary": "General MIDI on the E-mu EMU8000 wavetable chip of the Creative Sound Blaster AWE32 / AWE64, playing SoundFont 2 banks like the card's driver.",
+  "what": [
+   "The Sound Blaster AWE32 (1994) and AWE64 had the E-mu EMU8000 wavetable chip: 32 voices with interpolation, a resonant filter per voice, two LFOs, two envelopes and chorus and reverb in the chip. The chip only plays samples; General MIDI came from the driver, which loaded a SoundFont bank into it. ACRSynth does the same.",
+   "Banks with their own samples are loaded into the chip RAM (up to 28 MB, as on the card) and need nothing else. The card's own GM bank (SYNTHGM.SF2 of the driver) uses the samples of the 1 MB GM ROM, which needs a dump AWE32.RAW.",
+   "Verified on the PC with a synthetic bank and the 1 MB AWE GM bank Creative_1mgm.sf2 (A4 = 440 Hz, 32 voices about 8 % of real time). The real ROM and the Raspberry Pi 3 are unverified."
+  ],
+  "origin": [
+   "The chip emulation is snd_emu8k.c from 86Box (originally PCem / AWE32Emu), taken unchanged except one performance patch (filter coefficients from a table, under 0.1 cent difference). The SoundFont 2 parser and the General MIDI player on top of the chip are own code: voice allocation with stealing, envelopes and LFOs converted to chip registers, exclusive classes, drums on channel 10 (bank 128)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) Modulation / vibrato",
+    "K2 (CC 10) Pan",
+    "K3 (CC 91) Reverb send",
+    "K4 (CC 93) Chorus send",
+    "K5 (CC 11) Expression",
+    "K6 (CC 64) Sustain"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10"
+   ],
+   "cc": [
+    [
+     "0",
+     "Bank select (missing bank -> 0)"
+    ],
+    [
+     "1",
+     "Vibrato"
+    ],
+    [
+     "7 / 10 / 11",
+     "Volume / pan / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "91 / 93",
+     "Reverb / chorus send"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "RPN 0",
+     "Pitch bend range"
+    ],
+    [
+     "program change",
+     "General MIDI program (128); drums on channel 10"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Variant = SoundFont bank (*.sf2 sorted by name); the first bank that loads is used at start. A bank with samples in the ROM is refused without AWE32.RAW."
+   ],
+   "buttons": "Button 1 selects the bank (variant) and the program of channel 1 (preset, 128 General MIDI programs); buttons 3/4 move down/up. The OLED shows the program and below it the bank with the number of sounding voices (x/32).",
+   "rom": "Nothing is included. Copy SoundFont 2 banks (*.sf2) into the awe32/ folder on the SD card ([awe32] path); on Windows into out\\win\\awe32\\. For the original GM sound of the card add SYNTHGM.SF2 from the AWE32 driver and a dump of the 1 MB GM ROM as AWE32.RAW (1048576 bytes; AWE-DUMP dumps of 1048574 bytes also work). SoundFont 1 banks (*.SBK) must be converted to .sf2. Without a playable bank the engine stays in the menu as 'Missing AWE32.RAW'.",
+   "notes": [
+    "Config: [awe32] gain, path (awe32), reverb (type 0-7, default 4 Hall 2), chorus (type 0-7, default 2 Chorus 3).",
+    "SysEx F0 7D 03 2C F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (snd_emu8k.c, EMU8000 emulation)",
+    "86Box contributors; originally PCem (Sarah Walker) and AWE32Emu",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "Linux emu8000 driver (order of register writes)",
+    "Linux kernel contributors",
+    "GPL-2.0-or-later",
+    "https://github.com/torvalds/linux"
+   ],
+   [
+    "Creative Sound Blaster AWE32 / AWE64, E-mu EMU8000",
+    "Creative Technology / E-mu Systems (the emulated chip and ROM; ROM not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "General MIDI na wavetable čipu E-mu EMU8000 karet Creative Sound Blaster AWE32 / AWE64, hrající SoundFont 2 banky jako ovladač karty.",
+  "what": [
+   "Sound Blaster AWE32 (1994) a AWE64 měly wavetable čip E-mu EMU8000: 32 hlasů s interpolací, rezonanční filtr na hlas, dvě LFO, dvě obálky a chorus a reverb v čipu. Čip sám hraje jen vzorky; General MIDI dělal ovladač, který do čipu nahrál SoundFont banku. ACRSynth to dělá stejně.",
+   "Banky s vlastními vzorky se nahrají do RAM čipu (až 28 MB jako na kartě) a nic dalšího nepotřebují. Vlastní GM banka karty (SYNTHGM.SF2 z ovladače) používá vzorky 1 MB GM ROM, která potřebuje dump AWE32.RAW.",
+   "Ověřeno na PC se syntetickou bankou a 1MB GM bankou pro AWE Creative_1mgm.sf2 (A4 = 440 Hz, 32 hlasů asi 8 % reálného času). Skutečná ROM a Raspberry Pi 3 zatím neověřeny."
+  ],
+  "origin": [
+   "Emulace čipu je snd_emu8k.c z 86Boxu (původně PCem / AWE32Emu), převzatá beze změny kromě jedné úpravy výkonu (koeficienty filtru z tabulky, odchylka pod 0,1 centu). Parser SoundFont 2 a GM přehrávač nad čipem jsou vlastní: přidělování hlasů s kradením, obálky a LFO převedené na registry čipu, exkluzivní třídy, bicí na kanálu 10 (banka 128)."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 1) modulace / vibrato",
+    "K2 (CC 10) panorama",
+    "K3 (CC 91) dozvuk",
+    "K4 (CC 93) chorus",
+    "K5 (CC 11) expression",
+    "K6 (CC 64) sustain"
+   ],
+   "faders": [
+    "F1–F8 (CC 70–77) hlasitost MIDI kanálů 1–8, F9 (CC 78) hlasitost bicího kanálu 10"
+   ],
+   "cc": [
+    [
+     "0",
+     "Bank select (chybějící banka → 0)"
+    ],
+    [
+     "1",
+     "Vibrato"
+    ],
+    [
+     "7 / 10 / 11",
+     "Hlasitost / panorama / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "91 / 93",
+     "Dozvuk / chorus"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "RPN 0",
+     "Rozsah pitch bendu"
+    ],
+    [
+     "program change",
+     "Program General MIDI (128); bicí na kanálu 10"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Varianta = SoundFont banka (*.sf2 řazené podle názvu); při startu se použije první, která jde načíst. Banka se vzorky v ROM se bez AWE32.RAW odmítne."
+   ],
+   "buttons": "Tlačítko 1 vybírá banku (varianta) a program kanálu 1 (preset, 128 programů General MIDI); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje program a pod ním banku s počtem znějících hlasů (x/32).",
+   "rom": "Nic není přiloženo. SoundFont 2 banky (*.sf2) patří do složky awe32/ na SD kartě ([awe32] path), ve Windows do out\\win\\awe32\\. Pro původní GM zvuk karty přidejte SYNTHGM.SF2 z ovladače AWE32 a dump 1 MB GM ROM jako AWE32.RAW (1 048 576 B; dumpy AWE-DUMP s 1 048 574 B také fungují). Banky SoundFont 1 (*.SBK) je nutné převést na .sf2. Bez hratelné banky zůstane engine v menu jako „Missing AWE32.RAW“.",
+   "notes": [
+    "Nastavení: [awe32] gain, path (awe32), reverb (typ 0–7, výchozí 4 Hall 2), chorus (typ 0–7, výchozí 2 Chorus 3).",
+    "SysEx F0 7D 03 2C F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "86Box (snd_emu8k.c, emulace EMU8000)",
+    "přispěvatelé 86Boxu; původně PCem (Sarah Walker) a AWE32Emu",
+    "GPL-2.0-or-later",
+    "https://github.com/86Box/86Box"
+   ],
+   [
+    "Ovladač emu8000 Linuxu (pořadí zápisů registrů)",
+    "přispěvatelé jádra Linuxu",
+    "GPL-2.0-or-later",
+    "https://github.com/torvalds/linux"
+   ],
+   [
+    "Creative Sound Blaster AWE32 / AWE64, E-mu EMU8000",
+    "Creative Technology / E-mu Systems (emulovaný čip a ROM; ROM není přiložena)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}

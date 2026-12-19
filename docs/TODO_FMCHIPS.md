@@ -9,11 +9,22 @@
   `tests/fmchips`, `out\win\selftest\*_FM Chips*.wav`). Patche jsou napsané
   „od stolu“ – po poslechu doladit (hlavně FM bicí a Y8950).
 
+- (2026-12-18) **Rytmus YM2608 se skutečnou ROM neověřen** (ROM v
+  `archive/roms/fmchips/` zatím není): dodat `ym2608_adpcm_rom.bin`, spustit
+  `tests/fmchips/build_fmchips_test.sh` (načte ji sám, zkontroluje CRC32, 6
+  nástrojů, celý test YM2608 s ROM, WAV `fmchips_YM2608_rhythm.wav`) a poslechem
+  doladit `AdpcmTotalLevel` (0x38, odhad ze syntetické ROM) proti FM melodii. Na
+  desce: ROM do `fmchips/` na SD, varianta YM2608, kanál 10, log
+  „YM2608 rhythm ROM loaded“, zátěž.
+
 ## recommended
-- (2026-12-09) YM2608: rytmus ADPCM-A čipu (kopák, snare, činel, hi-hat, tom,
-  rimshot) potřebuje vnitřní ROM čipu (8 KB, `ym2608_adpcm_rom.bin`, Yamaha – není
-  volně šiřitelná). Volitelně načíst ze SD (`fmchips/`) přes `ymfm_external_read`
-  (`ACCESS_ADPCM_A`) a bicí YM2608 pak hrát rytmem; bez ROM zůstanou FM + SSG.
+- ~~(2026-12-09) YM2608: rytmus ADPCM-A čipu z vnitřní ROM (`ym2608_adpcm_rom.bin`)
+  přes `ymfm_external_read` (`ACCESS_ADPCM_A`); bez ROM zůstanou FM + SSG.~~
+  **Hotovo 2026-12-18** (ROM ze `SD:fmchips/`, mapování GM → 6 nástrojů v
+  `fmchipspatches.cpp`, host test se syntetickou ROM; se skutečnou ROM viz výše).
+- (2026-12-18) Rytmus YM2608: otevřený hi-hat (46) zní jako zavřený a tomy mají
+  jednu výšku (omezení ROM čipu). Šlo by: 46 → TOP nebo hi-hat přes SSG šum s delší
+  obálkou; tomy 41–50 FM (ROM jen pro BD/SD/HH/TOP/RIM). Rozhodnout po poslechu.
 - (2026-12-09) Pitch bend má pevný rozsah ±2 půltóny (RPN 0 se nezpracuje).
 - (2026-12-09) Program change bere preset modulo počet presetů; pro GM soubory by
   se hodilo mapování rodin GM na presety.

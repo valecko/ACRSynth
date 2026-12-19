@@ -5,10 +5,14 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 ## new features
 
 - **Kandidáti z 86Box** (navrženo 2026-12-18): podrobnosti v `docs\NAVRH_MT32PI_SETBFREE.md`,
-  „Další zvukové karty z 86Box“. Malé: varianty enginu OPL3 Creative CQM (Nuked CQM) a ESS ESFM
-  (ESFMu), obě LGPL-2.1+ bez dat; bicí YM2608 ve FM Chips z ROM `ym2608_adpcm_rom.bin`.
-  Větší (nové enginy s GM přehrávačem): Sound Blaster AWE32/AWE64 (`snd_emu8k.c`, ROM
-  `AWE32.RAW`), Gravis UltraSound / InterWave (`snd_gus.c`, patche `.pat` nebo `IWROM.BIN`).
+  „Další zvukové karty z 86Box“. Malé: ~~varianty enginu OPL3 Creative CQM (Nuked CQM) a ESS ESFM
+  (ESFMu), obě LGPL-2.1+ bez dat~~ – **hotovo 2026-12-18** (varianty OPL3, host test a buildy OK,
+  na desce neověřeno – viz „recommended“ níže); ~~bicí YM2608 ve FM Chips z ROM `ym2608_adpcm_rom.bin`~~ –
+  **hotovo 2026-12-18** (volitelná ROM `fmchips/ym2608_adpcm_rom.bin`, bez ní beze změny; host test se
+  syntetickou ROM a buildy OK; se skutečnou ROM a na desce neověřeno – `docs/TODO_FMCHIPS.md`).
+  Větší (nové enginy s GM přehrávačem): ~~Sound Blaster AWE32/AWE64 (`snd_emu8k.c`, ROM
+  `AWE32.RAW`)~~ – **hotovo 2026-12-18** (engine 44 AWE32: banky `.sf2` do RAM čipu, ROM volitelná;
+  host test a buildy OK; se skutečnou ROM a na desce neověřeno – `docs/TODO_AWE32.md`), ~~Gravis UltraSound (`snd_gus.c`, patche `.pat`)~~ – **hotovo 2026-12-18** (engine 45 GUS: GF1 + patche `.pat` přes `ultrasnd.ini` / TiMidity `.cfg`; host test se syntetickými patchi a buildy OK; se skutečnou sadou a na desce neověřeno – `docs/TODO_GUS.md`); zbývá InterWave (`IWROM.BIN`, rozšířený režim – `docs/TODO_GUS.md`).
   Stažení ROM jen se schválením uživatele.
 - **Skupiny SoundFontů jako samostatné enginy** (navrženo 2026-12-11, zadání
   uživatele): ~90 SoundFontů z archive.org (`free-soundfonts-sf2-2019-04`, rešerše
@@ -84,6 +88,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   - Běh #5 (`b90644d`, DX7 se submodulem z codeberg.org) prošel celý.
 
 ## recommended
+
+- **OPL3 varianty CQM a ESFM ověřit na Pi 3** (navrženo 2026-12-18): poslech (`CQM …`,
+  `ESFM …` tlačítkem 1), zátěž CPU při 18 hlasech (ESFM v host testu ~5–6× ymfm, odhad
+  Pi 3 80–190 % jádra – může trhat). Pokud ESFM nestíhá: optimalizovat (ESFMu počítá i
+  časovače a frontu zápisů každý vzorek; `-O3`), omezit polyfonii klonu nebo ESFM na Pi
+  vynechat. Výsledek zapsat do `docs/TESTS_OPL3.md` a README (sekce OPL3, Výkon).
 
 - **Složka ROM MT-32 `roms/` → `mt32/` ověřit** (navrženo 2026-12-11): změna v
   `src/rommanager.cpp` zatím nepřeložena (Windows ani Pi). Po buildu ověřit, že MT-32
@@ -197,3 +207,5 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   = `TSynth`, kód, dokumentace i web. Ověřeno host testem, aarch64 syntaxí a Windows buildem.
 - 2026-12-17: první plný build kernelu Pi od 8. 12. (s JV-880): opraveny `.d` libpd, matematika C99,
   kolize symbolů a `KERNEL_MAX_SIZE` (8 → 24 MB). `out\sdcard` připraveno, na desce neověřeno.
+- 2026-12-18: engine OPL3 – varianty čipů Creative CQM (Nuked CQM) a ESS ESFM (ESFMu, režim OPL3),
+  kopie jader z 86Box `397e850f`. Host test (3 čipy) a Windows build OK; na desce neověřeno.

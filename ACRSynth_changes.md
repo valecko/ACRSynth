@@ -9,6 +9,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 |---|---|---|
 | `soundfonts/<skupina>/` | Podsložky `soundfonts/` jsou skupiny SoundFontů; každá je v menu samostatný engine `SF <skupina>`, soubory přímo v `soundfonts/` zůstávají engine `SoundFont` (upstream prohledává jen `soundfonts/`) | 2026-12-11 |
 | `mt32/` | ROM MT-32 / CM-32L (control + PCM) jsou ve složce `mt32/` místo upstreamové `roms/` (stejně jako data ostatních enginů: `jv880/`, `sc55/` …); `roms/` se už neprohledává | 2026-12-11 |
+| `awe32/` | Engine AWE32: SoundFont 2 banky `*.sf2` (varianty) a volitelná 1 MB GM ROM karty `AWE32.RAW` (pro banky se vzorky v ROM, např. `SYNTHGM.SF2`); nic z toho se nedistribuuje | 2026-12-18 |
+| `fmchips/` | Volitelná ROM rytmu YM2608 `fmchips/ym2608_adpcm_rom.bin` (8192 B, jako 86Box / MAME, uživatel ji nahraje sám): FM Chips YM2608 pak hraje kanál 10 rytmem čipu (6 bicích ADPCM-A); bez ní FM + šum SSG. Pevná cesta, klíč v cfg není | 2026-12-18 |
 
 ## mt32-pi.cfg
 
@@ -51,6 +53,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[gz70sp]` | nová sekce: `gain` (2,0), `rom_path` (`gz70sp`, složka s `romsxgm.bin`) | 2026-12-11 |
 | `[xg]` | nová sekce: `gain` (4,0), `model` (`auto`, `db50xg`, `mu10`, `mu50`), `rom_path` (`xg`, složka s firmwarem a vlnovou ROM) | 2026-12-11 |
 | `[tg100]` | nová sekce: `gain` (2,0), `rom_path` (`tg100`, složka s `xk731c0.ic4` a `xk992a0.ic6`) | 2026-12-11 |
+| `[awe32]` | nová sekce: `gain` (1,0), `path` (`awe32`: banky `*.sf2` a volitelná GM ROM `AWE32.RAW`), `reverb` (typ 0–7, 4 = Hall 2), `chorus` (typ 0–7, 2 = Chorus 3) | 2026-12-18 |
 | `[pd]` | nová sekce: `gain` (1,0), `path` (`pd`, složka s bankami patchů), `bank`, `patch` (výchozí banka / patch, prázdné = první) | 2026-12-11 |
 | `[combo]` | nová sekce: `gain` (1,0), `channel` (0), `model` (1–4: Vox, Farfisa, Ace Tone, Yamaha), `preset` (registrace, 1), `pitch_bend_range` (0–24, 2), `reverb` (0–127, 20), `leslie` (0–127, mix Leslie, 0) | 2026-12-14 |
 | `[ensoniq]` | nová sekce: `gain` (2,0), `channel` (0), `model` (`auto`, `vfx`, `vfxsd`, `sd1`, `sd132`), `effects` (`off`, ESP efekty), `rom_path` (`ensoniq`, podsložky modelů) | 2026-12-15 |
@@ -70,6 +73,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | GM / ostatní SysEx | v enginu SoundScape jde nezměněně do firmwaru karty (port MPU-401) | 2026-12-09 |
 | GM reset, XG system on, GM master volume, XG master tune | v enginu OPL4 zpracuje přehrávač GM (jako 86Box), ostatní SysEx se ignoruje | 2026-12-09 |
 | Yamaha IMFC / FB-01 (`F0 43 75 …`) | v enginu IMFC jde do firmwaru karty (parametry uzlu a nástrojů, hlasy, konfigurace; např. `F0 43 75 00 10 22 nn F7` = konfigurace `nn`) | 2026-12-08 |
+| GM reset, GS reset, GM master volume | v enginu AWE32 zpracuje přehrávač GM, ostatní SysEx se ignoruje | 2026-12-18 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 
 ## Tlačítka
@@ -84,6 +88,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1, 3/4 | každá skupina SoundFontů (`soundfonts/<skupina>/`) je v menu samostatný engine `SF <skupina>` hned za `SoundFont`; varianta = SoundFont ze skupiny. Číslo SoundFontu (`soundfont =`, SysEx `F0 7D 02 xx`) se počítá přes všechny skupiny: kořen, pak složky A–Z | 2026-12-11 |
 | 1, 3/4 | JV-880 (engine 9) je v menu mezi AMY a Physical podle čísla, ne na konci za GZ-70SP | 2026-12-11 |
 | 1, 3/4 | enginy přečíslované a seřazené podle druhu: MT-32, SoundFont (a skupiny `SF …` bez čísla), GM a jiné moduly, klávesy, piana, varhany, klasické syntezátory, FM, čipy, fyzikální modely, makrooscilátory, vzorky, ostatní, programovatelné; ve skupině podle abecedy. Pořadí v menu = číslo enginu (SysEx); klíče `default_synth` beze změny | 2026-12-17 |
+| 1 | OPL3: varianty navíc čipy Creative CQM a ESS ESFM – za variantami OPL3 (bankami) následují tytéž banky na CQM (`CQM <banka>`) a na ESFM (`ESFM <banka>`); pořadí dosavadních variant beze změny | 2026-12-18 |
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
@@ -262,8 +267,8 @@ zatím bez účinku. Knoby: CC 1, 10, 11, 64; táhla = hlasitost kanálů 1–8 
 
 FM čipy Yamaha (YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608, Y8950; ymfm)
 s MIDI vrstvou: každý kanál vlastní nástroj (program change modulo počet presetů
-čipu), kanál 10 bicí (rytmus YM2413 / Y8950, jinak FM, u YM2203 / YM2608 i šum
-SSG). Note on/off (velocity → úroveň nosičů), pitch bend (±2), CC 1 (vibrato),
+čipu), kanál 10 bicí (rytmus YM2413 / Y8950, YM2608 s ROM `fmchips/ym2608_adpcm_rom.bin`
+rytmus ADPCM-A čipu, jinak FM, u YM2203 / YM2608 i šum SSG). Note on/off (velocity → úroveň nosičů), pitch bend (±2), CC 1 (vibrato),
 7, 10 (vlevo / oba / vpravo), 11, 64, 120, 121, 123, system reset; relativně
 k nástroji (64 = beze změny): CC 74 modulační index, 71 feedback, 70 algoritmus,
 73 / 75 / 72 náběh / pokles / uvolnění, 76 rychlost vibrata (YM2413 jen ROM
@@ -463,3 +468,24 @@ banka, preset = `.csd`, SysEx `F0 7D 03 2B F7`; `default_synth = csound`.
 `README_ACRSynth.md`, kapitola 43 (2026-12-15).
 Blok `<CsOptions>` v `.csd` engine ignoruje a MIDI výstup z `.csd` zahazuje.
 Banky na SD: `drone`, `drums`, `keys`, `physical`, `synth` (2026-12-15).
+
+## MIDI v enginu AWE32
+
+Sound Blaster AWE32 / AWE64 (čip EMU8000 z 86Boxu) jako GM modul se SoundFont 2
+bankami. Note on/off, program change, CC 0 (banka, chybějící → 0), pitch bend
+(RPN 0), CC 1 vibrato, 7, 10, 11, 64, 91 dozvuk, 93 chorus, 120, 121, 123; bicí
+na kanálu 10 (banka 128). Knoby K1–K8 → CC 1, 10, 91, 93, 11, 64; táhla F1–F8
+hlasitost kanálů 1–8, F9 bicí (kanál 10). Varianta = banka `.sf2`, preset =
+program kanálu 1. Nová sekce `[awe32]`, SysEx `F0 7D 03 2C F7`;
+`default_synth = awe32`. `README_ACRSynth.md`, kapitola 44 (2026-12-18).
+
+## MIDI v enginu GUS
+
+Gravis UltraSound (čip GF1 z 86Boxu) jako GM modul s patchi Gravis (`.pat`).
+Note on/off, program change, pitch bend (RPN 0, RPN 1/2 ladění), CC 1 vibrato,
+7, 10, 11, 64, 120, 121, 123; bicí na kanálu 10; GM / GS reset, GM master
+volume. Knoby K1–K5 → CC 1, 10, 11, 7, 64; táhla F1–F8 hlasitost kanálů 1–8,
+F9 bicí (kanál 10). Varianta = sada patchů (`*.cfg` TiMidity nebo
+`ultrasnd.ini`), preset = program kanálu 1. Nová sekce `[gus]` (`gain`,
+`path`, `voices`), SysEx `F0 7D 03 2D F7`; `default_synth = gus`.
+`README_ACRSynth.md`, kapitola 45 (2026-12-18).
