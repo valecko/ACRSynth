@@ -82,7 +82,8 @@ public:
 		ENUM(Pd, pd)                \
 		ENUM(AWE32, awe32)          \
 		ENUM(GUS, gus)              \
-		ENUM(Paula, paula)
+		ENUM(Paula, paula)          \
+		ENUM(Speech, speech)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

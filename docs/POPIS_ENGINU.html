@@ -76,6 +76,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-44"><span class="n">44</span> AWE32</a></li>
 <li><a href="#e-45"><span class="n">45</span> GUS</a></li>
 <li><a href="#e-46"><span class="n">46</span> Paula</a></li>
+<li><a href="#e-49"><span class="n">49</span> Speech</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -403,6 +404,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine napodobuje zvukový čip Paula (8364) počítačů Amiga: 4 DMA kanály s 8bitovými vzorky, perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo, pevný RC filtr A500 a přepínatelný „LED“ filtr. Pro víc hlasů lze zapnout až 4 čipy (16 hlasů).</p>
 <p>Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly; engine z ní načte všechny vzorky do RAM (shodné vzorky sloučí) a každý vzorek je jeden preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.</p>
 <p>Knoby ovládají LED filtr (CC 80), panorama (volí levý nebo pravý kanál čipu), expression, hlasitost a sustain, táhla hlasitost kanálů. Na desce zatím neověřeno.</p>
+</section>
+<section id="e-49">
+<h2><span class="n">49</span> Speech <code>speech</code></h2>
+<p class="meta"><b>Základ:</b> porty řečových čipů z MAME (sp0256, votrax, tms5220/tms5110, mea8000) přes projekt ACRComp a vlastní přehrávač slabik · <b>Licence:</b> BSD-3-Clause (čipy), GPL-3.0+ (ACRSynth) · <b>Hlasy:</b> 1 (mono) · <b>Potřebuje:</b> ROM <code>speech/sp0256-al2.bin</code> a <code>speech/sc01a.bin</code> (TMS5220, TMS5100 a MEA 8000 nic)</p>
+<p>Řečové čipy z počátku 80. let zpívají z MIDI: GI SP0256-AL2 (alofony, LPC 12 pólů), Votrax SC-01-A (analogový formantový model), TMS5220 a TMS5100 ze Speak &amp; Spell (LPC 10 pólů) a Philips MEA 8000 (4 formanty). Čip je varianta, fráze je preset.</p>
+<p>Každá nota zazpívá další slabiku fráze ve výšce noty; samohláska zní, dokud je klávesa dole, konec slabiky přijde při uvolnění, legato mění jen výšku. A4 = 440 Hz na všech čipech, pitch bend, glide, vibrato a posun formantů; režim věta odříká celou frázi. Text ve fonémech SAM (11 frází, vlastní SysExem <code>F0 7D 20 … F7</code>). Pro TMS a MEA se rámce počítají za běhu z formantů. Na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

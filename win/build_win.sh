@@ -143,6 +143,11 @@ if [ -d /src/sdcard/paula ]; then
     mkdir -p $OUT/paula
     cp -rn /src/sdcard/paula/. $OUT/paula/
 fi
+# Speech: README and the user's ROMs ($OUT/speech, ROMs never in git)
+if [ -d /src/sdcard/speech ]; then
+    mkdir -p $OUT/speech
+    cp -rn /src/sdcard/speech/. $OUT/speech/
+fi
 # Granular: the user's WAV files ($OUT/granular, never in git; tests/granular writes test WAVs there)
 if [ -d /src/sdcard/granular ]; then
     mkdir -p $OUT/granular

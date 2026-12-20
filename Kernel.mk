@@ -229,6 +229,13 @@ OBJS		:=	src/config.o \
 			src/synth/paula/modbank.o \
 			src/synth/paula/paulacore.o \
 			src/synth/paulasynth.o \
+			src/synth/speech/chipsp0256.o \
+			src/synth/speech/chipvotrax.o \
+			src/synth/speech/chiptms5220.o \
+			src/synth/speech/chipmea8000.o \
+			src/synth/speech/speechphonemes.o \
+			src/synth/speech/speechcore.o \
+			src/synth/speechsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -288,6 +295,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/gus/*.d src/synth/gus/*.o \
 			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
 			src/synth/paula/*.d src/synth/paula/*.o \
+			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

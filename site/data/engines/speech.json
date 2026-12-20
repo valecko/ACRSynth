@@ -1,0 +1,219 @@
+{
+ "n": 49,
+ "id": "speech",
+ "name": "Speech",
+ "en": {
+  "summary": "Speech chips of the early 80s (SP0256, Votrax, TMS5220, TMS5100, MEA 8000) singing from MIDI: each note sings the next syllable of a phrase.",
+  "what": [
+   "Talking toys, home computers and arcade machines used dedicated speech chips. ACRSynth emulates five of them and makes them sing: GI SP0256-AL2 (allophones, 12-pole LPC), Votrax SC-01-A (analogue formant model), TMS5220 and TMS5100 (Speak & Spell, 10-pole LPC) and Philips MEA 8000 (4 formants).",
+   "Each note sings the next syllable of the phrase at the pitch of the note. The vowel is held while the key is down, the end of the syllable comes on release; legato back to a held key only changes the pitch. Monophonic, with pitch bend, glide, vibrato and a formant shift. A4 = 440 Hz on every chip. A speak mode says the whole phrase on each note.",
+   "The text is written in SAM phonemes (e.g. /HEH-LOW WERLD): 11 phrases are built in, an own text comes by SysEx. For the TMS and MEA chips the frames are computed at run time from a formant table.",
+   "Verified on the PC (all phrases on all chips, tuning A2-A5 and pitch bend within 0.2 cents, no clipping; load 0.1-1.8 % of a PC core). The Raspberry Pi 3 is unverified."
+  ],
+  "origin": [
+   "Chip emulations ported from MAME (sp0256, votrax, tms5220/tms5110, mea8000; BSD-3-Clause) via the ACRComp project of the same author, with ACRSynth patches for singing (pitch override, streamed frames). The syllable player, the phoneme conversion and the formant-to-LPC frame builder are own code. SAM itself is not used (no licence), only its phoneme notation."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 5) Glide",
+    "K2 (CC 74) Formant shift (64 = none)",
+    "K3 (CC 76) Vibrato rate",
+    "K4 (CC 77) Vibrato depth",
+    "K5 (CC 78) Vibrato delay",
+    "K6 (CC 102) Sing / speak mode",
+    "K7 (CC 103) Restart the phrase",
+    "K8 (CC 71) Brightness (127 = no filter)"
+   ],
+   "faders": [
+    "F1 (CC 70) Volume",
+    "F2 (CC 71) Expression"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Phrase (preset)"
+    ],
+    [
+     "1",
+     "Vibrato (mod wheel)"
+    ],
+    [
+     "5",
+     "Glide"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "71",
+     "Brightness"
+    ],
+    [
+     "74",
+     "Formant shift"
+    ],
+    [
+     "76 / 77 / 78",
+     "Vibrato rate / depth / delay"
+    ],
+    [
+     "102",
+     "Speak mode from 64"
+    ],
+    [
+     "103",
+     "Restart the phrase from 64"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "SysEx",
+     "F0 7D 20 <SAM phonemes in ASCII> F7 = own text"
+    ]
+   ],
+   "variants": [
+    "Variant = chip: SP0256-AL2, Votrax SC-01-A, TMS5220, TMS5100, MEA 8000 (a chip without its ROM is skipped)."
+   ],
+   "buttons": "Button 1 selects the chip (variant) and the phrase (preset); buttons 3/4 move down/up. The OLED shows the phrase name.",
+   "rom": "TMS5220, TMS5100 and MEA 8000 need nothing. SP0256-AL2 and Votrax SC-01-A need their mask ROM dumps (not included): speech/sp0256-al2.bin and speech/sc01a.bin on the SD card, on Windows in out\\win\\speech\\.",
+   "notes": [
+    "Config: [speech] gain, channel, variant, preset, pitch_bend_range, path (speech).",
+    "SysEx F0 7D 03 31 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "SP0256, Votrax SC-01, TMS5220/TMS5110, MEA 8000 emulation",
+    "MAME (Joseph Zbiciak, Tim Lindner, Olivier Galibert, Frank Palazzolo, Aaron Giles, Jonathan Gevaryahu, Raphael Nabet, Couriersud, Michael Zapf, Antoine Miné), port via ACRComp",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Syllable player, phoneme conversion, frame builder",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "SP0256-AL2, SC-01-A mask ROMs",
+    "General Instrument, Votrax (not included)",
+    "copyright of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Řečové čipy z počátku 80. let (SP0256, Votrax, TMS5220, TMS5100, MEA 8000) zpívají z MIDI: každá nota zazpívá další slabiku fráze.",
+  "what": [
+   "Mluvící hračky, domácí počítače a automaty používaly řečové čipy. ACRSynth jich emuluje pět a nechává je zpívat: GI SP0256-AL2 (alofony, LPC 12 pólů), Votrax SC-01-A (analogový formantový model), TMS5220 a TMS5100 (Speak & Spell, LPC 10 pólů) a Philips MEA 8000 (4 formanty).",
+   "Každá nota zazpívá další slabiku fráze ve výšce noty. Samohláska zní, dokud je klávesa dole, konec slabiky přijde při uvolnění; legato zpět na drženou klávesu mění jen výšku. Mono, s pitch bendem, glide, vibratem a posunem formantů. A4 = 440 Hz na všech čipech. Režim věta odříká na každou notu celou frázi.",
+   "Text se píše fonémy SAM (např. /HEH-LOW WERLD): 11 frází je vestavěných, vlastní text přijde SysExem. Pro čipy TMS a MEA se rámce počítají za běhu z tabulky formantů.",
+   "Ověřeno na PC (všechny fráze na všech čipech, ladění A2–A5 a pitch bend do 0,2 centu, bez ořezu; zátěž 0,1–1,8 % jádra PC). Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Emulace čipů jsou porty z MAME (sp0256, votrax, tms5220/tms5110, mea8000; BSD-3-Clause) přes projekt ACRComp téhož autora, s úpravami ACRSynth pro zpěv (přepsaná výška, rámce posílané za běhu). Přehrávač slabik, převod fonémů a stavba rámců z formantů jsou vlastní kód. SAM se nepoužívá (nemá licenci), jen jeho zápis fonémů."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 5) glide",
+    "K2 (CC 74) posun formantů (64 = beze změny)",
+    "K3 (CC 76) rychlost vibrata",
+    "K4 (CC 77) hloubka vibrata",
+    "K5 (CC 78) zpoždění vibrata",
+    "K6 (CC 102) zpěv / věta",
+    "K7 (CC 103) restart fráze",
+    "K8 (CC 71) jas (127 = bez filtru)"
+   ],
+   "faders": [
+    "F1 (CC 70) hlasitost",
+    "F2 (CC 71) expression"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Fráze (preset)"
+    ],
+    [
+     "1",
+     "Vibrato (mod wheel)"
+    ],
+    [
+     "5",
+     "Glide"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "71",
+     "Jas"
+    ],
+    [
+     "74",
+     "Posun formantů"
+    ],
+    [
+     "76 / 77 / 78",
+     "Rychlost / hloubka / zpoždění vibrata"
+    ],
+    [
+     "102",
+     "Režim věta od 64"
+    ],
+    [
+     "103",
+     "Restart fráze od 64"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "SysEx",
+     "F0 7D 20 <fonémy SAM v ASCII> F7 = vlastní text"
+    ]
+   ],
+   "variants": [
+    "Varianta = čip: SP0256-AL2, Votrax SC-01-A, TMS5220, TMS5100, MEA 8000 (čip bez ROM se vynechá)."
+   ],
+   "buttons": "Tlačítko 1 vybírá čip (varianta) a frázi (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název fráze.",
+   "rom": "TMS5220, TMS5100 a MEA 8000 nepotřebují nic. SP0256-AL2 a Votrax SC-01-A potřebují výpis své ROM (není přiložen): speech/sp0256-al2.bin a speech/sc01a.bin na SD kartě, ve Windows v out\\win\\speech\\.",
+   "notes": [
+    "Nastavení: [speech] gain, channel, variant, preset, pitch_bend_range, path (speech).",
+    "SysEx F0 7D 03 31 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Emulace SP0256, Votrax SC-01, TMS5220/TMS5110, MEA 8000",
+    "MAME (Joseph Zbiciak, Tim Lindner, Olivier Galibert, Frank Palazzolo, Aaron Giles, Jonathan Gevaryahu, Raphael Nabet, Couriersud, Michael Zapf, Antoine Miné), port přes ACRComp",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Přehrávač slabik, převod fonémů, stavba rámců",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "ROM SP0256-AL2, SC-01-A",
+    "General Instrument, Votrax (nepřiloženy)",
+    "autorské právo vlastníků",
+    ""
+   ]
+  ]
+ }
+}

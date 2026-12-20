@@ -55,6 +55,7 @@ se přepíná tlačítkem nebo SysExem.
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
 | 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
+| 49 | **Speech** (`speech`) | **zpívající řečové čipy** 80. let (porty z MAME, BSD-3): **GI SP0256-AL2** (Narrator), **Votrax SC-01-A**, **TMS5220**, **TMS5100** (Speak & Spell) a **Philips MEA 8000**; každá nota zazpívá další slabiku fráze ve výšce noty (mono, legato, pitch bend, vibrato, glide), samohláska zní, dokud je klávesa dole; text ve fonémech SAM z presetů nebo SysExem; čip = varianta, fráze = preset (11) | 1 (mono) | ROM SP0256-AL2 a SC-01-A na SD (TMS a MEA bez souborů) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -213,6 +214,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Speech | **glide** (CC 5), posun formantů (CC 74, střed = beze změny), rychlost / hloubka / zpoždění vibrata (CC 76 / 77 / 78), **zpěv / věta** (CC 102, nad polovinou věta), **restart fráze** (CC 103), jas (CC 71, max = bez filtru) | F1 hlasitost, F2 expression |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2777,6 +2779,68 @@ GM / GS reset.
 > 614 kB, ukázka `paula_demo.wav` RMS 0,06). 16 hlasů 0,7 % reálného času na
 > PC → **odhad Pi 3 pod 5 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech
 > ve Windows exe** (viz `TODO_PAULA.md`).
+
+---
+
+## 49 · Speech (zpívající řečové čipy)
+
+**Co to je:** Na začátku 80. let mluvily hračky, počítače a automaty pomocí
+řečových čipů. Engine je nechává **zpívat z MIDI**: každá nota zazpívá další
+slabiku fráze ve výšce noty. Čipy jsou porty z MAME (BSD-3, přes ACRComp):
+- **GI SP0256-AL2** (Narrator, Intellivoice, Currah µSpeech): 59 alofonů
+  z vnitřní ROM, LPC filtr 12 pólů, 10 kHz;
+- **Votrax SC-01-A** (Votrax Type 'N Talk, automaty Gottlieb): 64 fonémů,
+  analogový formantový model, 40 kHz;
+- **TMS5220** (TI-99/4A, BBC Micro, Atari) a **TMS5100** (Speak & Spell): LPC
+  10 pólů, 8 kHz – rámce si engine počítá sám z tabulky formantů;
+- **Philips MEA 8000** (Thomson, Amstrad): 4 formanty, 8 kHz, rámce také
+  z formantů.
+
+**Potřebuje:** SP0256-AL2 a Votrax hrají z ROM čipu, která se nedistribuuje:
+`speech/sp0256-al2.bin` (2048 B, CRC32 `b504ac15`) a `speech/sc01a.bin` (512 B,
+`fc416227`) na SD kartě (`[speech] path`, viz `speech/README.txt`), ve Windows
+v `out\win\speech\`. Čip bez ROM se ve variantách vynechá. TMS5220, TMS5100
+a MEA 8000 nepotřebují nic, engine je tedy vždy dostupný.
+
+**Tlačítka:** varianta = **čip**, preset = **fráze**: Aah, Ooh, La, Do Re Mi,
+Hello world, One two three, ACR Synth, Daisy Bell, Vowels, Robot a SysEx text.
+
+**Hraní:**
+- **Mono, poslední klávesa vede.** Každý stisk zazpívá další slabiku (na
+  konci fráze znovu od začátku); samohláska zní, dokud je klávesa dole, konec
+  slabiky (koncové souhlásky, druhá část dvojhlásky) přijde při uvolnění.
+  Puštění zpět na drženou klávesu změní jen výšku (legato), novou slabiku
+  nezačne.
+- **Režim věta** (CC 102 ≥ 64): každá nota odříká celou frázi v její výšce.
+  CC 103 ≥ 64 vrátí frázi na začátek.
+- **Výška:** A4 = 440 Hz na všech čipech (výšku čipu dorovná převzorkování),
+  pitch bend (výchozí ±2), glide CC 5, vibrato mod wheel (CC 1) a CC 76 / 77
+  / 78 (rychlost 1–10 Hz, hloubka, zpoždění 0–2 s). CC 74 posune formanty
+  (hlas menší / větší), CC 71 zatlumí výšky.
+- **Hlasitost** = velocity × CC 7 × CC 11, CC 64 drží notu.
+- **Vlastní text:** SysEx `F0 7D 20 <fonémy SAM v ASCII> F7` (max. 255 znaků)
+  přepíše preset „SysEx text“ a vybere ho. Fonémy SAM: samohlásky IY IH EH AE
+  AA AH AO UH AX IX ER UX OH, dvojhlásky EY AY OY AW OW UW, slabikotvorné UL UM UN, souhlásky R L W WX
+  WH Y YX RX LX /X DX Q, M N NX, B D G GX J, P T K KX CH, F TH S SH /H, V DH Z ZH;
+  mezera = slovo, `-` = hranice slabiky, číslice 1–8 = přízvuk, `.` `,` `?`
+  pauza (v režimu věta). Neznámý foném → text se odmítne (log).
+
+**Displej:** název fráze, pod ním čip, číslo slabiky (nebo „speak“) a nota.
+
+**MIDI:** note on/off, program change (fráze), pitch bend, CC 1, 5, 7, 11, 64,
+71, 74, 76, 77, 78, 102, 103, 120, 121, 123; SysEx textu.
+
+**Nastavení:** `[speech] gain` (1,0), `channel` (0 = všechny), `variant`
+(0 = první dostupný čip, 1–5), `preset` (1–11), `pitch_bend_range` (2),
+`path` (`speech`).
+
+**Výběr enginu SysExem:** `F0 7D 03 31 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/speech` (všechny fráze na
+> všech čipech zní, bez NaN a ořezu, ladění not A2–A5 a pitch bendu do ±0,2
+> centu, F1 samohlásky AA nad IY, Daisy Bell zazpívaná do WAV). Zátěž na PC
+> 0,1–1,8 % jádra → **odhad Pi 3 do ~28 % jádra (Votrax)**, neověřeno.
+> **Neověřeno: Pi 3, poslech ve Windows exe** (viz `TODO_SPEECH.md`).
 
 ---
 

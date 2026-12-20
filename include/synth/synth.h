@@ -75,9 +75,12 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	// ACRSynth: 47 LinnDrum a 48 Oberheim DMX jsou rezervované (jiné větve) – při
+	// sloučení se vloží sem, Speech pak bude 49 (SysEx F0 7D 03 31 F7)
+	Speech,    // 47 v této větvi, 49 po sloučení
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::Speech;
 
 #endif

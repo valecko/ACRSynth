@@ -503,3 +503,18 @@ F9 bicí (kanál 10). Varianta = podsložka `paula/<složka>/` s moduly, preset 
 vzorek kanálu 1. Nová sekce `[paula]` (`gain`, `path`, `voices` 4/8/12/16,
 `base_note` 60), SysEx `F0 7D 03 2E F7`; `default_synth = paula`.
 `README_ACRSynth.md`, kapitola 46 (2026-12-20).
+
+## MIDI v enginu Speech
+
+Zpívající řečové čipy (SP0256-AL2, Votrax SC-01-A, TMS5220, TMS5100, MEA 8000;
+porty z MAME). Mono, každý note on zazpívá další slabiku fráze ve výšce noty,
+legato bez nové slabiky. Program change = fráze (11 presetů), pitch bend
+(výchozí ±2), CC 1 vibrato, 5 glide, 7, 11, 64, 71 jas, 74 posun formantů,
+76 / 77 / 78 rychlost / hloubka / zpoždění vibrata, **102 režim věta (≥ 64)**,
+**103 restart fráze (≥ 64)**, 120, 121, 123. **Nový SysEx `F0 7D 20 <fonémy
+SAM v ASCII> F7`** = vlastní text (preset „SysEx text“). Knoby K1–K8 → CC 5,
+74, 76, 77, 78, 102, 103, 71; táhla F1 CC 7, F2 CC 11. Varianta = čip,
+preset = fráze. Nová sekce `[speech]` (`gain`, `channel`, `variant`, `preset`,
+`pitch_bend_range`, `path` = `speech`), ROM `speech/sp0256-al2.bin` a
+`speech/sc01a.bin` (nedistribuují se). SysEx `F0 7D 03 31 F7`;
+`default_synth = speech`. `README_ACRSynth.md`, kapitola 49 (2026-12-20).

@@ -368,6 +368,14 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 49 Speech (zpívající řečové čipy, v této větvi 47): knoby = glide, posun formantů,
+		// vibrato (rychlost, hloubka, zpoždění), režim zpěv / věta, restart věty, jas;
+		// táhlo 1 = hlasitost, 2 = expression
+		{TSynth::Speech,
+		 {CC(5, "Glide"), CC(74, "Formant"), CC(76, "Vib rate"), CC(77, "Vib depth"), CC(78, "Vib delay"), CC(102, "Sing/Speak"),
+		  CC(103, "Restart"), CC(71, "Brightness")},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
