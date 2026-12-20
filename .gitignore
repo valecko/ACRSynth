@@ -75,6 +75,10 @@ sdcard/mks20/*
 !sdcard/midiverb/
 sdcard/midiverb/*
 !sdcard/midiverb/README.txt
+# SNES: SoundFonts for the BRR conversion are never committed
+!sdcard/snes/
+sdcard/snes/*
+!sdcard/snes/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*

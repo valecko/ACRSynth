@@ -395,8 +395,12 @@ namespace
 		  CC(103, "Restart"), CC(71, "Brightness")},
 		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 
-		// 50: zástupce za SNES (jiná větev), při sloučení nahraď
-		{TSynth::Reserved50, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		// 50 SNES (S-DSP, vzorky BRR v 64 KB): knoby = echo čipu (úroveň CC 91, zpoždění
+		// EDL CC 80, zpětná vazba EFB CC 81, filtr FIR CC 82), dál GM CC; táhla = mixpult GM
+		{TSynth::SNES,
+		 {CC(91, "Echo"), CC(80, "Echo delay"), CC(81, "Echo feedback"), CC(82, "Echo filter"), CC(1, "Modulation"),
+		  CC(10, "Pan"), CC(7, "Volume"), CC(64, "Sustain")},
+		 GM_MIXER_FADERS},
 
 		// 51 D-50 (PicoFaceD5, LA syntéza): knoby = filtr TVF, balance horního / dolního
 		// tónu, efekty a portamento; táhla = hlasitost, expression a modulace

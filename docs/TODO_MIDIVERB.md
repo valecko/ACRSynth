@@ -18,7 +18,7 @@
 
 - [x] (2026-12-20) Větev `claude/engine-midiverb-0d802f` má enum souvislý
   (MIDIverb = 47). **Hotovo 2026-12-20:** sloučeno do `main`, MIDIverb = 55
-  (čísla 49 a 50 drží do sloučení Speech a SNES zástupci). Při sloučení vložit 47–54 před MIDIverb (`synth.h`,
+  (všechny větve 47–56 sloučené). Při sloučení vložit 47–54 před MIDIverb (`synth.h`,
   `config.h` ENUM, `Profiles` v `controllermap.cpp`, `Engines` v
   `tests/infoscreen/controllermap_test.cpp`, `mt32pi.cpp`, `win/hat.cpp`,
   `Kernel.mk`, `win/Makefile`, `sdcard/mt32-pi.cfg`, `README_ACRSynth.md`,

@@ -115,7 +115,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/mks20synth.cpp src/synth/mks20/mks20core.cpp src/synth/mks20/mcu.cpp src/synth/mks20/sound_chip.cpp src/synth/mks20/spaced.cpp \
 		   src/synth/midiverbsynth.cpp src/synth/midiverb/midiverbdsp.cpp src/synth/midiverb/midiverbcore.cpp \
 		   src/synth/speechsynth.cpp src/synth/speech/chipsp0256.cpp src/synth/speech/chipvotrax.cpp src/synth/speech/chiptms5220.cpp \
-		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp
+		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp \
+		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))

@@ -29,10 +29,11 @@
 ## recommended
 - (2026-12-20) Výchozí `voices = 16` podle D-50; po měření na desce případně
   snížit výchozí hodnotu.
-- (2026-12-20) Číslo 51 předpokládá, že 47–50 obsadí LinnDrum, DMX, Speech a
+- ~~(2026-12-20) Číslo 51 předpokládá, že 47–50 obsadí LinnDrum, DMX, Speech a
   SNES. Při sloučení smazat zástupce `Reserved47`–`Reserved50` v
   `include/synth/synth.h`, `include/config.h` (`reserved47`–`reserved50`),
-  `src/controllermap.cpp` a `tests/infoscreen/controllermap_test.cpp`.
+  `src/controllermap.cpp` a `tests/infoscreen/controllermap_test.cpp`.~~ **Hotovo
+  2026-12-20** (sloučeno do `main`).
 
 ## optimalization
 - (2026-12-20) PCM se drží jako 512 kB `int16` v RAM (dekódováno při startu);

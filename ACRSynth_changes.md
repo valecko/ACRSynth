@@ -548,8 +548,7 @@ rychlost chorusu, 91 reverb, 93 chorus, 120, 121, 123. SysEx Roland D-50 DT1
 → CC 7, 11, 1. Varianta = banka `*.syx` ze složky `d50/` (bez bank 8 presetů),
 preset = patch. Nová sekce `[d50]` (`gain`, `path`, `channel` 0, `voices` 16),
 SysEx `F0 7D 03 33 F7`; `default_synth = d50`. `README_ACRSynth.md`, kapitola
-51 (2026-12-20). Čísla 47–50 drží zástupci `reserved47`–`reserved50` (v této
-větvi; při sloučení s LinnDrum, DMX, Speech a SNES zmizí).
+51 (2026-12-20).
 
 ## MIDI v enginech TR-707 a RZ-1
 
@@ -581,9 +580,7 @@ jas, CC 7, 11, 120, 121, 123. Knoby K1–K7 → CC 102, 93, 76, 92, 77, 74, 64;
 táhla F1 hlasitost (CC 7), F2 expression (CC 11). Varianta = model podle ROM
 v `mks20/`, preset = zvuk. Nová sekce `[mks20]` (`gain`, `path`, `tone`,
 `chorus`, `chorus_rate`, `chorus_depth`, `tremolo`, `tremolo_rate`,
-`tremolo_depth`), SysEx `F0 7D 03 36 F7`; `default_synth = mks20`. Hodnoty
-`default_synth` `reserved49`, `reserved50` jsou jen rezervace čísel enginů Speech a SNES
-(jiné větve, do sloučení). `README_ACRSynth.md`, kapitola 54 (2026-12-20).
+`tremolo_depth`), SysEx `F0 7D 03 36 F7`; `default_synth = mks20`. `README_ACRSynth.md`, kapitola 54 (2026-12-20).
 
 ## MIDI v enginu MIDIverb
 
@@ -613,3 +610,18 @@ preset = fráze. Nová sekce `[speech]` (`gain`, `channel`, `variant`, `preset`,
 `pitch_bend_range`, `path` = `speech`), ROM `speech/sp0256-al2.bin` a
 `speech/sc01a.bin` (nedistribuují se). SysEx `F0 7D 03 31 F7`;
 `default_synth = speech`. `README_ACRSynth.md`, kapitola 49 (2026-12-20).
+
+## MIDI v enginu SNES
+
+Super Nintendo S-DSP (blargg snes_spc 0.9.0) jako GM modul s 8 hlasy. Note
+on/off, program change (128 programů GM, vzorek na rodinu), pitch bend
+(RPN 0, výchozí ±2), RPN 1/2 ladění, CC 1 vibrato, 7, 10, 11, 64, **91 poslání
+do echa čipu, 80 zpoždění echa (EDL), 81 zpětná vazba (EFB), 82 filtr FIR
+(0–31 flat, 32–63 low-pass, 64–95 high-pass, 96–127 band-pass)**, 120, 121,
+123–127; kanál 10 bicí; GM / GS reset, GM master volume. Knoby K1–K8 → CC 91,
+80, 81, 82, 1, 10, 7, 64; táhla F1–F8 hlasitost kanálů 1–8, F9 bicí (kanál 10).
+Varianta = zdroj vzorků („Built-in“ nebo SoundFont ze `snes/` a `soundfonts/`
+převedený do BRR), preset = program kanálu 1. Nová sekce `[snes]` (`gain`,
+`path`, `echo_delay` 0–15, `echo_feedback`, `echo_filter` 0–3), SysEx
+`F0 7D 03 32 F7`; `default_synth = snes`. `README_ACRSynth.md`,
+kapitola 50 (2026-12-20).

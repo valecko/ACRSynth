@@ -67,8 +67,7 @@ Srovnání s **PicoVintageSynthCollection** (Michi71, GPL-3.0+, RP2350):
 - Efekty jako na panelu rdpiana (rychlost a hloubka 0–14): chorus zapnutý
   (5 / 14), tremolo vypnuté (6 / 6); hloubka přes CC 0 efekt vypne.
 - Číslo enginu 54 (za LinnDrum 47, DMX 48, Speech 49, SNES 50, D-50 51, TR-707 52
-  a RZ-1 53). Do sloučení Speech a SNES drží čísla 49 a 50 zástupci `Reserved49`,
-  `Reserved50` (prázdné profily, v menu nejsou, SysEx vybere „Synth unavailable!“).
+  a RZ-1 53).
 
 ## Zátěž
 

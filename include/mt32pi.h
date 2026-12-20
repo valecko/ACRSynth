@@ -109,6 +109,7 @@
 #include "synth/mks20synth.h"
 #include "synth/midiverbsynth.h"
 #include "synth/speechsynth.h"
+#include "synth/snessynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -223,6 +224,7 @@ private:
 	bool InitMKS20Synth();
 	bool InitMidiverbSynth();
 	bool InitSpeechSynth();
+	bool InitSnesSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -392,6 +394,7 @@ private:
 	CMKS20Synth* m_pMKS20Synth;
 	CMidiverbSynth* m_pMidiverbSynth;
 	CSpeechSynth* m_pSpeechSynth;
+	CSnesSynth* m_pSnesSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

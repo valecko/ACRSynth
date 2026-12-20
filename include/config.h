@@ -86,7 +86,7 @@ public:
 		ENUM(LinnDrum, linndrum)    \
 		ENUM(DMX, dmx)              \
 		ENUM(Speech, speech)        \
-		ENUM(Reserved50, reserved50) \
+		ENUM(SNES, snes)            \
 		ENUM(D50, d50)               \
 		ENUM(TR707, tr707)          \
 		ENUM(RZ1, rz1)              \

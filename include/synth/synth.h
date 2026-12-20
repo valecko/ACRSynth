@@ -78,9 +78,7 @@ enum class TSynth
 	LinnDrum,  // 47
 	DMX,       // 48
 	Speech,    // 49
-	// ACRSynth: 50 SNES se dodělává v jiné větvi; zástupce drží číslo, při sloučení
-	// ho nahraď (i v config.h, controllermap.cpp a tests/infoscreen/controllermap_test.cpp)
-	Reserved50, // 50
+	SNES,      // 50
 	D50,       // 51
 	TR707,     // 52
 	RZ1,       // 53
