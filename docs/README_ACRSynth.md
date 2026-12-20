@@ -54,6 +54,7 @@ se přepíná tlačítkem nebo SysExem.
 | 43 | **Csound** (`csound`) | **Csound 7** (LGPL 2.1+): hraje **vlastní nástroje** v textových souborech `.csd` ze SD karty (bez souborových opcodů, pluginů a GUI); MIDI do Csoundu (`massign`, `midinoteon`, `ctrl7`…), knoby a táhla jako kanály `k1`–`k8`, `f1`–`f8` (`chnget`); podsložka = varianta (banka), `.csd` = preset; 12 nástrojů v 5 bankách (vlastní demo a upravené ze sbírek FLOSS Manual a csound-explore: syntezátory, FM piana, smyčec, bicí, dron) | podle `.csd` (demo bez omezení) | `.csd` na SD (demo přibalené) |
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
 | 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
+| 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -211,6 +212,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2701,6 +2703,80 @@ reset a GM master volume. Banky (CC 0) se nepoužívají – jako ovladač Gravi
 > 32 hlasů < 1 % reálného času na PC → **odhad Pi 3 5–10 % jádra**
 > (neověřeno). **Neověřeno: původní sada Gravis, Pi 3, poslech** (viz
 > `TODO_GUS.md`).
+
+---
+
+## 46 · Paula (Amiga, vzorky z modulů MOD)
+
+**Co to je:** Amiga (1985) měla zvukový čip **8364 Paula**: 4 kanály, které
+přes DMA čtou 8bitové vzorky se znaménkem z chip RAM, hlasitost 0–64 a výšku
+danou periodou v taktech barvy (PAL 3 546 895 Hz). Kanály 0 a 3 hrají vlevo,
+1 a 2 vpravo, za výstupem je dolní propust (A500 RC 4,4 kHz) a přepínatelný
+filtr „LED“ (3,3 kHz, 12 dB/okt.). Hudba na Amize se psala v trackerech
+(ProTracker) do **modulů MOD**, které nesou skladbu i vzorky nástrojů. Engine
+z nich bere **jen vzorky** a hraje je z MIDI: čip je vlastní emulace uživatele
+z ACRComp (`ChipPaula`, podle Amiga Hardware Reference Manual), přehrávač
+zapisuje registry jako replayer ProTrackeru (start vzorku, pak LC/LEN na
+smyčku nebo ticho – smyčky hrají jako na Amize).
+
+**Potřebuje:** podsložky ve složce `paula/` na SD kartě (`[paula] path`), viz
+`paula/README.txt`: každá podsložka s moduly `*.mod` (nebo amigovské
+`mod.*`) je jedna varianta. Načtou se **všechny vzorky všech modulů** složky
+(až 256 modulů, 16 MB): prázdné a tiché vzorky se vynechají, stejné (data,
+smyčka, finetune, hlasitost) se sloučí. Formáty: 31 vzorků se značkou `M.K.`,
+`M!K!`, `FLT4`, `4CHN`, `xCHN`, `xxCH`, `OKTA`, `CD81` (vzorky mají všechny
+stejný formát, 6/8kanálové moduly se liší jen šířkou vzorů) a staré moduly
+Soundtrackeru s 15 vzorky. Moduly jsou autorská díla – **nikdy do gitu ani do
+`sdcard\`**. Bez nich zůstane engine v menu jako „Missing MOD files“, hint
+„.mod -> paula/<dir>/“. Ve Windows patří do `out\win\paula\<složka>\`.
+
+**Tlačítka:** varianta = **složka modulů** (řazené podle názvu, při startu se
+načte první se vzorky), preset = **vzorek** na kanálu 1 s názvem
+„<modul>: <název vzorku>“ (název modulu zkrácený na 8 znaků, bez názvu vzorku
+„#nn“). Názvy vzorků v modulech často nesou pozdravy a adresy autorů – tak to
+na Amize bylo.
+
+**Hraní:**
+- Kanál MIDI hraje vzorek **bank select (CC 0) × 128 + program** – víc než
+  128 vzorků je v dalších bankách.
+- **Kanál 10 = bicí sada:** nota 36 (C2) = vzorek banky/programu kanálu 10,
+  každá další klávesa další vzorek, vše v nativní výšce (perioda 428); vzorky
+  bez smyčky dohrají celé.
+- **Ladění:** vzorek s finetune 0 hraje svou nativní výšku (C-2 ProTrackeru,
+  perioda 428 = 8 287 Hz) na notě `[paula] base_note` (výchozí **60 = C4**,
+  jako C-5 FastTrackeru / OpenMPT). Hodnota 36 odpovídá názvům not
+  ProTrackeru (C-1 = MIDI 24), ale pak se hraje hluboko na klaviatuře a nad
+  ~MIDI 57 už výška neroste. Perioda je celé číslo jako v registru (vysoké
+  noty mírně rozladěné) a pod 124 (limit DMA) výška neroste – jako na Amize.
+- **Hlasitost** = hlasitost vzorku z modulu × velocity × CC 7 × CC 11,
+  zaokrouhlená na registr VOL 0–64. Vzorky s hlasitostí 0 (skladba ji
+  nastavuje efektem Cxx) hrají naplno.
+- **Hlasy:** `[paula] voices` 4 = jedna Paula (věrně), 8/12/16 = víc čipů.
+  Volný hlas, jinak se krade nejstarší. CC 10 (pan) pod 43 / nad 85 vybere
+  levé (0+3) / pravé (1+2) kanály, jinak kterýkoli – stereo jako v trackeru.
+- Paula nemá obálku: **note off vypne kanál hned** (cvaknutí patří k věci),
+  CC 64 drží noty. Vzorek bez smyčky skončí sám a uvolní hlas.
+
+**Displej:** název vzorku kanálu 1, pod ním složka, „LED“ při zapnutém filtru
+a počet znějících hlasů / hlasů, vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change, bank select (CC 0), pitch bend (RPN 0
+rozsah, výchozí 2), CC 7, 10, 11, 64, **80 (filtr LED ≥ 64)**, 120, 121, 123;
+GM / GS reset.
+
+**Nastavení:** `[paula] gain` (1,0), `path` (`paula`), `voices` (4, 8, 12,
+16; výchozí 4), `base_note` (60).
+
+**Výběr enginu SysExem:** `F0 7D 03 2E F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/paula` (syntetické moduly
+> M.K. / 15 vzorků / 8CHN, sloučení a vynechání vzorků, A4 = 440,9 Hz
+> s periodou 254, oktáva, finetune, pitch bend, smyčka a konec vzorku bez
+> smyčky, 4 hlasy s krádeží, strana podle CC 10, 16 hlasů, bicí, filtr LED
+> −14,8 dB na 7 kHz) a se 4 testovacími moduly z modarchive.org (61 vzorků,
+> 614 kB, ukázka `paula_demo.wav` RMS 0,06). 16 hlasů 0,7 % reálného času na
+> PC → **odhad Pi 3 pod 5 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech
+> ve Windows exe** (viz `TODO_PAULA.md`).
 
 ---
 

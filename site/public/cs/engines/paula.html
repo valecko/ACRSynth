@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paula - ACR MultiSynth</title><meta name="description" content="Zvukový čip Paula z Amigy hraný z MIDI, se vzorky z modulů MOD (ProTracker).">
+<link rel="alternate" hreflang="en" href="../../en/engines/paula.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/paula.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/paula.html">English</a></nav></header>
+<main><h1>Paula <small>#46</small></h1><p class="lead2">Zvukový čip Paula z Amigy hraný z MIDI, se vzorky z modulů MOD (ProTracker).</p>
+<h2>Co dělá</h2><p>Paula (8364) byl zvukový čip Commodore Amiga: 4 DMA kanály s 8bitovými vzorky, výška tónu jako perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo. A500 měla pevný RC filtr a přepínatelný „LED“ filtr. ACRSynth čip emuluje a hraje na něj z MIDI; lze zapnout až 4 čipy (16 hlasů).</p><p>Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly: všechny jejich vzorky se načtou do RAM (shodné se sloučí) a každý vzorek je preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.</p><p>Ověřeno na PC (A4 = 440,9 Hz jako na Amize, finetune, smyčky, jednorázové vzorky, LED filtr, 4 testovací moduly s 61 vzorky; 16 hlasů pod 1 % reálného času). Raspberry Pi 3 zatím neověřeno.</p>
+<h2>Z čeho vznikl</h2><p>Vlastní kód: emulace čipu je převzatá z projektu ACRComp téhož autora (ChipPaula), loader MOD a MIDI přehrávač jsou nové. Kód třetích stran se nepoužívá.</p>
+
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>Nic není přiloženo. Moduly MOD patří do podsložek paula/ na SD kartě ([paula] path), ve Windows do out\win\paula\. Bez modulů zůstane engine v menu jako „Missing MOD files“.</p>
+<h3>Varianty / subtypy</h3><ul><li>Varianta = složka v paula/ s moduly MOD (*.mod nebo mod.*) řazená podle názvu; načtou se všechny vzorky složky.</li></ul>
+<h3>Knoby (CC 20-27)</h3><ul><li>K1 (CC 80) LED filtr (od 64 zapnutý)</li><li>K2 (CC 10) panorama (volí levý nebo pravý kanál čipu)</li><li>K3 (CC 11) expression</li><li>K4 (CC 7) hlasitost</li><li>K5 (CC 64) sustain</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1–F8 (CC 70–77) hlasitost MIDI kanálů 1–8, F9 (CC 78) hlasitost bicího kanálu 10</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>0 + program change</code></td><td>Vzorek kanálu (banka × 128 + program)</td></tr><tr><td><code>7 / 10 / 11</code></td><td>Hlasitost / panorama / expression</td></tr><tr><td><code>64</code></td><td>Sustain</td></tr><tr><td><code>80</code></td><td>LED filtr (dolní propust 3,3 kHz), od 64 zapnutý</td></tr><tr><td><code>120 / 121 / 123</code></td><td>Vše ztlumit / reset kontrolerů / všechny noty vypnout</td></tr><tr><td><code>RPN 0</code></td><td>Rozsah pitch bendu</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá složku (varianta) a vzorek kanálu 1 (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název vzorku.</p>
+<h3>Poznámky</h3><ul><li>Nastavení: [paula] gain, path (paula), voices (4–16, 4 na čip), base_note (60 = C-2 ProTrackeru).</li><li>SysEx F0 7D 03 2E F7 vybere engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td>Emulace Pauly a loader MOD</td><td>vlastní kód (z ACRComp)</td><td>GPL-3.0-or-later</td></tr><tr><td>Formát MOD (ProTracker / Soundtracker)</td><td>jen formát; moduly nejsou přiloženy</td><td></td></tr><tr><td>Amiga, Paula</td><td>Commodore (emulovaný čip)</td><td>ochranná známka a autorské právo vlastníka</td></tr></tbody></table><p class="pn"><a href="gus.html">&larr; GUS</a> </p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další). <a href="#" id="cb-open">Nastavení cookies</a></footer><div id="cb" hidden><span>Tento web používá Google Analytics (cookies) k počítání návštěv. Žádná reklama. Souhlasíte?</span> <button id="cb-y">Souhlasím</button> <button id="cb-n">Odmítnout</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

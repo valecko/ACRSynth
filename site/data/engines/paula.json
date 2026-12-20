@@ -1,0 +1,169 @@
+{
+ "n": 46,
+ "id": "paula",
+ "name": "Paula",
+ "en": {
+  "summary": "The Paula sound chip of the Amiga played from MIDI, with samples taken from MOD (ProTracker) modules.",
+  "what": [
+   "Paula (8364) was the sound chip of the Commodore Amiga: 4 DMA channels playing 8-bit samples, the pitch given as a period in PAL clock ticks, volume 0-64, channels 0 and 3 left, 1 and 2 right. The A500 had a fixed RC low-pass and a switchable 'LED' filter. ACRSynth emulates the chip and plays it from MIDI; up to 4 chips (16 voices) can be enabled.",
+   "The sounds are the samples of MOD modules (ProTracker, Soundtracker, FastTracker xCHN). A variant is a folder of modules: all their samples are loaded into RAM (identical samples merged) and each sample is a preset named 'module: sample'. Tuning follows ProTracker (C-2 = period 428 on MIDI note 60), sample loops are kept. Channel 10 is a drum kit: from key 36 each key plays the next sample.",
+   "Verified on the PC (A4 = 440.9 Hz like on the Amiga, finetune, loops, one-shot samples, LED filter, 4 test modules with 61 samples; 16 voices under 1 % of real time). The Raspberry Pi 3 is unverified."
+  ],
+  "origin": [
+   "Own code: the chip emulation is ported from the ACRComp project of the same author (ChipPaula), the MOD loader and the MIDI player are new. No third-party code is used."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 80) LED filter (on from 64)",
+    "K2 (CC 10) Pan (selects the left or right chip channel)",
+    "K3 (CC 11) Expression",
+    "K4 (CC 7) Volume",
+    "K5 (CC 64) Sustain"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10"
+   ],
+   "cc": [
+    [
+     "0 + program change",
+     "Sample (bank x 128 + program) of the channel"
+    ],
+    [
+     "7 / 10 / 11",
+     "Volume / pan / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "80",
+     "LED filter (3.3 kHz low-pass), on from 64"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "RPN 0",
+     "Pitch bend range"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset"
+    ]
+   ],
+   "variants": [
+    "Variant = folder in paula/ with MOD modules (*.mod or mod.*), sorted by name; all samples of the folder are loaded."
+   ],
+   "buttons": "Button 1 selects the folder (variant) and the sample of channel 1 (preset); buttons 3/4 move down/up. The OLED shows the sample name.",
+   "rom": "Nothing is included. Copy MOD modules into subfolders of paula/ on the SD card ([paula] path), on Windows into out\\win\\paula\\. Without modules the engine stays in the menu as 'Missing MOD files'.",
+   "notes": [
+    "Config: [paula] gain, path (paula), voices (4-16, 4 per chip), base_note (60 = ProTracker C-2).",
+    "SysEx F0 7D 03 2E F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "Paula emulation and MOD loader",
+    "own code (from ACRComp)",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "MOD format (ProTracker / Soundtracker)",
+    "format only; modules not included",
+    "",
+    ""
+   ],
+   [
+    "Amiga, Paula",
+    "Commodore (the emulated chip)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Zvukový čip Paula z Amigy hraný z MIDI, se vzorky z modulů MOD (ProTracker).",
+  "what": [
+   "Paula (8364) byl zvukový čip Commodore Amiga: 4 DMA kanály s 8bitovými vzorky, výška tónu jako perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo. A500 měla pevný RC filtr a přepínatelný „LED“ filtr. ACRSynth čip emuluje a hraje na něj z MIDI; lze zapnout až 4 čipy (16 hlasů).",
+   "Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly: všechny jejich vzorky se načtou do RAM (shodné se sloučí) a každý vzorek je preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.",
+   "Ověřeno na PC (A4 = 440,9 Hz jako na Amize, finetune, smyčky, jednorázové vzorky, LED filtr, 4 testovací moduly s 61 vzorky; 16 hlasů pod 1 % reálného času). Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Vlastní kód: emulace čipu je převzatá z projektu ACRComp téhož autora (ChipPaula), loader MOD a MIDI přehrávač jsou nové. Kód třetích stran se nepoužívá."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 80) LED filtr (od 64 zapnutý)",
+    "K2 (CC 10) panorama (volí levý nebo pravý kanál čipu)",
+    "K3 (CC 11) expression",
+    "K4 (CC 7) hlasitost",
+    "K5 (CC 64) sustain"
+   ],
+   "faders": [
+    "F1–F8 (CC 70–77) hlasitost MIDI kanálů 1–8, F9 (CC 78) hlasitost bicího kanálu 10"
+   ],
+   "cc": [
+    [
+     "0 + program change",
+     "Vzorek kanálu (banka × 128 + program)"
+    ],
+    [
+     "7 / 10 / 11",
+     "Hlasitost / panorama / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "80",
+     "LED filtr (dolní propust 3,3 kHz), od 64 zapnutý"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "RPN 0",
+     "Rozsah pitch bendu"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset"
+    ]
+   ],
+   "variants": [
+    "Varianta = složka v paula/ s moduly MOD (*.mod nebo mod.*) řazená podle názvu; načtou se všechny vzorky složky."
+   ],
+   "buttons": "Tlačítko 1 vybírá složku (varianta) a vzorek kanálu 1 (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název vzorku.",
+   "rom": "Nic není přiloženo. Moduly MOD patří do podsložek paula/ na SD kartě ([paula] path), ve Windows do out\\win\\paula\\. Bez modulů zůstane engine v menu jako „Missing MOD files“.",
+   "notes": [
+    "Nastavení: [paula] gain, path (paula), voices (4–16, 4 na čip), base_note (60 = C-2 ProTrackeru).",
+    "SysEx F0 7D 03 2E F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Emulace Pauly a loader MOD",
+    "vlastní kód (z ACRComp)",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Formát MOD (ProTracker / Soundtracker)",
+    "jen formát; moduly nejsou přiloženy",
+    "",
+    ""
+   ],
+   [
+    "Amiga, Paula",
+    "Commodore (emulovaný čip)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}

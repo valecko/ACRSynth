@@ -81,7 +81,8 @@ public:
 		ENUM(Csound, csound)        \
 		ENUM(Pd, pd)                \
 		ENUM(AWE32, awe32)          \
-		ENUM(GUS, gus)
+		ENUM(GUS, gus)              \
+		ENUM(Paula, paula)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

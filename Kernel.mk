@@ -225,6 +225,10 @@ OBJS		:=	src/config.o \
 			src/synth/gus/guspatch.o \
 			src/synth/gus/guscore.o \
 			src/synth/gussynth.o \
+			src/synth/paula/paulachip.o \
+			src/synth/paula/modbank.o \
+			src/synth/paula/paulacore.o \
+			src/synth/paulasynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -283,6 +287,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/awe32/emu8k/*.d src/synth/awe32/emu8k/*.o \
 			src/synth/gus/*.d src/synth/gus/*.o \
 			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
+			src/synth/paula/*.d src/synth/paula/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

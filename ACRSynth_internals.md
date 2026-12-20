@@ -1500,6 +1500,23 @@
   - Poučení: v kernelu Pi (newlib, `-ffreestanding`) `<cmath>` nemá `std::lround`,
     `std::fmin`, `std::fmax` (host g++ ano) – používat globální `lround`/`lroundf`,
     `fminf`, `fmaxf`.
+- **Paula** (2026-12-20): `CPaulaSynth` (`src/synth/paulasynth.cpp`, vzor GUS a
+  Tape – varianty = podsložky) obaluje `CPaulaCore` (`src/synth/paula/paulacore.cpp`),
+  `CModBank` (`modbank.cpp`) a `CPaulaChip` (`paulachip.cpp`), vše bez Circle
+  (host test `tests/paula`). Čip i parser jsou vlastní kód uživatele z ACRComp
+  (`src/sound/ChipPaula`, `ModPlayer`) – komentáře česky, bez `THIRD_PARTY.md`.
+  - **Změny čipu proti ACRComp:** sdílená chip RAM volajícího (víc čipů = víc
+    hlasů), LCH 8 bitů (RAM 16 MB), `Render` přičítá surový výstup do float a
+    filtry (RC A500, LED) počítá jádro jednou na součet, počítadlo načtení
+    LC/LEN (konec vzorku bez smyčky), zápis registrů po slovech.
+  - **Přehrávač** píše registry jako replayer ProTrackeru (start vzorku, hned
+    LC/LEN na smyčku nebo ticho na adrese 0). Perioda celé číslo, `base_note`
+    (60) = nota s periodou 428. Hlasitost 0 v modulu → 64.
+  - Číslování: `TSynth::Paula` = 46 (`F0 7D 03 2E F7`), na konci za GUS.
+  - Poučení: v MOD bývají vzorky s výchozí hlasitostí 0 (hlasitost řídí skladba
+    efektem Cxx) – kdo bere vzorky z modulů jako nástroje, musí to ošetřit.
+    Doslovné „C-2 = MIDI 36“ (názvy not trackeru) nechá hratelné jen spodní
+    oktávy, protože perioda < 124 nejde – proto střed klaviatury (FT2 / OpenMPT).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

@@ -410,6 +410,13 @@ CFG(path,			CString,			GUSPath,				"gus"						)
 CFG(voices,			int,				GUSVoices,				24						)
 END_SECTION
 
+BEGIN_SECTION(paula)
+CFG(gain,			float,				PaulaGain,				1.0f						)
+CFG(path,			CString,			PaulaPath,				"paula"						)
+CFG(voices,			int,				PaulaVoices,				4						)
+CFG(base_note,			int,				PaulaBaseNote,				60						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

@@ -489,3 +489,17 @@ F9 bicí (kanál 10). Varianta = sada patchů (`*.cfg` TiMidity nebo
 `ultrasnd.ini`), preset = program kanálu 1. Nová sekce `[gus]` (`gain`,
 `path`, `voices`), SysEx `F0 7D 03 2D F7`; `default_synth = gus`.
 `README_ACRSynth.md`, kapitola 45 (2026-12-18).
+
+## MIDI v enginu Paula
+
+Amiga Paula (vlastní emulace z ACRComp) hraje vzorky z modulů MOD. Note on/off
+(note off vypne kanál hned, Paula nemá obálku), program change + bank select
+(CC 0): vzorek = banka × 128 + program; pitch bend (RPN 0, výchozí ±2), CC 7,
+10 (pod 43 levé kanály 0+3, nad 85 pravé 1+2), 11, 64, **80 filtr LED (≥ 64
+zapnuto)**, 120, 121, 123; kanál 10 = bicí sada (nota 36 = vzorek
+banky/programu kanálu 10, další klávesy další vzorky, nativní výška); GM / GS
+reset. Knoby K1–K5 → CC 80, 10, 11, 7, 64; táhla F1–F8 hlasitost kanálů 1–8,
+F9 bicí (kanál 10). Varianta = podsložka `paula/<složka>/` s moduly, preset =
+vzorek kanálu 1. Nová sekce `[paula]` (`gain`, `path`, `voices` 4/8/12/16,
+`base_note` 60), SysEx `F0 7D 03 2E F7`; `default_synth = paula`.
+`README_ACRSynth.md`, kapitola 46 (2026-12-20).

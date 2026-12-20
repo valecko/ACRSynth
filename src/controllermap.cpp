@@ -362,6 +362,12 @@ namespace
 		{TSynth::GUS,
 		 {CC(1, "Modulation"), CC(10, "Pan"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 46 Paula (Amiga, vzorky z modulů MOD): knob 1 = filtr LED (CC 80, >= 64 zapnuto),
+		// pan vybírá levé / pravé kanály čipu; táhla = hlasitosti kanálů 1-8 a bicích (10)
+		{TSynth::Paula,
+		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS

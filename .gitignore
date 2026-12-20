@@ -43,6 +43,10 @@ sdcard/awe32/*
 !sdcard/gus/
 sdcard/gus/*
 !sdcard/gus/README.txt
+# Paula: MOD modules (copyrighted works) are never committed
+!sdcard/paula/
+sdcard/paula/*
+!sdcard/paula/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*
@@ -143,6 +147,11 @@ sdcard/sc88/*
 !/archive/banks/*/
 /archive/banks/*/*
 !/archive/banks/*/README.md
+!/archive/tunes/
+/archive/tunes/*
+!/archive/tunes/*/
+/archive/tunes/*/*
+!/archive/tunes/*/README.md
 
 # Windows test build and generated audio
 /wintest/build/

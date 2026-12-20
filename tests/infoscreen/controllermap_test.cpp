@@ -21,7 +21,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -303,6 +303,14 @@ int main()
 	CHECK(Map.Translate(TSynth::GUS, nMessage) && nMessage == CCMessage(0, 7, 100), "GUS knob 4 -> CC 7 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 70, 90);
 	CHECK(Map.Translate(TSynth::GUS, nMessage) && nMessage == CCMessage(0, 7, 90), "GUS fader 1 -> ch1 volume (got %08X)", nMessage);
+
+	// Paula: knob 1 -> CC 80 (filtr LED), knob 2 -> CC 10 (strana kanálů), táhlo 9 -> hlasitost bicích
+	nMessage = CCMessage(0, 20, 127);
+	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(0, 80, 127), "Paula knob 1 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 21, 0);
+	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(0, 10, 0), "Paula knob 2 -> CC 10 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(9, 7, 90), "Paula fader 9 -> drums volume (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

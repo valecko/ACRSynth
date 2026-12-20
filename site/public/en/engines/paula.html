@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paula - ACR MultiSynth</title><meta name="description" content="The Paula sound chip of the Amiga played from MIDI, with samples taken from MOD (ProTracker) modules.">
+<link rel="alternate" hreflang="en" href="../../en/engines/paula.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/paula.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/paula.html">Česky</a></nav></header>
+<main><h1>Paula <small>#46</small></h1><p class="lead2">The Paula sound chip of the Amiga played from MIDI, with samples taken from MOD (ProTracker) modules.</p>
+<h2>What it does</h2><p>Paula (8364) was the sound chip of the Commodore Amiga: 4 DMA channels playing 8-bit samples, the pitch given as a period in PAL clock ticks, volume 0-64, channels 0 and 3 left, 1 and 2 right. The A500 had a fixed RC low-pass and a switchable &#x27;LED&#x27; filter. ACRSynth emulates the chip and plays it from MIDI; up to 4 chips (16 voices) can be enabled.</p><p>The sounds are the samples of MOD modules (ProTracker, Soundtracker, FastTracker xCHN). A variant is a folder of modules: all their samples are loaded into RAM (identical samples merged) and each sample is a preset named &#x27;module: sample&#x27;. Tuning follows ProTracker (C-2 = period 428 on MIDI note 60), sample loops are kept. Channel 10 is a drum kit: from key 36 each key plays the next sample.</p><p>Verified on the PC (A4 = 440.9 Hz like on the Amiga, finetune, loops, one-shot samples, LED filter, 4 test modules with 61 samples; 16 voices under 1 % of real time). The Raspberry Pi 3 is unverified.</p>
+<h2>Where it comes from</h2><p>Own code: the chip emulation is ported from the ACRComp project of the same author (ChipPaula), the MOD loader and the MIDI player are new. No third-party code is used.</p>
+
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>Nothing is included. Copy MOD modules into subfolders of paula/ on the SD card ([paula] path), on Windows into out\win\paula\. Without modules the engine stays in the menu as &#x27;Missing MOD files&#x27;.</p>
+<h3>Variants / subtypes</h3><ul><li>Variant = folder in paula/ with MOD modules (*.mod or mod.*), sorted by name; all samples of the folder are loaded.</li></ul>
+<h3>Knobs (CC 20-27)</h3><ul><li>K1 (CC 80) LED filter (on from 64)</li><li>K2 (CC 10) Pan (selects the left or right chip channel)</li><li>K3 (CC 11) Expression</li><li>K4 (CC 7) Volume</li><li>K5 (CC 64) Sustain</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>0 + program change</code></td><td>Sample (bank x 128 + program) of the channel</td></tr><tr><td><code>7 / 10 / 11</code></td><td>Volume / pan / expression</td></tr><tr><td><code>64</code></td><td>Sustain</td></tr><tr><td><code>80</code></td><td>LED filter (3.3 kHz low-pass), on from 64</td></tr><tr><td><code>120 / 121 / 123</code></td><td>All sound off / reset controllers / all notes off</td></tr><tr><td><code>RPN 0</code></td><td>Pitch bend range</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the folder (variant) and the sample of channel 1 (preset); buttons 3/4 move down/up. The OLED shows the sample name.</p>
+<h3>Notes</h3><ul><li>Config: [paula] gain, path (paula), voices (4-16, 4 per chip), base_note (60 = ProTracker C-2).</li><li>SysEx F0 7D 03 2E F7 selects the engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td>Paula emulation and MOD loader</td><td>own code (from ACRComp)</td><td>GPL-3.0-or-later</td></tr><tr><td>MOD format (ProTracker / Soundtracker)</td><td>format only; modules not included</td><td></td></tr><tr><td>Amiga, Paula</td><td>Commodore (the emulated chip)</td><td>trademark and copyright of its owner</td></tr></tbody></table><p class="pn"><a href="gus.html">&larr; GUS</a> </p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others). <a href="#" id="cb-open">Cookie settings</a></footer><div id="cb" hidden><span>This site uses Google Analytics (cookies) to count visits. No ads. Do you agree?</span> <button id="cb-y">Accept</button> <button id="cb-n">Decline</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>
