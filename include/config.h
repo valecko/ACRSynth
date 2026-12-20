@@ -92,7 +92,8 @@ public:
 		ENUM(RZ1, rz1)              \
 		ENUM(MKS20, mks20)          \
 		ENUM(MIDIverb, midiverb)    \
-		ENUM(M1, m1)
+		ENUM(M1, m1)                \
+		ENUM(Solina, solina)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

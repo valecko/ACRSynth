@@ -270,6 +270,13 @@ OBJS		:=	src/config.o \
 			src/synth/m1/m1rom.o \
 			src/synth/m1/m1core.o \
 			src/synth/m1synth.o \
+			src/synth/solina/picofacesm/solina/solina.o \
+			src/synth/solina/picofacesm/solina/solina_ensemble.o \
+			src/synth/solina/picofacesm/solina/solina_keyboard.o \
+			src/synth/solina/picofacesm/solina/solina_phaser.o \
+			src/synth/solina/picofacesm/solina/solina_registers.o \
+			src/synth/solina/solinacore.o \
+			src/synth/solinasynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -589,6 +596,12 @@ M1_ENGINE_OBJS	:=	src/synth/m1/picofacem1/m1_engine/m1_engine.o src/synth/m1/pic
 M1_OBJS		:=	$(M1_ENGINE_OBJS) src/synth/m1/m1rom.o src/synth/m1/m1core.o src/synth/m1synth.o
 $(M1_ENGINE_OBJS) $(M1_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(M1_OBJS) $(M1_OBJS:.o=.d): CPPFLAGS += -I src/synth/m1/picofacem1
+# Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
+# switch instead of the Pico audio subsystem)
+SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)
+SOLINA_OBJS	:=	$(SOLINA_DSP_OBJS) src/synth/solina/solinacore.o
+$(SOLINA_DSP_OBJS) $(SOLINA_DSP_OBJS:.o=.d): CFLAGS += -w
+$(SOLINA_OBJS) $(SOLINA_OBJS:.o=.d): CPPFLAGS += -I src/synth/solina/picofacesm -DSOLINA_HOST_BUILD -DSAMPLES_PER_BUFFER=64
 # OPL3 clones (variants of the OPL3 engine): Nuked CQM and ESFMu, LGPL-2.1+ C cores
 # copied from 86Box (tests/opl3/extract_86box_fm.py), compiled without warnings
 OPL3_CLONE_OBJS	:=	src/synth/opl3/cqm/snd_cqm_nuked.o src/synth/opl3/esfmu/esfm.o src/synth/opl3/esfmu/esfm_registers.o

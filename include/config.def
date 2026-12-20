@@ -496,6 +496,13 @@ CFG(path,			CString,			M1Path,					"m1"						)
 CFG(voices,			int,				M1Voices,				16						)
 END_SECTION
 
+BEGIN_SECTION(solina)
+CFG(gain,			float,				SolinaGain,				1.0f						)
+CFG(channel,			int,				SolinaChannel,				0						)
+CFG(variant,			int,				SolinaVariant,				1						)
+CFG(preset,			int,				SolinaPreset,				3						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

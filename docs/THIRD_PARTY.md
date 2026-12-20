@@ -46,6 +46,8 @@ Original copyright headers are kept in the sources.
 | [Nuked CQM](https://github.com/86Box/86Box/blob/master/src/sound/snd_cqm_nuked.c) (Alexey Khokholov, Miran Grca; copy from 86Box, chip core only) | OPL3 (variant CQM) | LGPL-2.1-or-later |
 | [ESFMu](https://github.com/Kagamiin/ESFMu) (Kagamiin; contains Nuked OPL3 code by Nuke.YKT; copy from 86Box) | OPL3 (variant ESFM) | LGPL-2.1-or-later |
 | [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_emu8k.c) EMU8000 (`snd_emu8k.c/.h`, originally PCem / AWE32Emu; copy from 86Box `397e850f`, one ACRSynth performance patch) | AWE32 | GPL-2.0-or-later |
+| [PicoVintageSynthCollection](https://github.com/Michi71/PicoVintageSynthCollection) PicoFaceSM DSP (`solina/*`; Michi71, commit `523cf0d`, ACRSynth patches: register levels, output level) | Solina | GPL-3.0-or-later |
+| [string-machine](https://github.com/jpcima/string-machine) (Jean Pierre Cimalando) filter, waveshaper and ensemble models as adapted in PicoFaceSM (licence text in `src/synth/solina/picofacesm/LICENSE_BSL-1.0.txt`) | Solina | BSL-1.0 |
 | [PicoVintageSynthCollection](https://github.com/Michi71/PicoVintageSynthCollection) PicoFaceM1 engine (`m1_engine.*`, `m1_fx.*`; Michi71, commit `523cf0d`, unchanged) | M1 | GPL-3.0-or-later |
 | [PicoVintageSynthCollection](https://github.com/Michi71/PicoVintageSynthCollection) M1 ROM converter (`tools/m1_extract/m1_rom.py`, `m1_fx_tables.py`, `m1_make_blob.py`; Michi71, unchanged) | M1 (PC tool, not in the kernel) | MIT |
 | [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_gus.c) GF1 (`gf1.c/.h`: voice synthesis extracted from `snd_gus.c` (Sarah Walker, Miran Grca and others); 86Box `397e850f`, ACRSynth patches for 16-bit samples) | GUS | GPL-2.0-or-later |

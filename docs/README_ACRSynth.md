@@ -65,6 +65,7 @@ se přepíná tlačítkem nebo SysExem.
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 | 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
 | 56 | **M1** (`m1`) | **Korg M1** (1988, syntéza AI): vlastní engine **PicoFaceM1** (Michi71, GPL-3.0+) podle disassembly OS M1 – originální **PCM multisamply 4 MB**, interpolace 8 bodů z ROM IC30, 4pólový digitální filtr VDF a zesilovač VDA z tabulek čipů, obálky, MG, alokace hlasů jako firmware, **33 typů efektů** (2 efekty sériově / paralelně), Single / Double / Drums, **kombinace 8 timbrů**; programy a kombinace z továrního preloadu nebo z dumpu `.syx` (banka = varianta, P00–P99 / C00–C99 = preset) | 16 | `m1rom.bin` převedený z ROM M1 uživatele (`tools/m1_extract/m1_make_sd.py`) v `m1/` na SD |
+| 57 | **Solina** (`solina`) | **ARP / Eminent Solina String Ensemble** (1974) – „string machine“ s **děličkou kmitočtu** (jeden hlavní oscilátor, všech 49 kláves polyfonně a fázově svázaně), registry **Contrabass 16′, Cello 8′** (basová sekce, nejnižší tón), **Viola 8′, Violin 4′, Trumpet 8′, Horn 4′** jako filtrové odbočky, obálka crescendo / sustain a slavný **ensemble** (3 zpožďovací linky 5 ms ± 1 ms, dvě LFO po 120°); DSP **PicoFaceSM** (PicoVintageSynthCollection, GPL-3.0+) s modely filtrů a ensemble ze **string-machine** (BSL-1.0); charakter ensemble = varianta (Solina, String Machine, Solina Phaser, Mono 1974), registrace = preset (10) | 49 kláves (bas 1) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -144,7 +145,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → D-50 → TR-707 → RZ-1 → MKS-20 → MIDIverb → M1.
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → D-50 → TR-707 → RZ-1 → MKS-20 → MIDIverb → M1 → Solina.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -173,7 +174,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, D-50 = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, M1 = `38`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, D-50 = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, M1 = `38`, Solina = `39`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -233,6 +234,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
 | MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
 | M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
+| Solina | **crescendo** (CC 73), **sustain** (CC 72), **hloubka ensemble** (CC 93, 0 = ensemble vypnutý), rychlost ensemble (CC 76), hloubka tremola (CC 92), **tón** (CC 74, střed = originál), šíře sterea (CC 94), phaser (CC 95, 0 = vypnutý) | **úrovně registrů** Contrabass, Cello, Viola, Violin, Trumpet, Horn (CC 102–107), F7 Bass Volume (CC 108), F8 expression, F9 hlasitost |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -3468,6 +3470,69 @@ vpravo úroveň výstupu.
 > efektů ~4,4 % reálného času na PC → **odhad Pi 3 15–25 % jádra s efekty**
 > (neověřeno). **Neověřeno: s ROM (věrnost, efekty, 200 presetů), Pi 3,
 > poslech ve Windows exe** (viz `TODO_M1.md`).
+
+---
+
+## 57 · Solina (ARP / Eminent String Ensemble, PicoFaceSM)
+
+**Co to je:** ARP Solina String Ensemble (Eminent, 1974) je „string machine“:
+ne polyfonní syntezátor, ale varhany s **děličkou kmitočtu**. Jediný hlavní
+oscilátor a děličky dávají všem 49 klávesám pilu fázově svázanou (mezi hlasy
+není rozladění), registry jsou **filtrové odbočky** – Viola 8′ / Violin 4′
+(Gate Output Circuit), Trumpet 8′ / Horn 4′ (Formant Circuit), Cello 8′ /
+Contrabass 16′ (basová sekce, jen nejnižší tón dolních dvou oktáv). Veškerý
+pohyb zvuku dělá **ensemble**: tři linky BBD kolem 5 ms modulované rychlým
+(tremolo) a pomalým (chorus) LFO, každé ve třech fázích po 120°. Engine je
+**PicoFaceSM** z kolekce PicoVintageSynthCollection (Michi71, GPL-3.0+), postavený
+podle schémat ARP; modely filtrů, tvarovače a ensemble převzal z projektu
+**string-machine** (Jean Pierre Cimalando, BSL-1.0). Podrobnosti a odchylky od
+originálu: `docs/README_SOLINA.md`.
+
+**Potřebuje:** nic (bez ROM a souborů). Vzorkovací kmitočet nejvýš 48 kHz
+(jinak „Sample rate > 48 kHz“).
+
+**Tlačítka:** varianta = **charakter ensemble**: „Solina“ (kalibrace
+PicoFaceSM: jemné tremolo, šíře 0,7), „String Machine“ (kalibrace string-machine:
+hlubší tremolo, rekonstrukční filtr podle schématu, plná šíře), „Solina Phaser“
+(phaser remaku Behringer) a „Mono 1974“ (mono jako originál). Preset =
+**registrace** předního panelu (registry, Bass Volume, Crescendo, Sustain,
+Volume): Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass,
+Contrabass, Slow Swell (8 programů PicoFaceSM), Cello+Bass, Viola+Horn.
+Přepnutí varianty registraci nemění; preset vrátí kalibraci varianty (zruší
+posuny knobů ensemble a tónu).
+
+**Hraní:**
+- Kanál podle `[solina] channel` (0 = všechny). Bez dynamiky (brána originálu
+  je jen otevřená / zavřená), plně polyfonní; basová sekce hraje jen nejnižší
+  drženou klávesu C2–B3.
+- **Program change** vybírá preset (čísla se opakují po 10), **pitch bend**
+  ladí hlavní oscilátor (±2 půltóny, celá dělička), **CC 64** sustain pedál.
+- **Knoby:** CC 73 crescendo (5 ms–1,5 s), 72 sustain (20 ms–4 s), 93 hloubka
+  ensemble (0 = ensemble vypnutý, jako tlačítko originálu), 76 rychlost
+  ensemble (0,3–0,9 Hz), 92 / 77 hloubka / rychlost tremola (3–9 Hz), 74 tón
+  (posun filtrů smyčců i formantu žesťů ±20 půltónů, 64 = originál), 94 šíře
+  sterea, 95 phaser (0 = vypnuto, jinak barva).
+- **Táhla:** CC 102–107 **úrovně registrů** Contrabass, Cello, Viola, Violin,
+  Trumpet, Horn (originál má tlačítka, 127 = zapnuto jako originál), 108 Bass
+  Volume, 11 expression, 7 hlasitost.
+- CC 120 / 121 / 123, System Reset.
+
+**Displej:** preset, pod ním varianta a počet znějících kláves, vpravo úroveň
+výstupu.
+
+**Nastavení:** `[solina] gain` (1,0), `channel` (0), `variant` (1–4, výchozí 1),
+`preset` (1–10, výchozí 3 Full Strings).
+
+**Výběr enginu SysExem:** `F0 7D 03 39 F7` (57).
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/solina` (A4 = 439,997 Hz,
+> Violin 4′ = 879,99 Hz, pitch bend, 49 kláves bez NaN a přetečení ve všech
+> variantách, crescendo 5 ms / 0,84 s, sustain 0,05 / 3 s, ensemble hýbe pásmem
+> 1–4 kHz o 1,2 dB oproti 0,17 dB bez něj, Mono 1974 korelace L/R 1,00, úrovně
+> presetů −23 až −16 dBFS RMS akordu) a překladem pro aarch64. Zátěž na PC
+> 2,1 % jádra (10 kláves, 6 registrů, phaser), 4,7 % (49 kláves) → **odhad Pi 3
+> 20–50 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech ve Windows exe**
+> (viz `TODO_SOLINA.md`).
 
 ---
 

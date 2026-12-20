@@ -1,0 +1,167 @@
+{
+ "n": 57,
+ "id": "solina",
+ "name": "Solina",
+ "en": {
+  "summary": "The ARP / Eminent Solina String Ensemble (1974) played from MIDI: a divide-down string machine with six registers, crescendo / sustain and the famous three-line ensemble chorus.",
+  "what": [
+   "The Solina is not a polysynth but an organ with frequency dividers: one master oscillator feeds all 49 keys with phase-locked sawtooths, so there is no detuning between notes. The registers Viola 8', Violin 4', Trumpet 8', Horn 4', Cello 8' and Contrabass 16' are filter taps; the bass section plays only the lowest held note. The envelope has just crescendo and sustain, and there is no velocity.",
+   "All the movement comes from the ensemble: three delay lines of about 5 ms modulated by a fast (tremolo) and a slow (chorus) LFO, each in three phases 120 degrees apart. The variants change its character: Solina, String Machine (the string-machine calibration with deeper tremolo and full stereo), Solina Phaser (the phaser of the Behringer remake) and Mono 1974 (mono like the original).",
+   "Verified on the PC (A4 = 440.00 Hz, 49 keys at once, crescendo and sustain times, the ensemble moving the spectrum, no clipping); about 2-5 % of one PC core. Not verified on the Raspberry Pi 3."
+  ],
+  "origin": [
+   "PicoFaceSM from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), built after the ARP schematics; its filter, waveshaper and ensemble models are adapted from string-machine by Jean Pierre Cimalando (Boost Software License 1.0). Only the DSP is used; ACRSynth patches the registers to levels for the faders and adds variants, presets and the MIDI layer."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 73) Crescendo (attack 5 ms - 1.5 s)",
+    "K2 (CC 72) Sustain (release 20 ms - 4 s)",
+    "K3 (CC 93) Ensemble depth (0 = ensemble off)",
+    "K4 (CC 76) Ensemble rate",
+    "K5 (CC 92) Tremolo depth",
+    "K6 (CC 74) Tone (64 = as designed)",
+    "K7 (CC 94) Stereo width",
+    "K8 (CC 95) Phaser (0 = off, else colour)"
+   ],
+   "faders": [
+    "F1-F6 (CC 102-107) levels of the registers Contrabass, Cello, Viola, Violin, Trumpet, Horn",
+    "F7 (CC 108) Bass volume",
+    "F8 (CC 11) Expression",
+    "F9 (CC 7) Volume"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Preset 1-10 (numbers wrap around)"
+    ],
+    [
+     "Pitch bend",
+     "Master oscillator +-2 semitones"
+    ],
+    [
+     "64",
+     "Sustain pedal"
+    ],
+    [
+     "77",
+     "Tremolo rate"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ]
+   ],
+   "variants": [
+    "Variant = ensemble character: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registration: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn."
+   ],
+   "buttons": "Button 1 selects the variant (ensemble character) and the preset (registration); buttons 3/4 move down/up. The OLED shows the preset name.",
+   "rom": "Nothing is needed.",
+   "notes": [
+    "Config: [solina] gain, channel (0 = all), variant (1-4), preset (1-10, 3 Full Strings).",
+    "Sample rate at most 48 kHz.",
+    "SysEx F0 7D 03 39 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "PicoFaceSM DSP",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "string-machine (filter, waveshaper and ensemble models)",
+    "Jean Pierre Cimalando",
+    "BSL-1.0",
+    "https://github.com/jpcima/string-machine"
+   ],
+   [
+    "ARP / Eminent Solina String Ensemble",
+    "ARP Instruments / Eminent (the original instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "ARP / Eminent Solina String Ensemble (1974) hraný z MIDI: smyčcový „string machine“ s děličkou kmitočtu, šesti registry, crescendem / sustainem a slavným ensemble se třemi zpožďovacími linkami.",
+  "what": [
+   "Solina není polyfonní syntezátor, ale varhany s děličkou kmitočtu: jeden hlavní oscilátor dává všem 49 klávesám fázově svázanou pilu, mezi notami tedy není rozladění. Registry Viola 8′, Violin 4′, Trumpet 8′, Horn 4′, Cello 8′ a Contrabass 16′ jsou filtrové odbočky; basová sekce hraje jen nejnižší drženou klávesu. Obálka má jen crescendo a sustain, dynamika není.",
+   "Veškerý pohyb dělá ensemble: tři zpožďovací linky kolem 5 ms modulované rychlým (tremolo) a pomalým (chorus) LFO, každé ve třech fázích po 120°. Varianty mění jeho charakter: Solina, String Machine (kalibrace string-machine s hlubším tremolem a plným sterem), Solina Phaser (phaser remaku Behringer) a Mono 1974 (mono jako originál).",
+   "Ověřeno na PC (A4 = 440,00 Hz, 49 kláves najednou, časy crescenda a sustainu, ensemble hýbe spektrem, bez clippingu); asi 2–5 % jádra PC. Na Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "PicoFaceSM z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), postavený podle schémat ARP; modely filtrů, tvarovače a ensemble převzal ze string-machine (Jean Pierre Cimalando, Boost Software License 1.0). Použito jen DSP; ACRSynth mění registry na úrovně pro táhla a přidává varianty, presety a MIDI vrstvu."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 73) crescendo (náběh 5 ms – 1,5 s)",
+    "K2 (CC 72) sustain (doznění 20 ms – 4 s)",
+    "K3 (CC 93) hloubka ensemble (0 = ensemble vypnutý)",
+    "K4 (CC 76) rychlost ensemble",
+    "K5 (CC 92) hloubka tremola",
+    "K6 (CC 74) tón (64 = originál)",
+    "K7 (CC 94) šíře sterea",
+    "K8 (CC 95) phaser (0 = vypnutý, jinak barva)"
+   ],
+   "faders": [
+    "F1–F6 (CC 102–107) úrovně registrů Contrabass, Cello, Viola, Violin, Trumpet, Horn",
+    "F7 (CC 108) hlasitost basů",
+    "F8 (CC 11) expression",
+    "F9 (CC 7) hlasitost"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Preset 1–10 (čísla se opakují)"
+    ],
+    [
+     "Pitch bend",
+     "Hlavní oscilátor ±2 půltóny"
+    ],
+    [
+     "64",
+     "Sustain pedál"
+    ],
+    [
+     "77",
+     "Rychlost tremola"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ]
+   ],
+   "variants": [
+    "Varianta = charakter ensemble: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registrace: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn."
+   ],
+   "buttons": "Tlačítko 1 vybírá variantu (charakter ensemble) a preset (registraci); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název presetu.",
+   "rom": "Nic není potřeba.",
+   "notes": [
+    "Nastavení: [solina] gain, channel (0 = všechny), variant (1–4), preset (1–10, 3 Full Strings).",
+    "Vzorkovací kmitočet nejvýš 48 kHz.",
+    "SysEx F0 7D 03 39 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "DSP PicoFaceSM",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "string-machine (modely filtrů, tvarovače a ensemble)",
+    "Jean Pierre Cimalando",
+    "BSL-1.0",
+    "https://github.com/jpcima/string-machine"
+   ],
+   [
+    "ARP / Eminent Solina String Ensemble",
+    "ARP Instruments / Eminent (původní nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ }
+}

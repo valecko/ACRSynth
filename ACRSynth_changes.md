@@ -642,3 +642,19 @@ SysEx `F0 7D 03 38 F7` (56; ve větvi před sloučením 47 = `2F`);
 `default_synth = m1`. ROM se převádí nástrojem
 `tools/m1_extract/m1_make_sd.py` do `m1/m1rom.bin`. `README_ACRSynth.md`,
 kapitola 56 (2026-12-20).
+
+## MIDI v enginu Solina
+
+ARP / Eminent Solina String Ensemble (DSP PicoFaceSM). Kanál `[solina] channel`
+(0 = omni), bez dynamiky. Program change = preset 1–10 (modulo), pitch bend
+±2 půltóny (hlavní oscilátor), CC 64 sustain pedál, **CC 73 crescendo, 72
+sustain, 93 hloubka ensemble (0 = ensemble vypnutý), 76 rychlost ensemble,
+92 / 77 hloubka / rychlost tremola, 74 tón (64 = originál), 94 šíře sterea,
+95 phaser (0 = vypnutý, jinak barva)**, **CC 102–107 úrovně registrů**
+Contrabass, Cello, Viola, Violin, Trumpet, Horn, **108 Bass Volume**, 11
+expression, 7 hlasitost, 120 / 121 / 123, System Reset. Knoby K1–K8 → CC 73,
+72, 93, 76, 92, 74, 94, 95; táhla F1–F9 → CC 102–108, 11, 7. Varianta =
+charakter ensemble (Solina, String Machine, Solina Phaser, Mono 1974), preset
+= registrace. Nová sekce `[solina]` (`gain`, `channel`, `variant` 1–4,
+`preset` 1–10), SysEx `F0 7D 03 39 F7` (57); `default_synth = solina`.
+`README_ACRSynth.md`, kapitola 57 (2026-12-20).
