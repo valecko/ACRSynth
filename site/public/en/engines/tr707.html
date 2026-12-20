@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TR-707 - ACR MultiSynth</title><meta name="description" content="The Roland TR-707 drum machine (1985): its sound circuits ported from MAME, played from MIDI.">
+<link rel="alternate" hreflang="en" href="../../en/engines/tr707.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/tr707.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/tr707.html">Česky</a></nav></header>
+<main><h1>TR-707 <small>#52</small></h1><p class="lead2">The Roland TR-707 drum machine (1985): its sound circuits ported from MAME, played from MIDI.</p>
+<h2>What it does</h2><p>The TR-707 plays 15 sounds from 8-bit samples: eight multiplexed voices read a 64 KB ROM, each with an RC envelope that feeds the DAC reference (the VCA and the accent); crash and ride have their own ROMs and a 6-bit DAC. The hi-hat has its own VCA, every voice has a band-pass filter, a level fader and a fixed pan position.</p><p>ACRSynth ports the sound part of the MAME driver (envelopes, filters, VCAs, mixer); the firmware is not emulated, the MIDI layer writes the accent, voice select and trigger directly. Velocity sets the accent level. Kits: GM map with the original panning, GM mono, and the 16 pads from key 36.</p><p>Verified on the PC with synthetic ROMs (pitch of all voices, variants, accent, faders, hi-hat, cymbals; all 10 voices about 2 % of one PC core). The original ROMs and the Raspberry Pi 3 are unverified. The TR-727 (Latin percussion) is not available: its ROMs are not dumped.</p>
+<h2>Where it comes from</h2><p>Sound circuits from MAME roland_tr707.cpp (AJR, m1macrophage, BSD-3-Clause), rewritten as one class without the MAME framework. MIDI layer and kits are new.</p>
+
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>Nothing is included. Copy the 4 voice ROMs (names and CRCs from MAME, see tr707/README.txt) into tr707/ on the SD card ([tr707] path), on Windows into out\win\tr707\. Without them the engine stays in the menu as &#x27;Missing TR-707 ROMs&#x27;.</p>
+<h3>Variants / subtypes</h3><ul><li>One variant: the TR-707 ROM set.</li></ul>
+<h3>Knobs (CC 20-27)</h3><ul><li>K1-K8 (CC 102-109) tuning: bass, snare, toms, rim/cowbell, clap/tambourine, hi-hat, crash, ride</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1-F8 (CC 110-117) faders: bass, snare, toms, rim/cowbell, clap/tambourine, hi-hat, crash, ride; F9 (CC 118) master</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>note on</code></td><td>Plays the sound (note off is ignored)</td></tr><tr><td><code>program change</code></td><td>Kit</td></tr><tr><td><code>7</code></td><td>Master volume (drum channel)</td></tr><tr><td><code>102-109</code></td><td>Tuning of the sound groups (64 = original, +-12 semitones)</td></tr><tr><td><code>110-117</code></td><td>Level of the sound groups</td></tr><tr><td><code>118</code></td><td>Master</td></tr><tr><td><code>120</code></td><td>All sound off</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset (resets levels and tuning)</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the kit (preset); buttons 3/4 move down/up. The OLED shows the kit name.</p>
+<h3>Notes</h3><ul><li>Config: [tr707] gain, path (tr707), channel (10, 0 = all), preset (kit).</li><li>SysEx F0 7D 03 34 F7 selects the engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">TR-707 sound circuits</a></td><td>AJR, m1macrophage and the MAME team</td><td>BSD-3-Clause</td></tr><tr><td>Roland TR-707</td><td>Roland Corporation (the emulated instrument)</td><td>trademark of its owner</td></tr></tbody></table><p class="pn"><a href="d50.html">&larr; D-50</a> <a href="rz1.html">RZ-1 &rarr;</a></p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others). <a href="#" id="cb-open">Cookie settings</a></footer><div id="cb" hidden><span>This site uses Google Analytics (cookies) to count visits. No ads. Do you agree?</span> <button id="cb-y">Accept</button> <button id="cb-n">Decline</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

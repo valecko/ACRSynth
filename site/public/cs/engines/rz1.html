@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RZ-1 - ACR MultiSynth</title><meta name="description" content="Samplovací bicí automat Casio RZ-1 (1986): dva PCM čipy uPD934G z MAME, hraný z MIDI, s vlastními vzorky z WAV.">
+<link rel="alternate" hreflang="en" href="../../en/engines/rz1.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/rz1.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/rz1.html">English</a></nav></header>
+<main><h1>RZ-1 <small>#53</small></h1><p class="lead2">Samplovací bicí automat Casio RZ-1 (1986): dva PCM čipy uPD934G z MAME, hraný z MIDI, s vlastními vzorky z WAV.</p>
+<h2>Co dělá</h2><p>RZ-1 má 12 zvuků ve dvou 32 KB ROM (8 bitů, 20 kHz) a 4 vzorky uživatele po 0,2 s. Hrají je dva čipy NEC uPD934G po 4 kanálech s úrovní normál a akcent; zvuky na stejném kanálu čipu se přerušují jako v originále.</p><p>ACRSynth přebírá čip a jeho zapojení z MAME; firmware se neemuluje. Začáteční adresy zvuků (nastavuje je firmware) jsou podle zveřejněného rozložení ROM od R-Massive. Velocity 100–127 je akcent. 4 vzorky se načtou ze sample1.wav až sample4.wav (PCM 8/16 bitů, převzorkované na 20 kHz) a hrají na klávesách 60–63. Kity: GM mono, GM stereo a tlačítka od klávesy 36.</p><p>Ověřeno na PC se syntetickými ROM (adresy a takt všech 12 zvuků, akcent, přerušení na kanálu, vzorky uživatele, dekodér WAV; 8 kanálů pod 1 % jádra PC). Originální ROM a Raspberry Pi 3 zatím neověřeny. Sampling ze zvukového vstupu není.</p>
+<h2>Z čeho vznikl</h2><p>Emulace uPD934G a zapojení RZ-1 z MAME upd934g.cpp a rz1.cpp (Dirk Best, BSD-3-Clause). Tabulka adres zvuků podle článků R-Massive o ROM RZ-1. MIDI vrstva, kity a načítání WAV jsou nové.</p>
+
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>Nic není přiloženo. sound_a.cm5 a sound_b.cm6 (jména a CRC z MAME, viz rz1/README.txt) a volitelně sample1.wav až sample4.wav patří do rz1/ na SD kartě ([rz1] path), ve Windows do out\win\rz1\. Bez ROM zůstane engine v menu jako „Missing RZ-1 ROMs“.</p>
+<h3>Varianty / subtypy</h3><ul><li>Jedna varianta: sada ROM RZ-1.</li></ul>
+<h3>Knoby (CC 20-27)</h3><ul><li>K1–K8 (CC 102–109) ladění: bas, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1–F8 (CC 110–117) hlasitosti: bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky; F9 (CC 118) master</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>note on</code></td><td>Spustí zvuk (note off se ignoruje)</td></tr><tr><td><code>program change</code></td><td>Kit</td></tr><tr><td><code>7</code></td><td>Master (kanál bicích)</td></tr><tr><td><code>102–109</code></td><td>Ladění skupin zvuků (64 = originál, ±12 půltónů)</td></tr><tr><td><code>110–117</code></td><td>Hlasitost skupin zvuků</td></tr><tr><td><code>118</code></td><td>Master</td></tr><tr><td><code>120</code></td><td>Vše ztlumit</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset (vrátí hlasitosti a ladění)</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá kit (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název kitu.</p>
+<h3>Poznámky</h3><ul><li>Nastavení: [rz1] gain, path (rz1), channel (10, 0 = všechny), preset (kit).</li><li>SysEx F0 7D 03 35 F7 vybere engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">uPD934G a zapojení zvuku RZ-1</a></td><td>Dirk Best a tým MAME</td><td>BSD-3-Clause</td></tr><tr><td><a href="https://zine.r-massive.com/casio-rz-1-pcm-sound-rom-hacking/">Rozložení zvukové ROM RZ-1</a></td><td>R-Massive zine</td><td>dokumentace</td></tr><tr><td>Casio RZ-1</td><td>Casio Computer Co. (emulovaný nástroj)</td><td>ochranná známka vlastníka</td></tr></tbody></table><p class="pn"><a href="tr707.html">&larr; TR-707</a> <a href="mks20.html">MKS-20 &rarr;</a></p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další). <a href="#" id="cb-open">Nastavení cookies</a></footer><div id="cb" hidden><span>Tento web používá Google Analytics (cookies) k počítání návštěv. Žádná reklama. Souhlasíte?</span> <button id="cb-y">Souhlasím</button> <button id="cb-n">Odmítnout</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

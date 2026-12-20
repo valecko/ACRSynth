@@ -57,13 +57,13 @@ se přepíná tlačítkem nebo SysExem.
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
 | 47 | **LinnDrum** (`linndrum`) | **Linn LM-2 LinnDrum** (1982), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3, „imperfect sound“) – kompandovaný DAC-76, takty jader podle trimrů, filtry CEM3320 basu a tomů s obálkou, VCA hi-hatu, mixpult 15 kanálů – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); sada EPROM = varianta, kit = preset (GM, GM stereo, tlačítka panelu); trimry ladění na knobech, mixpult na táhlech | 10 jader (23 zvuků) | vzorkové EPROM na SD |
 | 48 | **DMX** (`dmx`) | **Oberheim DMX** (1981), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3) – 8 hlasových karet s taktem 555, kompandovaný DAC-76, obálka doznění, tři filtry Sallen-Key a pevné stereo mixu – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); spouštění karty v režimu 1–3 mění hlasitost, výšku tomů a polovinu EPROM (ride / crash); kit = preset (GM, GM stereo, tlačítka panelu); trimry PITCH ADJ. na knobech, táhla hlasitosti na táhlech | 8 karet (24 zvuků) | vzorkové EPROM na SD |
+| 49 | **Speech** (`speech`) | **zpívající řečové čipy** 80. let (porty z MAME, BSD-3): **GI SP0256-AL2** (Narrator), **Votrax SC-01-A**, **TMS5220**, **TMS5100** (Speak & Spell) a **Philips MEA 8000**; každá nota zazpívá další slabiku fráze ve výšce noty (mono, legato, pitch bend, vibrato, glide), samohláska zní, dokud je klávesa dole; text ve fonémech SAM z presetů nebo SysExem; čip = varianta, fráze = preset (11) | 1 (mono) | ROM SP0256-AL2 a SC-01-A na SD (TMS a MEA bez souborů) |
+| 50 | **SNES** (`snes`) | **Super Nintendo** – zvukový čip **S-DSP** (emulace blargg snes_spc 0.9.0, LGPL-2.1+, bez procesoru SPC700: 8 hlasů se vzorky **BRR** v 64 KB ARAM, obálky ADSR / GAIN, šum, echo s 8krokovým filtrem FIR, 32 kHz) jako GM modul: varianta = zdroj vzorků – **vestavěná sada** (syntetické vlny a bicí) nebo **SoundFont** (`.sf2`) převedený do BRR tak, aby se celá sada GM vešla do 64 KB (vzorek na rodinu GM, 11 skupin bicích); program kanálu 1 = preset | 8 | nic (SoundFonty volitelně v `snes/` nebo `soundfonts/`) |
 | 51 | **D-50** (`d50`) | **Roland D-50** – lineární aritmetická (LA) syntéza s enginem **PicoFaceD5** (PicoVintageSynthCollection, GPL-3.0+): 4 parciály na hlas (syntetické s filtrem TVF, nebo PCM ze vzorků D-50), 7 struktur s kruhovým modulátorem, chorus a 32 reverbů; banka patchů `.syx` = varianta, patch 1–64 = preset (bez bank 8 vestavěných presetů), editace SysExem DT1 | 16 (8 na tón) | PCM ROM D-50 (IC29 + IC30) v `d50/` na SD |
 | 52 | **TR-707** (`tr707`) | **Roland TR-707** (1985) – zvukové obvody z MAME (BSD-3, bez firmwaru): 8 multiplexovaných hlasů z 64 KB ROM s RC obálkami (VCA na referenci DAC), crash a ride z vlastních ROM přes 6bitový DAC, VCA hi-hatu, mix s 10 táhly a pevnou panoramou; velocity = úroveň akcentu, kit = preset (GM, GM mono, 16 padů) | 10 | ROM hlasů na SD (`tr707/`) |
 | 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 | 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
-| 49 | **Speech** (`speech`) | **zpívající řečové čipy** 80. let (porty z MAME, BSD-3): **GI SP0256-AL2** (Narrator), **Votrax SC-01-A**, **TMS5220**, **TMS5100** (Speak & Spell) a **Philips MEA 8000**; každá nota zazpívá další slabiku fráze ve výšce noty (mono, legato, pitch bend, vibrato, glide), samohláska zní, dokud je klávesa dole; text ve fonémech SAM z presetů nebo SysExem; čip = varianta, fráze = preset (11) | 1 (mono) | ROM SP0256-AL2 a SC-01-A na SD (TMS a MEA bez souborů) |
-| 50 | **SNES** (`snes`) | **Super Nintendo** – zvukový čip **S-DSP** (emulace blargg snes_spc 0.9.0, LGPL-2.1+, bez procesoru SPC700: 8 hlasů se vzorky **BRR** v 64 KB ARAM, obálky ADSR / GAIN, šum, echo s 8krokovým filtrem FIR, 32 kHz) jako GM modul: varianta = zdroj vzorků – **vestavěná sada** (syntetické vlny a bicí) nebo **SoundFont** (`.sf2`) převedený do BRR tak, aby se celá sada GM vešla do 64 KB (vzorek na rodinu GM, 11 skupin bicích); program kanálu 1 = preset | 8 | nic (SoundFonty volitelně v `snes/` nebo `soundfonts/`) |
 | 56 | **M1** (`m1`) | **Korg M1** (1988, syntéza AI): vlastní engine **PicoFaceM1** (Michi71, GPL-3.0+) podle disassembly OS M1 – originální **PCM multisamply 4 MB**, interpolace 8 bodů z ROM IC30, 4pólový digitální filtr VDF a zesilovač VDA z tabulek čipů, obálky, MG, alokace hlasů jako firmware, **33 typů efektů** (2 efekty sériově / paralelně), Single / Double / Drums, **kombinace 8 timbrů**; programy a kombinace z továrního preloadu nebo z dumpu `.syx` (banka = varianta, P00–P99 / C00–C99 = preset) | 16 | `m1rom.bin` převedený z ROM M1 uživatele (`tools/m1_extract/m1_make_sd.py`) v `m1/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
@@ -144,7 +144,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd.
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → D-50 → TR-707 → RZ-1 → MKS-20 → MIDIverb → M1.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -173,7 +173,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, D-50 = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, M1 = `38`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -222,17 +222,17 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
-| MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
-| M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | LinnDrum | **trimry ladění** (CC 102–109): snare, hi / mid / lo tom, hi / lo konga, **délka hi-hatu**, ladění ostatních zvuků (takt mux) | hlasitosti mixpultu (CC 110–117): bass, snare, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 master (CC 118) |
 | DMX | **trimry PITCH ADJ.** (CC 102–109): bas, snare, hi-hat, tom 1 (malé tomy), tom 2 (velké tomy), činel, perkuse 1, perkuse 2 | táhla hlasitosti (CC 110–117) ve stejném pořadí; F9 master (CC 118) |
+| Speech | **glide** (CC 5), posun formantů (CC 74, střed = beze změny), rychlost / hloubka / zpoždění vibrata (CC 76 / 77 / 78), **zpěv / věta** (CC 102, nad polovinou věta), **restart fráze** (CC 103), jas (CC 71, max = bez filtru) | F1 hlasitost, F2 expression |
+| SNES | **echo** (CC 91 poslání), **zpoždění echa** (CC 80), **zpětná vazba echa** (CC 81), **filtr echa** (CC 82: flat / low / high / band), modulace (vibrato), panorama, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | D-50 | **cutoff** (CC 74), **rezonance** (CC 71, střed = patch), balance horní / dolní tón (CC 8), chorus, dozvuk, typ dozvuku (32), čas portamenta, rychlost chorusu | hlasitost, expression, modulace |
 | TR-707 | **ladění**: basový buben, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride (střed = originál, ±12 půltónů; CC 102–109) | **táhla mixu** (CC 110–117): bas, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride; F9 master (CC 118) |
 | RZ-1 | **ladění**: basový buben, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely (střed = originál, ±12 půltónů; CC 102–109) | **hlasitosti** (CC 110–117): bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky 1–4; F9 master (CC 118) |
+| MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
 | MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
-| Speech | **glide** (CC 5), posun formantů (CC 74, střed = beze změny), rychlost / hloubka / zpoždění vibrata (CC 76 / 77 / 78), **zpěv / věta** (CC 102, nad polovinou věta), **restart fráze** (CC 103), jas (CC 71, max = bez filtru) | F1 hlasitost, F2 expression |
-| SNES | **echo** (CC 91 poslání), **zpoždění echa** (CC 80), **zpětná vazba echa** (CC 81), **filtr echa** (CC 82: flat / low / high / band), modulace (vibrato), panorama, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2970,6 +2970,139 @@ CC 118 master; GM / GS reset vrátí trimry a táhla.
 
 ---
 
+## 49 · Speech (zpívající řečové čipy)
+
+**Co to je:** Na začátku 80. let mluvily hračky, počítače a automaty pomocí
+řečových čipů. Engine je nechává **zpívat z MIDI**: každá nota zazpívá další
+slabiku fráze ve výšce noty. Čipy jsou porty z MAME (BSD-3, přes ACRComp):
+- **GI SP0256-AL2** (Narrator, Intellivoice, Currah µSpeech): 59 alofonů
+  z vnitřní ROM, LPC filtr 12 pólů, 10 kHz;
+- **Votrax SC-01-A** (Votrax Type 'N Talk, automaty Gottlieb): 64 fonémů,
+  analogový formantový model, 40 kHz;
+- **TMS5220** (TI-99/4A, BBC Micro, Atari) a **TMS5100** (Speak & Spell): LPC
+  10 pólů, 8 kHz – rámce si engine počítá sám z tabulky formantů;
+- **Philips MEA 8000** (Thomson, Amstrad): 4 formanty, 8 kHz, rámce také
+  z formantů.
+
+**Potřebuje:** SP0256-AL2 a Votrax hrají z ROM čipu, která se nedistribuuje:
+`speech/sp0256-al2.bin` (2048 B, CRC32 `b504ac15`) a `speech/sc01a.bin` (512 B,
+`fc416227`) na SD kartě (`[speech] path`, viz `speech/README.txt`), ve Windows
+v `out\win\speech\`. Čip bez ROM se ve variantách vynechá. TMS5220, TMS5100
+a MEA 8000 nepotřebují nic, engine je tedy vždy dostupný.
+
+**Tlačítka:** varianta = **čip**, preset = **fráze**: Aah, Ooh, La, Do Re Mi,
+Hello world, One two three, ACR Synth, Daisy Bell, Vowels, Robot a SysEx text.
+
+**Hraní:**
+- **Mono, poslední klávesa vede.** Každý stisk zazpívá další slabiku (na
+  konci fráze znovu od začátku); samohláska zní, dokud je klávesa dole, konec
+  slabiky (koncové souhlásky, druhá část dvojhlásky) přijde při uvolnění.
+  Puštění zpět na drženou klávesu změní jen výšku (legato), novou slabiku
+  nezačne.
+- **Režim věta** (CC 102 ≥ 64): každá nota odříká celou frázi v její výšce.
+  CC 103 ≥ 64 vrátí frázi na začátek.
+- **Výška:** A4 = 440 Hz na všech čipech (výšku čipu dorovná převzorkování),
+  pitch bend (výchozí ±2), glide CC 5, vibrato mod wheel (CC 1) a CC 76 / 77
+  / 78 (rychlost 1–10 Hz, hloubka, zpoždění 0–2 s). CC 74 posune formanty
+  (hlas menší / větší), CC 71 zatlumí výšky.
+- **Hlasitost** = velocity × CC 7 × CC 11, CC 64 drží notu.
+- **Vlastní text:** SysEx `F0 7D 20 <fonémy SAM v ASCII> F7` (max. 255 znaků)
+  přepíše preset „SysEx text“ a vybere ho. Fonémy SAM: samohlásky IY IH EH AE
+  AA AH AO UH AX IX ER UX OH, dvojhlásky EY AY OY AW OW UW, slabikotvorné UL UM UN, souhlásky R L W WX
+  WH Y YX RX LX /X DX Q, M N NX, B D G GX J, P T K KX CH, F TH S SH /H, V DH Z ZH;
+  mezera = slovo, `-` = hranice slabiky, číslice 1–8 = přízvuk, `.` `,` `?`
+  pauza (v režimu věta). Neznámý foném → text se odmítne (log).
+
+**Displej:** název fráze, pod ním čip, číslo slabiky (nebo „speak“) a nota.
+
+**MIDI:** note on/off, program change (fráze), pitch bend, CC 1, 5, 7, 11, 64,
+71, 74, 76, 77, 78, 102, 103, 120, 121, 123; SysEx textu.
+
+**Nastavení:** `[speech] gain` (1,0), `channel` (0 = všechny), `variant`
+(0 = první dostupný čip, 1–5), `preset` (1–11), `pitch_bend_range` (2),
+`path` (`speech`).
+
+**Výběr enginu SysExem:** `F0 7D 03 31 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/speech` (všechny fráze na
+> všech čipech zní, bez NaN a ořezu, ladění not A2–A5 a pitch bendu do ±0,2
+> centu, F1 samohlásky AA nad IY, Daisy Bell zazpívaná do WAV). Zátěž na PC
+> 0,1–1,8 % jádra → **odhad Pi 3 do ~28 % jádra (Votrax)**, neověřeno.
+> **Neověřeno: Pi 3, poslech ve Windows exe** (viz `TODO_SPEECH.md`).
+
+---
+
+## 50 · SNES (Super Nintendo S-DSP, vzorky BRR v 64 KB)
+
+**Co to je:** zvuk Super Nintenda (1990) dělal modul S-SMP: procesor SPC700,
+**64 KB audio RAM** (ARAM) a čip **S-DSP** s 8 hlasy. Hlasy hrají vzorky
+komprimované formátem **BRR** (9 bajtů na 16 vzorků, 4 předpovědní filtry),
+mají obálku ADSR nebo GAIN, výšku registrem PITCH (0x1000 = 32 kHz),
+generátor šumu a společné **echo** se zpožděním až 240 ms, zpětnou vazbou a
+8krokovým filtrem FIR. Všechno – program, vzorky i echo buffer – se muselo
+vejít do 64 KB, odtud typický „SNES zvuk“: krátké vzorky s nízkým
+kmitočtem, smyčky a hodně echa. Engine emuluje S-DSP knihovnou **blargg
+snes_spc 0.9.0** (LGPL-2.1+); místo SPC700 zapisuje registry přímo MIDI
+přehrávač ACRSynth a ARAM spravuje sám.
+
+**Potřebuje:** nic – vestavěná sada hraje vždy. Volitelně SoundFonty (`.sf2`)
+ve složce `snes/` (`[snes] path`) a jejích podsložkách, k tomu se nabízejí
+i SoundFonty ze `soundfonts/` (viz `snes/README.txt`). Nejlépe znějí malé
+GM SoundFonty (1–8 MB). Ve Windows patří do `out\win\snes\` nebo
+`out\win\soundfonts\`.
+
+**Tlačítka:** varianta = **zdroj vzorků**: „Built-in“ (syntetické vlny, bicí
+ze šumu) a pak SoundFonty podle názvu. Výběr SoundFontu ho **převede do BRR**
+(na PC pod 1 s, na Pi pár sekund; mezitím hraje předchozí sada). Preset =
+**program GM kanálu 1** (128 programů s názvy ze SoundFontu nebo GM).
+
+**Jak se GM vejde do 64 KB:** z SoundFontu se bere **jeden vzorek na rodinu
+GM** (16 rodin po 8 programech: piano, chromatické perkuse, varhany, kytary,
+basy, smyčce, soubory, žestě, plátky, flétny, sólo, plochy, efekty,
+etnické, perkusní, zvukové efekty) a **11 skupin bicích** (kopák, snare,
+rimshot, tlesk, tomy, hi-hat zavřený / otevřený, crash, ride, tamburína,
+kravský zvonec). Programy rodiny sdílejí vzorek, ale mají vlastní obálku,
+hlasitost a název. Vzorky se převzorkují a zkrátí, dokud se nevejdou
+(nejvyšší kmitočet 32 kHz → až 4 kHz, část před smyčkou ≤ 1 s, smyčka
+≤ 0,5 s, bez smyčky ≤ 1 s, pak kratší); smyčky se zarovnají na bloky BRR,
+dlouhé vzorky dostanou krátkou smyčku. Echo si rezervuje svůj díl
+(`echo_delay`): výchozí 64 ms = 8 KB, vzorkům zbývá 56,8 KB.
+
+**Hraní:**
+- 8 hlasů pro všech 16 kanálů MIDI (kradení: stejná nota → volný →
+  nejtišší uvolněný → nejstarší), kanál 10 bicí.
+- Pitch bend (RPN 0, výchozí ±2), jemné a hrubé ladění (RPN 1/2), vibrato
+  modulačním kolečkem (CC 1), hlasitost, expression, panorama, sustain.
+- **Echo čipu:** CC 91 = poslání kanálu do echa (EON) a úroveň echa (EVOL),
+  CC 80 = zpoždění (0 až `echo_delay`, po 16 ms), CC 81 = zpětná vazba,
+  CC 82 = filtr FIR (4 předvolby ovladače Nintendo: flat, low-pass,
+  high-pass, band-pass). Výchozí poslání 40, filtr low-pass.
+- Program „zvukové efekty“ vestavěné sady hraje šumový generátor čipu.
+
+**Displej:** program kanálu 1, pod ním zdroj vzorků, zpoždění echa (ms) a
+počet znějících hlasů / 8, vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change, pitch bend, CC 1, 7, 10, 11, 64, 80,
+81, 82, 91, RPN 0/1/2, CC 120, 121, 123–127; GM / GS reset, GM master volume.
+
+**Nastavení:** `[snes] gain` (1,0), `path` (`snes`), `echo_delay` (0–15,
+výchozí 4 = 64 ms), `echo_feedback` (−128–127, výchozí 56), `echo_filter`
+(0–3, výchozí 1 = low-pass).
+
+**Výběr enginu SysExem:** `F0 7D 03 32 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/snes` (kodér BRR: sinus
+> SNR 45 dB, šum 23 dB, příznaky smyčky; vestavěná sada přes skutečný S-DSP:
+> A4 = 439,94 Hz, pitch bend, 8 hlasů s kradením, uvolnění hlasů, echo,
+> hi-hat exkluzivně; převod 5 SoundFontů – TimGM6mb, Creative 1 MB GM, Super
+> Nintendo Unofficial, GeneralUser GS, Roland SC-55 – vždy 25–27 vzorků do
+> 53–54 KB s echem 64 ms i do 34 KB s echem 240 ms, převod 0,3–0,7 s na PC).
+> Zátěž 2–4 % reálného času na PC → **odhad Pi 3 asi 25–50 % jádra**
+> (neověřeno). **Neověřeno: Pi 3, poslech ve Windows exe** (viz
+> `TODO_SNES.md`).
+
+---
+
 ## 51 · D-50 (Roland D-50, LA syntéza)
 
 **Co to je:** Roland D-50 (1987) zavedl **lineární aritmetickou syntézu**:
@@ -3270,139 +3403,6 @@ výchozí 0 = pluck), `mix` (0–100, výchozí 50).
 > efekt; samotný efekt 2,2 %) → **odhad Pi 3 16–50 % jádra** (neověřeno).
 > **Neověřeno: skutečné ROM (63 programů), Pi 3, poslech** (viz
 > `TODO_MIDIVERB.md`).
-
----
-
-## 49 · Speech (zpívající řečové čipy)
-
-**Co to je:** Na začátku 80. let mluvily hračky, počítače a automaty pomocí
-řečových čipů. Engine je nechává **zpívat z MIDI**: každá nota zazpívá další
-slabiku fráze ve výšce noty. Čipy jsou porty z MAME (BSD-3, přes ACRComp):
-- **GI SP0256-AL2** (Narrator, Intellivoice, Currah µSpeech): 59 alofonů
-  z vnitřní ROM, LPC filtr 12 pólů, 10 kHz;
-- **Votrax SC-01-A** (Votrax Type 'N Talk, automaty Gottlieb): 64 fonémů,
-  analogový formantový model, 40 kHz;
-- **TMS5220** (TI-99/4A, BBC Micro, Atari) a **TMS5100** (Speak & Spell): LPC
-  10 pólů, 8 kHz – rámce si engine počítá sám z tabulky formantů;
-- **Philips MEA 8000** (Thomson, Amstrad): 4 formanty, 8 kHz, rámce také
-  z formantů.
-
-**Potřebuje:** SP0256-AL2 a Votrax hrají z ROM čipu, která se nedistribuuje:
-`speech/sp0256-al2.bin` (2048 B, CRC32 `b504ac15`) a `speech/sc01a.bin` (512 B,
-`fc416227`) na SD kartě (`[speech] path`, viz `speech/README.txt`), ve Windows
-v `out\win\speech\`. Čip bez ROM se ve variantách vynechá. TMS5220, TMS5100
-a MEA 8000 nepotřebují nic, engine je tedy vždy dostupný.
-
-**Tlačítka:** varianta = **čip**, preset = **fráze**: Aah, Ooh, La, Do Re Mi,
-Hello world, One two three, ACR Synth, Daisy Bell, Vowels, Robot a SysEx text.
-
-**Hraní:**
-- **Mono, poslední klávesa vede.** Každý stisk zazpívá další slabiku (na
-  konci fráze znovu od začátku); samohláska zní, dokud je klávesa dole, konec
-  slabiky (koncové souhlásky, druhá část dvojhlásky) přijde při uvolnění.
-  Puštění zpět na drženou klávesu změní jen výšku (legato), novou slabiku
-  nezačne.
-- **Režim věta** (CC 102 ≥ 64): každá nota odříká celou frázi v její výšce.
-  CC 103 ≥ 64 vrátí frázi na začátek.
-- **Výška:** A4 = 440 Hz na všech čipech (výšku čipu dorovná převzorkování),
-  pitch bend (výchozí ±2), glide CC 5, vibrato mod wheel (CC 1) a CC 76 / 77
-  / 78 (rychlost 1–10 Hz, hloubka, zpoždění 0–2 s). CC 74 posune formanty
-  (hlas menší / větší), CC 71 zatlumí výšky.
-- **Hlasitost** = velocity × CC 7 × CC 11, CC 64 drží notu.
-- **Vlastní text:** SysEx `F0 7D 20 <fonémy SAM v ASCII> F7` (max. 255 znaků)
-  přepíše preset „SysEx text“ a vybere ho. Fonémy SAM: samohlásky IY IH EH AE
-  AA AH AO UH AX IX ER UX OH, dvojhlásky EY AY OY AW OW UW, slabikotvorné UL UM UN, souhlásky R L W WX
-  WH Y YX RX LX /X DX Q, M N NX, B D G GX J, P T K KX CH, F TH S SH /H, V DH Z ZH;
-  mezera = slovo, `-` = hranice slabiky, číslice 1–8 = přízvuk, `.` `,` `?`
-  pauza (v režimu věta). Neznámý foném → text se odmítne (log).
-
-**Displej:** název fráze, pod ním čip, číslo slabiky (nebo „speak“) a nota.
-
-**MIDI:** note on/off, program change (fráze), pitch bend, CC 1, 5, 7, 11, 64,
-71, 74, 76, 77, 78, 102, 103, 120, 121, 123; SysEx textu.
-
-**Nastavení:** `[speech] gain` (1,0), `channel` (0 = všechny), `variant`
-(0 = první dostupný čip, 1–5), `preset` (1–11), `pitch_bend_range` (2),
-`path` (`speech`).
-
-**Výběr enginu SysExem:** `F0 7D 03 31 F7`.
-
-> **Stav (2026-12-20):** ověřeno host testem `tests/speech` (všechny fráze na
-> všech čipech zní, bez NaN a ořezu, ladění not A2–A5 a pitch bendu do ±0,2
-> centu, F1 samohlásky AA nad IY, Daisy Bell zazpívaná do WAV). Zátěž na PC
-> 0,1–1,8 % jádra → **odhad Pi 3 do ~28 % jádra (Votrax)**, neověřeno.
-> **Neověřeno: Pi 3, poslech ve Windows exe** (viz `TODO_SPEECH.md`).
-
----
-
-## 50 · SNES (Super Nintendo S-DSP, vzorky BRR v 64 KB)
-
-**Co to je:** zvuk Super Nintenda (1990) dělal modul S-SMP: procesor SPC700,
-**64 KB audio RAM** (ARAM) a čip **S-DSP** s 8 hlasy. Hlasy hrají vzorky
-komprimované formátem **BRR** (9 bajtů na 16 vzorků, 4 předpovědní filtry),
-mají obálku ADSR nebo GAIN, výšku registrem PITCH (0x1000 = 32 kHz),
-generátor šumu a společné **echo** se zpožděním až 240 ms, zpětnou vazbou a
-8krokovým filtrem FIR. Všechno – program, vzorky i echo buffer – se muselo
-vejít do 64 KB, odtud typický „SNES zvuk“: krátké vzorky s nízkým
-kmitočtem, smyčky a hodně echa. Engine emuluje S-DSP knihovnou **blargg
-snes_spc 0.9.0** (LGPL-2.1+); místo SPC700 zapisuje registry přímo MIDI
-přehrávač ACRSynth a ARAM spravuje sám.
-
-**Potřebuje:** nic – vestavěná sada hraje vždy. Volitelně SoundFonty (`.sf2`)
-ve složce `snes/` (`[snes] path`) a jejích podsložkách, k tomu se nabízejí
-i SoundFonty ze `soundfonts/` (viz `snes/README.txt`). Nejlépe znějí malé
-GM SoundFonty (1–8 MB). Ve Windows patří do `out\win\snes\` nebo
-`out\win\soundfonts\`.
-
-**Tlačítka:** varianta = **zdroj vzorků**: „Built-in“ (syntetické vlny, bicí
-ze šumu) a pak SoundFonty podle názvu. Výběr SoundFontu ho **převede do BRR**
-(na PC pod 1 s, na Pi pár sekund; mezitím hraje předchozí sada). Preset =
-**program GM kanálu 1** (128 programů s názvy ze SoundFontu nebo GM).
-
-**Jak se GM vejde do 64 KB:** z SoundFontu se bere **jeden vzorek na rodinu
-GM** (16 rodin po 8 programech: piano, chromatické perkuse, varhany, kytary,
-basy, smyčce, soubory, žestě, plátky, flétny, sólo, plochy, efekty,
-etnické, perkusní, zvukové efekty) a **11 skupin bicích** (kopák, snare,
-rimshot, tlesk, tomy, hi-hat zavřený / otevřený, crash, ride, tamburína,
-kravský zvonec). Programy rodiny sdílejí vzorek, ale mají vlastní obálku,
-hlasitost a název. Vzorky se převzorkují a zkrátí, dokud se nevejdou
-(nejvyšší kmitočet 32 kHz → až 4 kHz, část před smyčkou ≤ 1 s, smyčka
-≤ 0,5 s, bez smyčky ≤ 1 s, pak kratší); smyčky se zarovnají na bloky BRR,
-dlouhé vzorky dostanou krátkou smyčku. Echo si rezervuje svůj díl
-(`echo_delay`): výchozí 64 ms = 8 KB, vzorkům zbývá 56,8 KB.
-
-**Hraní:**
-- 8 hlasů pro všech 16 kanálů MIDI (kradení: stejná nota → volný →
-  nejtišší uvolněný → nejstarší), kanál 10 bicí.
-- Pitch bend (RPN 0, výchozí ±2), jemné a hrubé ladění (RPN 1/2), vibrato
-  modulačním kolečkem (CC 1), hlasitost, expression, panorama, sustain.
-- **Echo čipu:** CC 91 = poslání kanálu do echa (EON) a úroveň echa (EVOL),
-  CC 80 = zpoždění (0 až `echo_delay`, po 16 ms), CC 81 = zpětná vazba,
-  CC 82 = filtr FIR (4 předvolby ovladače Nintendo: flat, low-pass,
-  high-pass, band-pass). Výchozí poslání 40, filtr low-pass.
-- Program „zvukové efekty“ vestavěné sady hraje šumový generátor čipu.
-
-**Displej:** program kanálu 1, pod ním zdroj vzorků, zpoždění echa (ms) a
-počet znějících hlasů / 8, vpravo úroveň výstupu.
-
-**MIDI:** note on/off, program change, pitch bend, CC 1, 7, 10, 11, 64, 80,
-81, 82, 91, RPN 0/1/2, CC 120, 121, 123–127; GM / GS reset, GM master volume.
-
-**Nastavení:** `[snes] gain` (1,0), `path` (`snes`), `echo_delay` (0–15,
-výchozí 4 = 64 ms), `echo_feedback` (−128–127, výchozí 56), `echo_filter`
-(0–3, výchozí 1 = low-pass).
-
-**Výběr enginu SysExem:** `F0 7D 03 32 F7`.
-
-> **Stav (2026-12-20):** ověřeno host testem `tests/snes` (kodér BRR: sinus
-> SNR 45 dB, šum 23 dB, příznaky smyčky; vestavěná sada přes skutečný S-DSP:
-> A4 = 439,94 Hz, pitch bend, 8 hlasů s kradením, uvolnění hlasů, echo,
-> hi-hat exkluzivně; převod 5 SoundFontů – TimGM6mb, Creative 1 MB GM, Super
-> Nintendo Unofficial, GeneralUser GS, Roland SC-55 – vždy 25–27 vzorků do
-> 53–54 KB s echem 64 ms i do 34 KB s echem 240 ms, převod 0,3–0,7 s na PC).
-> Zátěž 2–4 % reálného času na PC → **odhad Pi 3 asi 25–50 % jádra**
-> (neověřeno). **Neověřeno: Pi 3, poslech ve Windows exe** (viz
-> `TODO_SNES.md`).
 
 ---
 

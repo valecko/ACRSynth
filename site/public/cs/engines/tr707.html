@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TR-707 - ACR MultiSynth</title><meta name="description" content="Bicí automat Roland TR-707 (1985): zvukové obvody převzaté z MAME, hraný z MIDI.">
+<link rel="alternate" hreflang="en" href="../../en/engines/tr707.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/tr707.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/tr707.html">English</a></nav></header>
+<main><h1>TR-707 <small>#52</small></h1><p class="lead2">Bicí automat Roland TR-707 (1985): zvukové obvody převzaté z MAME, hraný z MIDI.</p>
+<h2>Co dělá</h2><p>TR-707 hraje 15 zvuků z 8bitových vzorků: osm multiplexovaných hlasů čte 64 KB ROM, každý má RC obálku, která dává referenci DAC (VCA a akcent); crash a ride mají vlastní ROM a 6bitový DAC. Hi-hat má vlastní VCA, každý hlas pásmovou propust, táhlo hlasitosti a pevnou panoramu.</p><p>ACRSynth přebírá zvukovou část ovladače MAME (obálky, filtry, VCA, mix); firmware se neemuluje, MIDI vrstva zapisuje akcent, výběr variant a spouštění přímo. Velocity nastavuje úroveň akcentu. Kity: GM mapa s panoramou originálu, GM mono a 16 padů od klávesy 36.</p><p>Ověřeno na PC se syntetickými ROM (výšky všech hlasů, varianty, akcent, táhla, hi-hat, činely; všech 10 hlasů asi 2 % jádra PC). Originální ROM a Raspberry Pi 3 zatím neověřeny. TR-727 (latinské perkuse) není: její ROM nejsou dumpnuté.</p>
+<h2>Z čeho vznikl</h2><p>Zvukové obvody z MAME roland_tr707.cpp (AJR, m1macrophage, BSD-3-Clause), přepsané do jedné třídy bez rámce MAME. MIDI vrstva a kity jsou nové.</p>
+
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>Nic není přiloženo. 4 ROM hlasů (jména a CRC z MAME, viz tr707/README.txt) patří do tr707/ na SD kartě ([tr707] path), ve Windows do out\win\tr707\. Bez nich zůstane engine v menu jako „Missing TR-707 ROMs“.</p>
+<h3>Varianty / subtypy</h3><ul><li>Jedna varianta: sada ROM TR-707.</li></ul>
+<h3>Knoby (CC 20-27)</h3><ul><li>K1–K8 (CC 102–109) ladění: bas, virbl, tomy, rimshot/zvon, tleskání/tamburína, hi-hat, crash, ride</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1–F8 (CC 110–117) táhla: bas, virbl, tomy, rimshot/zvon, tleskání/tamburína, hi-hat, crash, ride; F9 (CC 118) master</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>note on</code></td><td>Spustí zvuk (note off se ignoruje)</td></tr><tr><td><code>program change</code></td><td>Kit</td></tr><tr><td><code>7</code></td><td>Master (kanál bicích)</td></tr><tr><td><code>102–109</code></td><td>Ladění skupin zvuků (64 = originál, ±12 půltónů)</td></tr><tr><td><code>110–117</code></td><td>Hlasitost skupin zvuků</td></tr><tr><td><code>118</code></td><td>Master</td></tr><tr><td><code>120</code></td><td>Vše ztlumit</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset (vrátí hlasitosti a ladění)</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá kit (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název kitu.</p>
+<h3>Poznámky</h3><ul><li>Nastavení: [tr707] gain, path (tr707), channel (10, 0 = všechny), preset (kit).</li><li>SysEx F0 7D 03 34 F7 vybere engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">Zvukové obvody TR-707</a></td><td>AJR, m1macrophage a tým MAME</td><td>BSD-3-Clause</td></tr><tr><td>Roland TR-707</td><td>Roland Corporation (emulovaný nástroj)</td><td>ochranná známka vlastníka</td></tr></tbody></table><p class="pn"><a href="d50.html">&larr; D-50</a> <a href="rz1.html">RZ-1 &rarr;</a></p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další). <a href="#" id="cb-open">Nastavení cookies</a></footer><div id="cb" hidden><span>Tento web používá Google Analytics (cookies) k počítání návštěv. Žádná reklama. Souhlasíte?</span> <button id="cb-y">Souhlasím</button> <button id="cb-n">Odmítnout</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>
