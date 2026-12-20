@@ -34,7 +34,7 @@ se přepíná tlačítkem nebo SysExem.
 | 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 | 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
 | 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
-| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic (volitelně ROM rytmu YM2608) |
+| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO), YM2610 (Neo Geo), YM3526 (OPL) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic (volitelně ROM rytmu YM2608, sada ADPCM-A YM2610) |
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
@@ -1531,9 +1531,34 @@ Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
 | YM2203 | NEC PC-88 (OPN) | 3,99 MHz | 3 FM + 3 SSG (obdélník) | kopák a tomy FM, snare, hi-hat a činely **šum SSG** |
 | YM2608 | NEC PC-98, PC-9801-86 (OPNA) | 7,99 MHz | 6 FM + 3 SSG, stereo | s ROM **rytmus čipu** (6 bicích ADPCM-A), bez ROM jako YM2203 |
 | Y8950 | MSX-AUDIO (OPL + ADPCM) | 3,58 MHz | 6 FM (2op) | **rytmus čipu** (5 bicích) |
+| YM2610 | SNK Neo Geo (OPNB) | 8 MHz | 4 FM + 3 SSG, stereo | s vlastní sadou nebo ROM rytmu YM2608 **ADPCM-A** (6 bicích), jinak jako YM2203 |
+| YM3526 | první OPL: arkády (Bubble Bobble, Terra Cresta), C64 Sound Expander | 3,58 MHz | 6 FM (2op, jen sinus) | **rytmus čipu** (5 bicích) |
 
 OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. Y8950 nemá vzorky
 ADPCM (bez RAM s daty).
+
+**YM3526 proti OPL2:** YM3526 (OPL) je předchůdce YM3812 (OPL2) a nemá výběr
+vlny operátoru (registry 0xE0–0xF5 a povolení bitem 5 registru 0x01): všechny operátory hrají
+sinus. Banky OPL2 (GENMIDI apod. v enginu OPL3) vlny používají, proto je FM
+Chips nepoužívá – YM3526 hraje stejné vlastní 2op nástroje jako Y8950 (napsané jen
+se sinusem) a stejný rytmus čipu (5 bicích, kanály 7–9). Od Y8950 se liší jen
+tím, že nemá ADPCM a vstupy/výstupy (v enginu se nepoužívají), zvuk je tedy
+stejný; varianta je pro úplnost řady OPL.
+
+**YM2610 (Neo Geo):** čip OPNB má jen 4 FM kanály ze šesti OPNA (kanály 1, 2, 4,
+5), 3 SSG a vzorky ADPCM-A (6 kanálů) a ADPCM-B (1 kanál) z ROM na desce hry.
+ROM her nemají pevné rozložení bicích, engine je proto nepoužívá; bicí ADPCM-A
+na kanálu 10 bere (v tomto pořadí):
+1. vlastní sadu **`fmchips/ym2610_adpcma.bin`** – 6 vzorků v pořadí BD, SD, TOP,
+   HH, TOM, RIM (mapování GM jako u rytmu YM2608 níže), vyrobenou z WAV nástrojem
+   `tests/fmchips/wav2adpcma.py` (převzorkuje na 18 518 Hz, normalizuje,
+   zakóduje do ADPCM-A; nejvýš 1 MB);
+2. jinak **ROM rytmu YM2608** `fmchips/ym2608_adpcm_rom.bin` (viz níže), převedenou
+   při startu (TOM a RIM hraje YM2608 poloviční rychlostí – převzorkují se 2×);
+3. jinak FM + šum SSG jako YM2203 (s jen 4 FM kanály pro melodii i kopák a tomy).
+
+ADPCM-B se nepoužívá (melodický vzorek – viz TODO). Hlasitost a panorama bicích
+jako u YM2608.
 
 **Rytmus YM2608 (volitelná ROM):** YM2608 má vnitřní ROM se 6 bicími ADPCM-A
 (bass drum, snare, top cymbal, hi-hat, tom, rim shot); ymfm ji neobsahuje a ROM
@@ -1555,10 +1580,10 @@ nástroje (32 kroků po 0,75 dB), CC 10 panorama (vlevo / oba / vpravo).
 
 | Čipy | Presety |
 |---|---|
-| YM2612, YM3438, YM2151, YM2203, YM2608 (4op) | MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums |
-| YM2203, YM2608 navíc | SSG Square (obdélník SSG s obálkou), SSG Blip (krátký obdélník o oktávu výš) – hrají na 3 kanálech SSG |
+| YM2612, YM3438, YM2151, YM2203, YM2608, YM2610 (4op) | MD Bass, Slap Bass, Synth Bass, Brass, E.Piano, Strings, Saw Lead, Pulse Lead, Organ, Bell, Marimba, Guitar, Soft Pad, FM Drums |
+| YM2203, YM2608, YM2610 navíc | SSG Square (obdélník SSG s obálkou), SSG Blip (krátký obdélník o oktávu výš) – hrají na 3 kanálech SSG |
 | YM2413 | 15 vestavěných nástrojů čipu: Violin, Guitar, Piano, Flute, Clarinet, Oboe, Trumpet, Organ, Horn, Synthesizer, Harpsichord, Vibraphone, Synth Bass, Acoustic Bass, E.Guitar + FM Drums |
-| Y8950 (2op) | Piano, E.Piano, Organ, Bass, Synth Bass, Brass, Strings, Flute, Clarinet, Square Lead, Bell, Vibraphone, Guitar, FM Drums |
+| Y8950, YM3526 (2op) | Piano, E.Piano, Organ, Bass, Synth Bass, Brass, Strings, Flute, Clarinet, Square Lead, Bell, Vibraphone, Guitar, FM Drums |
 
 Nástroje jsou napsané pro tento engine (žádná převzatá banka), basy hrají o oktávu
 níž, zvony výš. *FM Drums* = celá klávesnice jako sada bicích (jako kanál 10).
@@ -1570,20 +1595,21 @@ kanálů (např. `YM2612 3/6`), vpravo úroveň výstupu.
 
 **Bicí (kanál 10):** 35/36 kopák, 37 obruč, 38/39/40 snare, 41/43 nízký, 45/47
 střední a 48/50 vysoký tom, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash,
-51/53/59 ride, 54 tamburína (hi-hat), 56 kravský zvon (obruč). YM2413 a Y8950 hrají
-rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů podle noty),
-YM2608 s ROM svých 6 bicích ADPCM-A (mapování výše).
+51/53/59 ride, 54 tamburína (hi-hat), 56 kravský zvon (obruč). YM2413, Y8950 a
+YM3526 hrají rytmickou sekci čipu (kopák, snare, tom, činel, hi-hat; výška tomů
+podle noty), YM2608 s ROM a YM2610 se sadou (nebo ROM YM2608) 6 bicích ADPCM-A
+(mapování výše).
 
 **MIDI:** note on/off (velocity → úroveň nosičů), program change, pitch bend ±2
 půltóny, CC 1 (vibrato, softwarové ±0,5 půltónu), 7, 10 (panorama vlevo / oba /
-vpravo; YM2612, YM3438, YM2151, YM2608), 11, 64, 120, 121, 123, system reset a
+vpravo; YM2612, YM3438, YM2151, YM2608, YM2610), 11, 64, 120, 121, 123, system reset a
 knoby relativně k nástroji (64 = beze změny): **CC 74** modulační index (TL
-modulátorů), **71** feedback, **70** algoritmus (Y8950: FM / aditivní), **73** náběh,
+modulátorů), **71** feedback, **70** algoritmus (Y8950, YM3526: FM / aditivní), **73** náběh,
 **75** pokles, **72** uvolnění, **76** rychlost vibrata (2,75–11 Hz). YM2413 má jen
 ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
 
 **Nastavení:** `[fmchips] gain` (1,0), `chip` (čip po startu: `ym2612`, `ym3438`,
-`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`).
+`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`, `ym2610`, `ym3526`).
 
 > **Stav (2026-12-09):** host test `tests/fmchips` (ladění, bicí, pitch bend,
 > velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
@@ -1592,6 +1618,11 @@ ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
 > **Rytmus YM2608 (2026-12-18):** host test se syntetickou ROM (mapování 6
 > nástrojů, velocity, fallback bez ROM) a Windows build; se skutečnou ROM a na
 > desce zatím neověřeno (hlasitost rytmu proti FM je nastavená odhadem).
+> **YM2610 a YM3526 (2026-12-20):** host test obou variant (ladění, bicí,
+> polyfonie, zátěž – YM2610 levnější než YM2608, YM3526 jako Y8950), bicí YM2610
+> s vlastní sadou, se syntetickou i skutečnou ROM YM2608 (převedenou) a bez nich;
+> skutečná ROM YM2608 prošla i na YM2608 (CRC32 `23C9E0D8`), překlad pro aarch64
+> (`check_aarch64.sh`); **na desce a poslechem neověřeno** (build dělá hlavní session).
 
 ## 27 · IMFC (IBM Music Feature Card)
 

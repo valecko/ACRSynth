@@ -743,6 +743,23 @@
     takt obálky – hrají poloviční vzorkovací frekvencí (jako čip). Syntetická ROM
     v `tests/fmchips` to musí zohlednit. Výstup ADPCM-A přičítá ymfm k FM L/P
     (`m_last_fm`), takže mix OPNA (`MixOPNA`) se nemění.
+  - **YM2610 a YM3526 (2026-12-20):** varianty 8 a 9 na konci seznamu (pořadí
+    dřívějších zachováno). YM3526 = `ymfm::ym3526` v rodině `FamOPL` (stejné
+    patche, rytmus a registry jako Y8950; OPL nemá výběr vlny, patche ho
+    nepoužívají). YM2610 = `ymfm::ym2610` v rodině `FamOPNA` (výstupy FM L/P + SSG
+    jako YM2608, SSG taktem/4, FM takt/144, `OPN_FIDELITY_MIN` = /144 ≈ 55,5 kHz –
+    levnější než YM2608): čip má jen FM kanály 1, 2, 4, 5 (maska 0x36), hlasy 0–3
+    se mapují přes `ChipChannel()` (klíč 0x28, registry operátorů, 0xA0/0xA4,
+    0xB0/0xB4). ADPCM-A YM2610 je na portu 1 (0x00 klíč, 0x01 TL, 0x08–0x0D pan +
+    úroveň, 0x10–0x2D začátek/konec v blocích 256 B, `addrshift` 8; ymfm porovnává
+    konec jen v 20 bitech → sada max. 1 MB). `AttachAdpcm()` volí paměť a registry
+    (YM2608 port 0 základ 0x10, YM2610 port 1 základ 0x00), `m_bAdpcmDrums` řídí
+    `DrumOn` / `ChipInit`. Paměť YM2610: vlastní sada `ym2610_adpcma.bin`
+    (`LoadAdpcmASet`, hlavička „ACRADPA1“ + 6× začátek/konec v bloku 0), jinak
+    `BuildAdpcmAFromRhythmRom()` z ROM YM2608: dekódování + znovu zakódování
+    (`EncodeAdpcmA`, greedy obraz dekodéru ymfm; na dekódovaných datech vrátí
+    původní nibbly), TOM a RIM lineárně převzorkované 2× (YM2608 je hraje
+    poloviční rychlostí, YM2610 všechny kanály stejně), ~9,5 KB. ADPCM-B nepoužito.
   - Číslování: `TSynth::FMChips` = 26 (`F0 7D 03 1A F7`), za AudioPCI (25).
   - Pi kernel nestavěn: překlad s přepínači kernelu ověřuje
     `tests/fmchips/check_aarch64.sh` (~93 KB kódu včetně ymfm OPN/SSG).

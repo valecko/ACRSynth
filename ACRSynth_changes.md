@@ -11,6 +11,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `mt32/` | ROM MT-32 / CM-32L (control + PCM) jsou ve složce `mt32/` místo upstreamové `roms/` (stejně jako data ostatních enginů: `jv880/`, `sc55/` …); `roms/` se už neprohledává | 2026-12-11 |
 | `awe32/` | Engine AWE32: SoundFont 2 banky `*.sf2` (varianty) a volitelná 1 MB GM ROM karty `AWE32.RAW` (pro banky se vzorky v ROM, např. `SYNTHGM.SF2`); nic z toho se nedistribuuje | 2026-12-18 |
 | `fmchips/` | Volitelná ROM rytmu YM2608 `fmchips/ym2608_adpcm_rom.bin` (8192 B, jako 86Box / MAME, uživatel ji nahraje sám): FM Chips YM2608 pak hraje kanál 10 rytmem čipu (6 bicích ADPCM-A); bez ní FM + šum SSG. Pevná cesta, klíč v cfg není | 2026-12-18 |
+| `fmchips/` | Volitelná sada bicích ADPCM-A YM2610 `fmchips/ym2610_adpcma.bin` (vlastní formát, z WAV nástrojem `tests/fmchips/wav2adpcma.py`, max. 1 MB): FM Chips YM2610 hraje kanál 10 na ADPCM-A; bez ní z ROM rytmu YM2608 (převedené), bez obou FM + šum SSG | 2026-12-20 |
 
 ## mt32-pi.cfg
 
@@ -42,7 +43,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[physical]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (hlasy Elements, 4), `rings_polyphony` (1–4, 4), `model` (1–12, výchozí 1), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-07 |
 | `[plaits]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (4), `model` (1–24, výchozí 9), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-06 |
 | `[amy]` | nová sekce: `gain` (1,0), `juno_voices` (6), `dx7_voices` (6) | 2026-12-06 |
-| `[fmchips]` | nová sekce: `gain` (1,0), `chip` (`ym2612`, `ym3438`, `ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`) | 2026-12-09 |
+| `[fmchips]` | nová sekce: `gain` (1,0), `chip` (`ym2612`, `ym3438`, `ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`; od 2026-12-20 i `ym2610`, `ym3526`) | 2026-12-09 |
 | `[granular]` | nová sekce: `gain` (1,0), `voices` (1–4, 4), `channel` (0), `pitch_bend_range` (2), `path` (`granular`), `source` (prázdné = Saw chord), `preset` (1–9, 1) | 2026-12-10 |
 | `[vector]` | nová sekce: `gain` (1,0), `voices` (1–8, 8), `channel` (0), `pitch_bend_range` (2), `mode` (`vs` / `wavesequence`), `preset` (1–14 resp. 1–8, 1) | 2026-12-10 |
 | `[faust]` | nová sekce: `gain` (1,0), `voices` (1–8, 8), `channel` (0), `pitch_bend_range` (2), `instrument` (`strings`, `flute`, `clarinet`, `brass`, `bells`, `mallets`, `guitar`), `preset` (1, počet podle nástroje) | 2026-12-10 |
@@ -265,10 +266,12 @@ zatím bez účinku. Knoby: CC 1, 10, 11, 64; táhla = hlasitost kanálů 1–8 
 `README_ACRSynth.md`, kapitola 25.
 ## MIDI v enginu FM Chips
 
-FM čipy Yamaha (YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608, Y8950; ymfm)
-s MIDI vrstvou: každý kanál vlastní nástroj (program change modulo počet presetů
-čipu), kanál 10 bicí (rytmus YM2413 / Y8950, YM2608 s ROM `fmchips/ym2608_adpcm_rom.bin`
-rytmus ADPCM-A čipu, jinak FM, u YM2203 / YM2608 i šum SSG). Note on/off (velocity → úroveň nosičů), pitch bend (±2), CC 1 (vibrato),
+FM čipy Yamaha (YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610,
+YM3526; ymfm) s MIDI vrstvou: každý kanál vlastní nástroj (program change modulo
+počet presetů čipu), kanál 10 bicí (rytmus YM2413 / Y8950 / YM3526, YM2608 s ROM
+`fmchips/ym2608_adpcm_rom.bin` rytmus ADPCM-A čipu, YM2610 ADPCM-A ze sady
+`fmchips/ym2610_adpcma.bin` nebo ROM YM2608, jinak FM, u YM2203 / YM2608 / YM2610
+i šum SSG). Note on/off (velocity → úroveň nosičů), pitch bend (±2), CC 1 (vibrato),
 7, 10 (vlevo / oba / vpravo), 11, 64, 120, 121, 123, system reset; relativně
 k nástroji (64 = beze změny): CC 74 modulační index, 71 feedback, 70 algoritmus,
 73 / 75 / 72 náběh / pokles / uvolnění, 76 rychlost vibrata (YM2413 jen ROM

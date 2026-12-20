@@ -91,6 +91,33 @@ namespace
 			        static_cast<unsigned>(CFMChipsCore::RhythmRomSize));
 		delete[] pData;
 	}
+
+	// Own ADPCM-A drum set of the YM2610 (tests/fmchips/wav2adpcma.py); without it the
+	// YM2610 uses the YM2608 rhythm ROM above, without both FM + SSG drums.
+	const char* const AdpcmASetPath = "SD:fmchips/ym2610_adpcma.bin";
+
+	void LoadAdpcmASet(CFMChipsCore& Core)
+	{
+		FIL File;
+		if (f_open(&File, AdpcmASetPath, FA_READ | FA_OPEN_EXISTING) != FR_OK)
+		{
+			LOGNOTE("No %s, YM2610 drums %s", AdpcmASetPath,
+			        Core.HasAdpcmASet() ? "use the YM2608 rhythm ROM" : "use FM + SSG");
+			return;
+		}
+
+		const size_t nSize = f_size(&File);
+		u8* pData = nSize <= CFMChipsCore::AdpcmAMaxSize ? new (std::nothrow) u8[nSize] : nullptr;
+		UINT nRead = 0;
+		const bool bOk = pData && f_read(&File, pData, nSize, &nRead) == FR_OK && nRead == nSize;
+		f_close(&File);
+
+		if (bOk && Core.LoadAdpcmASet(pData, nSize))
+			LOGNOTE("YM2610 ADPCM-A drum set loaded (%u bytes)", static_cast<unsigned>(nSize));
+		else
+			LOGWARN("Cannot use %s (%u bytes, bad header or too large)", AdpcmASetPath, static_cast<unsigned>(nSize));
+		delete[] pData;
+	}
 }
 
 CFMChipsSynth::CFMChipsSynth(unsigned nSampleRate)
@@ -128,7 +155,10 @@ bool CFMChipsSynth::Initialize()
 
 	m_pCore = new (std::nothrow) CFMChipsCore(m_nSampleRate);
 	if (m_pCore)
+	{
 		LoadRhythmRom(*m_pCore);
+		LoadAdpcmASet(*m_pCore);
+	}
 	if (!m_pCore || !m_pCore->SetChip(static_cast<unsigned>(nChip)))
 	{
 		m_pInitError = "Out of memory";

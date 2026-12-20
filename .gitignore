@@ -25,7 +25,7 @@ sdcard/soundscape/*
 # Yamaha YRW801 (OPL4) ROM is never committed
 sdcard/opl4/*
 !sdcard/opl4/README.txt
-# Yamaha YM2608 rhythm ROM (FM Chips) is never committed
+# Yamaha YM2608 rhythm ROM and YM2610 drum sets (FM Chips) are never committed
 !sdcard/fmchips/
 sdcard/fmchips/*
 !sdcard/fmchips/README.txt

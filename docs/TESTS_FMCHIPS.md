@@ -1,10 +1,11 @@
 # TESTS – FM Chips (FM čipy Yamaha přes ymfm)
 
-Čipy YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608 a Y8950 z knihovny ymfm
+Čipy YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610 a YM3526 z knihovny ymfm
 (`external/ymfm`, `81aec25`), MIDI vrstva `CFMChipsCore`
 (`src/synth/fmchips/fmchipscore.cpp`), nástroje `fmchipspatches.cpp`, obal
 `CFMChipsSynth`. Bez povinných ROM; volitelná ROM rytmu YM2608
-`fmchips/ym2608_adpcm_rom.bin` (od 2026-12-18).
+`fmchips/ym2608_adpcm_rom.bin` (od 2026-12-18), volitelná sada bicích YM2610
+`fmchips/ym2610_adpcma.bin` (od 2026-12-20).
 
 Ve worktree (souběh s AudioPCI) se příkazy spouštějí se svazkem
 `mt32pi-work-fmchips` a cestou worktree místo `D:\Sources\CPP\ACRSynth`.
@@ -89,7 +90,10 @@ složce: JX10 preset 47 „TICHO“ (známé), MT-32, SC-55, SoundScape, OPL4, S
 JV-880 bez ROM / dat `N/A`.
 
 ## 2026-12-18 19-55-00 fmchips_wav_test – rytmus YM2608 (ROM ADPCM-A)
-- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: FMCHIPS, YM2608, ADPCM, ROM, BICÍ
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: FMCHIPS, YM2608, ADPCM, ROM, BICÍ
+
+> 2026-12-20: větev skutečné ROM prošla se skutečnou ROM (CRC32 `23C9E0D8`,
+> viz záznam 2026-12-20) → OK; poslech a deska dál v TODO.
 
 Rozšíření `tests/fmchips/fmchips_wav_test.cpp` (oddíl „YM2608 rhythm ROM“, běží
 po testu všech čipů bez ROM ve vlastní instanci jádra). Skript přijímá volitelnou
@@ -121,3 +125,66 @@ docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" -v 
   `out\builds\ACRSynth 2026-12-18 19-43.exe`, složka `out\win\fmchips\README.txt`;
   Pi kernel (`docker/build_hammond.sh`) OK, `out/kernel8.img` 6 432 234 B (gzip),
   kernel end 0xEA7378 < limit 0x1880000. `out/sdcard/` se neaktualizovalo.
+
+## 2026-12-20 12-40-00 fmchips_wav_test – varianty YM2610 (Neo Geo) a YM3526 (OPL), bicí ADPCM-A YM2610
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: FMCHIPS, YM2610, YM3526, ADPCM, BICÍ, ZÁTĚŽ
+
+Rozšíření `tests/fmchips/fmchips_wav_test.cpp`: celý test čipu (ladění presetů,
+bicí, pitch bend, velocity, CC 74, polyfonie, AllSoundOff, demo WAV) běží i pro
+varianty 8 YM2610 a 9 YM3526 (smyčka do `ChipCount`); nový oddíl „YM2610 ADPCM-A
+drums“; volitelný 3. argument = sada z `tests/fmchips/wav2adpcma.py`. Ve worktree
+(výstup do `out\fmchips-test` worktree, ROM YM2608 z `archive` hlavní složky):
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out\fmchips-test:/out" -v "D:\Sources\CPP\ACRSynth\archive\roms\fmchips:/rom:ro" mt32pi-build sh -c "sh /src/tests/fmchips/build_fmchips_test.sh /rom/ym2608_adpcm_rom.bin > /out/test1.log 2>&1"
+C:\ProgramData\anaconda3\python.exe -I tests\fmchips\wav2adpcma.py out\fmchips-test\adpcma_src_0.wav out\fmchips-test\adpcma_src_1.wav out\fmchips-test\adpcma_src_2.wav out\fmchips-test\adpcma_src_3.wav out\fmchips-test\adpcma_src_4.wav out\fmchips-test\adpcma_src_5.wav -o out\fmchips-test\ym2610_adpcma_tool.bin
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out\fmchips-test:/out" -v "D:\Sources\CPP\ACRSynth\archive\roms\fmchips:/rom:ro" mt32pi-build sh -c "sh /src/tests/fmchips/build_fmchips_test.sh /rom/ym2608_adpcm_rom.bin /out/ym2610_adpcma_tool.bin > /out/test2.log 2>&1"
+```
+
+Pozn.: výstup testu přesměrovat do souboru (ne do roury PowerShellu) – při
+přesunu příkazu na pozadí roura přestala číst a test čekal na zápis.
+
+- **YM2610** (4 FM + 3 SSG, 16 presetů): všechny presety ladí, bicí FM + SSG,
+  pitch bend, velocity, CC 74 OK; RMS akordu 0,081 (stejně jako YM2608, zisk
+  1/20000); hlasitý akord + bicí špička 0,70 (s ROM 0,57).
+- **YM3526** (6 FM + rytmus, 14 presetů): jako Y8950 – RMS akordu 0,038, špička
+  0,95 < 1 (zisk 1/18000 jako Y8950).
+- **Bicí YM2610:** bez ROM i sady kopák z FM a hi-hat ze SSG (obsadí kanál);
+  neplatná sada (magic, konec za souborem, začátek v bloku hlavičky, velikost)
+  se odmítne. Převedená **syntetická ROM YM2608**: všech 24 GM not hraje správný
+  nástroj (poměry 1..6 jako na YM2608 → převzorkování TOM/RIM 2× sedí), žádný
+  FM/SSG kanál, špička 0,23–0,25, velocity 30 tišší. **Vlastní sada** (kodér
+  v jádře) má přednost před ROM i když ROM přijde později; YM2608 dál hraje
+  svou ROM, YM2612 sadu ignoruje.
+- **Skutečná ROM YM2608** (`archive/roms/fmchips/ym2608_adpcm_rom.bin`, CRC32
+  `23C9E0D8` = známý dump): YM2608 6 nástrojů špička 0,15–0,19, rytmus 0,245,
+  celý test YM2608 s ROM OK. Na YM2610 převedená: 6 nástrojů 0,15–0,19 (TOM 0,170
+  proti 0,171, RIM 0,175 proti 0,178 na YM2608), rytmus 0,245, celý test YM2610
+  s ROM OK. WAV `fmchips_YM2608_rhythm.wav`, `fmchips_YM2610_rhythm.wav`,
+  `fmchips_YM2610.wav`, `fmchips_YM3526.wav` (poslechem neověřeno).
+- **wav2adpcma.py** (6 sinusů 0,2 s při 18 518 Hz z testu): SNR 26–41 dB
+  (vyšší kmitočet = nižší SNR, ADPCM 4 bity), soubor 12 544 B = stejná velikost
+  jako sada z kodéru v jádře; 2. běh testu s touto sadou jako 3. argumentem.
+- **Zátěž** (nejlepší ze 3 běhů, všechny kanály; PC byl vytížený souběžnými
+  buildy, absolutní čísla ~2× vyšší než 2026-12-09 – Y8950 15,5 ms proti 7,1 ms):
+  YM2610 50,7 ms, YM2608 61,2 ms, YM3526 20,8 ms, Y8950 15,5 ms. YM2610 je
+  levnější než YM2608 (takt/144 místo /48), YM3526 ≈ Y8950 → odhad Pi 3 v rozsahu
+  dosavadních čipů (~5–20 % jádra).
+- Výsledek 2026-12-20: 1. běh **ALL OK (0 failures)**; 2. běh se sadou z
+  `wav2adpcma.py` **ALL OK** (sada načtena, všech 24 GM not správný nástroj, BD 193 Hz,
+  špička 0,24, velocity 30 → 0,027).
+- `check_aarch64.sh` (přepínače kernelu Pi, jen překlad): OK, 104,6 KB kódu
+  (dříve 93 KB; přibyl `ym2610` / `ym3526` a kodér ADPCM-A). Pi kernel se nestavěl.
+- Windows build (`win/build_win.sh`, `WIN_WORK=/work/win-fmchips`, `WIN_OUT=/out/win-fmchips`)
+  doběhl bez chyb ještě před novým pravidlem (buildy jen z main v hlavní session);
+  exe se nearchivovalo, selftest ani GUI se nespouštěly.
+
+## 2026-12-20 12-45-00 wav2adpcma.py – sada bicích ADPCM-A pro YM2610 z WAV
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: FMCHIPS, YM2610, ADPCM, BICÍ
+
+`tests/fmchips/wav2adpcma.py BD.wav SD.wav TOP.wav HH.wav TOM.wav RIM.wav -o ym2610_adpcma.bin`
+(`-` = prázdný nástroj, `--no-normalize`): převzorkuje na 18 518 Hz, normalizuje na
+90 %, zakóduje ADPCM-A (stejný algoritmus jako `CFMChipsCore::EncodeAdpcmA`),
+vypíše délku a SNR každého vzorku a zapíše soubor s hlavičkou „ACRADPA1“ (formát
+ve `fmchipscore.h`). Použit k ověření formátu v záznamu 2026-12-20 výše; soubor
+pro uživatele patří na SD do `fmchips/`.

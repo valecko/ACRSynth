@@ -13,6 +13,7 @@
 
 #include <math.h>
 #include <new>
+#include <stdlib.h>
 #include <string.h>
 
 #include "ymfm_opl.h"
@@ -30,8 +31,8 @@ public:
 	// Několik nativních vzorků bez výstupu: čip zpracuje vypnutí klíče před novým úhozem
 	virtual void Step() = 0;
 	virtual void Reset() = 0;
-	// ROM rytmu ADPCM-A (YM2608), nullptr = bez ROM (čte se 0)
-	virtual void SetRhythmRom(const uint8_t* pRom) = 0;
+	// Paměť ADPCM-A (ROM rytmu YM2608, vzorky YM2610), nullptr = bez vzorků (čte se 0)
+	virtual void SetAdpcmA(const uint8_t* pData, size_t nSize) = 0;
 };
 
 namespace
@@ -49,6 +50,7 @@ namespace
 	// věrnost (takt/24 a takt/48) stačí a šetří výkon
 	inline void SetMinFidelity(ymfm::ym2203& Chip) { Chip.set_fidelity(ymfm::OPN_FIDELITY_MIN); }
 	inline void SetMinFidelity(ymfm::ym2608& Chip) { Chip.set_fidelity(ymfm::OPN_FIDELITY_MIN); }
+	inline void SetMinFidelity(ymfm::ym2610& Chip) { Chip.set_fidelity(ymfm::OPN_FIDELITY_MIN); }
 	template <typename T> inline void SetMinFidelity(T&) {}
 
 	template <typename T, int Mix>
@@ -57,7 +59,8 @@ namespace
 	public:
 		TYmfmEmu(uint32_t nClock, unsigned nRate)
 			: m_Chip(*this),
-			  m_pRhythmRom(nullptr),
+			  m_pAdpcmA(nullptr),
+			  m_nAdpcmASize(0),
 			  m_nPhase(0),
 			  m_nLastL(0),
 			  m_nLastR(0)
@@ -80,13 +83,18 @@ namespace
 			SetMinFidelity(m_Chip);
 		}
 
-		virtual void SetRhythmRom(const uint8_t* pRom) override { m_pRhythmRom = pRom; }
+		virtual void SetAdpcmA(const uint8_t* pData, size_t nSize) override
+		{
+			m_pAdpcmA = pData;
+			m_nAdpcmASize = pData ? nSize : 0;
+		}
 
-		// ymfm_interface: vnitřní ROM rytmu YM2608 (ymfm ji nemá, adresy 0x0000-0x1FFF)
+		// ymfm_interface: paměť ADPCM-A (vnitřní ROM rytmu YM2608 ymfm nemá, u YM2610
+		// je to ROM vzorků na desce)
 		virtual uint8_t ymfm_external_read(ymfm::access_class Type, uint32_t nAddress) override
 		{
-			if (Type == ymfm::ACCESS_ADPCM_A && m_pRhythmRom && nAddress < CFMChipsCore::RhythmRomSize)
-				return m_pRhythmRom[nAddress];
+			if (Type == ymfm::ACCESS_ADPCM_A && nAddress < m_nAdpcmASize)
+				return m_pAdpcmA[nAddress];
 			return 0;
 		}
 
@@ -153,7 +161,8 @@ namespace
 		}
 
 		T m_Chip;
-		const uint8_t* m_pRhythmRom;
+		const uint8_t* m_pAdpcmA;
+		size_t m_nAdpcmASize;
 		typename T::output_data m_Out;
 		uint32_t m_nStep;
 		uint32_t m_nPhase;
@@ -176,6 +185,38 @@ namespace
 		{"YM2203", "ym2203", 3993600, 1.0f / 40000}, // NEC PC-88
 		{"YM2608", "ym2608", 7987200, 1.0f / 20000}, // NEC PC-98 (PC-9801-86)
 		{"Y8950", "y8950", 3579545, 1.0f / 18000},   // MSX-AUDIO
+		{"YM2610", "ym2610", 8000000, 1.0f / 20000}, // SNK Neo Geo (OPNB)
+		{"YM3526", "ym3526", 3579545, 1.0f / 18000}, // OPL (arkády, C64 Sound Expander)
+	};
+
+	// Kanály YM2610 pro FM hlasy 0-3 (čip má jen kanály 1, 2, 4, 5 z šesti OPNA)
+	constexpr uint8_t YM2610Channels[4] = {1, 2, 4, 5};
+
+	// Oblasti nástrojů ve vnitřní ROM rytmu YM2608 (jako ym2608::reset v ymfm), bajty, konec včetně
+	constexpr uint16_t RhythmRomStart[6] = {0x0000, 0x01C0, 0x0440, 0x1B80, 0x1D00, 0x1F80};
+	constexpr uint16_t RhythmRomEnd[6] = {0x01BF, 0x043F, 0x1B7F, 0x1CFF, 0x1F7F, 0x1FFF};
+
+	// Dekodér ADPCM-A jako ymfm adpcm_a_channel::clock (12bit akumulátor s přetečením)
+	const uint16_t AdpcmASteps[49] = {16,  17,  19,  21,  23,  25,  28,  31,  34,  37,   41,   45,   50,
+	                                  55,  60,  66,  73,  80,  88,  97,  107, 118, 130,  143,  157,  173,
+	                                  190, 209, 230, 253, 279, 307, 337, 371, 408, 449,  494,  544,  598,
+	                                  658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552};
+	const int8_t AdpcmAStepInc[8] = {-1, -1, -1, -1, 2, 5, 7, 9};
+
+	struct TAdpcmAState
+	{
+		int nAcc, nStep;
+		// nový stav po nibble; vrátí vzorek se znaménkem (-2048..2047)
+		int Next(unsigned nNibble)
+		{
+			int nDelta = (2 * (nNibble & 7) + 1) * AdpcmASteps[nStep] / 8;
+			if (nNibble & 8)
+				nDelta = -nDelta;
+			nAcc = (nAcc + nDelta) & 0xFFF;
+			nStep += AdpcmAStepInc[nNibble & 7];
+			nStep = nStep < 0 ? 0 : nStep > 48 ? 48 : nStep;
+			return nAcc >= 0x800 ? nAcc - 0x1000 : nAcc;
+		}
 	};
 
 	// Útlum v krocích 0,75 dB pro hodnotu 0..127 (velocity, CC 7, CC 11): 40·log10
@@ -231,6 +272,12 @@ CFMChipsCore::CFMChipsCore(unsigned nSampleRate)
 	  m_bPending(false),
 	  m_nSSGMixer(0x3F),
 	  m_bRhythmRom(false),
+	  m_pAdpcmA(nullptr),
+	  m_nAdpcmASize(0),
+	  m_bAdpcmACustom(false),
+	  m_bAdpcmDrums(false),
+	  m_nAdpcmPort(0),
+	  m_nAdpcmBase(0),
 	  m_nTickLeft(0)
 {
 	m_nTickStep = (m_nSampleRate << 8) / ControlRate;
@@ -239,12 +286,15 @@ CFMChipsCore::CFMChipsCore(unsigned nSampleRate)
 	memset(m_Presets, 0, sizeof(m_Presets));
 	memset(m_Program, 0, sizeof(m_Program));
 	memset(m_Voices, 0, sizeof(m_Voices));
+	memset(m_AdpcmAStart, 0, sizeof(m_AdpcmAStart));
+	memset(m_AdpcmAEnd, 0, sizeof(m_AdpcmAEnd));
 	ResetChannels();
 }
 
 CFMChipsCore::~CFMChipsCore()
 {
 	delete m_pEmu;
+	FreeAdpcmA();
 }
 
 uint32_t CFMChipsCore::Crc32(const uint8_t* pData, size_t nSize)
@@ -265,13 +315,178 @@ bool CFMChipsCore::LoadRhythmRom(const uint8_t* pRom, size_t nSize)
 		return false;
 	memcpy(m_RhythmRom, pRom, RhythmRomSize);
 	m_bRhythmRom = true;
+	// YM2610 bez vlastní sady: bicí z ROM rytmu YM2608 (bez paměti zůstane FM + SSG)
+	if (!m_bAdpcmACustom)
+		BuildAdpcmAFromRhythmRom();
 	// aktuální čip: rytmus začne hrát s novou inicializací
 	if (m_pEmu && m_Family == FamOPNA)
 	{
-		m_pEmu->SetRhythmRom(m_RhythmRom);
+		AttachAdpcm();
 		AllSoundOff();
 	}
 	return true;
+}
+
+void CFMChipsCore::EncodeAdpcmA(const int16_t* pSamples, size_t nSamples, uint8_t* pOut)
+{
+	// pro každý vzorek nibble s nejmenší chybou po dekódování (lichý počet: poslední nibble 0)
+	TAdpcmAState State = {0, 0};
+	for (size_t i = 0; i < nSamples; ++i)
+	{
+		unsigned nBest = 0;
+		int nBestErr = 1 << 30;
+		for (unsigned d = 0; d < 16; ++d)
+		{
+			TAdpcmAState Try = State;
+			const int nErr = abs(Try.Next(d) - pSamples[i]);
+			if (nErr < nBestErr)
+			{
+				nBestErr = nErr;
+				nBest = d;
+			}
+		}
+		State.Next(nBest);
+		if (i % 2 == 0)
+			pOut[i / 2] = static_cast<uint8_t>(nBest << 4);
+		else
+			pOut[i / 2] |= static_cast<uint8_t>(nBest);
+	}
+}
+
+void CFMChipsCore::DecodeAdpcmA(const uint8_t* pData, size_t nBytes, int16_t* pOut)
+{
+	TAdpcmAState State = {0, 0};
+	for (size_t i = 0; i < nBytes; ++i)
+	{
+		pOut[2 * i] = static_cast<int16_t>(State.Next(pData[i] >> 4));
+		pOut[2 * i + 1] = static_cast<int16_t>(State.Next(pData[i] & 15));
+	}
+}
+
+void CFMChipsCore::FreeAdpcmA()
+{
+	delete[] m_pAdpcmA;
+	m_pAdpcmA = nullptr;
+	m_nAdpcmASize = 0;
+	m_bAdpcmACustom = false;
+}
+
+bool CFMChipsCore::BuildAdpcmAFromRhythmRom()
+{
+	// Šest nástrojů ROM YM2608 do bloků po 256 B pro YM2610. YM2608 hraje TOM a RIM
+	// (kanály 4, 5) poloviční rychlostí, YM2610 všechny kanály stejně: tyto dva se
+	// dekódují, převzorkují 2× (lineárně) a znovu zakódují; ostatní se zakódují beze
+	// změny (kodér na dekódovaných datech vrátí původní nibbly). Konec bloku = ticho.
+	size_t nBlocks[6], nTotal = 0;
+	for (unsigned i = 0; i < 6; ++i)
+	{
+		const size_t nBytes = (RhythmRomEnd[i] + 1u - RhythmRomStart[i]) * (i >= 4 ? 2u : 1u);
+		nBlocks[i] = (nBytes + AdpcmABlock - 1) / AdpcmABlock;
+		nTotal += nBlocks[i];
+	}
+
+	uint8_t* pMem = new (std::nothrow) uint8_t[nTotal * AdpcmABlock];
+	// PCM cílových bloků (nejdelší nástroj TOP má 24 bloků) a za ním dekódovaný TOM / RIM
+	constexpr size_t MaxSamples = 2 * AdpcmABlock * 32;
+	int16_t* pPcm = new (std::nothrow) int16_t[MaxSamples + MaxSamples / 4];
+	if (!pMem || !pPcm)
+	{
+		delete[] pMem;
+		delete[] pPcm;
+		return false;
+	}
+	FreeAdpcmA();
+
+	int16_t* pSrc = pPcm + MaxSamples;
+	size_t nBlock = 0;
+	for (unsigned i = 0; i < 6; ++i)
+	{
+		const size_t nBytes = RhythmRomEnd[i] + 1u - RhythmRomStart[i];
+		const size_t nOut = nBlocks[i] * AdpcmABlock * 2; // vzorků v cílových blocích
+		size_t nLen = 2 * nBytes;
+		if (i >= 4)
+		{
+			DecodeAdpcmA(&m_RhythmRom[RhythmRomStart[i]], nBytes, pSrc);
+			for (size_t k = 0; k < nLen; ++k)
+			{
+				pPcm[2 * k] = pSrc[k];
+				pPcm[2 * k + 1] = static_cast<int16_t>(k + 1 < nLen ? (pSrc[k] + pSrc[k + 1]) / 2 : pSrc[k] / 2);
+			}
+			nLen *= 2;
+		}
+		else
+			DecodeAdpcmA(&m_RhythmRom[RhythmRomStart[i]], nBytes, pPcm);
+		memset(pPcm + nLen, 0, (nOut - nLen) * sizeof(int16_t));
+		EncodeAdpcmA(pPcm, nOut, pMem + nBlock * AdpcmABlock);
+		m_AdpcmAStart[i] = static_cast<uint16_t>(nBlock);
+		nBlock += nBlocks[i];
+		m_AdpcmAEnd[i] = static_cast<uint16_t>(nBlock - 1);
+	}
+	delete[] pPcm;
+
+	m_pAdpcmA = pMem;
+	m_nAdpcmASize = nTotal * AdpcmABlock;
+	m_bAdpcmACustom = false;
+	return true;
+}
+
+bool CFMChipsCore::LoadAdpcmASet(const uint8_t* pData, size_t nSize)
+{
+	if (!pData || nSize < 2 * AdpcmABlock || nSize > AdpcmAMaxSize || memcmp(pData, "ACRADPA1", 8) != 0)
+		return false;
+	uint16_t Start[6], End[6];
+	for (unsigned i = 0; i < 6; ++i)
+	{
+		Start[i] = static_cast<uint16_t>(pData[8 + 4 * i] | (pData[9 + 4 * i] << 8));
+		End[i] = static_cast<uint16_t>(pData[10 + 4 * i] | (pData[11 + 4 * i] << 8));
+		// blok 0 je hlavička, vzorek celý v souboru
+		if (Start[i] == 0 || End[i] < Start[i] || (End[i] + 1u) * AdpcmABlock > nSize)
+			return false;
+	}
+
+	uint8_t* pMem = new (std::nothrow) uint8_t[nSize];
+	if (!pMem)
+		return false;
+	memcpy(pMem, pData, nSize);
+	FreeAdpcmA();
+	m_pAdpcmA = pMem;
+	m_nAdpcmASize = nSize;
+	m_bAdpcmACustom = true;
+	memcpy(m_AdpcmAStart, Start, sizeof(Start));
+	memcpy(m_AdpcmAEnd, End, sizeof(End));
+
+	if (m_pEmu && m_Family == FamOPNA)
+	{
+		AttachAdpcm();
+		AllSoundOff();
+	}
+	return true;
+}
+
+void CFMChipsCore::AttachAdpcm()
+{
+	m_bAdpcmDrums = false;
+	if (m_nChip == YM2608 && m_bRhythmRom)
+	{
+		m_pEmu->SetAdpcmA(m_RhythmRom, RhythmRomSize);
+		m_bAdpcmDrums = true;
+		m_nAdpcmPort = 0; // 0x10 klíč, 0x11 hlasitost, 0x18-0x1D pan a úroveň
+		m_nAdpcmBase = 0x10;
+	}
+	else if (m_nChip == YM2610 && m_pAdpcmA)
+	{
+		m_pEmu->SetAdpcmA(m_pAdpcmA, m_nAdpcmASize);
+		m_bAdpcmDrums = true;
+		m_nAdpcmPort = 1; // port 1: 0x00 klíč, 0x01 hlasitost, 0x08-0x0D pan a úroveň, 0x10-0x2D adresy
+		m_nAdpcmBase = 0x00;
+	}
+	else
+		m_pEmu->SetAdpcmA(nullptr, 0);
+}
+
+unsigned CFMChipsCore::ChipChannel(unsigned nVoice) const
+{
+	return m_nChip == YM2610 ? YM2610Channels[nVoice & 3] : nVoice;
 }
 
 const char* CFMChipsCore::GetChipName(unsigned nChip)
@@ -305,21 +520,23 @@ bool CFMChipsCore::SetChip(unsigned nChip)
 		case YM2413: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym2413, MixSumMono>(nClock, nRate); break;
 		case YM2203: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym2203, MixSumMono>(nClock, nRate); break;
 		case YM2608: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym2608, MixOPNA>(nClock, nRate); break;
+		case YM2610: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym2610, MixOPNA>(nClock, nRate); break;
+		case YM3526: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym3526, MixMono>(nClock, nRate); break;
 		default: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::y8950, MixMono>(nClock, nRate); break;
 	}
 	if (!m_pEmu)
 		return false;
-	if (nChip == YM2608 && m_bRhythmRom)
-		m_pEmu->SetRhythmRom(m_RhythmRom);
 
 	m_nChip = nChip;
 	m_nClock = nClock;
 	m_nGain = Chips[nChip].nGain;
-	static const TFamily Families[ChipCount] = {FamOPN2, FamOPN2, FamOPM, FamOPLL, FamOPN, FamOPNA, FamOPL};
+	static const TFamily Families[ChipCount] = {FamOPN2, FamOPN2, FamOPM,  FamOPLL, FamOPN,
+	                                            FamOPNA, FamOPL,  FamOPNA, FamOPL};
 	m_Family = Families[nChip];
+	AttachAdpcm();
 
 	// Kanály: OPLL a OPL v rytmickém režimu (kanály 7-9 = bicí)
-	static const uint8_t FMVoices[ChipCount] = {6, 6, 8, 6, 3, 6, 6};
+	static const uint8_t FMVoices[ChipCount] = {6, 6, 8, 6, 3, 6, 6, 4, 6};
 	m_nFMVoices = FMVoices[nChip];
 	m_nSSGVoices = (m_Family == FamOPN || m_Family == FamOPNA) ? 3 : 0;
 	m_bRhythm = m_Family == FamOPLL || m_Family == FamOPL;
@@ -420,11 +637,21 @@ void CFMChipsCore::ChipInit()
 				for (unsigned i = 0; i < 3; ++i)
 					Write(0, 0x08 + i, 0);
 			}
-			if (m_Family == FamOPNA && m_bRhythmRom)
+			if (m_bAdpcmDrums)
 			{
-				Write(0, 0x11, AdpcmTotalLevel);
+				Write(m_nAdpcmPort, m_nAdpcmBase + 0x01, AdpcmTotalLevel);
 				for (unsigned i = 0; i < 6; ++i)
-					Write(0, 0x18 + i, 0xC0 | 0x1F); // L + P, plná hlasitost nástroje
+				{
+					Write(m_nAdpcmPort, m_nAdpcmBase + 0x08 + i, 0xC0 | 0x1F); // L + P, plná hlasitost nástroje
+					if (m_nChip == YM2610)
+					{
+						// oblasti vzorků v blocích po 256 B (YM2608 je má pevně v ROM)
+						Write(1, 0x10 + i, m_AdpcmAStart[i] & 0xFF);
+						Write(1, 0x18 + i, m_AdpcmAStart[i] >> 8);
+						Write(1, 0x20 + i, m_AdpcmAEnd[i] & 0xFF);
+						Write(1, 0x28 + i, m_AdpcmAEnd[i] >> 8);
+					}
+				}
 			}
 			break;
 
@@ -559,7 +786,7 @@ void CFMChipsCore::DrumOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 	if (!pDrum)
 		return;
 
-	if (m_bRhythm || (m_Family == FamOPNA && m_bRhythmRom))
+	if (m_bRhythm || m_bAdpcmDrums)
 	{
 		TVoice Probe = {};
 		Probe.nMidiChannel = nChannel;
@@ -875,7 +1102,12 @@ void CFMChipsCore::KeyOn(unsigned nVoice, bool bOn)
 	switch (m_Family)
 	{
 		case FamOPN2:
-		case FamOPNA: Write(0, 0x28, (bOn ? 0xF0 : 0x00) | (nVoice % 3) | ((nVoice / 3) << 2)); break;
+		case FamOPNA:
+		{
+			const unsigned nCh = ChipChannel(nVoice);
+			Write(0, 0x28, (bOn ? 0xF0 : 0x00) | (nCh % 3) | ((nCh / 3) << 2));
+			break;
+		}
 		case FamOPN: Write(0, 0x28, (bOn ? 0xF0 : 0x00) | nVoice); break;
 		case FamOPM: Write(0, 0x08, (bOn ? 0x78 : 0x00) | nVoice); break;
 		case FamOPLL:
@@ -949,8 +1181,9 @@ void CFMChipsCore::LoadPatch4(unsigned nVoice)
 		}
 		else
 		{
-			const unsigned nPort = nVoice / 3;
-			const uint8_t r = OpOffsetOPN[k] + nVoice % 3;
+			const unsigned nCh = ChipChannel(nVoice);
+			const unsigned nPort = nCh / 3;
+			const uint8_t r = OpOffsetOPN[k] + nCh % 3;
 			WriteIfChanged(nPort, 0x30 + r, (Op.DT << 4) | Op.MUL);
 			WriteIfChanged(nPort, 0x40 + r, nTL);
 			WriteIfChanged(nPort, 0x50 + r, (Op.KS << 6) | nAR);
@@ -968,8 +1201,9 @@ void CFMChipsCore::LoadPatch4(unsigned nVoice)
 	}
 	else
 	{
-		const unsigned nPort = nVoice / 3;
-		const uint8_t c = nVoice % 3;
+		const unsigned nCh = ChipChannel(nVoice);
+		const unsigned nPort = nCh / 3;
+		const uint8_t c = nCh % 3;
 		WriteIfChanged(nPort, 0xB0 + c, (nFB << 3) | nAlg);
 		if (m_Family != FamOPN)
 			WriteIfChanged(nPort, 0xB4 + c, (bLeft ? 0x80 : 0) | (bRight ? 0x40 : 0) | ((P.AMS & 3) << 4));
@@ -1081,8 +1315,9 @@ void CFMChipsCore::SetFrequency(unsigned nVoice, float nHz, float nNote)
 				++nBlock;
 			}
 			const unsigned nFnum = Clamp(static_cast<unsigned>(nF + 0.5f), 1u, 2047u);
-			const unsigned nPort = nVoice / 3;
-			const uint8_t c = nVoice % 3;
+			const unsigned nCh = ChipChannel(nVoice);
+			const unsigned nPort = nCh / 3;
+			const uint8_t c = nCh % 3;
 			const uint8_t nHi = static_cast<uint8_t>((nBlock << 3) | (nFnum >> 8));
 			const uint8_t nLo = nFnum & 0xFF;
 			// horní bity se zapíšou do západky, platí až zápisem dolních
@@ -1168,13 +1403,13 @@ void CFMChipsCore::SSGUpdate(unsigned nVoice)
 
 void CFMChipsCore::AdpcmRhythmHit(uint8_t nInstrument, uint8_t nAtten, uint8_t nPan)
 {
-	// 0x18-0x1D: pan L/P (bity 7/6) a hlasitost nástroje 0-31 (krok 0,75 dB jako nAtten);
+	// YM2608 0x18-0x1D (YM2610 port 1 0x08-0x0D): pan L/P (bity 7/6) a hlasitost nástroje 0-31 (krok 0,75 dB jako nAtten);
 	// pan CC 10 jen tři polohy (čip nemá jemnější)
 	const uint8_t nPanBits = nPan < 43 ? 0x80 : nPan > 84 ? 0x40 : 0xC0;
 	const uint8_t nLevel = static_cast<uint8_t>(31 - Clamp<int>(nAtten, 0, 31));
-	WriteIfChanged(0, 0x18 + nInstrument, nPanBits | nLevel);
-	// 0x10: klíč (bit 7 = 0), nový úhoz vzorek spustí od začátku; vzorky jsou jednorázové
-	Write(0, 0x10, 1u << nInstrument);
+	WriteIfChanged(m_nAdpcmPort, m_nAdpcmBase + 0x08 + nInstrument, nPanBits | nLevel);
+	// klíč (bit 7 = 0), nový úhoz vzorek spustí od začátku; vzorky jsou jednorázové
+	Write(m_nAdpcmPort, m_nAdpcmBase, 1u << nInstrument);
 }
 
 void CFMChipsCore::RhythmHit(uint8_t nBit, uint8_t nAtten, uint8_t nNote)
