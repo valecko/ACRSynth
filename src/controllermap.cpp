@@ -368,6 +368,14 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 55 MIDIverb (efekt Alesis z MAME + vestavěný zdroj): K1 = mix dry/wet (CC 91),
+		// K2 = program 1-63 (CC 106), dál zdroj, délka tónu, barva a vstupní úroveň;
+		// táhla = hlasitost a expression (zdroj před efektem)
+		{TSynth::MIDIverb,
+		 {CC(91, "Mix"), CC(106, "Program"), CC(102, "Source"), CC(103, "Length"), CC(104, "Tone"),
+		  CC(105, "Input level"), N, N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

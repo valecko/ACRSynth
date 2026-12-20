@@ -76,6 +76,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-44"><span class="n">44</span> AWE32</a></li>
 <li><a href="#e-45"><span class="n">45</span> GUS</a></li>
 <li><a href="#e-46"><span class="n">46</span> Paula</a></li>
+<li><a href="#e-55"><span class="n">55</span> MIDIverb</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -403,6 +404,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine napodobuje zvukový čip Paula (8364) počítačů Amiga: 4 DMA kanály s 8bitovými vzorky, perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo, pevný RC filtr A500 a přepínatelný „LED“ filtr. Pro víc hlasů lze zapnout až 4 čipy (16 hlasů).</p>
 <p>Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly; engine z ní načte všechny vzorky do RAM (shodné vzorky sloučí) a každý vzorek je jeden preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.</p>
 <p>Knoby ovládají LED filtr (CC 80), panorama (volí levý nebo pravý kanál čipu), expression, hlasitost a sustain, táhla hlasitost kanálů. Na desce zatím neověřeno.</p>
+</section>
+<section id="e-55">
+<h2><span class="n">55</span> MIDIverb <code>midiverb</code></h2>
+<p class="meta"><b>Základ:</b> DSP a analogová cesta Alesis MIDIverb z MAME (m1macrophage) a vlastní vestavěný zdroj · <b>Licence:</b> BSD-3-Clause (port z MAME) · <b>Hlasy:</b> 8 (zdroj) · <b>Potřebuje:</b> ROM mikrokódu DSP ve složce <code>midiverb/</code></p>
+<p>Alesis MIDIverb (1986) je digitální dozvuk a zpoždění se 63 programy. Jeho DSP je postavené z diskrétní logiky: pro každý vzorek (23,4 kHz) projde 128 instrukcí mikrokódu, které sčítají poloviny hodnot ze 16K slov paměti DRAM. Engine přebírá z MAME emulaci DSP i vstupních a výstupních filtrů, firmware procesoru 80C31 nahrazuje vlastní výběr programu.</p>
+<p>MIDIverb je efekt, a protože enginy ACRSynth neběží souběžně, krmí ho vestavěný zdroj z MIDI not: drnknutí (Karplus-Strong), pad, FM zvon nebo šumová perkuse. Varianta je sada ROM (MIDIverb, MIDIFEX), preset program efektu 1–63 (také program change).</p>
+<p>Knoby ovládají mix dry/wet, program, zdroj, délku tónu, barvu a vstupní úroveň, táhla hlasitost a expression. Ověřeno se syntetickým mikrokódem; se skutečnou ROM a na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

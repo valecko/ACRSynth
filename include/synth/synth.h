@@ -75,9 +75,11 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	// ACRSynth: 47-54 (LinnDrum ... MKS-20) are added before MIDIverb when merging
+	MIDIverb,  // 55
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::MIDIverb;
 
 #endif

@@ -15,7 +15,7 @@ KIND = {"emulace":"emulation","vzorky":"samples","varhany":"organ","čip":"chip"
  "makrooscilátor":"macro oscillator","analog + FM":"analog + FM","fyzikální":"physical modelling",
  "fyzikální + FM":"physical + FM","vlastní DSP":"custom DSP","granulární":"granular","vektorová":"vector",
  "programovatelný":"programmable","fázové zkreslení":"phase distortion",
- "MAME (68000 + ES5505 + ES5510)":"emulation"}
+ "MAME (68000 + ES5505 + ES5510)":"emulation","efekt":"effect"}
 NEEDS = {"nic":"nothing","nic (.syx)":"nothing (.syx)","obrazy":"disk images","banky ECW":"ECW banks",
  "sady WAV":"WAV sets","patche .pat":"GUS patches (.pat)",
  "moduly .mod":"MOD modules (.mod)"}

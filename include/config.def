@@ -417,6 +417,15 @@ CFG(voices,			int,				PaulaVoices,				4						)
 CFG(base_note,			int,				PaulaBaseNote,				60						)
 END_SECTION
 
+BEGIN_SECTION(midiverb)
+CFG(gain,			float,				MidiverbGain,				1.0f						)
+CFG(path,			CString,			MidiverbPath,				"midiverb"					)
+CFG(variant,			CString,			MidiverbVariant,			"midiverb"					)
+CFG(program,			int,				MidiverbProgram,			1						)
+CFG(source,			int,				MidiverbSource,				0						)
+CFG(mix,			int,				MidiverbMix,				50						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

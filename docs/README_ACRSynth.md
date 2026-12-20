@@ -55,6 +55,7 @@ se přepíná tlačítkem nebo SysExem.
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
 | 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
+| 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -213,6 +214,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2777,6 +2779,76 @@ GM / GS reset.
 > 614 kB, ukázka `paula_demo.wav` RMS 0,06). 16 hlasů 0,7 % reálného času na
 > PC → **odhad Pi 3 pod 5 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech
 > ve Windows exe** (viz `TODO_PAULA.md`).
+
+---
+
+## 55 · MIDIverb (Alesis, efekt z MAME + vestavěný zdroj)
+
+**Co to je:** Alesis MIDIverb (1986) byla levná digitální efektová jednotka
+(dozvuky a zpoždění, 63 programů v ROM, výběr tlačítky nebo MIDI program
+change, potenciometr MIX). Její **DSP je postavené z diskrétní logiky**: pro
+každý vzorek (23 437,5 Hz) projde 128 instrukcí mikrokódu, každá má 2bitovou
+operaci (přičti / načti polovinu z RAM, ulož registr nebo jeho negaci) a
+14bitový posun adresy ve 16K × 16 bit DRAM; krok 0 čte ADC, kroky 0x60 / 0x70
+píšou do pravého / levého DAC. Engine je **port DSP a analogové cesty z MAME**
+(`src/mame/alesis/midiverb.cpp`, m1macrophage, BSD-3, bez výhrad ke zvuku):
+vstupní RC horní propust a zesílení, monofonní součet, tři Sallen-Key dolní
+propusti s převýšením (~10 kHz), 12bitový ADC, DSP, DAC s 13. bitem a
+saturací, rekonstrukční filtr, potenciometr dry/wet a výstupní dělič.
+Firmware 80C31 se neemuluje (jen čte tlačítka, kreslí displej a posílá číslo
+programu do DSP).
+
+**Proč se zdrojem:** MIDIverb je efekt, ne syntezátor, a enginy ACRSynth
+neběží souběžně (nejde poslat výstup jiného enginu do efektu). Engine proto
+má **vlastní suchý zdroj** – malý polyfonní syntezátor (8 hlasů) z MIDI not:
+**Pluck** (Karplus-Strong), **Pad** (dvě rozladěné pily), **Bell**
+(dvouoperátorové FM), **Perc** (šum přes pásmovou propust na výšce noty).
+Řetězení efektu za jiný engine je návrh v `TODO_MIDIVERB.md`.
+
+**Potřebuje:** ROM mikrokódu DSP (U51) ve složce `midiverb/` na SD kartě
+(`[midiverb] path`), viz `midiverb/README.txt`: `mvobj_2-6-86.u51` (MIDIverb,
+32 KB 27256 – použitá horní polovina, nebo 16 KB) a/nebo
+`midifex_7-17-86.u51` (MIDIFEX, 16 KB). ROM Alesis nejsou šiřitelné –
+**nikdy do gitu ani do `sdcard\`**. ROM firmwaru (`mvop_4-7-86.u54`) není
+potřeba. Bez ROM zůstane engine v menu jako „Missing MIDIverb ROM“, hint
+„u51 ROM -> midiverb/“. Ve Windows patří do `out\win\midiverb\`.
+
+**Tlačítka:** varianta = **sada ROM** (MIDIverb, MIDIFEX – jen nalezené),
+preset = **program 1–63** („Program 01“…; názvy z manuálu zatím chybí).
+Přepnutí programu na 50 ms spustí tichý program 64 jako originál (zbytky
+staré linky nepraskají).
+
+**Hraní:**
+- Noty na **všech kanálech** hrají zvolený zdroj (velocity, sustain CC 64);
+  9. nota krade nejstarší hlas.
+- **Program change 0–62** (kterýkoli kanál) = program 1–63, vyšší se ignorují;
+  totéž **CC 106** (hodnota × 63 / 128) pro knob.
+- **CC 91 = mix** (0 = jen suchý zdroj, 127 = jen efekt, MAME výchozí 100 %
+  efekt, ACRSynth 50 %), **CC 105 = vstupní úroveň** do jednotky (64 = 1×,
+  127 ≈ 2×; při přebuzení ADC ukáže displej „CLIP“), **CC 102 = zdroj**
+  (čtvrtiny rozsahu), **CC 103 = délka tónu**, **CC 104 = barva**.
+- CC 11 (expression) je **před** efektem (dozvuk doznívá), CC 7 až za ním.
+
+**Displej:** program, pod ním zdroj, mix v %, hrající hlasy a „CLIP“ při
+přebuzení vstupu ADC (±4,8 V), vpravo úroveň.
+
+**MIDI:** note on/off, program change, CC 7, 11, 64, 91, 102–106, 120, 121,
+123; GM / GS reset (výchozí ovladače).
+
+**Nastavení:** `[midiverb] gain` (1,0), `path` (`midiverb`), `variant`
+(`midiverb` / `midifex`), `program` (1–63, výchozí 1), `source` (0–3,
+výchozí 0 = pluck), `mix` (0–100, výchozí 50).
+
+**Výběr enginu SysExem:** `F0 7D 03 37 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/midiverb` se
+> **syntetickým mikrokódem** (čisté zpoždění 2 000 vzorků přesně, echo se
+> zpětnou vazbou 1/2 → 1,2 / 0,6 / 0,3 V; optimalizovaný krok DSP = doslovná
+> smyčka MAME bit po bitu na náhodném mikrokódu; všechny zdroje bez NaN a
+> přebuzení, dozvuk roste s mixem). Zátěž na PC 3,6 % jádra (8 hlasů +
+> efekt; samotný efekt 2,2 %) → **odhad Pi 3 16–50 % jádra** (neověřeno).
+> **Neověřeno: skutečné ROM (63 programů), Pi 3, poslech** (viz
+> `TODO_MIDIVERB.md`).
 
 ---
 

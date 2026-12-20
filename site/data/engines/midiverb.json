@@ -1,0 +1,181 @@
+{
+ "n": 55,
+ "id": "midiverb",
+ "name": "MIDIverb",
+ "en": {
+  "summary": "The Alesis MIDIverb digital reverb / delay (its discrete-logic DSP from MAME) fed by a small built-in synth.",
+  "what": [
+   "The Alesis MIDIverb (1986) was a low-cost digital reverb and delay with 63 programs in ROM. Its DSP is built from discrete logic: for every sample (23.4 kHz) 128 microcode instructions add halves of values from a 16K-word DRAM delay memory. ACRSynth runs the DSP and the analog input and output filters ported from MAME; the 80C31 firmware is replaced by its own program selection. The MIDIFEX (echo programs) is the same hardware with another ROM.",
+   "The MIDIverb is an effect, and ACRSynth engines do not run at the same time, so a built-in source played from MIDI notes feeds it: pluck (Karplus-Strong), pad (two detuned saws), FM bell or a noise percussion tuned to the note. The preset is the effect program 1-63 (also MIDI program change), the dry/wet mix and the input level are on knobs.",
+   "Verified on the PC with a synthetic microcode (exact delay, feedback echo, bit-exact against the MAME loop; 8 voices + effect 3.6 % of a PC core). The real ROMs and the Raspberry Pi 3 are unverified."
+  ],
+  "origin": [
+   "Port of the MIDIverb DSP and audio path from MAME (src/mame/alesis/midiverb.cpp by m1macrophage, BSD-3-Clause) without the MAME framework; the built-in source and the MIDI layer are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 91) Dry/wet mix",
+    "K2 (CC 106) Effect program 1-63",
+    "K3 (CC 102) Source (pluck, pad, bell, perc)",
+    "K4 (CC 103) Note length",
+    "K5 (CC 104) Tone",
+    "K6 (CC 105) Input level (middle = 1x)"
+   ],
+   "faders": [
+    "F1 (CC 7) Volume (after the effect)",
+    "F2 (CC 11) Expression (before the effect)"
+   ],
+   "cc": [
+    [
+     "Program change 0-62",
+     "Effect program 1-63 (any channel)"
+    ],
+    [
+     "91",
+     "Dry/wet mix (MIX pot)"
+    ],
+    [
+     "102 / 103 / 104",
+     "Source / note length / tone"
+    ],
+    [
+     "105",
+     "Input level into the unit (64 = 1x); the display shows CLIP when the ADC overloads"
+    ],
+    [
+     "106",
+     "Effect program by knob"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset"
+    ]
+   ],
+   "variants": [
+    "Variant = ROM set: MIDIverb (mvobj_2-6-86.u51) or MIDIFEX (midifex_7-17-86.u51), only the sets found."
+   ],
+   "buttons": "Button 1 selects the ROM set (variant) and the effect program (preset); buttons 3/4 move down/up. The OLED shows the program, the source, the mix and the voices.",
+   "rom": "The DSP microcode ROM of Alesis is not included. Put your own dump (mvobj_2-6-86.u51, 32 or 16 KB, and/or midifex_7-17-86.u51) into midiverb/ on the SD card ([midiverb] path), on Windows into out\\win\\midiverb\\. Without it the engine stays in the menu as 'Missing MIDIverb ROM'.",
+   "notes": [
+    "Config: [midiverb] gain, path (midiverb), variant (midiverb / midifex), program (1-63), source (0-3), mix (0-100).",
+    "SysEx F0 7D 03 37 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "MIDIverb DSP and audio path",
+    "m1macrophage (MAME)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Built-in source and MIDI layer",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Alesis, MIDIverb, MIDIFEX",
+    "Alesis (the emulated unit, ROMs not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Digitální dozvuk / zpoždění Alesis MIDIverb (DSP z diskrétní logiky z MAME), který krmí malý vestavěný syntezátor.",
+  "what": [
+   "Alesis MIDIverb (1986) byl levný digitální dozvuk a zpoždění se 63 programy v ROM. Jeho DSP je postavené z diskrétní logiky: pro každý vzorek (23,4 kHz) projde 128 instrukcí mikrokódu, které sčítají poloviny hodnot ze zpožďovací paměti 16K slov. ACRSynth spouští DSP a analogové vstupní a výstupní filtry převzaté z MAME, firmware 80C31 nahrazuje vlastní výběr programu. MIDIFEX (programy ech) je stejný hardware s jinou ROM.",
+   "MIDIverb je efekt, a protože enginy ACRSynth neběží souběžně, krmí ho vestavěný zdroj hraný z MIDI not: drnknutí (Karplus-Strong), pad (dvě rozladěné pily), FM zvon nebo šumová perkuse laděná na notu. Preset je program efektu 1–63 (také MIDI program change), mix dry/wet a vstupní úroveň jsou na knobech.",
+   "Ověřeno na PC se syntetickým mikrokódem (přesné zpoždění, echo se zpětnou vazbou, bit po bitu proti smyčce MAME; 8 hlasů + efekt 3,6 % jádra PC). Skutečné ROM a Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Port DSP a zvukové cesty MIDIverbu z MAME (src/mame/alesis/midiverb.cpp, m1macrophage, BSD-3-Clause) bez frameworku MAME; vestavěný zdroj a MIDI vrstva jsou vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 91) mix dry/wet",
+    "K2 (CC 106) program efektu 1–63",
+    "K3 (CC 102) zdroj (pluck, pad, bell, perc)",
+    "K4 (CC 103) délka tónu",
+    "K5 (CC 104) barva",
+    "K6 (CC 105) vstupní úroveň (střed = 1×)"
+   ],
+   "faders": [
+    "F1 (CC 7) hlasitost (za efektem)",
+    "F2 (CC 11) expression (před efektem)"
+   ],
+   "cc": [
+    [
+     "Program change 0–62",
+     "Program efektu 1–63 (kterýkoli kanál)"
+    ],
+    [
+     "91",
+     "Mix dry/wet (potenciometr MIX)"
+    ],
+    [
+     "102 / 103 / 104",
+     "Zdroj / délka tónu / barva"
+    ],
+    [
+     "105",
+     "Vstupní úroveň do jednotky (64 = 1×); při přebuzení ADC displej ukáže CLIP"
+    ],
+    [
+     "106",
+     "Program efektu knobem"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset"
+    ]
+   ],
+   "variants": [
+    "Varianta = sada ROM: MIDIverb (mvobj_2-6-86.u51) nebo MIDIFEX (midifex_7-17-86.u51), jen nalezené sady."
+   ],
+   "buttons": "Tlačítko 1 vybírá sadu ROM (varianta) a program efektu (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje program, zdroj, mix a hlasy.",
+   "rom": "ROM mikrokódu DSP od Alesis není přiložena. Vlastní dump (mvobj_2-6-86.u51, 32 nebo 16 KB, a/nebo midifex_7-17-86.u51) patří do midiverb/ na SD kartě ([midiverb] path), ve Windows do out\\win\\midiverb\\. Bez něj zůstane engine v menu jako „Missing MIDIverb ROM“.",
+   "notes": [
+    "Nastavení: [midiverb] gain, path (midiverb), variant (midiverb / midifex), program (1–63), source (0–3), mix (0–100).",
+    "SysEx F0 7D 03 37 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "DSP a zvuková cesta MIDIverbu",
+    "m1macrophage (MAME)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Vestavěný zdroj a MIDI vrstva",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Alesis, MIDIverb, MIDIFEX",
+    "Alesis (emulovaná jednotka, ROM nepřiloženy)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}
