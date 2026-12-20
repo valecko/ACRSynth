@@ -1643,6 +1643,40 @@
     přeloží `mt32pi.cpp`, `panel.cpp`, `controllermap.cpp`, `config.cpp`
     přepínači kernelu se svazkem `mt32pi-work` jen ke čtení (pro podsessiony,
     které nesmí dělat build Pi).
+- **MKS-20** (2026-12-20): `CMKS20Synth` (`src/synth/mks20synth.cpp`, vzor Paula)
+  obaluje `CMKS20Core` a `CMKS20RomSet` (`src/synth/mks20/mks20core.cpp`, bez
+  Circle, host test `tests/mks20`) nad kopií **librdpiano** (giulioz/rdpiano
+  `9f32e02`, GPL-3.0): `mcu.cpp/.h`, `mcu_ops.h` (HD63701 z MAME m6800),
+  `sound_chip.cpp/.h` (čip SA), `mame_utils.h` (BSD-3) a chorus `spaced.cpp/.h`
+  z `rdpiano_juce/Source` (CRLF jako upstream). JUCE, libresample a phaser
+  vynechány; převzorkování (Hermite + Butterworth), středový EQ, jas a tremolo
+  jsou vlastní.
+  - **Patche převzatého kódu** (anglické komentáře `ACRSynth:`):
+    `mame_utils.h` – `bitswap` bez `if constexpr` (kernel Pi je `-std=c++14`);
+    `mcu.cpp`, `sound_chip.cpp` – `printf` vypnutý makrem (bare metal, audio
+    vlákno), include cesty `synth/mks20/…`; `Mcu::loadSounds` dekóduje vlny
+    jen při změně sady ROM (členy `loaded_ic5/6/7`), jinak by každá změna
+    zvuku stála desítky ms; `SoundChip::load_samples` – buffery 3 × 128 kB
+    z haldy místo zásobníku; `SoundChip::SA_Part` – všechny registry
+    inicializované nulou a `waverom_addr &= 0x1ffff` (s neplatnými ROM /
+    neinicializovanou pamětí četl čip mimo 128 kB pole vzorků → pád).
+  - Kernel.mk: převzaté objekty `-w`, `mks20core.o` s
+    `-Wno-missing-field-initializers` (`mcu.h` má `PAIR m_pc = {0,0};`).
+  - **Číslování:** `TSynth::MKS20` = 54 (`F0 7D 03 36 F7`). Čísla 47–53 mají
+    enginy z jiných větví, proto v `synth.h`, `ENUM_SYSTEMDEFAULTSYNTH`
+    (`config.h`), `controllermap.cpp` (prázdné profily) a
+    `tests/infoscreen/controllermap_test.cpp` (názvy) rezervace
+    `Reserved47`–`Reserved53`. **Při sloučení** je nahradit skutečnými enginy
+    47–53 (pořadí stejné ve všech čtyřech místech, static_assert v
+    `config.cpp` a `controllermap.cpp` hlídá shodu); `SwitchSynth` pro
+    rezervované číslo hlásí „Synth unavailable!“.
+  - Poučení: firmware čte MIDI „hackem“ podle adres PC – funguje jen
+    s `RD200_B.bin`. Zátěž dělá hlavně čip SA (náhodné čtení 768 kB tabulek
+    vzorků; 160 aktivních částí ~0,3 s CPU / 1 s na PC) – na Pi 3 nejhorší
+    případ přes jedno jádro, viz `docs/TODO_MKS20.md`.
+  - Poučení (Docker z PowerShellu 5.1): vnořené `"` v argumentu `sh -c '…'`
+    PowerShell zahodí a skript se tiše rozpadne – delší příkazy pro kontejner
+    psát do souboru `.sh`.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

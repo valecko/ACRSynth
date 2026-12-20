@@ -106,6 +106,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::D50: return "PCM ROMs -> d50/";
 		case TSynth::TR707: return "ROMs -> tr707/";
 		case TSynth::RZ1: return "ROMs -> rz1/";
+		case TSynth::MKS20: return "MKS-20 ROMs -> mks20/";
 		default: return "See log for details";
 	}
 }

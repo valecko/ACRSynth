@@ -60,6 +60,7 @@ se přepíná tlačítkem nebo SysExem.
 | 51 | **D-50** (`d50`) | **Roland D-50** – lineární aritmetická (LA) syntéza s enginem **PicoFaceD5** (PicoVintageSynthCollection, GPL-3.0+): 4 parciály na hlas (syntetické s filtrem TVF, nebo PCM ze vzorků D-50), 7 struktur s kruhovým modulátorem, chorus a 32 reverbů; banka patchů `.syx` = varianta, patch 1–64 = preset (bez bank 8 vestavěných presetů), editace SysExem DT1 | 16 (8 na tón) | PCM ROM D-50 (IC29 + IC30) v `d50/` na SD |
 | 52 | **TR-707** (`tr707`) | **Roland TR-707** (1985) – zvukové obvody z MAME (BSD-3, bez firmwaru): 8 multiplexovaných hlasů z 64 KB ROM s RC obálkami (VCA na referenci DAC), crash a ride z vlastních ROM přes 6bitový DAC, VCA hi-hatu, mix s 10 táhly a pevnou panoramou; velocity = úroveň akcentu, kit = preset (GM, GM mono, 16 padů) | 10 | ROM hlasů na SD (`tr707/`) |
 | 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
+| 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -217,6 +218,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | LinnDrum | **trimry ladění** (CC 102–109): snare, hi / mid / lo tom, hi / lo konga, **délka hi-hatu**, ladění ostatních zvuků (takt mux) | hlasitosti mixpultu (CC 110–117): bass, snare, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 master (CC 118) |
 | DMX | **trimry PITCH ADJ.** (CC 102–109): bas, snare, hi-hat, tom 1 (malé tomy), tom 2 (velké tomy), činel, perkuse 1, perkuse 2 | táhla hlasitosti (CC 110–117) ve stejném pořadí; F9 master (CC 118) |
@@ -3128,6 +3130,68 @@ GM / GS reset vrátí hlasitosti a ladění.
 > Všech 8 kanálů 0,4–0,6 % jádra PC → **odhad Pi 3 3–9 % jádra** (neověřeno).
 > **Neověřeno: originální ROM (adresy zvuků podle R-Massive), Pi 3, poslech**
 > (viz `TODO_RZ1.md`). Sampling ze vstupu a klik metronomu nejsou.
+
+---
+
+## 54 · MKS-20 (Roland SA piano z ROM)
+
+> Čísla 47–53 v této větvi nejsou (enginy z jiných větví), MKS-20 má číslo 54.
+
+**Co to je:** Roland MKS-20 (1986) je pianový modul se syntézou **SA**
+(Structured Adaptive): vzorky v ROM se přehrávají po částech a mění podle
+síly úhozu a výšky, řídí je firmware procesoru HD63701 a zvukový čip SA
+(16 hlasů po 10 částech). Stejný zvuk mají stage piana RD-1000 / RD-300,
+podobný Rhodes MK-80. Engine používá emulátor **librdpiano** (Giulio Zausa,
+`giulioz/rdpiano`, GPL-3.0): procesor běží s **originálním firmwarem**, čip
+je emulovaný podle analýzy křemíku – zvuk dělá originální kód z originálních
+vzorků. Za čipem je chorus jednotky (emulace SpaceD z rdpiana), tremolo,
+středový EQ jako v rdpianu a převzorkování z 20 / 32 kHz.
+
+**Potřebuje:** vlastní dumpy ROM ve složce `mks20/` na SD kartě (`[mks20]
+path`), názvy souborů a velikosti viz `mks20/README.txt`: program
+`RD200_B.bin` (8 kB, společný), pro MKS-20 šest ROM vln (sady A a B, IC5–7)
+a parametry IC18 `mks20_15179757.BIN`, pro MK-80 `MK80_IC5/6/7/18.bin`
+(128 kB). ROM nejsou volně šiřitelné – **nikdy do gitu ani do `sdcard\`**.
+Bez nich zůstane engine v menu jako „Missing MKS-20 ROMs“, nápověda
+„MKS-20 ROMs -> mks20/“. Ve Windows patří do `out\win\mks20\`.
+
+**Tlačítka:** varianta = **model** (MKS-20, MK-80 – jen ty, jejichž ROM
+jsou kompletní; přepnutí trvá chvíli, dekódují se vlny a firmware se
+resetuje), preset = **zvuk** (8 na model).
+
+**Hraní:**
+- Noty na **všech kanálech MIDI**, 16 hlasů (přiděluje firmware), sustain
+  pedál (CC 64) zpracuje firmware.
+- Zvuk: **program change 0–7** nebo **CC 102** (0–127 rozdělené na 8 dílů).
+  MKS-20: Piano 1, Piano 2, Piano 3, Harpsichord, Clavi, Vibraphone,
+  E-Piano 1, E-Piano 2; MK-80: Classic, Special, Blend, Contemporary,
+  A. Piano 1, A. Piano 2, Clavi, Vibraphone. Harpsichord, Clavi a E-Piano 2
+  (MK-80 Contemporary a Clavi) běží na 32 kHz, ostatní na 20 kHz.
+- **Chorus:** CC 93 hloubka (0 = vypnuto), CC 76 rychlost; **tremolo:**
+  CC 92 hloubka (0 = vypnuto), CC 77 rychlost (levý a pravý kanál v
+  protifázi). Rozsah obou jako na panelu 0–14.
+- **CC 74 jas** (vlastní doplněk: 127 = beze změny, níž dolní propust až
+  800 Hz), CC 7 hlasitost, CC 11 expression.
+
+**Displej:** zvuk, pod ním model, „Cho“ / „Trm“ při zapnutém chorusu /
+tremolu a vzorkovací kmitočet zvuku (20k / 32k), vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change 0–7, CC 7, 11, 64, 74, 76, 77, 92, 93,
+102, 120, 121, 123. Bez SysExu.
+
+**Nastavení:** `[mks20] gain` (1,0), `path` (`mks20`), `tone` (1–8, výchozí
+1), `chorus` (on), `chorus_rate` (5), `chorus_depth` (14), `tremolo` (off),
+`tremolo_rate` (6), `tremolo_depth` (6).
+
+**Výběr enginu SysExem:** `F0 7D 03 36 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/mks20` **bez ROM**
+> (tabulka ROM, chybová hláška, emulace s nulovými ROM bez NaN, změna zvuku)
+> a překladem pro Pi 3 a Windows. **ROM zatím nejsou k dispozici – zvuk,
+> ladění, polyfonie a sustain neověřeny.** Zátěž: čip SA v nejhorším případě
+> (16 hlasů × 10 částí) 0,3–0,7 s CPU na 1 s zvuku na PC → **odhad Pi 3 víc
+> než jedno jádro**; běžné hraní změří test s ROM a log na desce (návrhy
+> v `TODO_MKS20.md`). **Neověřeno: Pi 3, poslech ve Windows exe.**
 
 ---
 

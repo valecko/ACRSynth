@@ -452,6 +452,18 @@ CFG(channel,			int,				RZ1Channel,				10						)
 CFG(preset,			int,				RZ1Preset,				0						)
 END_SECTION
 
+BEGIN_SECTION(mks20)
+CFG(gain,			float,				MKS20Gain,				1.0f						)
+CFG(path,			CString,			MKS20Path,				"mks20"						)
+CFG(tone,			int,				MKS20Tone,				1						)
+CFG(chorus,			bool,				MKS20Chorus,				true						)
+CFG(chorus_rate,		int,				MKS20ChorusRate,			5						)
+CFG(chorus_depth,		int,				MKS20ChorusDepth,			14						)
+CFG(tremolo,			bool,				MKS20Tremolo,				false						)
+CFG(tremolo_rate,		int,				MKS20TremoloRate,			6						)
+CFG(tremolo_depth,		int,				MKS20TremoloDepth,			6						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

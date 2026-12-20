@@ -415,6 +415,13 @@ namespace
 		 {CC(110, "Bass volume"), CC(111, "Snare volume"), CC(112, "Rim volume"), CC(113, "Toms volume"),
 		  CC(114, "Hihat volume"), CC(115, "Clap/cow volume"), CC(116, "Cymbals volume"), CC(117, "Samples volume"),
 		  CC(118, "Master volume")}},
+
+		// 54 MKS-20 (piano SA z ROM): knoby = zvuk (CC 102 -> 8 zvuků), chorus a tremolo
+		// (hloubka 0 = vypnuto), jas; táhla = hlasitost a expression
+		{TSynth::MKS20,
+		 {CC(102, "Tone"), CC(93, "Chorus depth"), CC(76, "Chorus rate"), CC(92, "Tremolo depth"), CC(77, "Tremolo rate"),
+		  CC(74, "Brightness"), CC(64, "Sustain"), N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

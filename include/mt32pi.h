@@ -106,6 +106,7 @@
 #include "synth/d50synth.h"
 #include "synth/tr707synth.h"
 #include "synth/rz1synth.h"
+#include "synth/mks20synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -217,6 +218,7 @@ private:
 	bool InitD50Synth();
 	bool InitTR707Synth();
 	bool InitRZ1Synth();
+	bool InitMKS20Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -383,6 +385,7 @@ private:
 	CD50Synth* m_pD50Synth;
 	CTR707Synth* m_pTR707Synth;
 	CRZ1Synth* m_pRZ1Synth;
+	CMKS20Synth* m_pMKS20Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

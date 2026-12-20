@@ -245,6 +245,11 @@ OBJS		:=	src/config.o \
 			src/synth/rz1/rz1audio.o \
 			src/synth/rz1/rz1core.o \
 			src/synth/rz1synth.o \
+			src/synth/mks20/mcu.o \
+			src/synth/mks20/sound_chip.o \
+			src/synth/mks20/spaced.o \
+			src/synth/mks20/mks20core.o \
+			src/synth/mks20synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -309,6 +314,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/d50/*.d src/synth/d50/*.o \
 			src/synth/tr707/*.d src/synth/tr707/*.o \
 			src/synth/rz1/*.d src/synth/rz1/*.o \
+			src/synth/mks20/*.d src/synth/mks20/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -549,6 +555,10 @@ endif
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w
 $(YMFM_OBJS): CFLAGS += -w
+# MKS-20: librdpiano (HD63701 + SA chip) and SpaceD are third-party code; mcu.h uses
+# "PAIR x = {0,0};" (partial initialiser), included by the own core
+src/synth/mks20/mcu.o src/synth/mks20/sound_chip.o src/synth/mks20/spaced.o: CFLAGS += -w
+src/synth/mks20/mks20core.o src/synth/mks20/mks20core.d: CFLAGS += -Wno-missing-field-initializers
 # OPL3 clones (variants of the OPL3 engine): Nuked CQM and ESFMu, LGPL-2.1+ C cores
 # copied from 86Box (tests/opl3/extract_86box_fm.py), compiled without warnings
 OPL3_CLONE_OBJS	:=	src/synth/opl3/cqm/snd_cqm_nuked.o src/synth/opl3/esfmu/esfm.o src/synth/opl3/esfmu/esfm_registers.o

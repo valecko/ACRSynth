@@ -67,6 +67,10 @@ sdcard/tr707/*
 !sdcard/rz1/
 sdcard/rz1/*
 !sdcard/rz1/README.txt
+# MKS-20: Roland ROMs are not redistributable, only README.txt is committed
+!sdcard/mks20/
+sdcard/mks20/*
+!sdcard/mks20/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*
