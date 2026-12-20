@@ -47,6 +47,14 @@ sdcard/gus/*
 !sdcard/paula/
 sdcard/paula/*
 !sdcard/paula/README.txt
+# LinnDrum: sample EPROMs (not freely distributable) are never committed
+!sdcard/linndrum/
+sdcard/linndrum/*
+!sdcard/linndrum/README.txt
+# DMX: sample EPROMs (not freely distributable) are never committed
+!sdcard/dmx/
+sdcard/dmx/*
+!sdcard/dmx/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinnDrum - ACR MultiSynth</title><meta name="description" content="Bicí automat Linn LM-2 LinnDrum (1982): jeho zvukové obvody z MAME hrané z MIDI s GM mapou bicích.">
+<link rel="alternate" hreflang="en" href="../../en/engines/linndrum.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/linndrum.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/linndrum.html">English</a></nav></header>
+<main><h1>LinnDrum <small>#47</small></h1><p class="lead2">Bicí automat Linn LM-2 LinnDrum (1982): jeho zvukové obvody z MAME hrané z MIDI s GM mapou bicích.</p>
+<h2>Co dělá</h2><p>LinnDrum hraje 8bitové kompandované vzorky skutečných bicích z EPROM. Každá skupina zvuků má vlastní obvod: osm zvuků (basový buben, hi-hat, ride, crash, cabasa, tamburína, tleskání, kravský zvon) sdílí jeden takt, virbl a sidestick mají vlastní laditelný takt, tomy a kongy pět výšek a napětím řízený filtr CEM3320 s obálkou (jako basový buben), hi-hat VCA CEM3360 s nastavitelnou délkou. Vše sčítá mixpult s 15 kanály.</p><p>ACRSynth hraje tyto obvody přímo z MIDI bez firmwaru a sekvenceru. Velocity volí hlasitou nebo tichou variantu jako originál (virbl má tři úrovně). Presety jsou kity: GM mapa bicích, totéž rozestavené ve stereu a zvuky panelu od klávesy 36.</p><p>Ověřeno na PC se syntetickými vzorky (takty jako v MAME, výšky, konce vzorků, dělič hlasitosti, dušení hi-hatu, filtr basu); všech 10 obvodů hlasů zabere 2,1 % jádra PC, odhad pro Pi 3 je 15–30 % jádra. Se skutečnými EPROM ani na Raspberry Pi 3 zatím neověřeno.</p>
+<h2>Z čeho vznikl</h2><p>Zvuková část je převzatá z MAME (src/mame/linn/linndrum.cpp, linndrum_audio_device od m1macrophage, BSD-3-Clause, „imperfect sound“): kompanding DAC-76, takty hlasů, filtry CEM3320 s obálkami, VCA hi-hatu a mixpult. Zjednodušeno: lineární interpolace výstupu DAC a 4pólový model filtru. MIDI vrstva je vlastní kód.</p>
+
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>Nic není přiloženo. Vlastní dumpy vzorkových EPROM patří do linndrum/ na SD kartě ([linndrum] path; názvy a CRC podle sady MAME, viz linndrum/README.txt), ve Windows do out\win\linndrum\. Firmware není potřeba. Bez nich zůstane engine v menu jako „Missing LinnDrum ROMs“.</p>
+<h3>Varianty / subtypy</h3><ul><li>Jedna varianta: sada vzorkových EPROM.</li></ul>
+<h3>Knoby (CC 20-27)</h3><ul><li>K1 (CC 102) ladění virblu</li><li>K2–K4 (CC 103–105) ladění hi / mid / lo tomu</li><li>K5–K6 (CC 106–107) ladění hi / lo kongy</li><li>K7 (CC 108) délka hi-hatu</li><li>K8 (CC 109) ladění ostatních zvuků (společný takt)</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1–F8 (CC 110–117) hlasitosti mixpultu: bass, virbl, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 (CC 118) celková hlasitost</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>Program change</code></td><td>Kit (0 GM, 1 GM stereo, 2 LinnDrum keys)</td></tr><tr><td><code>7 / 118</code></td><td>Celková hlasitost</td></tr><tr><td><code>102–109</code></td><td>Trimry ladění a délka hi-hatu (libovolný kanál)</td></tr><tr><td><code>110–117</code></td><td>Hlasitosti mixpultu (libovolný kanál)</td></tr><tr><td><code>120</code></td><td>Vše ztlumit</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá kit (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje kit, poslední zvuk a hrající obvody.</p>
+<h3>Poznámky</h3><ul><li>Nastavení: [linndrum] gain, path (linndrum), channel (10, 0 = všechny), preset (kit).</li><li>SysEx F0 7D 03 2F F7 vybere engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">Zvukové obvody LinnDrum (linndrum_audio_device), DAC-76, CEM3320, CEM3360</a></td><td>m1macrophage a tým MAME</td><td>BSD-3-Clause</td></tr><tr><td>LinnDrum LM-2</td><td>Linn Electronics (emulovaný nástroj)</td><td>ochranná známka vlastníka</td></tr></tbody></table><p class="pn"><a href="paula.html">&larr; Paula</a> <a href="dmx.html">DMX &rarr;</a></p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další). <a href="#" id="cb-open">Nastavení cookies</a></footer><div id="cb" hidden><span>Tento web používá Google Analytics (cookies) k počítání návštěv. Žádná reklama. Souhlasíte?</span> <button id="cb-y">Souhlasím</button> <button id="cb-n">Odmítnout</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

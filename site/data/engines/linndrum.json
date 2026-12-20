@@ -1,0 +1,149 @@
+{
+ "n": 47,
+ "id": "linndrum",
+ "name": "LinnDrum",
+ "en": {
+  "summary": "The Linn LM-2 LinnDrum drum machine (1982): its sound circuits from MAME played from MIDI with the GM drum map.",
+  "what": [
+   "The LinnDrum plays 8-bit companded samples of real drums from EPROMs. Each group of sounds has its own circuit: eight sounds (bass drum, hi-hat, ride, crash, cabasa, tambourine, claps, cowbell) share one clock, the snare and sidestick have their own tunable clock, the toms and congas have five pitches and a voltage-controlled CEM3320 filter with an envelope (like the bass drum), the hi-hat has a CEM3360 VCA with adjustable decay. A 15-channel mixer sums everything.",
+   "ACRSynth plays these circuits directly from MIDI without the firmware and sequencer. Velocity picks the loud or soft variant like the original (the snare has three levels). Presets are kits: GM drum map, the same with a stereo spread, and the front panel sounds from key 36.",
+   "Verified on the PC with synthetic samples (clock rates as in MAME, pitches, sample ends, volume divider, hi-hat choke, bass drum filter); all 10 voice circuits take 2.1 % of a PC core, the estimate for the Pi 3 is 15-30 % of a core. Not verified with the real EPROMs nor on the Raspberry Pi 3."
+  ],
+  "origin": [
+   "The sound part is ported from MAME (src/mame/linn/linndrum.cpp, linndrum_audio_device by m1macrophage, BSD-3-Clause, 'imperfect sound'): DAC-76 companding, the voice clocks, the CEM3320 filters with their envelopes, the hi-hat VCA and the mixer. Simplified: linear interpolation of the DAC output and a 4-pole filter model. The MIDI layer is own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) Snare tuning",
+    "K2-K4 (CC 103-105) Hi / mid / lo tom tuning",
+    "K5-K6 (CC 106-107) Hi / lo conga tuning",
+    "K7 (CC 108) Hi-hat decay",
+    "K8 (CC 109) Tuning of the other sounds (shared clock)"
+   ],
+   "faders": [
+    "F1-F8 (CC 110-117) mixer volumes: bass, snare, sidestick, hi-hat, toms, cymbals, congas, percussion; F9 (CC 118) master volume"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Kit (0 GM, 1 GM stereo, 2 LinnDrum keys)"
+    ],
+    [
+     "7 / 118",
+     "Master volume"
+    ],
+    [
+     "102-109",
+     "Tuning trimmers and hi-hat decay (any channel)"
+    ],
+    [
+     "110-117",
+     "Mixer volumes (any channel)"
+    ],
+    [
+     "120",
+     "All sound off"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset"
+    ]
+   ],
+   "variants": [
+    "One variant: the set of sample EPROMs."
+   ],
+   "buttons": "Button 1 selects the kit (preset); buttons 3/4 move down/up. The OLED shows the kit, the last sound and the playing circuits.",
+   "rom": "Nothing is included. Copy your own dumps of the sample EPROMs into linndrum/ on the SD card ([linndrum] path; names and CRCs of the MAME set, see linndrum/README.txt), on Windows into out\\win\\linndrum\\. The firmware is not needed. Without them the engine stays in the menu as 'Missing LinnDrum ROMs'.",
+   "notes": [
+    "Config: [linndrum] gain, path (linndrum), channel (10, 0 = all), preset (kit).",
+    "SysEx F0 7D 03 2F F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "LinnDrum sound circuits (linndrum_audio_device), DAC-76, CEM3320, CEM3360",
+    "m1macrophage and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "LinnDrum LM-2",
+    "Linn Electronics (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Bicí automat Linn LM-2 LinnDrum (1982): jeho zvukové obvody z MAME hrané z MIDI s GM mapou bicích.",
+  "what": [
+   "LinnDrum hraje 8bitové kompandované vzorky skutečných bicích z EPROM. Každá skupina zvuků má vlastní obvod: osm zvuků (basový buben, hi-hat, ride, crash, cabasa, tamburína, tleskání, kravský zvon) sdílí jeden takt, virbl a sidestick mají vlastní laditelný takt, tomy a kongy pět výšek a napětím řízený filtr CEM3320 s obálkou (jako basový buben), hi-hat VCA CEM3360 s nastavitelnou délkou. Vše sčítá mixpult s 15 kanály.",
+   "ACRSynth hraje tyto obvody přímo z MIDI bez firmwaru a sekvenceru. Velocity volí hlasitou nebo tichou variantu jako originál (virbl má tři úrovně). Presety jsou kity: GM mapa bicích, totéž rozestavené ve stereu a zvuky panelu od klávesy 36.",
+   "Ověřeno na PC se syntetickými vzorky (takty jako v MAME, výšky, konce vzorků, dělič hlasitosti, dušení hi-hatu, filtr basu); všech 10 obvodů hlasů zabere 2,1 % jádra PC, odhad pro Pi 3 je 15–30 % jádra. Se skutečnými EPROM ani na Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Zvuková část je převzatá z MAME (src/mame/linn/linndrum.cpp, linndrum_audio_device od m1macrophage, BSD-3-Clause, „imperfect sound“): kompanding DAC-76, takty hlasů, filtry CEM3320 s obálkami, VCA hi-hatu a mixpult. Zjednodušeno: lineární interpolace výstupu DAC a 4pólový model filtru. MIDI vrstva je vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) ladění virblu",
+    "K2–K4 (CC 103–105) ladění hi / mid / lo tomu",
+    "K5–K6 (CC 106–107) ladění hi / lo kongy",
+    "K7 (CC 108) délka hi-hatu",
+    "K8 (CC 109) ladění ostatních zvuků (společný takt)"
+   ],
+   "faders": [
+    "F1–F8 (CC 110–117) hlasitosti mixpultu: bass, virbl, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 (CC 118) celková hlasitost"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Kit (0 GM, 1 GM stereo, 2 LinnDrum keys)"
+    ],
+    [
+     "7 / 118",
+     "Celková hlasitost"
+    ],
+    [
+     "102–109",
+     "Trimry ladění a délka hi-hatu (libovolný kanál)"
+    ],
+    [
+     "110–117",
+     "Hlasitosti mixpultu (libovolný kanál)"
+    ],
+    [
+     "120",
+     "Vše ztlumit"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset"
+    ]
+   ],
+   "variants": [
+    "Jedna varianta: sada vzorkových EPROM."
+   ],
+   "buttons": "Tlačítko 1 vybírá kit (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje kit, poslední zvuk a hrající obvody.",
+   "rom": "Nic není přiloženo. Vlastní dumpy vzorkových EPROM patří do linndrum/ na SD kartě ([linndrum] path; názvy a CRC podle sady MAME, viz linndrum/README.txt), ve Windows do out\\win\\linndrum\\. Firmware není potřeba. Bez nich zůstane engine v menu jako „Missing LinnDrum ROMs“.",
+   "notes": [
+    "Nastavení: [linndrum] gain, path (linndrum), channel (10, 0 = všechny), preset (kit).",
+    "SysEx F0 7D 03 2F F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Zvukové obvody LinnDrum (linndrum_audio_device), DAC-76, CEM3320, CEM3360",
+    "m1macrophage a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "LinnDrum LM-2",
+    "Linn Electronics (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ }
+}

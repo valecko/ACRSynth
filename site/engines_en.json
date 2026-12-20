@@ -45,5 +45,7 @@
 "43":"Pure Data patches loaded from the SD card (libpd), 4 demo patches",
 "44":"General MIDI on the E-mu EMU8000 chip (Sound Blaster AWE32 / AWE64) with SoundFonts",
 "45":"General MIDI on the GF1 chip (Gravis UltraSound) with Gravis .pat patches",
-"46":"Amiga Paula chip playing samples from MOD (ProTracker) modules"
+"46":"Amiga Paula chip playing samples from MOD (ProTracker) modules",
+"47":"Linn LM-2 LinnDrum drum machine (MAME sound circuits) with the GM drum map",
+"48":"Oberheim DMX drum machine (MAME sound circuits) with the GM drum map"
 }

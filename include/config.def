@@ -417,6 +417,20 @@ CFG(voices,			int,				PaulaVoices,				4						)
 CFG(base_note,			int,				PaulaBaseNote,				60						)
 END_SECTION
 
+BEGIN_SECTION(linndrum)
+CFG(gain,			float,				LinnDrumGain,				1.0f						)
+CFG(path,			CString,			LinnDrumPath,				"linndrum"					)
+CFG(channel,			int,				LinnDrumChannel,			10						)
+CFG(preset,			int,				LinnDrumPreset,				0						)
+END_SECTION
+
+BEGIN_SECTION(dmx)
+CFG(gain,			float,				DmxGain,				1.0f						)
+CFG(path,			CString,			DmxPath,				"dmx"						)
+CFG(channel,			int,				DmxChannel,				10						)
+CFG(preset,			int,				DmxPreset,				0						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

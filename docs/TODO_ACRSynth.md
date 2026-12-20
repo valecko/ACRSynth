@@ -4,6 +4,15 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## new features
 
+- **Další enginy po Paule** (navrženo 2026-12-20): rešerše `docs\RESERSE_DALSI_ENGINY.md`.
+  Pořadí: ~~Oberheim DMX (MAME, sestra LinnDrum)~~ – **hotovo 2026-12-20** (engine 48 DMX), D-50 / Korg M1 (PicoVintageSynthCollection, ROM),
+  čipy bez ROM do Chips (VRC6, N163, FDS, WonderSwan, VSU, Lynx), řečový engine z ACRComp,
+  SNES S-DSP, TR-707 / RZ-1, MKS-20 piano, Alesis MIDIverb jako efekt, YM2610/YM3526 do FM Chips.
+- **Vše z PicoVintageSynthCollection** (navrženo 2026-12-20): tabulka 14 nástrojů v
+  `docs\RESERSE_DALSI_ENGINY.md`, oddíl 4a. Nové enginy: **Korg M1** (ROM), **Solina** string
+  ensemble (bez ROM), věrnější **Prophet VS** (bez ROM), lehčí **JV-880** pro Pi 3 (ROM). Varianty /
+  vylepšení: Juno-6, reface DX (TX81Z), reface CP (ePiano), reface YC (Combo), OB-Xf (OB-Xd), nahrávky
+  Mellotronu M400S pod CC BY 4.0 jako výchozí sada Tape. D-50 a RD/MKS-20 už běží v podsessions.
 - **Kandidáti z 86Box** (navrženo 2026-12-18): podrobnosti v `docs\NAVRH_MT32PI_SETBFREE.md`,
   „Další zvukové karty z 86Box“. Malé: ~~varianty enginu OPL3 Creative CQM (Nuked CQM) a ESS ESFM
   (ESFMu), obě LGPL-2.1+ bez dat~~ – **hotovo 2026-12-18** (varianty OPL3, host test a buildy OK,

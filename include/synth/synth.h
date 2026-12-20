@@ -75,9 +75,11 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	LinnDrum,  // 47
+	DMX,       // 48
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::DMX;
 
 #endif

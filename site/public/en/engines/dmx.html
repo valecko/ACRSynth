@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMX - ACR MultiSynth</title><meta name="description" content="The Oberheim DMX drum machine (1981): its sound circuits from MAME played from MIDI with the GM drum map.">
+<link rel="alternate" hreflang="en" href="../../en/engines/dmx.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/dmx.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/dmx.html">Česky</a></nav></header>
+<main><h1>DMX <small>#48</small></h1><p class="lead2">The Oberheim DMX drum machine (1981): its sound circuits from MAME played from MIDI with the GM drum map.</p>
+<h2>What it does</h2><p>The DMX plays 8-bit companded samples of real drums from EPROMs. Each of its eight voice cards (bass, snare, hi-hat, small toms, large toms, percussion 1 and 2, cymbal) has its own EPROM, a 555 clock, a decay envelope and three Sallen-Key filters; the mixer has a fixed stereo spread. A card is triggered in one of three modes, which change the volume, the tom pitch, the hi-hat decay and for the percussion and cymbal cards the half of the EPROM (rimshot / tambourine, crash / ride).</p><p>ACRSynth plays these circuits directly from MIDI without the firmware and sequencer. Velocity picks the trigger mode (bass and snare have three levels). Presets are kits: GM drum map in mono, the same in stereo, and the front panel sounds from key 36.</p><p>Verified on the PC with synthetic samples (555 clock rates as in MAME, tom pitches per mode, mode volumes, bass and hi-hat decay, EPROM halves, stereo); all 8 voice cards take 2.0 % of a PC core, the estimate for the Pi 3 is 15-30 % of a core. Not verified with the real EPROMs nor on the Raspberry Pi 3.</p>
+<h2>Where it comes from</h2><p>The sound part is ported from MAME (src/mame/oberheim/dmx.cpp, dmx_voice_card_device by m1macrophage, BSD-3-Clause): the 555 clocks, DAC-76 companding, the decay envelopes, the Sallen-Key filters and the mixer. Simplified: linear interpolation of the DAC output, no metronome. The DAC-76 table is shared with the LinnDrum engine. The MIDI layer is own code.</p>
+
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>Nothing is included. Copy your own dumps of the 15 sample EPROMs into dmx/ on the SD card ([dmx] path; names and CRCs of the MAME set obdmx, see dmx/README.txt), on Windows into out\win\dmx\. The firmware is not needed. Without them the engine stays in the menu as &#x27;Missing DMX ROMs&#x27;.</p>
+<h3>Variants / subtypes</h3><ul><li>One variant: the set of sample EPROMs.</li></ul>
+<h3>Knobs (CC 20-27)</h3><ul><li>K1 (CC 102) Bass tuning</li><li>K2 (CC 103) Snare tuning</li><li>K3 (CC 104) Hi-hat tuning</li><li>K4-K5 (CC 105-106) Small / large tom tuning</li><li>K6 (CC 107) Cymbal tuning</li><li>K7-K8 (CC 108-109) Percussion 1 / 2 tuning</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1-F8 (CC 110-117) card volumes: bass, snare, hi-hat, tom 1, tom 2, cymbal, percussion 1, percussion 2; F9 (CC 118) master volume</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>Program change</code></td><td>Kit (0 GM, 1 GM stereo, 2 DMX keys)</td></tr><tr><td><code>7 / 118</code></td><td>Master volume</td></tr><tr><td><code>102-109</code></td><td>PITCH ADJ. trimmers (any channel)</td></tr><tr><td><code>110-117</code></td><td>Card volumes (any channel)</td></tr><tr><td><code>120</code></td><td>All sound off</td></tr><tr><td><code>SysEx</code></td><td>GM reset, GS reset</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the kit (preset); buttons 3/4 move down/up. The OLED shows the kit, the last sound and the playing cards.</p>
+<h3>Notes</h3><ul><li>Config: [dmx] gain, path (dmx), channel (10, 0 = all), preset (kit).</li><li>SysEx F0 7D 03 30 F7 selects the engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">DMX voice cards (dmx_voice_card_device), DAC-76, biquad filters</a></td><td>m1macrophage and the MAME team</td><td>BSD-3-Clause</td></tr><tr><td>Oberheim DMX</td><td>Oberheim Electronics (the emulated instrument)</td><td>trademark of its owner</td></tr></tbody></table><p class="pn"><a href="linndrum.html">&larr; LinnDrum</a> </p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others). <a href="#" id="cb-open">Cookie settings</a></footer><div id="cb" hidden><span>This site uses Google Analytics (cookies) to count visits. No ads. Do you agree?</span> <button id="cb-y">Accept</button> <button id="cb-n">Decline</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

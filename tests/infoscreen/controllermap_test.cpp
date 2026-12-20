@@ -21,7 +21,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -311,6 +311,28 @@ int main()
 	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(0, 10, 0), "Paula knob 2 -> CC 10 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(9, 7, 90), "Paula fader 9 -> drums volume (got %08X)", nMessage);
+
+	// LinnDrum: knob 1 -> CC 102 (ladění snare), knob 8 -> CC 109 (ladění mux hlasů), táhlo 1 -> CC 110
+	// (hlasitost bass), táhlo 9 -> CC 118 (master); kanál zůstává
+	nMessage = CCMessage(9, 20, 64);
+	CHECK(Map.Translate(TSynth::LinnDrum, nMessage) && nMessage == CCMessage(9, 102, 64), "LinnDrum knob 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 10);
+	CHECK(Map.Translate(TSynth::LinnDrum, nMessage) && nMessage == CCMessage(0, 109, 10), "LinnDrum knob 8 -> CC 109 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 90);
+	CHECK(Map.Translate(TSynth::LinnDrum, nMessage) && nMessage == CCMessage(0, 110, 90), "LinnDrum fader 1 -> CC 110 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::LinnDrum, nMessage) && nMessage == CCMessage(0, 118, 100), "LinnDrum fader 9 -> CC 118 (got %08X)", nMessage);
+
+	// DMX: knob 1 -> CC 102 (ladění basu), knob 8 -> CC 109 (ladění perkuse 2), táhlo 1 -> CC 110
+	// (hlasitost basu), táhlo 9 -> CC 118 (master); kanál zůstává
+	nMessage = CCMessage(9, 20, 64);
+	CHECK(Map.Translate(TSynth::DMX, nMessage) && nMessage == CCMessage(9, 102, 64), "DMX knob 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 10);
+	CHECK(Map.Translate(TSynth::DMX, nMessage) && nMessage == CCMessage(0, 109, 10), "DMX knob 8 -> CC 109 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 90);
+	CHECK(Map.Translate(TSynth::DMX, nMessage) && nMessage == CCMessage(0, 110, 90), "DMX fader 1 -> CC 110 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 100);
+	CHECK(Map.Translate(TSynth::DMX, nMessage) && nMessage == CCMessage(0, 118, 100), "DMX fader 9 -> CC 118 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

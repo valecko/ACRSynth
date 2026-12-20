@@ -55,6 +55,8 @@ se přepíná tlačítkem nebo SysExem.
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
 | 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
+| 47 | **LinnDrum** (`linndrum`) | **Linn LM-2 LinnDrum** (1982), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3, „imperfect sound“) – kompandovaný DAC-76, takty jader podle trimrů, filtry CEM3320 basu a tomů s obálkou, VCA hi-hatu, mixpult 15 kanálů – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); sada EPROM = varianta, kit = preset (GM, GM stereo, tlačítka panelu); trimry ladění na knobech, mixpult na táhlech | 10 jader (23 zvuků) | vzorkové EPROM na SD |
+| 48 | **DMX** (`dmx`) | **Oberheim DMX** (1981), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3) – 8 hlasových karet s taktem 555, kompandovaný DAC-76, obálka doznění, tři filtry Sallen-Key a pevné stereo mixu – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); spouštění karty v režimu 1–3 mění hlasitost, výšku tomů a polovinu EPROM (ride / crash); kit = preset (GM, GM stereo, tlačítka panelu); trimry PITCH ADJ. na knobech, táhla hlasitosti na táhlech | 8 karet (24 zvuků) | vzorkové EPROM na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -213,6 +215,8 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| LinnDrum | **trimry ladění** (CC 102–109): snare, hi / mid / lo tom, hi / lo konga, **délka hi-hatu**, ladění ostatních zvuků (takt mux) | hlasitosti mixpultu (CC 110–117): bass, snare, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 master (CC 118) |
+| DMX | **trimry PITCH ADJ.** (CC 102–109): bas, snare, hi-hat, tom 1 (malé tomy), tom 2 (velké tomy), činel, perkuse 1, perkuse 2 | táhla hlasitosti (CC 110–117) ve stejném pořadí; F9 master (CC 118) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2777,6 +2781,128 @@ GM / GS reset.
 > 614 kB, ukázka `paula_demo.wav` RMS 0,06). 16 hlasů 0,7 % reálného času na
 > PC → **odhad Pi 3 pod 5 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech
 > ve Windows exe** (viz `TODO_PAULA.md`).
+
+---
+
+## 47 · LinnDrum (Linn LM-2, obvody z MAME)
+
+**Co to je:** LinnDrum LM-2 (1982) od Rogera Linna, bicí automat se
+vzorky skutečných bicích v EPROM (8 bitů, kompandovaný DAC-76). Každá
+skupina zvuků má vlastní obvod: osm „mux“ zvuků (basový buben, hi-hat, ride,
+crash, cabasa, tamburína, tleskání, kravský zvon) sdílí jeden takt, virbl a
+sidestick mají vlastní laditelný takt, tomy a kongy pět výšek a napětím
+řízený filtr CEM3320 s obálkou (stejně jako basový buben), hi-hat VCA
+CEM3360 s nastavitelnou délkou. Engine je **port zvukové části z MAME**
+(`linndrum_audio_device`, BSD-3, „imperfect sound“) – firmware a sekvencer
+se neemulují, noty z MIDI zapisují přímo do latchů obvodů.
+
+**Potřebuje:** vlastní dumpy **vzorkových EPROM** ve složce `linndrum/` na
+SD kartě (`[linndrum] path`), jména souborů a CRC32 podle sady `linndrum`
+v MAME, viz `linndrum/README.txt` (28 souborů po 4 kB; cabasa, tleskání a
+basový buben nemají v MAME dump – bez nich mlčí). Firmware není potřeba.
+EPROM nejsou volně šiřitelné – **nikdy do gitu ani do `sdcard\`**. Bez nich
+zůstane engine v menu jako „Missing LinnDrum ROMs“, hint „EPROMs ->
+linndrum/“; log vypíše chybějící soubory. Ve Windows patří do
+`out\win\linndrum\`.
+
+**Tlačítka:** varianta = sada EPROM (jedna, „LM-2 ROMs“), preset = **kit**:
+0 „GM kit“ (GM mapa bicích, vše uprostřed), 1 „GM stereo kit“ (totéž
+rozestavené ve stereu z pohledu bubeníka), 2 „LinnDrum keys“ (nota 36 + n =
+n-tý zvuk panelu: Bass 1/2, Snare 1–3, Sidestick, Hihat 1/2/open, tomy,
+Ride 1/2, Crash, Cabasa 1/2, Tamb 1/2, kongy, Cowbell, Claps).
+
+**Hraní:**
+- Kanál `[linndrum] channel` (výchozí **10**, 0 = všechny kanály).
+- **Velocity** jako na originálu jen ve stupních: ≥ 64 hlasitější varianta
+  („1“), méně tišší („2“, dělič hlasitosti v obvodu); virbl má 3 úrovně
+  (≥ 96 / ≥ 48 / méně). Tleskání a zvon mají jednu hlasitost.
+- GM mapa: 35/36 bass, 37 sidestick, 38/40 snare, 39 claps, 41/43 lo tom,
+  45/47 mid tom, 48/50 hi tom, 42 hi-hat zavřený, 44 pedál, 46 otevřený,
+  49/52/55/57 crash, 51/53/59 ride, 54 tamburína, 56 zvon, 62/63 hi konga,
+  64 lo konga, 69/70 cabasa.
+- Úder znovu spustí vzorek od začátku; zavřený hi-hat dusí otevřený.
+
+**Displej:** kit, pod ním poslední zahraný zvuk a počet hrajících jader
+(z 10), vpravo úroveň výstupu.
+
+**MIDI:** note on, program change (kit), CC 7 (master), 120; na všech
+kanálech CC 102–109 trimry (snare, hi / mid / lo tom, hi / lo konga, délka
+hi-hatu, takt mux = ladění ostatních zvuků), CC 110–117 hlasitosti
+skupin mixpultu (bass, snare, sidestick, hi-hat, tomy, činely, kongy,
+perkuse), CC 118 master; GM / GS reset vrátí trimry a mixpult.
+
+**Nastavení:** `[linndrum] gain` (1,0), `path` (`linndrum`), `channel`
+(10), `preset` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 2F F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/linndrum` se
+> syntetickými vzorky (DAC-76, takty jader jako v MAME – mux 24,8 kHz,
+> snare 23,3 kHz –, výšky, konce vzorků, dělič hlasitosti, 3 úrovně virblu,
+> hi-hat a jeho dušení, VCF basu, kity, táhla). Všech 10 jader 2,1 % jádra
+> PC → **odhad Pi 3 15–30 %** při všech hlasech najednou. **Neověřeno:
+> skutečné EPROM, Pi 3, poslech ve Windows exe** (viz `TODO_LINNDRUM.md`).
+
+---
+
+## 48 · DMX (Oberheim DMX, obvody z MAME)
+
+**Co to je:** Oberheim DMX (1981), bicí automat se vzorky skutečných bicích
+v EPROM (8 bitů, kompandovaný DAC-76). Osm hlasových karet (bas, virbl,
+hi-hat, malé tomy, velké tomy, perkuse 1, perkuse 2, činel) má každá vlastní
+EPROM, takt 555, obálku doznění a trojici filtrů Sallen-Key. Karta se
+spouští ve třech režimech: ty mění hlasitost (proud DAC), výšku tomů, délku
+hi-hatu a u perkusí a činelu polovinu EPROM (rimshot / tamburína, crash /
+ride). Engine je **port zvukové části z MAME** (`dmx_voice_card_device`,
+BSD-3) – firmware a sekvencer se neemulují, noty z MIDI spouštějí karty
+přímo.
+
+**Potřebuje:** vlastní dumpy **15 vzorkových EPROM** ve složce `dmx/` na SD
+kartě (`[dmx] path`), jména souborů a CRC32 podle sady `obdmx` v MAME, viz
+`dmx/README.txt` (15 souborů po 4 kB, činel z 8 čipů). Firmware není potřeba.
+EPROM nejsou volně šiřitelné – **nikdy do gitu ani do `sdcard\`**. Bez nich
+zůstane engine v menu jako „Missing DMX ROMs“, hint „EPROMs -> dmx/“; log
+vypíše chybějící soubory. Ve Windows patří do `out\win\dmx\`.
+
+**Tlačítka:** varianta = sada EPROM (jedna, „DMX ROMs“), preset = **kit**:
+0 „GM kit“ (GM mapa bicích, mono výstup), 1 „GM stereo kit“ (totéž s pevným
+panoramatem karet DMX), 2 „DMX keys“ (nota 36 + n = n-tý zvuk panelu: Bass
+1–3, Snare 1–3, Hihat Closed / Accent / Open, Tom 1–6, Ride 1/2, Crash,
+Tamb 1/2, Rimshot, Shake 1/2, Claps).
+
+**Hraní:**
+- Kanál `[dmx] channel` (výchozí **10**, 0 = všechny kanály).
+- **Velocity** jen ve stupních jako na originálu: bas a virbl ≥ 96 → „3“
+  (plná hlasitost), ≥ 48 → „2“, jinak „1“; zavřený hi-hat ≥ 96 Accent (delší);
+  ride, tamburína a shaker ≥ 64 varianta „2“.
+- GM mapa: 35/36 bass, 37 rimshot, 38/40 snare, 39 claps, tomy 50/48/47/45/
+  43/41 = Tom 1–6 (1 nejvyšší), 42 hi-hat zavřený, 44 pedál, 46 otevřený,
+  49/52/55/57 crash, 51/59 ride, 53 Ride 2, 54 tamburína, 69/70/82 shaker.
+- Karty jsou jednohlasé: úder znovu spustí vzorek od začátku, zavřený
+  hi-hat utne otevřený, tom téže karty utne předchozí.
+- **Předpoklad:** číslo tlačítka = režim spuštění karty (1 nejtišší, 3 plná
+  hlasitost); u firmwaru neověřeno.
+
+**Displej:** kit, pod ním poslední zahraný zvuk a počet hrajících karet
+(z 8), vpravo úroveň výstupu.
+
+**MIDI:** note on, program change (kit), CC 7 (master), 120; na všech
+kanálech CC 102–109 trimry PITCH ADJ. (bas, snare, hi-hat, tom 1, tom 2,
+činel, perkuse 1, perkuse 2), CC 110–117 táhla hlasitosti ve stejném pořadí,
+CC 118 master; GM / GS reset vrátí trimry a táhla.
+
+**Nastavení:** `[dmx] gain` (1,0), `path` (`dmx`), `channel` (10),
+`preset` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 30 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/dmx` se syntetickými
+> vzorky (takty 555 jako v MAME – 27,2 kHz, virbl 40,8 kHz –, výšky tomů
+> podle režimu, hlasitosti režimů v poměru proudu DAC, doznění basu a
+> hi-hatu, poloviny EPROM, konce vzorků, stereo, táhla). Všech 8 karet 2,0 %
+> jádra PC → **odhad Pi 3 15–30 %** při všech kartách najednou.
+> **Neověřeno: skutečné EPROM, Pi 3, poslech ve Windows exe** (viz
+> `TODO_DMX.md`).
 
 ---
 

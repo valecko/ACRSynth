@@ -76,6 +76,8 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-44"><span class="n">44</span> AWE32</a></li>
 <li><a href="#e-45"><span class="n">45</span> GUS</a></li>
 <li><a href="#e-46"><span class="n">46</span> Paula</a></li>
+<li><a href="#e-47"><span class="n">47</span> LinnDrum</a></li>
+<li><a href="#e-48"><span class="n">48</span> DMX</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -403,6 +405,20 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine napodobuje zvukový čip Paula (8364) počítačů Amiga: 4 DMA kanály s 8bitovými vzorky, perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo, pevný RC filtr A500 a přepínatelný „LED“ filtr. Pro víc hlasů lze zapnout až 4 čipy (16 hlasů).</p>
 <p>Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly; engine z ní načte všechny vzorky do RAM (shodné vzorky sloučí) a každý vzorek je jeden preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.</p>
 <p>Knoby ovládají LED filtr (CC 80), panorama (volí levý nebo pravý kanál čipu), expression, hlasitost a sustain, táhla hlasitost kanálů. Na desce zatím neověřeno.</p>
+</section>
+<section id="e-47">
+<h2><span class="n">47</span> LinnDrum <code>linndrum</code></h2>
+<p class="meta"><b>Základ:</b> zvukové obvody bicího automatu z MAME (<code>linndrum_audio_device</code>) a vlastní MIDI vrstva · <b>Licence:</b> BSD-3 · <b>Hlasy:</b> 10 obvodů (23 zvuků) · <b>Potřebuje:</b> vlastní dumpy vzorkových EPROM ve složce <code>linndrum/</code></p>
+<p>Engine napodobuje bicí automat Linn LM-2 LinnDrum (1982) se vzorky skutečných bicích (8 bitů, kompandovaný DAC-76). Osm zvuků sdílí jeden takt, virbl a sidestick mají vlastní laditelný takt, tomy a kongy pět výšek a filtr CEM3320 s obálkou (jako basový buben), hi-hat VCA CEM3360 s nastavitelnou délkou; vše sčítá mixpult s 15 kanály.</p>
+<p>Z MAME je převzatá jen zvuková část; firmware a sekvencer se neemulují a noty z MIDI zapisují přímo do obvodů. Velocity volí hlasitou nebo tichou variantu jako originál, virbl má tři úrovně.</p>
+<p>Varianta je sada EPROM, preset je kit (GM mapa, GM ve stereu, zvuky panelu od klávesy 36). Knoby ovládají trimry ladění a délku hi-hatu, táhla hlasitosti mixpultu a celkovou hlasitost. Se skutečnými EPROM a na desce zatím neověřeno.</p>
+</section>
+<section id="e-48">
+<h2><span class="n">48</span> DMX <code>dmx</code></h2>
+<p class="meta"><b>Základ:</b> zvukové obvody bicího automatu z MAME (<code>dmx_voice_card_device</code>) a vlastní MIDI vrstva · <b>Licence:</b> BSD-3 · <b>Hlasy:</b> 8 hlasových karet (24 zvuků) · <b>Potřebuje:</b> vlastní dumpy vzorkových EPROM ve složce <code>dmx/</code></p>
+<p>Engine napodobuje bicí automat Oberheim DMX (1981) se vzorky skutečných bicích (8 bitů, kompandovaný DAC-76). Osm hlasových karet má každá vlastní EPROM, takt 555, obálku doznění a tři filtry Sallen-Key; mix má pevné stereo. Karta se spouští ve třech režimech, které mění hlasitost, výšku tomů, délku hi-hatu a u perkusí a činelu polovinu EPROM (rimshot / tamburína, crash / ride).</p>
+<p>Z MAME je převzatá jen zvuková část; firmware a sekvencer se neemulují a noty z MIDI spouštějí karty přímo. Velocity volí režim karty (bas a virbl ve třech úrovních). Engine sdílí s LinnDrumem DAC-76 a stavbu.</p>
+<p>Varianta je sada EPROM, preset je kit (GM mapa mono, GM ve stereu, zvuky panelu od klávesy 36). Knoby ovládají trimry PITCH ADJ. osmi karet, táhla jejich hlasitosti a celkovou hlasitost. Se skutečnými EPROM a na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

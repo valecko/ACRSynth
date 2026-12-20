@@ -503,3 +503,30 @@ F9 bicí (kanál 10). Varianta = podsložka `paula/<složka>/` s moduly, preset 
 vzorek kanálu 1. Nová sekce `[paula]` (`gain`, `path`, `voices` 4/8/12/16,
 `base_note` 60), SysEx `F0 7D 03 2E F7`; `default_synth = paula`.
 `README_ACRSynth.md`, kapitola 46 (2026-12-20).
+
+## MIDI v enginu LinnDrum
+
+Linn LM-2 LinnDrum (zvukové obvody z MAME, bez firmwaru). Note on na kanálu
+`[linndrum] channel` (10, 0 = všechny): velocity ≥ 64 hlasitější varianta,
+virbl 3 úrovně; program change = kit (0 GM, 1 GM stereo, 2 zvuky panelu od
+noty 36); CC 7 master, CC 120. Na všech kanálech CC 102–109 trimry (snare,
+hi / mid / lo tom, hi / lo konga, délka hi-hatu, takt mux), CC 110–117
+hlasitosti skupin mixpultu, CC 118 master; GM / GS reset. Knoby K1–K8 →
+CC 102–109, táhla F1–F8 → CC 110–117, F9 → CC 118. Varianta = sada EPROM
+(jedna), preset = kit. Nová sekce `[linndrum]` (`gain`, `path`, `channel`,
+`preset`), SysEx `F0 7D 03 2F F7`; `default_synth = linndrum`.
+`README_ACRSynth.md`, kapitola 47 (2026-12-20).
+
+## MIDI v enginu DMX
+
+Oberheim DMX (zvukové obvody z MAME, bez firmwaru). Note on na kanálu
+`[dmx] channel` (10, 0 = všechny) spustí hlasovou kartu v režimu 1–3 (bas a
+virbl podle velocity ≥ 96 / ≥ 48 / méně, zavřený hi-hat ≥ 96 Accent, ride,
+tamburína a shaker ≥ 64 varianta 2); program change = kit (0 GM mono, 1 GM
+stereo, 2 zvuky panelu od noty 36); CC 7 master, CC 120. Na všech kanálech
+CC 102–109 trimry PITCH ADJ. (bas, snare, hi-hat, tom 1, tom 2, činel,
+perkuse 1, perkuse 2), CC 110–117 táhla hlasitosti, CC 118 master; GM / GS
+reset. Knoby K1–K8 → CC 102–109, táhla F1–F8 → CC 110–117, F9 → CC 118.
+Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
+`path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
+`README_ACRSynth.md`, kapitola 48 (2026-12-20).

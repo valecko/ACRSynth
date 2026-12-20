@@ -1517,6 +1517,49 @@
     efektem Cxx) – kdo bere vzorky z modulů jako nástroje, musí to ošetřit.
     Doslovné „C-2 = MIDI 36“ (názvy not trackeru) nechá hratelné jen spodní
     oktávy, protože perioda < 124 nejde – proto střed klaviatury (FT2 / OpenMPT).
+- **LinnDrum** (2026-12-20): `CLinnDrumSynth` (`src/synth/linndrumsynth.cpp`, vzor
+  Paula) obaluje `CLinnDrumCore` (`src/synth/linndrum/linndrumcore.cpp`, vlastní
+  MIDI vrstva) a `CLinnDrumAudio` (`linndrumaudio.cpp`, port MAME
+  `linndrum_audio_device`, BSD-3, commit `148ff819`), vše bez Circle (host test
+  `tests/linndrum`). Popis v `docs/README_LINNDRUM.md`.
+  - **Bez firmwaru:** zvuková část MAME je samostatné zařízení, Z80 jen zapisuje
+    latche 0x1F85–0x1F8F → MIDI vrstva je zapisuje přímo (jako CZ-101 / TX81Z
+    bez CPU). Úder = latch 0, pak data se strobe (restart vzorku).
+  - **Zjednodušení proti MAME:** lineární interpolace DAC místo zero-order
+    hold, CEM3320 jako 4pólový TPT s tanh místo `va_vcf`, bez kliku a pípání.
+  - EPROM: 31 souborů po 4 kB podle jmen MAME do jednoho bloku 124 KB;
+    chybějící dumpnutý soubor = `Missing LinnDrum ROMs`, NO_DUMP (cabasa,
+    tleskání, bass) jen mlčí; jiné CRC = varování.
+  - Číslování: `TSynth::LinnDrum` = 47 (`F0 7D 03 2F F7`), na konci za Paula.
+  - Poučení: kernel Pi (newlib) – v jádře jen globální `expf`, `tanf`, `tanhf`,
+    `powf` z `<math.h>`. `for (T* p : {&a, &b})` potřebuje `<initializer_list>`
+    (v kernelu bez STL nepoužívat, místo toho pole ukazatelů). Ztlumení v testu
+    měřit RMS po doznění (výstupní propust a DC blok drží zbytek).
+- **DMX** (2026-12-20): `CDmxSynth` (`src/synth/dmxsynth.cpp`, kopie
+  `CLinnDrumSynth`) obaluje `CDmxCore` (`src/synth/dmx/dmxcore.cpp`, vlastní MIDI
+  vrstva) a `CDmxAudio` (`dmxaudio.cpp`, port MAME `dmx_voice_card_device` a mixu
+  z `oberheim/dmx.cpp`, BSD-3, commit `148ff819`), vše bez Circle (host test
+  `tests/dmx`). Popis v `docs/README_DMX.md`.
+  - **Sdílí LinnDrum:** tabulku DAC-76 (`CLinnDrumAudio::DecodeDac`) a
+    `CLinnDrumCore::CRC32` – DMX se linkuje s `linndrumaudio.o` / `linndrumcore.o`.
+    Soubory LinnDrumu se nezměnily.
+  - **Bez firmwaru:** firmware jen spouští karty (TR0/TR1) → nota = karta +
+    režim 1–3 (předpoklad: číslo tlačítka panelu = režim, neověřeno).
+  - **Zjednodušení proti MAME:** lineární interpolace DAC místo zero-order
+    hold, filtry Sallen-Key jako bilineární biquady na výstupním kmitočtu (jako
+    `filter_biquad`), bez metronomu. Render po kartách v blocích po 64 vzorcích.
+  - EPROM: 15 souborů po 4 kB podle jmen MAME do bloku 60 KB; chybějící =
+    `Missing DMX ROMs`, jiné CRC = varování.
+  - Číslování: `TSynth::DMX` = 48 (`F0 7D 03 30 F7`), na konci za LinnDrum.
+  - Poučení: **denormály** – po konci vzorku čeká karta na doběhnutí pomalé
+    RC horní propusti (C10 33 µF, tau ~100 ms) a biquady s nulovým vstupem
+    mezitím padly do denormálních čísel: zátěž 5,6 % místo 2 % jádra PC.
+    Řešení: ustálené biquady nečinné karty nepočítat, běží jen RC propust.
+    Najít to pomohlo přepnutí FTZ/DAZ v host testu (`_mm_setcsr`) a počítání
+    `fpclassify(FP_SUBNORMAL)` ve stavech. Kdo převádí obvody s pomalým
+    oddělovacím kondenzátorem za filtry, má na to myslet. Bilineární biquady
+    s Q ~7,6 a fc 10–16 kHz mají při 48 kHz nad 8 kHz výrazně nižší přenos než
+    analogový obvod (MAME totéž) – viz `TODO_DMX.md`.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

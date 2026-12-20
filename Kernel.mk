@@ -229,6 +229,12 @@ OBJS		:=	src/config.o \
 			src/synth/paula/modbank.o \
 			src/synth/paula/paulacore.o \
 			src/synth/paulasynth.o \
+			src/synth/linndrum/linndrumaudio.o \
+			src/synth/linndrum/linndrumcore.o \
+			src/synth/linndrumsynth.o \
+			src/synth/dmx/dmxaudio.o \
+			src/synth/dmx/dmxcore.o \
+			src/synth/dmxsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -288,6 +294,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/gus/*.d src/synth/gus/*.o \
 			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
 			src/synth/paula/*.d src/synth/paula/*.o \
+			src/synth/linndrum/*.d src/synth/linndrum/*.o \
+			src/synth/dmx/*.d src/synth/dmx/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

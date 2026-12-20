@@ -368,6 +368,24 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 47 LinnDrum (LM-2, obvody z MAME): knoby = trimry ladění (CC 102-109, na každém
+		// kanálu), táhla 1-8 = hlasitosti skupin mixpultu (CC 110-117), táhlo 9 = master (CC 118)
+		{TSynth::LinnDrum,
+		 {CC(102, "Snare tune"), CC(103, "Hi tom tune"), CC(104, "Mid tom tune"), CC(105, "Lo tom tune"),
+		  CC(106, "Hi conga tune"), CC(107, "Lo conga tune"), CC(108, "Hihat decay"), CC(109, "Mux tune")},
+		 {CC(110, "Bass volume"), CC(111, "Snare volume"), CC(112, "Sidestick volume"), CC(113, "Hihat volume"),
+		  CC(114, "Toms volume"), CC(115, "Cymbals volume"), CC(116, "Congas volume"), CC(117, "Perc volume"),
+		  CC(118, "Master volume")}},
+
+		// 48 DMX (Oberheim, obvody z MAME): knoby = PITCH ADJ. karet (CC 102-109, na každém
+		// kanálu), táhla 1-8 = táhla hlasitosti karet (CC 110-117), táhlo 9 = master (CC 118)
+		{TSynth::DMX,
+		 {CC(102, "Bass tune"), CC(103, "Snare tune"), CC(104, "Hihat tune"), CC(105, "Tom 1 tune"),
+		  CC(106, "Tom 2 tune"), CC(107, "Cymbal tune"), CC(108, "Perc 1 tune"), CC(109, "Perc 2 tune")},
+		 {CC(110, "Bass volume"), CC(111, "Snare volume"), CC(112, "Hihat volume"), CC(113, "Tom 1 volume"),
+		  CC(114, "Tom 2 volume"), CC(115, "Cymbal volume"), CC(116, "Perc 1 volume"), CC(117, "Perc 2 volume"),
+		  CC(118, "Master volume")}},
 	};
 
 	#undef GM_MIXER_FADERS

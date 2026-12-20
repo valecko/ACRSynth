@@ -194,7 +194,7 @@ Upřesnění k části B: MAME má nově **SC-88 a SC-88Pro** bez příznaku „
 | Roland D-110 | Munt LA32 + originální firmware (projekt d110-vst-emulator) | licence neznámá | firmware D-110 | jako Munt | možná – ukazuje cestu „D-110 = Munt + firmware“ |
 | Ensoniq VFX / SD-1 | MAME `esq5505.cpp` (68000 + ES5506 + ES5510 DSP) | BSD-3, IS | ~1,6 MB | 2–3 jádra | možná, později |
 | Roland CM-32P (s Munt CM-32L = CM-64) | MAME `roland_cm32p.cpp` | BSD-3, NW (zamrzne na 32. notě) | 64 kB + 1,5 MB | – | sledovat |
-| Bicí: Casio RZ-1 (OK), LinnDrum (IS) | MAME | BSD-3 | malé | nízká | možná (okrajové) |
+| Bicí: Casio RZ-1 (OK), LinnDrum (IS) | MAME | BSD-3 | malé | nízká | LinnDrum: ✅ **Hotovo 2026-12-20** – engine 47 · LinnDrum (jen zvukové obvody, bez firmwaru); RZ-1 možná |
 
 **Nepoužitelné (NW/NS):**
 - **Roland:** D-10/110, D-50, U-110/220/20, JD-800, R-8, SC-8850.

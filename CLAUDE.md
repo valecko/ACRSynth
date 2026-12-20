@@ -69,6 +69,18 @@
 - **Buildy se archivují:** každý úspěšný Windows build (`out\win\ACRSynth.exe`)
   zkopíruj do `out\builds\` jako `ACRSynth YYYY-MM-dd HH-mm.exe` (čas překladu,
   např. `ACRSynth 2026-12-11 11-16.exe`). Archiv se nenahrává na GitHub (`out\`).
+- **Buildy spouští jen hlavní session, a to až po odsouhlasení uživatelem.**
+  Žádná podsession nikdy sama nespouští Windows build (`win/build_win.sh`), Pi build
+  (`docker/build_hammond.sh`) ani jiný překlad celé aplikace či kernelu: při
+  paralelním vývoji to není únosné. Postup:
+  1. podsession dokončí vývoj, ověří engine rychlými testy (host testy a WAV v
+     `tests\<engine>\`, kontrola překladu jednotlivých souborů) a commitne do své větve;
+  2. hlavní session sloučí jednotlivé větve do `main`, vyřeší konflikty a udělá
+     celkový commit a push;
+  3. teprve potom, po souhlasu uživatele, spustí hlavní session build (Windows, Pi).
+  Buildy se dělají **vždy jen z jedné hlavní sloučené větve** (`main` v hlavní
+  složce), nikdy z větví podsessions ani z worktree. Každá podsession tak ušetří
+  i překlad celé aplikace od nuly ve vlastní pracovní složce Dockeru.
 
 ## Jazyk
 - **Kód je jen anglicky:** identifikátory (proměnné, funkce, třídy, soubory,
@@ -136,7 +148,11 @@
   jen pro větší práci na jednom enginu.
 - Poučení z podsession (nové problémy a jejich řešení) zapiš do
   `ACRSynth_internals.md`, aby je dostala i další podsession.
-- I v podsession platí: na commit i push se vždy ptej.
+- I v podsession platí: na commit i push se vždy ptej. Výjimka: podsession ve
+  vlastním worktree po dokončení vývoje commitne do své větve (viz „Build“);
+  nepushuje a do `main` neslučuje.
+- Podsession nespouští buildy (viz „Build“). Hlavní session je nezadává v
+  zadání podsession.
 
 ## Změny vůči upstreamu
 - Dokumentuj změny vůči původnímu mt32-pi a převzatým enginům:

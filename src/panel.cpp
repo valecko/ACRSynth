@@ -101,6 +101,8 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::AWE32: return ".sf2/ROM -> awe32/";
 		case TSynth::GUS: return ".pat+cfg -> gus/";
 		case TSynth::Paula: return ".mod -> paula/<dir>/";
+		case TSynth::LinnDrum: return "EPROMs -> linndrum/";
+		case TSynth::DMX: return "EPROMs -> dmx/";
 		default: return "See log for details";
 	}
 }
