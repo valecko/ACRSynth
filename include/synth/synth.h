@@ -75,9 +75,11 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	// ACRSynth: 47–55 se doplní při sloučení větví (LinnDrum … MIDIverb) sem, před M1
+	M1,        // 56
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::M1;
 
 #endif

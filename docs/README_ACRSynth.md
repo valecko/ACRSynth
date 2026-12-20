@@ -55,6 +55,7 @@ se přepíná tlačítkem nebo SysExem.
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
 | 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
+| 56 | **M1** (`m1`) | **Korg M1** (1988, syntéza AI): vlastní engine **PicoFaceM1** (Michi71, GPL-3.0+) podle disassembly OS M1 – originální **PCM multisamply 4 MB**, interpolace 8 bodů z ROM IC30, 4pólový digitální filtr VDF a zesilovač VDA z tabulek čipů, obálky, MG, alokace hlasů jako firmware, **33 typů efektů** (2 efekty sériově / paralelně), Single / Double / Drums, **kombinace 8 timbrů**; programy a kombinace z továrního preloadu nebo z dumpu `.syx` (banka = varianta, P00–P99 / C00–C99 = preset) | 16 | `m1rom.bin` převedený z ROM M1 uživatele (`tools/m1_extract/m1_make_sd.py`) v `m1/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -212,6 +213,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AudioPCI | modulace (vibrato podle patche), panorama, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
@@ -2777,6 +2779,71 @@ GM / GS reset.
 > 614 kB, ukázka `paula_demo.wav` RMS 0,06). 16 hlasů 0,7 % reálného času na
 > PC → **odhad Pi 3 pod 5 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech
 > ve Windows exe** (viz `TODO_PAULA.md`).
+
+---
+
+## 56 · M1 (Korg M1, PicoFaceM1)
+
+**Co to je:** Korg M1 (1988) je „AI“ syntezátor (Advanced Integrated): 4 MB
+16bitových PCM multisamplů a vln DWGS, za každým oscilátorem digitální filtr
+**VDF** (čipy MB87404) a zesilovač **VDA**, softwarové obálky a MG, 16 hlasů a
+efektový procesor **MDE** se 2 efekty z 33 typů. Programy (Single, Double se
+dvěma oscilátory, Drums z bicích sad) a **kombinace** až 8 timbrů s rozsahy
+kláves a velocity. Engine je **PicoFaceM1** z kolekce PicoVintageSynthCollection
+(Michi71, GPL-3.0+): ne emulace CPU, ale vlastní implementace podle disassembly
+OS M1 Rev 19, která čte **všechny tabulky z ROM** (multisamply, jádro
+interpolace IC30, koeficienty VDF, obálky, MG, rychlost, panorama, koeficienty
+efektů, tovární programy). Engine běží na 31 250 Hz jako M1; ACRSynth
+převzorkuje na výstup (Kaiser 32 bodů). Podrobnosti, co je podle firmwaru a co
+je odhad: `docs/README_M1.md`.
+
+**Potřebuje:** soubor **`m1rom.bin`** ve složce `m1/` na SD kartě (`[m1] path`),
+převedený jednou na PC z **vlastních ROM M1** (`IC36`–`IC43` PCM, `IC30`,
+dvě poloviny OS Rev 19, tovární `M1preld.syx`) nástrojem
+`tools\m1_extract\m1_make_sd.py` (Python 3, původní konvertor PicoFaceM1),
+viz `m1/README.txt`. ROM ani `m1rom.bin` **nikdy do gitu ani do `sdcard\`**.
+Bez souboru zůstane engine v menu jako „Missing m1rom.bin“, hint
+„m1rom.bin -> m1/“. Ve Windows patří do `out\win\m1\`.
+
+**Tlačítka:** varianta = **banka**: „Factory“ (preload z `m1rom.bin`) a dál
+soubory `*.syx` ze složky `m1/` (ALL DATA, ALL PROGRAM, ALL COMBINATION, i víc
+zpráv v souboru; chybějící části z továrních). Preset = **P00–P99** programy a
+**C00–C99** kombinace s názvy z paměti.
+
+**Hraní:**
+- Všechny MIDI kanály hrají M1 (omni, jako PicoFaceM1); timbry kombinací jsou
+  na globálním kanálu (tak jsou všechny tovární kombinace).
+- **Program change** vybírá program; po **CC 0 = 1** kombinaci (CC 0 = 0 zpět
+  na programy).
+- Joystick M1: **pitch bend** = X (rozsah podle programu), **CC 1** = +Y
+  (vibrato), **CC 2** = −Y (VDF MG), **aftertouch** kanálu, **CC 64** damper,
+  **CC 65** rotary speaker pomalu / rychle (efekt Rotary SP).
+- **Knoby** (jen režim programu, engine hraje program z kopie): CC 74 cutoff,
+  71 VDF EG intensity, 73 náběh VDA, 72 uvolnění VDA – posun kolem hodnoty
+  programu (64 = beze změny, ±99) pro oba oscilátory; program change vrátí
+  uložené hodnoty.
+- **CC 7** hlasitost, 120 / 121 / 123, System Reset. Global z banky: master
+  tune, key transpose, ladění (Equal Temp 1/2, Pure Major/Minor, User).
+- **SysEx Korg M1** (`F0 42 3n 19 …`): dump programu (40h) a kombinace (49h)
+  se hned hraje (název „P** …“ / „C** …“); GLOBAL (51h) do paměti. Bankové
+  dumpy (14–50 kB) jsou větší než buffer SysExu (6 400 B) – jen jako `.syx`
+  na SD kartě.
+
+**Displej:** program / kombinace, pod ním banka a znějící / povolené hlasy,
+vpravo úroveň výstupu.
+
+**Nastavení:** `[m1] gain` (1,0), `path` (`m1`), `voices` (1–16, výchozí 16).
+
+**Výběr enginu SysExem:** `F0 7D 03 38 F7` (56).
+
+> **Stav (2026-12-20):** bez ROM ověřeno host testem `tests/m1` se syntetickým
+> obrazem z konvertoru (rozložení všech 7 832 hodnot efektových tabulek, A4
+> 440,54 Hz = vzorek 440 Hz + 2,3 centu firmwaru, převzorkování na 48 kHz,
+> 16 hlasů a krádež, limit hlasů, Double, bicí, dělení klaviatury kombinace,
+> SysEx dump programu, banka ALL PROGRAM 16 350 B, knob cutoff). 16 hlasů bez
+> efektů ~4,4 % reálného času na PC → **odhad Pi 3 15–25 % jádra s efekty**
+> (neověřeno). **Neověřeno: s ROM (věrnost, efekty, 200 presetů), Pi 3,
+> poslech ve Windows exe** (viz `TODO_M1.md`).
 
 ---
 

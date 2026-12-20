@@ -1715,3 +1715,31 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `[hammond]`, `[dexed]`, `[opl3]`, `[minisynth]`, `[open303]`, `[plaits]`, `[amy]`, `[physical]`, `[epiano]`, `[stk]`, `[aeolus]`, `[jx10]`, `[obxd]`, `[piano]`, `[imfc]`, `[sc55]`, `[soundscape]`, `[opl4]`, `[sid]`, hodnoty `default_synth`, `TSynth`.
 - `.github/workflows/ci.yml`: artefakty v4, CMake 4 (`CMAKE_POLICY_VERSION_MINIMUM`),
   glib, GeneralUser GS z autorova GitHubu.
+
+## M1 – Korg M1, engine PicoFaceM1 (2026-12-20)
+
+- `CM1Synth` (`src/synth/m1synth.cpp`, vzor Paula) → `CM1Core`
+  (`src/synth/m1/m1core.cpp`: paměť M1, banky `.syx`, MIDI, SysEx Korg, knoby,
+  převzorkování Kaiser 32 bodů z 31 250 Hz) → `m1::Engine` z PicoFaceM1
+  (`src/synth/m1/picofacem1/m1_engine/`, beze změn, GPL-3.0+, include kořen
+  `-I src/synth/m1/picofacem1` jen pro objekty M1 v `Kernel.mk` a
+  `win/Makefile`, převzatý kód s `-w`).
+- **ROM se převádí offline:** tabulky efektů M1 nejsou v ROM jako tabulky –
+  konvertor PicoFaceM1 (`m1_fx_tables.py`) je počítá aritmetikou firmwaru z kódu
+  kompilátoru efektů OS. Přepis do C++ by bez ROM nešel ověřit, proto
+  `tools/m1_extract/m1_make_sd.py` volá původní konvertor (MIT, beze změn) a
+  zapíše binární `m1rom.bin`; `CM1Rom` (`m1rom.cpp`) ho čte pole po poli
+  (formát v `docs/README_M1.md`). Rozložení `m1::FxTables` hlídá host test
+  přes značky (`--synthetic`: hodnota = pořadí).
+- Program se hraje z kopie (`m_ProgramEdit`), engine ji čte živě – knoby CC
+  71–74 mění kopii relativně k `m_ProgramOrig` bez `allSoundOff`.
+- Číslování: `TSynth::M1` = 56 (`F0 7D 03 38 F7`). Ve větvi
+  `claude/engine-m1-6f12e2` je hned za Paulou (hodnota 47), enginy 47–55 se
+  při sloučení vloží **před** M1 (`synth.h`, `config.h`, profily
+  `controllermap.cpp`, `controllermap_test.cpp`, `mt32pi.cpp`, `win/hat.cpp`).
+- Poučení: engine PicoFaceM1 nepotřebuje nic z `core/` ani `lib/` kolekce –
+  stačí `m1_engine.*` a `m1_fx.*`, které jdou jako C++14 i v newlib (kernel Pi:
+  `exp2f`, `lrintf`, `floorf`, `roundf` v libm jsou). Buffer SysExu mt32-pi
+  (6 400 B) nestačí na bankové dumpy M1 (ALL PROGRAM 16 350 B) – banky jen
+  jako soubory na SD. Host test se syntetickými tabulkami: obálky v obrazu
+  musí mít rozumné časy, jinak selhávají testy uvolnění hlasů kvůli obrazu.

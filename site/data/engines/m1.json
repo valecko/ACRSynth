@@ -1,0 +1,173 @@
+{
+ "n": 56,
+ "id": "m1",
+ "name": "M1",
+ "en": {
+  "summary": "The Korg M1 workstation (1988) played from MIDI: the PicoFaceM1 engine over the M1's own PCM multisounds, filters, envelopes and 33 effect types, with programs and combinations.",
+  "what": [
+   "The Korg M1 is an 'AI' synthesizer: 4 MB of 16-bit PCM multisounds and DWGS waves, a digital filter (VDF) and amplifier (VDA) per oscillator with software envelopes and MGs, 16 voices and an effect processor with two effects out of 33 types. Programs are Single, Double (two oscillators) or Drums; combinations layer and split up to 8 programs.",
+   "The engine is PicoFaceM1 by Michi71: not a CPU emulation but a re-implementation of the M1's voice architecture from a disassembly of the M1 OS (Rev 19). It reads every table from the M1 ROMs (multisounds, the 8-tap interpolation kernel, filter coefficients, envelope, MG, velocity and pan tables, effect coefficients, the factory programs) and runs at the M1's own 31 250 Hz; ACRSynth resamples to the output rate.",
+   "Verified on the PC without ROMs with a synthetic image (file layout of all effect tables, A4 tuning, 16 voices, voice stealing, Double, drums, combination splits, SysEx program dump, ALL PROGRAM bank, knobs). With the real ROMs and on the Raspberry Pi 3 it is unverified."
+  ],
+  "origin": [
+   "PicoFaceM1 from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), engine files unchanged. The ROM converter of the collection (MIT) is used unchanged on the PC; ACRSynth adds the binary SD card image, the MIDI layer, banks and resampling."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Cutoff (shift around the program value, 64 = as stored)",
+    "K2 (CC 71) VDF EG intensity (shift)",
+    "K3 (CC 73) VDA attack (shift)",
+    "K4 (CC 72) VDA release (shift)",
+    "K5 (CC 1) Joystick +Y (vibrato)",
+    "K6 (CC 2) Joystick -Y (VDF MG)",
+    "K7 (CC 65) Rotary speaker slow / fast"
+   ],
+   "faders": [
+    "F1 (CC 7) Volume"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Program 0-99; after CC 0 = 1 combination 0-99"
+    ],
+    [
+     "Pitch bend / 1 / 2",
+     "Joystick X / +Y / -Y"
+    ],
+    [
+     "Aftertouch",
+     "Channel aftertouch of the program"
+    ],
+    [
+     "7 / 64 / 65",
+     "Volume / damper / rotary slow-fast"
+    ],
+    [
+     "74 / 71 / 73 / 72",
+     "Shift cutoff, VDF EG intensity, attack, release (program mode)"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "SysEx",
+     "Korg M1 program (40h) and combination (49h) dumps play at once; GLOBAL (51h)"
+    ]
+   ],
+   "variants": [
+    "Variant = bank: 'Factory' (the preload of the ROM set) and the *.syx dumps of the M1 in m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00-P99 or combination C00-C99."
+   ],
+   "buttons": "Button 1 selects the bank (variant) and the program or combination (preset); buttons 3/4 move down/up. The OLED shows the program or combination name.",
+   "rom": "Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([m1] path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'.",
+   "notes": [
+    "Config: [m1] gain, path (m1), voices (1-16, 16).",
+    "SysEx F0 7D 03 38 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "PicoFaceM1 engine",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "M1 ROM converter (PC tool)",
+    "Michi71, PicoVintageSynthCollection",
+    "MIT",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Korg M1",
+    "Korg Inc. (the original instrument; ROMs not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Workstation Korg M1 (1988) hraná z MIDI: engine PicoFaceM1 nad vlastními PCM multisamply, filtry, obálkami a 33 typy efektů M1, s programy a kombinacemi.",
+  "what": [
+   "Korg M1 je syntezátor „AI“: 4 MB 16bitových PCM multisamplů a vln DWGS, za každým oscilátorem digitální filtr (VDF) a zesilovač (VDA) se softwarovými obálkami a MG, 16 hlasů a efektový procesor se 2 efekty z 33 typů. Programy jsou Single, Double (dva oscilátory) nebo Drums; kombinace vrství a dělí až 8 programů.",
+   "Engine je PicoFaceM1 od Michi71: ne emulace CPU, ale nová implementace hlasů M1 podle disassembly OS M1 (Rev 19). Všechny tabulky čte z ROM M1 (multisamply, interpolační jádro 8 bodů, koeficienty filtru, tabulky obálek, MG, velocity a panoramy, koeficienty efektů, tovární programy) a běží na vlastních 31 250 Hz M1; ACRSynth převzorkuje na výstup.",
+   "Ověřeno na PC bez ROM se syntetickým obrazem (rozložení souboru se všemi efektovými tabulkami, ladění A4, 16 hlasů, krádež hlasů, Double, bicí, dělení klaviatury kombinace, SysEx dump programu, banka ALL PROGRAM, knoby). S ROM a na Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "PicoFaceM1 z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), soubory enginu beze změn. Konvertor ROM z kolekce (MIT) se používá beze změn na PC; ACRSynth přidává binární obraz pro SD kartu, MIDI vrstvu, banky a převzorkování."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) cutoff (posun kolem hodnoty programu, 64 = uložená)",
+    "K2 (CC 71) VDF EG intensity (posun)",
+    "K3 (CC 73) náběh VDA (posun)",
+    "K4 (CC 72) uvolnění VDA (posun)",
+    "K5 (CC 1) joystick +Y (vibrato)",
+    "K6 (CC 2) joystick −Y (VDF MG)",
+    "K7 (CC 65) rotary speaker pomalu / rychle"
+   ],
+   "faders": [
+    "F1 (CC 7) hlasitost"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Program 0–99; po CC 0 = 1 kombinace 0–99"
+    ],
+    [
+     "Pitch bend / 1 / 2",
+     "Joystick X / +Y / −Y"
+    ],
+    [
+     "Aftertouch",
+     "Aftertouch kanálu podle programu"
+    ],
+    [
+     "7 / 64 / 65",
+     "Hlasitost / damper / rotary pomalu–rychle"
+    ],
+    [
+     "74 / 71 / 73 / 72",
+     "Posun cutoff, VDF EG intensity, náběhu, uvolnění (režim programu)"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "SysEx",
+     "Dump programu (40h) a kombinace (49h) Korg M1 se hned hraje; GLOBAL (51h)"
+    ]
+   ],
+   "variants": [
+    "Varianta = banka: „Factory“ (preload ze sady ROM) a dumpy M1 *.syx v m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00–P99 nebo kombinace C00–C99."
+   ],
+   "buttons": "Tlačítko 1 vybírá banku (varianta) a program nebo kombinaci (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název programu nebo kombinace.",
+   "rom": "Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([m1] path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“.",
+   "notes": [
+    "Nastavení: [m1] gain, path (m1), voices (1–16, 16).",
+    "SysEx F0 7D 03 38 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Engine PicoFaceM1",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Konvertor ROM M1 (nástroj pro PC)",
+    "Michi71, PicoVintageSynthCollection",
+    "MIT",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Korg M1",
+    "Korg Inc. (původní nástroj; ROM nejsou přiloženy)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}

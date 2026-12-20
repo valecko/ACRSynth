@@ -368,6 +368,14 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 56 M1 (Korg M1, PicoFaceM1): knoby 1-4 = posun parametrů programu kolem jeho
+		// hodnoty (64 = beze změny; jen režim programu), 5/6 = joystick +Y / -Y (vibrato,
+		// VDF MG), 7 = rotary pomalu / rychle; táhlo 1 = hlasitost
+		{TSynth::M1,
+		 {CC(74, "Cutoff"), CC(71, "VDF EG int"), CC(73, "Attack"), CC(72, "Release"), CC(1, "Joystick +Y"),
+		  CC(2, "Joystick -Y"), CC(65, "Rotary fast"), N},
+		 {CC(7, "Volume"), N, N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

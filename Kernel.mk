@@ -229,6 +229,11 @@ OBJS		:=	src/config.o \
 			src/synth/paula/modbank.o \
 			src/synth/paula/paulacore.o \
 			src/synth/paulasynth.o \
+			src/synth/m1/picofacem1/m1_engine/m1_engine.o \
+			src/synth/m1/picofacem1/m1_engine/m1_fx.o \
+			src/synth/m1/m1rom.o \
+			src/synth/m1/m1core.o \
+			src/synth/m1synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -288,6 +293,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/gus/*.d src/synth/gus/*.o \
 			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
 			src/synth/paula/*.d src/synth/paula/*.o \
+			src/synth/m1/*.d src/synth/m1/*.o \
+			src/synth/m1/picofacem1/m1_engine/*.d src/synth/m1/picofacem1/m1_engine/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -528,6 +535,11 @@ endif
 # Synth_Dexed sources (see above) are third-party code: no warnings for them
 $(DEXED_OBJS): CFLAGS += -w
 $(YMFM_OBJS): CFLAGS += -w
+# M1: engine PicoFaceM1 (third-party code, include root "m1_engine/...")
+M1_ENGINE_OBJS	:=	src/synth/m1/picofacem1/m1_engine/m1_engine.o src/synth/m1/picofacem1/m1_engine/m1_fx.o
+M1_OBJS		:=	$(M1_ENGINE_OBJS) src/synth/m1/m1rom.o src/synth/m1/m1core.o src/synth/m1synth.o
+$(M1_ENGINE_OBJS) $(M1_ENGINE_OBJS:.o=.d): CFLAGS += -w
+$(M1_OBJS) $(M1_OBJS:.o=.d): CPPFLAGS += -I src/synth/m1/picofacem1
 # OPL3 clones (variants of the OPL3 engine): Nuked CQM and ESFMu, LGPL-2.1+ C cores
 # copied from 86Box (tests/opl3/extract_86box_fm.py), compiled without warnings
 OPL3_CLONE_OBJS	:=	src/synth/opl3/cqm/snd_cqm_nuked.o src/synth/opl3/esfmu/esfm.o src/synth/opl3/esfmu/esfm_registers.o

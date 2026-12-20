@@ -47,6 +47,10 @@ sdcard/gus/*
 !sdcard/paula/
 sdcard/paula/*
 !sdcard/paula/README.txt
+# M1: m1rom.bin (converted Korg ROMs) and .syx banks are never committed
+!sdcard/m1/
+sdcard/m1/*
+!sdcard/m1/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*

@@ -143,6 +143,11 @@ if [ -d /src/sdcard/paula ]; then
     mkdir -p $OUT/paula
     cp -rn /src/sdcard/paula/. $OUT/paula/
 fi
+# M1: README and the user's m1rom.bin / .syx banks ($OUT/m1, never in git)
+if [ -d /src/sdcard/m1 ]; then
+    mkdir -p $OUT/m1
+    cp -rn /src/sdcard/m1/. $OUT/m1/
+fi
 # Granular: the user's WAV files ($OUT/granular, never in git; tests/granular writes test WAVs there)
 if [ -d /src/sdcard/granular ]; then
     mkdir -p $OUT/granular

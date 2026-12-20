@@ -76,6 +76,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-44"><span class="n">44</span> AWE32</a></li>
 <li><a href="#e-45"><span class="n">45</span> GUS</a></li>
 <li><a href="#e-46"><span class="n">46</span> Paula</a></li>
+<li><a href="#e-56"><span class="n">56</span> M1</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -403,6 +404,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine napodobuje zvukový čip Paula (8364) počítačů Amiga: 4 DMA kanály s 8bitovými vzorky, perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo, pevný RC filtr A500 a přepínatelný „LED“ filtr. Pro víc hlasů lze zapnout až 4 čipy (16 hlasů).</p>
 <p>Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly; engine z ní načte všechny vzorky do RAM (shodné vzorky sloučí) a každý vzorek je jeden preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.</p>
 <p>Knoby ovládají LED filtr (CC 80), panorama (volí levý nebo pravý kanál čipu), expression, hlasitost a sustain, táhla hlasitost kanálů. Na desce zatím neověřeno.</p>
+</section>
+<section id="e-56">
+<h2><span class="n">56</span> M1 <code>m1</code></h2>
+<p class="meta"><b>Základ:</b> engine PicoFaceM1 z PicoVintageSynthCollection (Michi71) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 16 · <b>Potřebuje:</b> <code>m1rom.bin</code> převedený z vlastních ROM Korg M1 ve složce <code>m1/</code></p>
+<p>Korg M1 (1988) je „AI“ syntezátor: 4 MB PCM multisamplů, za každým oscilátorem digitální filtr a zesilovač s obálkami, 16 hlasů a dva efekty z 33 typů. Engine není emulace procesoru, ale nová implementace hlasů M1 podle rozboru jeho operačního systému; všechny tabulky (multisamply, interpolace, filtr, obálky, efekty, tovární programy) čte z ROM M1, které si uživatel jednou převede na PC.</p>
+<p>Varianta je banka (tovární nebo dump <code>.syx</code>), preset program P00–P99 nebo kombinace C00–C99 (až 8 timbrů). Knoby posouvají cutoff, intenzitu obálky filtru, náběh a uvolnění programu, dál joystick ±Y a rotary; táhlo hlasitost. Bez ROM ověřeno syntetickým testem, s ROM a na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>
