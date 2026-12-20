@@ -9,13 +9,22 @@
   `tests/fmchips`, `out\win\selftest\*_FM Chips*.wav`). Patche jsou napsané
   „od stolu“ – po poslechu doladit (hlavně FM bicí a Y8950).
 
-- (2026-12-18) **Rytmus YM2608 se skutečnou ROM neověřen** (ROM v
-  `archive/roms/fmchips/` zatím není): dodat `ym2608_adpcm_rom.bin`, spustit
+- (2026-12-18) **Rytmus YM2608 se skutečnou ROM neověřen** – *2026-12-20: host test se
+  skutečnou ROM prošel (CRC32 23C9E0D8, 6 nástrojů, celý test YM2608), zbývá poslech
+  a deska.* Původně (ROM v `archive/roms/fmchips/` zatím nebyla): dodat `ym2608_adpcm_rom.bin`, spustit
   `tests/fmchips/build_fmchips_test.sh` (načte ji sám, zkontroluje CRC32, 6
   nástrojů, celý test YM2608 s ROM, WAV `fmchips_YM2608_rhythm.wav`) a poslechem
   doladit `AdpcmTotalLevel` (0x38, odhad ze syntetické ROM) proti FM melodii. Na
   desce: ROM do `fmchips/` na SD, varianta YM2608, kanál 10, log
   „YM2608 rhythm ROM loaded“, zátěž.
+
+- (2026-12-20) **YM2610 a YM3526 na desce neověřeny** (Pi kernel nestavěn, jen
+  `check_aarch64.sh`): zvuk, přepínání variant 8 a 9, zátěž (odhad nižší než YM2608),
+  bicí YM2610 se sadou `fmchips/ym2610_adpcma.bin` a s ROM YM2608 (log
+  „YM2610 ADPCM-A drum set loaded“ / „No … YM2610 drums use the YM2608 rhythm ROM“).
+- (2026-12-20) **Poslech YM2610 s převedenou ROM YM2608:** TOM a RIM jsou
+  převzorkované 2× lineárně – ověřit, že zní jako na YM2608 (`fmchips_YM2610_rhythm.wav`
+  proti `fmchips_YM2608_rhythm.wav`).
 
 ## recommended
 - ~~(2026-12-09) YM2608: rytmus ADPCM-A čipu z vnitřní ROM (`ym2608_adpcm_rom.bin`)
@@ -41,10 +50,18 @@
   převzatých bank).
 - (2026-12-09) YM2413: uživatelský nástroj (registry 0x00–0x07; jeden pro všechny
   kanály) jako další presety.
-- (2026-12-09) Další čipy ymfm: YM2610 / YM2610B (Neo Geo, ADPCM ze vzorků),
-  YM2164 (OPP), YMF288 (OPN3), YM3526 (OPL); dva čipy najednou (2× YM2151 jako
-  v arkádách, YM2612 + SN76489 jako Mega Drive s enginem Chips).
+- ~~(2026-12-09) Další čipy ymfm: YM2610 (Neo Geo), YM3526 (OPL)~~ **hotovo
+  2026-12-20** (varianty 8 a 9). Zbývá: YM2610B (6 FM), YM2164 (OPP), YMF288
+  (OPN3); dva čipy najednou (2× YM2151 jako v arkádách, YM2612 + SN76489 jako Mega Drive s enginem Chips).
 - (2026-12-09) YM2612 DAC (kanál 6) pro vzorky bicích jako v hrách Mega Drive.
+
+- (2026-12-20) YM2610 ADPCM-B (1 kanál, proměnná výška delta-N): melodický preset
+  ze vzorku (např. 7. vzorek v `ym2610_adpcma.bin`, hlavička by dostala ADPCM-B
+  oblast) – zatím nepoužito.
+- (2026-12-20) YM2610: více než 6 bicích ADPCM-A (sada s mapou GM nota → vzorek,
+  6 kanálů jako hlasy) – zatím pevně 6 nástrojů jako rytmus YM2608.
+- (2026-12-20) YM2610: vzorky ROM her Neo Geo (V-ROM) nemají pevné rozložení bicích
+  – podpora jen s ručně zadanou mapou adres (nenavrhováno).
 
 ## optimalization
 - (2026-12-09) Na PC 7–28 ms CPU na 1 s (všechny kanály). YM2608 a YM2203 běží
@@ -52,6 +69,10 @@
   na Pi těsno, SSG vypnout (presety bez SSG) nebo převzorkovat jinak.
 
 ## deník
+
+- 2026-12-20: varianty YM2610 (Neo Geo, 4 FM + 3 SSG, bicí ADPCM-A z vlastní sady
+  nebo ROM YM2608) a YM3526 (OPL) – větev `claude/fmchips-2610-3526-d45020`,
+  nástroj `tests/fmchips/wav2adpcma.py`, host test rozšířen.
 
 - 2026-12-09: sloučeno s AudioPCI do main (zástupná položka a prázdný profil 25 nahrazeny).
 - 2026-12-09: engine vytvořen (varianty, presety, bicí, knoby, host test,

@@ -27,7 +27,7 @@ struct TFMPatch4
 	TFMOp4 Op[4];
 };
 
-// Operátor OPL (Y8950): AM, VIB, EG (1 = drží), KSR 0/1, MUL 0-15, KSL 0-3,
+// Operátor OPL (Y8950, YM3526): AM, VIB, EG (1 = drží), KSR 0/1, MUL 0-15, KSL 0-3,
 // TL 0-63 (0,75 dB), AR, DR, SL, RR 0-15
 struct TOPLOp
 {
@@ -41,7 +41,7 @@ struct TOPLPatch
 	TOPLOp Op[2];
 };
 
-// Tón SSG (YM2203 / YM2608): softwarová obálka
+// Tón SSG (YM2203 / YM2608 / YM2610): softwarová obálka
 struct TSSGPatch
 {
 	float nAttackMs, nDecayMs, nSustain, nReleaseMs;
@@ -49,10 +49,10 @@ struct TSSGPatch
 
 enum TFMPresetKind : uint8_t
 {
-	KindFM4,   // 4op patch (OPN2, OPM, OPN, OPNA)
-	KindOPL,   // 2op patch (Y8950)
+	KindFM4,   // 4op patch (OPN2, OPM, OPN, OPNA, OPNB)
+	KindOPL,   // 2op patch (Y8950, YM3526; jen sinus, OPL nemá výběr vln)
 	KindOPLL,  // ROM nástroj YM2413 (nInstrument 1-15)
-	KindSSG,   // čtverec SSG (OPN, OPNA)
+	KindSSG,   // čtverec SSG (OPN, OPNA, OPNB)
 	KindDrums  // sada bicích na libovolném MIDI kanálu
 };
 
@@ -80,14 +80,14 @@ enum TFMDrumType : uint8_t
 struct TFMDrum
 {
 	TFMDrumType Type;
-	uint8_t nRhythmBit;   // YM2413 0x0E / Y8950 0xBD: BD 0x10, SD 0x08, TOM 0x04, CY 0x02, HH 0x01
+	uint8_t nRhythmBit;   // YM2413 0x0E / Y8950, YM3526 0xBD: BD 0x10, SD 0x08, TOM 0x04, CY 0x02, HH 0x01
 	uint8_t nPatch;       // index do FMDrumPatches4 (kopák, tom a u OPN2 / OPM vše)
 	float nNote;          // základní výška (MIDI nota)
 	float nSweep;         // pokles výšky na začátku (půltóny)
 	uint16_t nLengthMs;   // po této době se klíč pustí (FM) / doznění (SSG)
 	uint8_t nNoise;       // SSG: perioda šumu (snare, činely)
 	uint16_t nToneHz;     // SSG: tón přimíchaný k šumu (0 = jen šum)
-	uint8_t nAdpcm;       // YM2608 s ROM rytmu: nástroj ADPCM-A (0 BD, 1 SD, 2 TOP, 3 HH, 4 TOM, 5 RIM)
+	uint8_t nAdpcm;       // YM2608 s ROM rytmu, YM2610 se sadou: nástroj ADPCM-A (0 BD, 1 SD, 2 TOP, 3 HH, 4 TOM, 5 RIM)
 };
 
 extern const TFMChipsPreset FMBank4[];
