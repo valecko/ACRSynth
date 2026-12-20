@@ -1517,6 +1517,34 @@
     efektem Cxx) – kdo bere vzorky z modulů jako nástroje, musí to ošetřit.
     Doslovné „C-2 = MIDI 36“ (názvy not trackeru) nechá hratelné jen spodní
     oktávy, protože perioda < 124 nejde – proto střed klaviatury (FT2 / OpenMPT).
+- **SNES** (2026-12-20): `CSnesSynth` (`src/synth/snessynth.cpp`, vzor Paula)
+  obaluje `CSnesCore` (`src/synth/snes/snescore.cpp`, MIDI přehrávač nad
+  S-DSP), `CSnesBank` (`snesbank.cpp`, 64 KB ARAM: adresář, vzorky BRR, echo;
+  vestavěná sada a převod SoundFontu) a `SnesBrr` (`brr.cpp`, kodér /
+  dekodér BRR), vše bez Circle (host test `tests/snes`). S-DSP je **beze
+  změny** převzatý `SPC_DSP` z blargg snes_spc 0.9.0 (`src/synth/snes/spc_dsp/`,
+  LGPL-2.1+), překládá se přes `snesdsp.cpp` s `SPC_NO_COPY_STATE_FUNCS`
+  (Kernel.mk `-w`). Parser SF2 je sdílený `src/synth/awe32/sf2bank.cpp`
+  (beze změny). Podrobnosti a strategie 64 KB: `docs/README_SNES.md`.
+  - Číslování: `TSynth::SNES` = 50 (`F0 7D 03 32 F7`); 47–49 drží zástupci
+    `Reserved47`–`Reserved49` v `synth.h`, `config.h` a `controllermap.cpp`
+    (`src/config.cpp` hlídá shodné pořadí `default_synth` a `TSynth`), při
+    sloučení je nahradí skutečné enginy.
+  - Poučení (S-DSP bez SPC700): stav `SPC_DSP` po `init()` má v registrech
+    KON = 0xD1 a FLG = 0xE0 → nahrát vlastní vynulované registry `load()`.
+    KON se zpracuje jednou za 2 vzorky a čip ho po zpracování maže; **KOFF je
+    trvalý registr** (dokud je bit nastavený, hlas se znovu uvolňuje) – před
+    KON bit vymazat. Note off ve stejném běhu čipu jako note on → KON a KOFF
+    se potkají a nota nezazní: uvolnění odložit až po běhu. Bit 7 ADSR1
+    přebije GAIN – pro dlouhé uvolnění vymazat bit 7 a dát GAIN 0xA0 | rychlost.
+    Vzorek BRR s příznakem konce bez smyčky umlčí hlas už na tom bloku →
+    přidat tichý koncový blok. Čip ořezává součet hlasů na 16 bitů **před**
+    MVOL, takže rezervu musí mít hlasitosti hlasů (VOL max. 56).
+  - Poučení (host test v Dockeru): zápis WAV po 2 bajtech do sdílené složky
+    Windows (`/out`) byl při zatíženém Dockeru extrémně pomalý (minuty na
+    MB) – WAV sestavit v paměti a zapsat jedním `fwrite`.
+  - `SPC_DSP` má vlastní `operator new` (malloc) bez varianty `nothrow` –
+    `new (std::nothrow) SPC_DSP` se nepřeloží.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

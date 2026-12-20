@@ -229,6 +229,11 @@ OBJS		:=	src/config.o \
 			src/synth/paula/modbank.o \
 			src/synth/paula/paulacore.o \
 			src/synth/paulasynth.o \
+			src/synth/snes/snesdsp.o \
+			src/synth/snes/brr.o \
+			src/synth/snes/snesbank.o \
+			src/synth/snes/snescore.o \
+			src/synth/snessynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -288,6 +293,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/gus/*.d src/synth/gus/*.o \
 			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
 			src/synth/paula/*.d src/synth/paula/*.o \
+			src/synth/snes/*.d src/synth/snes/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -647,6 +653,8 @@ src/synth/opl4/opl4core.o src/synth/opl4/opl4core.d: CFLAGS += $(OPL4_FLAGS)
 src/synth/awe32/emu8k/snd_emu8k.o src/synth/awe32/emu8k/snd_emu8k.d: CFLAGS += -w
 # GUS: GF1 of 86Box (gf1.c extracted from snd_gus.c, taken code with ACRSynth patches) -w
 src/synth/gus/gf1/gf1.o src/synth/gus/gf1/gf1.d: CFLAGS += -w
+# SNES: S-DSP of blargg snes_spc 0.9.0 (SPC_DSP.cpp, taken code without changes) -w
+src/synth/snes/snesdsp.o src/synth/snes/snesdsp.d: CFLAGS += -w
 # SID: reSIDfp (libresidfp 1.3.0) copied into src/synth/sid/residfp (headers in
 # include/synth/sid/residfp, siddefs-fp.h without threads / exceptions);
 # third-party code: -w. sidcore.cpp (MIDI layer) needs the same include paths.

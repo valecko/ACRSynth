@@ -75,9 +75,15 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	// 47-49: zástupci enginů z jiných větví (LinnDrum, DMX, Speech), při
+	// sloučení je nahradí skutečné enginy (config.h a controllermap.cpp stejně)
+	Reserved47, // 47
+	Reserved48, // 48
+	Reserved49, // 49
+	SNES,      // 50
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::SNES;
 
 #endif

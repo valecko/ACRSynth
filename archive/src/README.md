@@ -29,6 +29,7 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `mame/` | https://github.com/mamedev/mame – jednotlivé soubory `src/devices/sound/upd933.cpp/.h`, `src/mame/casio/cz101.cpp`, `cz230s.cpp`, `COPYING`; engine CZ-101 (port čipu uPD933); `src/devices/cpu/h8/` (H8/300, GT913), `sound/gt913`, `casio/ctk551.cpp` – engine GZ-70SP; `src/mame/ensoniq/esq5505.cpp`, `esqpanel`, `esqvfd`, `src/devices/sound/es5506`, `cpu/es5510`, `machine/mc68681` – engine Ensoniq, viz `mame/README.md` | `148ff81` | 2026-12-11 | BSD-3-Clause |
 | `edisyn/` | https://github.com/eclab/edisyn – `CasioCZ.java` (formát tónových SysEx Casio CZ); engine CZ-101, viz `edisyn/README.md` | `d17e899` | 2026-12-11 | Apache-2.0 |
 | `libpd/` | git https://github.com/libpd/libpd.git (tag 0.16.1) se submodulem https://github.com/pure-data/pure-data.git, snapshoty `git archive` (tar.gz + rozbaleno v `extracted/`); engine Pd, viz `libpd/README.md` | libpd `ba0dc63`, pure-data `f009fd8` (0.56-5) | 2026-12-11 | BSD-3-Clause |
+| `snes_spc/` | https://github.com/blarggs-audio-libraries/snes_spc – ZIP snapshotu commitu (originál slack.net/~ant už není dostupný), zip + rozbaleno v `extracted/`; engine SNES (kopie `SPC_DSP` v `src/synth/snes/spc_dsp`), viz `snes_spc/README.md` | 0.9.0, `ec8ee2b` (SHA-256 zipu `7003df97…68c2`) | 2026-12-20 | LGPL-2.1+ |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

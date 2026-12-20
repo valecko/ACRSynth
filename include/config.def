@@ -417,6 +417,14 @@ CFG(voices,			int,				PaulaVoices,				4						)
 CFG(base_note,			int,				PaulaBaseNote,				60						)
 END_SECTION
 
+BEGIN_SECTION(snes)
+CFG(gain,			float,				SnesGain,				1.0f						)
+CFG(path,			CString,			SnesPath,				"snes"						)
+CFG(echo_delay,			int,				SnesEchoDelay,				4						)
+CFG(echo_feedback,		int,				SnesEchoFeedback,			56						)
+CFG(echo_filter,		int,				SnesEchoFilter,				1						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

@@ -44,6 +44,7 @@ Original copyright headers are kept in the sources.
 | [ESFMu](https://github.com/Kagamiin/ESFMu) (Kagamiin; contains Nuked OPL3 code by Nuke.YKT; copy from 86Box) | OPL3 (variant ESFM) | LGPL-2.1-or-later |
 | [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_emu8k.c) EMU8000 (`snd_emu8k.c/.h`, originally PCem / AWE32Emu; copy from 86Box `397e850f`, one ACRSynth performance patch) | AWE32 | GPL-2.0-or-later |
 | [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_gus.c) GF1 (`gf1.c/.h`: voice synthesis extracted from `snd_gus.c` (Sarah Walker, Miran Grca and others); 86Box `397e850f`, ACRSynth patches for 16-bit samples) | GUS | GPL-2.0-or-later |
+| [snes_spc](https://github.com/blarggs-audio-libraries/snes_spc) 0.9.0 by Shay Green (blargg): S-DSP (`SPC_DSP.cpp/.h` and `blargg_*.h`, unchanged copy in `src/synth/snes/spc_dsp`) | SNES | LGPL-2.1-or-later |
 
 ## ROMs and other non-distributable data
 

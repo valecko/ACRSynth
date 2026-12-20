@@ -1,0 +1,191 @@
+{
+ "n": 50,
+ "id": "snes",
+ "name": "SNES",
+ "en": {
+  "summary": "The S-DSP sound chip of the Super Nintendo as a General MIDI module: 8 voices of BRR samples in 64 KB, ADSR envelopes, noise and the famous echo.",
+  "what": [
+   "The Super Nintendo sound module had an SPC700 CPU, 64 KB of audio RAM and the S-DSP chip: 8 voices playing BRR-compressed samples (9 bytes per 16 samples), ADSR or GAIN envelopes, a noise generator and one echo with up to 240 ms delay, feedback and an 8-tap FIR filter, all at 32 kHz. Program, samples and echo buffer had to share the 64 KB, which gave the typical SNES sound: short, low-rate looped samples and lots of echo.",
+   "ACRSynth emulates the S-DSP with blargg's snes_spc 0.9.0. Instead of the SPC700, the ACRSynth MIDI player writes the DSP registers and manages the 64 KB itself. A variant is the sample source: a built-in synthetic set (waves and noise drums) or a SoundFont (.sf2) converted to BRR so that the whole GM set fits into 64 KB: one sample per GM family of 8 programs and 11 drum groups, resampled and shortened until it fits together with the echo buffer. Programs of a family share the sample but keep their own envelope, volume and name.",
+   "Verified on the PC (BRR encoder 45 dB SNR on a sine, A4 = 439.9 Hz through the real S-DSP, 8 voices with stealing, echo; 5 GM SoundFonts converted into 53-54 KB in under 1 s each; 2-4 % of real time). The Raspberry Pi 3 is unverified."
+  ],
+  "origin": [
+   "S-DSP emulation: snes_spc 0.9.0 by Shay Green (blargg), unchanged copy of SPC_DSP. BRR encoder, 64 KB layout, SoundFont conversion and the MIDI player are own code; the SoundFont parser is shared with the AWE32 engine."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 91) Echo send",
+    "K2 (CC 80) Echo delay",
+    "K3 (CC 81) Echo feedback",
+    "K4 (CC 82) Echo filter (flat / low-pass / high-pass / band-pass)",
+    "K5 (CC 1) Modulation (vibrato)",
+    "K6 (CC 10) Pan",
+    "K7 (CC 7) Volume",
+    "K8 (CC 64) Sustain"
+   ],
+   "faders": [
+    "F1-F8 (CC 70-77) volume of MIDI channels 1-8, F9 (CC 78) volume of the drum channel 10"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "GM program of the channel (sample of its family)"
+    ],
+    [
+     "1",
+     "Vibrato"
+    ],
+    [
+     "7 / 10 / 11",
+     "Volume / pan / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "91",
+     "Echo send of the channel and echo level"
+    ],
+    [
+     "80 / 81 / 82",
+     "Echo delay (up to echo_delay) / feedback / FIR filter"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "RPN 0 / 1 / 2",
+     "Pitch bend range / fine / coarse tuning"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Variant = sample source: 'Built-in', then SoundFonts (*.sf2) from snes/ and soundfonts/ (with subfolders), converted to BRR when selected."
+   ],
+   "buttons": "Button 1 selects the sample source (variant) and the GM program of channel 1 (preset); buttons 3/4 move down/up. The OLED shows the program name.",
+   "rom": "Nothing is needed: the built-in set always plays. Optionally copy small GM SoundFonts into snes/ on the SD card ([snes] path) or use those in soundfonts/.",
+   "notes": [
+    "Config: [snes] gain, path (snes), echo_delay (0-15 x 16 ms, 4*), echo_feedback (56*), echo_filter (0-3, 1* = low-pass).",
+    "SysEx F0 7D 03 32 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "S-DSP emulation (SPC_DSP)",
+    "snes_spc 0.9.0, Shay Green (blargg)",
+    "LGPL-2.1-or-later",
+    "https://github.com/blarggs-audio-libraries/snes_spc"
+   ],
+   [
+    "BRR encoder, SoundFont conversion, MIDI player",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Super Nintendo, S-DSP",
+    "Nintendo / Sony (the emulated chip)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Zvukový čip S-DSP ze Super Nintenda jako GM modul: 8 hlasů se vzorky BRR v 64 KB, obálky ADSR, šum a slavné echo.",
+  "what": [
+   "Zvukový modul Super Nintenda měl procesor SPC700, 64 KB audio RAM a čip S-DSP: 8 hlasů se vzorky komprimovanými formátem BRR (9 bajtů na 16 vzorků), obálky ADSR nebo GAIN, generátor šumu a jedno echo se zpožděním až 240 ms, zpětnou vazbou a 8krokovým filtrem FIR, vše na 32 kHz. Program, vzorky i echo se musely vejít do 64 KB – odtud typický zvuk SNES: krátké vzorky s nízkým kmitočtem, smyčky a hodně echa.",
+   "ACRSynth emuluje S-DSP knihovnou blargg snes_spc 0.9.0. Místo SPC700 zapisuje registry čipu MIDI přehrávač ACRSynth a 64 KB spravuje sám. Varianta je zdroj vzorků: vestavěná syntetická sada (vlny a bicí ze šumu) nebo SoundFont (.sf2) převedený do BRR tak, aby se celá sada GM vešla do 64 KB: jeden vzorek na rodinu GM o 8 programech a 11 skupin bicích, převzorkované a zkrácené, dokud se nevejdou i s echem. Programy rodiny sdílejí vzorek, ale mají vlastní obálku, hlasitost a název.",
+   "Ověřeno na PC (kodér BRR 45 dB SNR na sinu, A4 = 439,9 Hz přes skutečný S-DSP, 8 hlasů s kradením, echo; 5 GM SoundFontů převedeno do 53–54 KB, každý pod 1 s; 2–4 % reálného času). Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Emulace S-DSP: snes_spc 0.9.0 od Shay Greena (blargg), nezměněná kopie SPC_DSP. Kodér BRR, rozložení 64 KB, převod SoundFontu a MIDI přehrávač jsou vlastní kód; parser SoundFontu je sdílený s enginem AWE32."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 91) poslání do echa",
+    "K2 (CC 80) zpoždění echa",
+    "K3 (CC 81) zpětná vazba echa",
+    "K4 (CC 82) filtr echa (flat / dolní / horní / pásmová propust)",
+    "K5 (CC 1) modulace (vibrato)",
+    "K6 (CC 10) panorama",
+    "K7 (CC 7) hlasitost",
+    "K8 (CC 64) sustain"
+   ],
+   "faders": [
+    "F1–F8 (CC 70–77) hlasitost MIDI kanálů 1–8, F9 (CC 78) hlasitost bicího kanálu 10"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Program GM kanálu (vzorek jeho rodiny)"
+    ],
+    [
+     "1",
+     "Vibrato"
+    ],
+    [
+     "7 / 10 / 11",
+     "Hlasitost / panorama / expression"
+    ],
+    [
+     "64",
+     "Sustain"
+    ],
+    [
+     "91",
+     "Poslání kanálu do echa a úroveň echa"
+    ],
+    [
+     "80 / 81 / 82",
+     "Zpoždění echa (do echo_delay) / zpětná vazba / filtr FIR"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "RPN 0 / 1 / 2",
+     "Rozsah pitch bendu / jemné / hrubé ladění"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset, GM master volume"
+    ]
+   ],
+   "variants": [
+    "Varianta = zdroj vzorků: „Built-in“, pak SoundFonty (*.sf2) ze snes/ a soundfonts/ (i podsložky), převedené do BRR při výběru."
+   ],
+   "buttons": "Tlačítko 1 vybírá zdroj vzorků (varianta) a program GM kanálu 1 (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název programu.",
+   "rom": "Nic není potřeba: vestavěná sada hraje vždy. Volitelně malé GM SoundFonty do snes/ na SD kartě ([snes] path) nebo ty ze soundfonts/.",
+   "notes": [
+    "Nastavení: [snes] gain, path (snes), echo_delay (0–15 × 16 ms, výchozí 4), echo_feedback (výchozí 56), echo_filter (0–3, výchozí 1 = dolní propust).",
+    "SysEx F0 7D 03 32 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Emulace S-DSP (SPC_DSP)",
+    "snes_spc 0.9.0, Shay Green (blargg)",
+    "LGPL-2.1-or-later",
+    "https://github.com/blarggs-audio-libraries/snes_spc"
+   ],
+   [
+    "Kodér BRR, převod SoundFontu, MIDI přehrávač",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Super Nintendo, S-DSP",
+    "Nintendo / Sony (emulovaný čip)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}

@@ -55,6 +55,7 @@ se přepíná tlačítkem nebo SysExem.
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
 | 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
+| 50 | **SNES** (`snes`) | **Super Nintendo** – zvukový čip **S-DSP** (emulace blargg snes_spc 0.9.0, LGPL-2.1+, bez procesoru SPC700: 8 hlasů se vzorky **BRR** v 64 KB ARAM, obálky ADSR / GAIN, šum, echo s 8krokovým filtrem FIR, 32 kHz) jako GM modul: varianta = zdroj vzorků – **vestavěná sada** (syntetické vlny a bicí) nebo **SoundFont** (`.sf2`) převedený do BRR tak, aby se celá sada GM vešla do 64 KB (vzorek na rodinu GM, 11 skupin bicích); program kanálu 1 = preset | 8 | nic (SoundFonty volitelně v `snes/` nebo `soundfonts/`) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -213,6 +214,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | AWE32 | modulace (vibrato), panorama, **dozvuk (CC 91)**, **chorus (CC 93)**, expression, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | GUS | modulace (vibrato), panorama, expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
+| SNES | **echo** (CC 91 poslání), **zpoždění echa** (CC 80), **zpětná vazba echa** (CC 81), **filtr echa** (CC 82: flat / low / high / band), modulace (vibrato), panorama, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2777,6 +2779,77 @@ GM / GS reset.
 > 614 kB, ukázka `paula_demo.wav` RMS 0,06). 16 hlasů 0,7 % reálného času na
 > PC → **odhad Pi 3 pod 5 % jádra** (neověřeno). **Neověřeno: Pi 3, poslech
 > ve Windows exe** (viz `TODO_PAULA.md`).
+
+---
+
+## 50 · SNES (Super Nintendo S-DSP, vzorky BRR v 64 KB)
+
+**Co to je:** zvuk Super Nintenda (1990) dělal modul S-SMP: procesor SPC700,
+**64 KB audio RAM** (ARAM) a čip **S-DSP** s 8 hlasy. Hlasy hrají vzorky
+komprimované formátem **BRR** (9 bajtů na 16 vzorků, 4 předpovědní filtry),
+mají obálku ADSR nebo GAIN, výšku registrem PITCH (0x1000 = 32 kHz),
+generátor šumu a společné **echo** se zpožděním až 240 ms, zpětnou vazbou a
+8krokovým filtrem FIR. Všechno – program, vzorky i echo buffer – se muselo
+vejít do 64 KB, odtud typický „SNES zvuk“: krátké vzorky s nízkým
+kmitočtem, smyčky a hodně echa. Engine emuluje S-DSP knihovnou **blargg
+snes_spc 0.9.0** (LGPL-2.1+); místo SPC700 zapisuje registry přímo MIDI
+přehrávač ACRSynth a ARAM spravuje sám.
+
+**Potřebuje:** nic – vestavěná sada hraje vždy. Volitelně SoundFonty (`.sf2`)
+ve složce `snes/` (`[snes] path`) a jejích podsložkách, k tomu se nabízejí
+i SoundFonty ze `soundfonts/` (viz `snes/README.txt`). Nejlépe znějí malé
+GM SoundFonty (1–8 MB). Ve Windows patří do `out\win\snes\` nebo
+`out\win\soundfonts\`.
+
+**Tlačítka:** varianta = **zdroj vzorků**: „Built-in“ (syntetické vlny, bicí
+ze šumu) a pak SoundFonty podle názvu. Výběr SoundFontu ho **převede do BRR**
+(na PC pod 1 s, na Pi pár sekund; mezitím hraje předchozí sada). Preset =
+**program GM kanálu 1** (128 programů s názvy ze SoundFontu nebo GM).
+
+**Jak se GM vejde do 64 KB:** z SoundFontu se bere **jeden vzorek na rodinu
+GM** (16 rodin po 8 programech: piano, chromatické perkuse, varhany, kytary,
+basy, smyčce, soubory, žestě, plátky, flétny, sólo, plochy, efekty,
+etnické, perkusní, zvukové efekty) a **11 skupin bicích** (kopák, snare,
+rimshot, tlesk, tomy, hi-hat zavřený / otevřený, crash, ride, tamburína,
+kravský zvonec). Programy rodiny sdílejí vzorek, ale mají vlastní obálku,
+hlasitost a název. Vzorky se převzorkují a zkrátí, dokud se nevejdou
+(nejvyšší kmitočet 32 kHz → až 4 kHz, část před smyčkou ≤ 1 s, smyčka
+≤ 0,5 s, bez smyčky ≤ 1 s, pak kratší); smyčky se zarovnají na bloky BRR,
+dlouhé vzorky dostanou krátkou smyčku. Echo si rezervuje svůj díl
+(`echo_delay`): výchozí 64 ms = 8 KB, vzorkům zbývá 56,8 KB.
+
+**Hraní:**
+- 8 hlasů pro všech 16 kanálů MIDI (kradení: stejná nota → volný →
+  nejtišší uvolněný → nejstarší), kanál 10 bicí.
+- Pitch bend (RPN 0, výchozí ±2), jemné a hrubé ladění (RPN 1/2), vibrato
+  modulačním kolečkem (CC 1), hlasitost, expression, panorama, sustain.
+- **Echo čipu:** CC 91 = poslání kanálu do echa (EON) a úroveň echa (EVOL),
+  CC 80 = zpoždění (0 až `echo_delay`, po 16 ms), CC 81 = zpětná vazba,
+  CC 82 = filtr FIR (4 předvolby ovladače Nintendo: flat, low-pass,
+  high-pass, band-pass). Výchozí poslání 40, filtr low-pass.
+- Program „zvukové efekty“ vestavěné sady hraje šumový generátor čipu.
+
+**Displej:** program kanálu 1, pod ním zdroj vzorků, zpoždění echa (ms) a
+počet znějících hlasů / 8, vpravo úroveň výstupu.
+
+**MIDI:** note on/off, program change, pitch bend, CC 1, 7, 10, 11, 64, 80,
+81, 82, 91, RPN 0/1/2, CC 120, 121, 123–127; GM / GS reset, GM master volume.
+
+**Nastavení:** `[snes] gain` (1,0), `path` (`snes`), `echo_delay` (0–15,
+výchozí 4 = 64 ms), `echo_feedback` (−128–127, výchozí 56), `echo_filter`
+(0–3, výchozí 1 = low-pass).
+
+**Výběr enginu SysExem:** `F0 7D 03 32 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/snes` (kodér BRR: sinus
+> SNR 45 dB, šum 23 dB, příznaky smyčky; vestavěná sada přes skutečný S-DSP:
+> A4 = 439,94 Hz, pitch bend, 8 hlasů s kradením, uvolnění hlasů, echo,
+> hi-hat exkluzivně; převod 5 SoundFontů – TimGM6mb, Creative 1 MB GM, Super
+> Nintendo Unofficial, GeneralUser GS, Roland SC-55 – vždy 25–27 vzorků do
+> 53–54 KB s echem 64 ms i do 34 KB s echem 240 ms, převod 0,3–0,7 s na PC).
+> Zátěž 2–4 % reálného času na PC → **odhad Pi 3 asi 25–50 % jádra**
+> (neověřeno). **Neověřeno: Pi 3, poslech ve Windows exe** (viz
+> `TODO_SNES.md`).
 
 ---
 

@@ -368,6 +368,19 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 47-49: zástupci enginů z jiných větví (LinnDrum, DMX, Speech), aby počet
+		// profilů seděl s LastSynth; při sloučení je nahradí jejich profily
+		{TSynth::Reserved47, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved48, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved49, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 50 SNES (S-DSP, vzorky BRR v 64 KB): knoby = echo čipu (úroveň CC 91, zpoždění
+		// EDL CC 80, zpětná vazba EFB CC 81, filtr FIR CC 82), dál GM CC; táhla = mixpult GM
+		{TSynth::SNES,
+		 {CC(91, "Echo"), CC(80, "Echo delay"), CC(81, "Echo feedback"), CC(82, "Echo filter"), CC(1, "Modulation"),
+		  CC(10, "Pan"), CC(7, "Volume"), CC(64, "Sustain")},
+		 GM_MIXER_FADERS},
 	};
 
 	#undef GM_MIXER_FADERS

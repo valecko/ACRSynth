@@ -503,3 +503,19 @@ F9 bicí (kanál 10). Varianta = podsložka `paula/<složka>/` s moduly, preset 
 vzorek kanálu 1. Nová sekce `[paula]` (`gain`, `path`, `voices` 4/8/12/16,
 `base_note` 60), SysEx `F0 7D 03 2E F7`; `default_synth = paula`.
 `README_ACRSynth.md`, kapitola 46 (2026-12-20).
+
+## MIDI v enginu SNES
+
+Super Nintendo S-DSP (blargg snes_spc 0.9.0) jako GM modul s 8 hlasy. Note
+on/off, program change (128 programů GM, vzorek na rodinu), pitch bend
+(RPN 0, výchozí ±2), RPN 1/2 ladění, CC 1 vibrato, 7, 10, 11, 64, **91 poslání
+do echa čipu, 80 zpoždění echa (EDL), 81 zpětná vazba (EFB), 82 filtr FIR
+(0–31 flat, 32–63 low-pass, 64–95 high-pass, 96–127 band-pass)**, 120, 121,
+123–127; kanál 10 bicí; GM / GS reset, GM master volume. Knoby K1–K8 → CC 91,
+80, 81, 82, 1, 10, 7, 64; táhla F1–F8 hlasitost kanálů 1–8, F9 bicí (kanál 10).
+Varianta = zdroj vzorků („Built-in“ nebo SoundFont ze `snes/` a `soundfonts/`
+převedený do BRR), preset = program kanálu 1. Nová sekce `[snes]` (`gain`,
+`path`, `echo_delay` 0–15, `echo_feedback`, `echo_filter` 0–3), SysEx
+`F0 7D 03 32 F7`; `default_synth = snes`. Čísla 47–49 drží zástupci
+`reserved47`–`reserved49` (enginy z jiných větví). `README_ACRSynth.md`,
+kapitola 50 (2026-12-20).
