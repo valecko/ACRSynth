@@ -173,6 +173,11 @@ if [ -d /src/sdcard/mks20 ]; then
     mkdir -p $OUT/mks20
     cp -rn /src/sdcard/mks20/. $OUT/mks20/
 fi
+# MIDIverb: the same for the user's microcode ROMs ($OUT/midiverb, never in git)
+if [ -d /src/sdcard/midiverb ]; then
+    mkdir -p $OUT/midiverb
+    cp -rn /src/sdcard/midiverb/. $OUT/midiverb/
+fi
 # Granular: the user's WAV files ($OUT/granular, never in git; tests/granular writes test WAVs there)
 if [ -d /src/sdcard/granular ]; then
     mkdir -p $OUT/granular

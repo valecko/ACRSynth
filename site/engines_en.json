@@ -48,5 +48,6 @@
 "46":"Amiga Paula chip playing samples from MOD (ProTracker) modules",
 "47":"Linn LM-2 LinnDrum drum machine (MAME sound circuits) with the GM drum map",
 "48":"Oberheim DMX drum machine (MAME sound circuits) with the GM drum map",
-"51":"Roland D-50: PCM and synthesized partials with filter, 7 structures, chorus and reverb (PicoFaceD5)"
+"51":"Roland D-50: PCM and synthesized partials with filter, 7 structures, chorus and reverb (PicoFaceD5)",
+"55":"Alesis MIDIverb reverb / delay (DSP from MAME) fed by a built-in synth"
 }

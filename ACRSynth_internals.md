@@ -1677,6 +1677,33 @@
   - Poučení (Docker z PowerShellu 5.1): vnořené `"` v argumentu `sh -c '…'`
     PowerShell zahodí a skript se tiše rozpadne – delší příkazy pro kontejner
     psát do souboru `.sh`.
+- **MIDIverb** (2026-12-20): `CMidiverbSynth` (`src/synth/midiverbsynth.cpp`,
+  vzor LinnDrum – ROM ze SD, CRC jen do logu) obaluje `CMidiverbCore`
+  (`src/synth/midiverb/midiverbcore.cpp`: vestavěný zdroj 8 hlasů + MIDI) a
+  `CMidiverbFx` / `CMidiverbDSP` (`midiverbdsp.cpp`: port
+  `midiverb_dsp_device` a `configure_audio()` z MAME, BSD-3, anglické
+  komentáře), vše bez Circle (host test `tests/midiverb`).
+  - **Změny proti MAME:** mikrokód programu se dekóduje jednou při změně
+    programu (`m_Op` / `m_Delta`), smyčka kroku je rozdělená podle řídicích
+    signálů (krok 0 ADC, 0x60 / 0x70 DAC, ostatní ld_dsp) a registry jsou
+    v lokálních proměnných – 4× rychlejší, test porovnává s doslovnou smyčkou
+    MAME bit po bitu. Analogová cesta běží na kmitočtu hosta: biquady
+    Sallen-Key podle `opamp_sk_lowpass_setup` (bilineární s předzkreslením,
+    mezní kmitočet omezen na 0,45 fs), vstup DSP lineární interpolací mezi
+    vzorky hosta, výstup DAC drží hodnotu (ZOH) do rekonstrukčního filtru;
+    RC dolní propust 106 kHz za DAC vynechána (MAME ji také zpochybňuje).
+  - Firmware 80C31 se neemuluje: program volí `CMidiverbCore::SetProgram`
+    (s 50 ms tichého programu 63 jako originál při přepnutí).
+  - `CMidiverbFx::Process` zpracuje stereo buffer na místě – připravené pro
+    budoucí řetězení efektu za jiný engine (návrh v `TODO_MIDIVERB.md`).
+  - Číslování: `TSynth::MIDIverb` = **55** (`F0 7D 03 37 F7`). Větev vznikla
+    souběžně s enginy 47–54: v ní je enum zatím souvislý (MIDIverb = 47),
+    komentář a dokumentace už uvádějí 55; při sloučení se 47–54 vloží před
+    MIDIverb do `synth.h`, `config.h` (ENUM), tabulky `Profiles`, pole
+    `Engines` v `controllermap_test.cpp` a seznamů v `mt32pi.cpp` / `hat.cpp`.
+  - Poučení: krok resampleru = **vzorky hosta na vzorek DSP** (fs / 23 437,5);
+    obrácený poměr pustil DSP na 98 kHz – zpoždění byla 4× kratší a zátěž 4×
+    vyšší, odhalil to teprve test zátěže, ne test pipeline přímo na DSP.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

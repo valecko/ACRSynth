@@ -61,6 +61,7 @@ se přepíná tlačítkem nebo SysExem.
 | 52 | **TR-707** (`tr707`) | **Roland TR-707** (1985) – zvukové obvody z MAME (BSD-3, bez firmwaru): 8 multiplexovaných hlasů z 64 KB ROM s RC obálkami (VCA na referenci DAC), crash a ride z vlastních ROM přes 6bitový DAC, VCA hi-hatu, mix s 10 táhly a pevnou panoramou; velocity = úroveň akcentu, kit = preset (GM, GM mono, 16 padů) | 10 | ROM hlasů na SD (`tr707/`) |
 | 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
+| 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -225,6 +226,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | D-50 | **cutoff** (CC 74), **rezonance** (CC 71, střed = patch), balance horní / dolní tón (CC 8), chorus, dozvuk, typ dozvuku (32), čas portamenta, rychlost chorusu | hlasitost, expression, modulace |
 | TR-707 | **ladění**: basový buben, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride (střed = originál, ±12 půltónů; CC 102–109) | **táhla mixu** (CC 110–117): bas, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride; F9 master (CC 118) |
 | RZ-1 | **ladění**: basový buben, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely (střed = originál, ±12 půltónů; CC 102–109) | **hlasitosti** (CC 110–117): bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky 1–4; F9 master (CC 118) |
+| MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -3192,6 +3194,76 @@ tremolu a vzorkovací kmitočet zvuku (20k / 32k), vpravo úroveň výstupu.
 > (16 hlasů × 10 částí) 0,3–0,7 s CPU na 1 s zvuku na PC → **odhad Pi 3 víc
 > než jedno jádro**; běžné hraní změří test s ROM a log na desce (návrhy
 > v `TODO_MKS20.md`). **Neověřeno: Pi 3, poslech ve Windows exe.**
+
+---
+
+## 55 · MIDIverb (Alesis, efekt z MAME + vestavěný zdroj)
+
+**Co to je:** Alesis MIDIverb (1986) byla levná digitální efektová jednotka
+(dozvuky a zpoždění, 63 programů v ROM, výběr tlačítky nebo MIDI program
+change, potenciometr MIX). Její **DSP je postavené z diskrétní logiky**: pro
+každý vzorek (23 437,5 Hz) projde 128 instrukcí mikrokódu, každá má 2bitovou
+operaci (přičti / načti polovinu z RAM, ulož registr nebo jeho negaci) a
+14bitový posun adresy ve 16K × 16 bit DRAM; krok 0 čte ADC, kroky 0x60 / 0x70
+píšou do pravého / levého DAC. Engine je **port DSP a analogové cesty z MAME**
+(`src/mame/alesis/midiverb.cpp`, m1macrophage, BSD-3, bez výhrad ke zvuku):
+vstupní RC horní propust a zesílení, monofonní součet, tři Sallen-Key dolní
+propusti s převýšením (~10 kHz), 12bitový ADC, DSP, DAC s 13. bitem a
+saturací, rekonstrukční filtr, potenciometr dry/wet a výstupní dělič.
+Firmware 80C31 se neemuluje (jen čte tlačítka, kreslí displej a posílá číslo
+programu do DSP).
+
+**Proč se zdrojem:** MIDIverb je efekt, ne syntezátor, a enginy ACRSynth
+neběží souběžně (nejde poslat výstup jiného enginu do efektu). Engine proto
+má **vlastní suchý zdroj** – malý polyfonní syntezátor (8 hlasů) z MIDI not:
+**Pluck** (Karplus-Strong), **Pad** (dvě rozladěné pily), **Bell**
+(dvouoperátorové FM), **Perc** (šum přes pásmovou propust na výšce noty).
+Řetězení efektu za jiný engine je návrh v `TODO_MIDIVERB.md`.
+
+**Potřebuje:** ROM mikrokódu DSP (U51) ve složce `midiverb/` na SD kartě
+(`[midiverb] path`), viz `midiverb/README.txt`: `mvobj_2-6-86.u51` (MIDIverb,
+32 KB 27256 – použitá horní polovina, nebo 16 KB) a/nebo
+`midifex_7-17-86.u51` (MIDIFEX, 16 KB). ROM Alesis nejsou šiřitelné –
+**nikdy do gitu ani do `sdcard\`**. ROM firmwaru (`mvop_4-7-86.u54`) není
+potřeba. Bez ROM zůstane engine v menu jako „Missing MIDIverb ROM“, hint
+„u51 ROM -> midiverb/“. Ve Windows patří do `out\win\midiverb\`.
+
+**Tlačítka:** varianta = **sada ROM** (MIDIverb, MIDIFEX – jen nalezené),
+preset = **program 1–63** („Program 01“…; názvy z manuálu zatím chybí).
+Přepnutí programu na 50 ms spustí tichý program 64 jako originál (zbytky
+staré linky nepraskají).
+
+**Hraní:**
+- Noty na **všech kanálech** hrají zvolený zdroj (velocity, sustain CC 64);
+  9. nota krade nejstarší hlas.
+- **Program change 0–62** (kterýkoli kanál) = program 1–63, vyšší se ignorují;
+  totéž **CC 106** (hodnota × 63 / 128) pro knob.
+- **CC 91 = mix** (0 = jen suchý zdroj, 127 = jen efekt, MAME výchozí 100 %
+  efekt, ACRSynth 50 %), **CC 105 = vstupní úroveň** do jednotky (64 = 1×,
+  127 ≈ 2×; při přebuzení ADC ukáže displej „CLIP“), **CC 102 = zdroj**
+  (čtvrtiny rozsahu), **CC 103 = délka tónu**, **CC 104 = barva**.
+- CC 11 (expression) je **před** efektem (dozvuk doznívá), CC 7 až za ním.
+
+**Displej:** program, pod ním zdroj, mix v %, hrající hlasy a „CLIP“ při
+přebuzení vstupu ADC (±4,8 V), vpravo úroveň.
+
+**MIDI:** note on/off, program change, CC 7, 11, 64, 91, 102–106, 120, 121,
+123; GM / GS reset (výchozí ovladače).
+
+**Nastavení:** `[midiverb] gain` (1,0), `path` (`midiverb`), `variant`
+(`midiverb` / `midifex`), `program` (1–63, výchozí 1), `source` (0–3,
+výchozí 0 = pluck), `mix` (0–100, výchozí 50).
+
+**Výběr enginu SysExem:** `F0 7D 03 37 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/midiverb` se
+> **syntetickým mikrokódem** (čisté zpoždění 2 000 vzorků přesně, echo se
+> zpětnou vazbou 1/2 → 1,2 / 0,6 / 0,3 V; optimalizovaný krok DSP = doslovná
+> smyčka MAME bit po bitu na náhodném mikrokódu; všechny zdroje bez NaN a
+> přebuzení, dozvuk roste s mixem). Zátěž na PC 3,6 % jádra (8 hlasů +
+> efekt; samotný efekt 2,2 %) → **odhad Pi 3 16–50 % jádra** (neověřeno).
+> **Neověřeno: skutečné ROM (63 programů), Pi 3, poslech** (viz
+> `TODO_MIDIVERB.md`).
 
 ---
 

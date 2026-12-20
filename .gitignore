@@ -71,6 +71,10 @@ sdcard/rz1/*
 !sdcard/mks20/
 sdcard/mks20/*
 !sdcard/mks20/README.txt
+# MIDIverb: DSP microcode ROMs (Alesis, not redistributable) are never committed
+!sdcard/midiverb/
+sdcard/midiverb/*
+!sdcard/midiverb/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*

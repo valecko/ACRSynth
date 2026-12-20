@@ -107,6 +107,7 @@
 #include "synth/tr707synth.h"
 #include "synth/rz1synth.h"
 #include "synth/mks20synth.h"
+#include "synth/midiverbsynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -219,6 +220,7 @@ private:
 	bool InitTR707Synth();
 	bool InitRZ1Synth();
 	bool InitMKS20Synth();
+	bool InitMidiverbSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -386,6 +388,7 @@ private:
 	CTR707Synth* m_pTR707Synth;
 	CRZ1Synth* m_pRZ1Synth;
 	CMKS20Synth* m_pMKS20Synth;
+	CMidiverbSynth* m_pMidiverbSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

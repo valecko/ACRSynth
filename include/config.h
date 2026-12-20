@@ -90,7 +90,8 @@ public:
 		ENUM(D50, d50)               \
 		ENUM(TR707, tr707)          \
 		ENUM(RZ1, rz1)              \
-		ENUM(MKS20, mks20)
+		ENUM(MKS20, mks20)          \
+		ENUM(MIDIverb, midiverb)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

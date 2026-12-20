@@ -422,6 +422,14 @@ namespace
 		 {CC(102, "Tone"), CC(93, "Chorus depth"), CC(76, "Chorus rate"), CC(92, "Tremolo depth"), CC(77, "Tremolo rate"),
 		  CC(74, "Brightness"), CC(64, "Sustain"), N},
 		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 55 MIDIverb (efekt Alesis z MAME + vestavěný zdroj): K1 = mix dry/wet (CC 91),
+		// K2 = program 1-63 (CC 106), dál zdroj, délka tónu, barva a vstupní úroveň;
+		// táhla = hlasitost a expression (zdroj před efektem)
+		{TSynth::MIDIverb,
+		 {CC(91, "Mix"), CC(106, "Program"), CC(102, "Source"), CC(103, "Length"), CC(104, "Tone"),
+		  CC(105, "Input level"), N, N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

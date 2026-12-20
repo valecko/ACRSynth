@@ -107,6 +107,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::TR707: return "ROMs -> tr707/";
 		case TSynth::RZ1: return "ROMs -> rz1/";
 		case TSynth::MKS20: return "MKS-20 ROMs -> mks20/";
+		case TSynth::MIDIverb: return "u51 ROM -> midiverb/";
 		default: return "See log for details";
 	}
 }

@@ -250,6 +250,9 @@ OBJS		:=	src/config.o \
 			src/synth/mks20/spaced.o \
 			src/synth/mks20/mks20core.o \
 			src/synth/mks20synth.o \
+			src/synth/midiverb/midiverbdsp.o \
+			src/synth/midiverb/midiverbcore.o \
+			src/synth/midiverbsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -315,6 +318,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/tr707/*.d src/synth/tr707/*.o \
 			src/synth/rz1/*.d src/synth/rz1/*.o \
 			src/synth/mks20/*.d src/synth/mks20/*.o \
+			src/synth/midiverb/*.d src/synth/midiverb/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

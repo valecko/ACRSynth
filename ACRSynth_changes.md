@@ -584,3 +584,17 @@ v `mks20/`, preset = zvuk. Nová sekce `[mks20]` (`gain`, `path`, `tone`,
 `tremolo_depth`), SysEx `F0 7D 03 36 F7`; `default_synth = mks20`. Hodnoty
 `default_synth` `reserved49`, `reserved50` jsou jen rezervace čísel enginů Speech a SNES
 (jiné větve, do sloučení). `README_ACRSynth.md`, kapitola 54 (2026-12-20).
+
+## MIDI v enginu MIDIverb
+
+Efekt Alesis MIDIverb (DSP z MAME) s vestavěným zdrojem. Note on/off na všech
+kanálech hraje zdroj (8 hlasů), program change 0–62 (kterýkoli kanál) =
+program efektu 1–63, CC 91 mix dry/wet, CC 102 zdroj (pluck / pad / bell /
+perc), CC 103 délka tónu, CC 104 barva, CC 105 vstupní úroveň (64 = 1×),
+CC 106 program knobem, CC 7, 11 (před efektem), 64, 120, 121, 123; GM / GS
+reset. Knoby K1–K6 → CC 91, 106, 102, 103, 104, 105; táhla F1 CC 7, F2 CC 11.
+Varianta = sada ROM (MIDIverb `mvobj_2-6-86.u51`, MIDIFEX
+`midifex_7-17-86.u51` ve `midiverb/`), preset = program. Nová sekce
+`[midiverb]` (`gain`, `path`, `variant`, `program`, `source`, `mix`), SysEx
+`F0 7D 03 37 F7` (číslo 55); `default_synth = midiverb`.
+`README_ACRSynth.md`, kapitola 55 (2026-12-20).
