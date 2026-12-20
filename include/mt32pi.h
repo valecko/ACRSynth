@@ -103,6 +103,7 @@
 #include "synth/paulasynth.h"
 #include "synth/linndrumsynth.h"
 #include "synth/dmxsynth.h"
+#include "synth/d50synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -211,6 +212,7 @@ private:
 	bool InitPaulaSynth();
 	bool InitLinnDrumSynth();
 	bool InitDmxSynth();
+	bool InitD50Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -374,6 +376,7 @@ private:
 	CPaulaSynth* m_pPaulaSynth;
 	CLinnDrumSynth* m_pLinnDrumSynth;
 	CDmxSynth* m_pDmxSynth;
+	CD50Synth* m_pD50Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

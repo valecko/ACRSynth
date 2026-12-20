@@ -84,7 +84,10 @@ public:
 		ENUM(GUS, gus)              \
 		ENUM(Paula, paula)          \
 		ENUM(LinnDrum, linndrum)    \
-		ENUM(DMX, dmx)
+		ENUM(DMX, dmx)              \
+		ENUM(Reserved49, reserved49) \
+		ENUM(Reserved50, reserved50) \
+		ENUM(D50, d50)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

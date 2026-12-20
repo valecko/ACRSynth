@@ -103,6 +103,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::Paula: return ".mod -> paula/<dir>/";
 		case TSynth::LinnDrum: return "EPROMs -> linndrum/";
 		case TSynth::DMX: return "EPROMs -> dmx/";
+		case TSynth::D50: return "PCM ROMs -> d50/";
 		default: return "See log for details";
 	}
 }

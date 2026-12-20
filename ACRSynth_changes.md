@@ -534,3 +534,19 @@ reset. Knoby K1–K8 → CC 102–109, táhla F1–F8 → CC 110–117, F9 → C
 Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
+
+## MIDI v enginu D-50
+
+Roland D-50 (PicoFaceD5, LA syntéza), monotimbrální na `[d50] channel`
+(0 = omni). Note on/off, pitch bend (RPN 0, výchozí ±2, max 12), channel
+aftertouch, program change = patch 1–64, bank select (CC 0) = banka `.syx`;
+CC 1 modulace, 5 doba portamenta, 7, 8 balance horní / dolní tón, 11, 12 typ
+reverbu (32), 64, 65 portamento, 71 rezonance a 74 cutoff (64 = patch), 76
+rychlost chorusu, 91 reverb, 93 chorus, 120, 121, 123. SysEx Roland D-50 DT1
+(`F0 41 dev 14 12 aa bb cc … sum F7`): dočasná oblast 00-00-00 a paměť patchů
+02-00-00 (v RAM). Knoby K1–K8 → CC 74, 71, 8, 93, 91, 12, 5, 76; táhla F1–F3
+→ CC 7, 11, 1. Varianta = banka `*.syx` ze složky `d50/` (bez bank 8 presetů),
+preset = patch. Nová sekce `[d50]` (`gain`, `path`, `channel` 0, `voices` 16),
+SysEx `F0 7D 03 33 F7`; `default_synth = d50`. `README_ACRSynth.md`, kapitola
+51 (2026-12-20). Čísla 47–50 drží zástupci `reserved47`–`reserved50` (v této
+větvi; při sloučení s LinnDrum, DMX, Speech a SNES zmizí).

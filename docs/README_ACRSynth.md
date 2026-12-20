@@ -57,6 +57,7 @@ se přepíná tlačítkem nebo SysExem.
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
 | 47 | **LinnDrum** (`linndrum`) | **Linn LM-2 LinnDrum** (1982), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3, „imperfect sound“) – kompandovaný DAC-76, takty jader podle trimrů, filtry CEM3320 basu a tomů s obálkou, VCA hi-hatu, mixpult 15 kanálů – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); sada EPROM = varianta, kit = preset (GM, GM stereo, tlačítka panelu); trimry ladění na knobech, mixpult na táhlech | 10 jader (23 zvuků) | vzorkové EPROM na SD |
 | 48 | **DMX** (`dmx`) | **Oberheim DMX** (1981), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3) – 8 hlasových karet s taktem 555, kompandovaný DAC-76, obálka doznění, tři filtry Sallen-Key a pevné stereo mixu – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); spouštění karty v režimu 1–3 mění hlasitost, výšku tomů a polovinu EPROM (ride / crash); kit = preset (GM, GM stereo, tlačítka panelu); trimry PITCH ADJ. na knobech, táhla hlasitosti na táhlech | 8 karet (24 zvuků) | vzorkové EPROM na SD |
+| 51 | **D-50** (`d50`) | **Roland D-50** – lineární aritmetická (LA) syntéza s enginem **PicoFaceD5** (PicoVintageSynthCollection, GPL-3.0+): 4 parciály na hlas (syntetické s filtrem TVF, nebo PCM ze vzorků D-50), 7 struktur s kruhovým modulátorem, chorus a 32 reverbů; banka patchů `.syx` = varianta, patch 1–64 = preset (bez bank 8 vestavěných presetů), editace SysExem DT1 | 16 (8 na tón) | PCM ROM D-50 (IC29 + IC30) v `d50/` na SD |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -217,6 +218,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Paula | **filtr LED** (CC 80, nad polovinou zapnuto), strana kanálů čipu (CC 10: vlevo 0+3 / vpravo 1+2), expression, hlasitost kanálu 1, sustain | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | LinnDrum | **trimry ladění** (CC 102–109): snare, hi / mid / lo tom, hi / lo konga, **délka hi-hatu**, ladění ostatních zvuků (takt mux) | hlasitosti mixpultu (CC 110–117): bass, snare, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 master (CC 118) |
 | DMX | **trimry PITCH ADJ.** (CC 102–109): bas, snare, hi-hat, tom 1 (malé tomy), tom 2 (velké tomy), činel, perkuse 1, perkuse 2 | táhla hlasitosti (CC 110–117) ve stejném pořadí; F9 master (CC 118) |
+| D-50 | **cutoff** (CC 74), **rezonance** (CC 71, střed = patch), balance horní / dolní tón (CC 8), chorus, dozvuk, typ dozvuku (32), čas portamenta, rychlost chorusu | hlasitost, expression, modulace |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -2951,6 +2953,73 @@ CC 118 master; GM / GS reset vrátí trimry a táhla.
 > jádra PC → **odhad Pi 3 15–30 %** při všech kartách najednou.
 > **Neověřeno: skutečné EPROM, Pi 3, poslech ve Windows exe** (viz
 > `TODO_DMX.md`).
+
+---
+
+## 51 · D-50 (Roland D-50, LA syntéza)
+
+**Co to je:** Roland D-50 (1987) zavedl **lineární aritmetickou syntézu**:
+krátké vzorky PCM (útoky, smyčky) se kombinují se syntetickými vlnami
+s filtrem. Hlas má 4 **parciály** – 2 horního a 2 dolního tónu; parciál je
+syntetický (pila / obdélník s PWM, filtr TVF s rezonancí, obálky TVA / TVF /
+TVP, LFO) nebo PCM (100 vzorků z ROM D-50). Dvojice parciálů tónu hraje
+v jedné ze 7 **struktur** (S+S, S*S, P+S, P*S, S*P, P+P, P*P; `*` = kruhový
+modulátor), za tím EQ, chorus (8 typů) a reverb (32 typů). Engine je
+**PicoFaceD5** (Michael Fischer, PicoVintageSynthCollection, GPL-3.0+): DSP
+jádro jako hlavičky C++17 beze změny, místo jeho obalu pro Pico SDK vlastní
+`CD50Core` (MIDI, SysEx, banky, dekódování ROM) a `CD50Synth`.
+
+**Potřebuje:** PCM ROM vlastního D-50 ve složce `d50/` na SD kartě
+(`[d50] path`), viz `d50/README.txt`: IC30 PCM A (256 kB, CRC32 `1461C0FB`)
+a IC29 PCM B (256 kB, `E50599BF`), nebo obě za sebou (512 kB, `E2AED2D9`).
+Soubory se poznají podle obsahu, název je libovolný; zdvojené výpisy se
+složí. **Programová EPROM není potřeba.** ROM se při startu dekóduje
+(log2 → 16 bitů, 512 kB RAM). Bez ROM zůstane engine v menu jako „Missing
+D-50 PCM ROMs“, hint „PCM ROMs -> d50/“. ROM nejsou šiřitelné – **nikdy do
+gitu ani do `sdcard\`**. Ve Windows patří do `out\win\d50\`.
+
+**Tlačítka:** varianta = **banka patchů** – SysEx bulk dump `*.syx` (64
+patchů, DT1 do paměti patchů od 02-00-00) ze stejné složky, řazené podle
+názvu, nejvýš 32; bez bank jedna varianta „Presets“ s 8 vestavěnými presety
+PicoFaceD5 (Fantasia, Glass Voices, Soft Pad, Bell Ring, Steel Pluck, Breath
+Choir, Digital Bass, Sweep Lead – vlastní zvuky autora, ne tovární patche
+Rolandu). Preset = **patch 1–64** s názvem z patche.
+
+**Hraní:**
+- `[d50] channel` 0 = omni, 1–16; D-50 je monotimbrální.
+- **Hlasy:** `[d50] voices` (16) not u patche s jedním tónem, jinak polovina
+  na tón (jako D-50: 16 / 8); při plném počtu se ukončí nejstarší držená nota.
+- **Governor** (z PicoFaceD5): nad 92 % zátěže bloku se v každém bloku ukončí
+  nejdéle doznívající uvolněný hlas, nad 86 % jednou za 6 bloků.
+- Engine počítá na **32 kHz** (vzorky D-50 i délky linek efektů PicoFaceD5)
+  a výstup se převzorkuje (Hermite) na kmitočet výstupu; soft limiter.
+- **Cutoff / rezonance** (CC 74 / 71) posouvají filtr TVF všech syntetických
+  parciálů patche, 64 = jak je v patchi.
+
+**Displej:** název patche, pod ním banka, struktura horního tónu a hlasy
+(znějící / max), vpravo úroveň výstupu.
+
+**MIDI:** note on/off, pitch bend (RPN 0, výchozí ±2, max 12), channel
+aftertouch, program change, bank select (CC 0 = banka), CC 1, 5 (portamento),
+7, 8 (balance tónů), 11, 12 (typ reverbu), 64, 65 (portamento), 71, 74, 76
+(rychlost chorusu), 91, 93, 120, 121, 123. **SysEx D-50** DT1
+(`F0 41 dev 14 12 …`, libovolné device ID): dočasná oblast (00-00-00) mění
+hraný patch, paměť patchů (02-00-00 …) patch banky v RAM (do dalšího startu).
+RQ1 se nepodporuje (bez MIDI výstupu).
+
+**Nastavení:** `[d50] gain` (1,0), `path` (`d50`), `channel` (0), `voices`
+(1–16, výchozí 16).
+
+**Výběr enginu SysExem:** `F0 7D 03 33 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/d50` bez ROM (presety,
+> A4 = 440,2 Hz, pitch bend, 16 hlasů, cutoff), se syntetickými bankami
+> `.syx` (kontrolní součet, rozsahy, bank select, DT1 do dočasné oblasti
+> a paměti patchů) a s falešnou ROM (dekodér ±0,0001); kontrola překladu
+> pro aarch64 (Windows build až po sloučení v hlavní session). 16 hlasů 10–16 % reálného času na PC → **odhad Pi 3
+> 100–140 % jádra, nejisté – nutné změřit**, proto governor a `voices`.
+> **Neověřeno: Windows build a exe, Pi 3, skutečná ROM a banky** (viz
+> `README_D50.md`, `TODO_D50.md`).
 
 ---
 

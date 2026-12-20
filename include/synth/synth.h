@@ -77,9 +77,15 @@ enum class TSynth
 	Paula,     // 46
 	LinnDrum,  // 47
 	DMX,       // 48
+	// ACRSynth: 49 Speech a 50 SNES se dodělávají v jiných větvích; zástupci drží
+	// čísla dalších enginů, při sloučení je nahraď (i v config.h, controllermap.cpp
+	// a tests/infoscreen/controllermap_test.cpp)
+	Reserved49, // 49
+	Reserved50, // 50
+	D50,       // 51
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::DMX;
+constexpr TSynth LastSynth = TSynth::D50;
 
 #endif

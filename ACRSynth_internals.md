@@ -1589,6 +1589,34 @@
     oddělovacím kondenzátorem za filtry, má na to myslet. Bilineární biquady
     s Q ~7,6 a fc 10–16 kHz mají při 48 kHz nad 8 kHz výrazně nižší přenos než
     analogový obvod (MAME totéž) – viz `TODO_DMX.md`.
+- **D-50** (2026-12-20): `CD50Synth` (`src/synth/d50synth.cpp`, vzor Paula)
+  obaluje `CD50Core` (`src/synth/d50/d50core.cpp`, bez Circle, host test
+  `tests/d50`), které nahrazuje `D5_Bridge.cpp` a `D5_Midi.cpp` z PicoFaceD5
+  (závisí na Pico SDK). DSP jádro PicoFaceD5 je beze změny v
+  `src/synth/d50/picofaced5/` (hlavičky `d5_engine/*.h`, presety, tabulka
+  vzorků JSON → `d5_pcm_table.h` nástrojem `tests/d50/make_pcm_table.py`).
+  - **C++17 jen pro jeden soubor:** PicoFaceD5 potřebuje C++17, Circle překládá
+    s `-std=c++14`. V `Kernel.mk` cílová proměnná `d50core.o d50core.d:
+    CPPFLAGS += -std=gnu++17 -isystem …` (pozdější `-std` vyhraje, `-isystem`
+    potlačí varování převzatých hlaviček pod `-Werror`), ve `win/Makefile`
+    `XFLAGS := -std=gnu++17 …`. Hlavičky PicoFaceD5 nesmí do `d50core.h`
+    (vidí ho C++14 soubory) – proto pimpl `CD50Engine`.
+  - **32 kHz uvnitř:** efekty PicoFaceD5 mají pevné délky linek pro 32 kHz
+    (chorus `kMaxDelay` 1536, reverb 21000 / 16200) a vzorky D-50 jsou 32 kHz;
+    engine běží na 32 kHz a `CD50Core::Render` převzorkuje Hermitem na
+    kmitočet výstupu.
+  - **ROM:** dekódování podle `d5_rom_convert.py` při startu (bity
+    `reorder_bits`, log2 → int16), poznání podle CRC32, zdvojené výpisy se
+    složí; EPROM jen pro názvy vzorků → nepotřebná. Tabulka vzorků (začátky,
+    smyčky) je v JSON autora, z ROM se nebere.
+  - **Governor** jako `D5_Bridge::fillBufferI32` (92 % / 86 % zátěže bloku →
+    `shed_voice`), měřený `CTimer::GetClockTicks` kolem `Render`.
+  - Číslování: `TSynth::D50` = **51** (`F0 7D 03 33 F7`). 47–50 patří enginům
+    v jiných větvích (LinnDrum, DMX, Speech, SNES); aby seděly static_assert
+    (`config.cpp`: pořadí `ENUM_SYSTEMDEFAULTSYNTH` = `TSynth`;
+    `controllermap.cpp`: počet profilů = `LastSynth + 1`), drží je zástupci
+    `Reserved47`–`Reserved50` (`synth.h`, `config.h`, `controllermap.cpp`,
+    názvy v `tests/infoscreen/controllermap_test.cpp`). **Při sloučení je smaž.**
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

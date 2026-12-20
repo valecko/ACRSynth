@@ -237,6 +237,8 @@ OBJS		:=	src/config.o \
 			src/synth/dmx/dmxaudio.o \
 			src/synth/dmx/dmxcore.o \
 			src/synth/dmxsynth.o \
+			src/synth/d50/d50core.o \
+			src/synth/d50synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -298,6 +300,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/paula/*.d src/synth/paula/*.o \
 			src/synth/linndrum/*.d src/synth/linndrum/*.o \
 			src/synth/dmx/*.d src/synth/dmx/*.o \
+			src/synth/d50/*.d src/synth/d50/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -598,6 +601,8 @@ $(BEADS_OBJS) $(BEADS_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/pla
 GRANULAR_CORE	:=	src/synth/granular/granularcore.o src/synth/granular/granularcore.d
 $(GRANULAR_CORE): CFLAGS += $(PLAITS_FLAGS)
 $(GRANULAR_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
+# D-50: PicoFaceD5 (header-only) needs C++17; its headers are third-party (-isystem, no warnings)
+src/synth/d50/d50core.o src/synth/d50/d50core.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/d50/picofaced5
 # Bristol: third-party sources without warnings; their headers contain tentative
 # definitions shared between files (-fcommon, GCC >= 10 defaults to -fno-common)
 $(BRISTOL_UPSTREAM_OBJS) $(BRISTOL_UPSTREAM_OBJS:.o=.d): CFLAGS += -w -fcommon

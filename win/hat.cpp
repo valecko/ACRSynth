@@ -74,6 +74,7 @@
 #include "synth/paulasynth.h"
 #include "synth/linndrumsynth.h"
 #include "synth/dmxsynth.h"
+#include "synth/d50synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -229,6 +230,7 @@ namespace
 		CPaulaSynth* m_pPaulaSynth = nullptr;
 		CLinnDrumSynth* m_pLinnDrumSynth = nullptr;
 		CDmxSynth* m_pDmxSynth = nullptr;
+		CD50Synth* m_pD50Synth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -337,6 +339,7 @@ namespace
 		m_pPaulaSynth = InitEngine(TSynth::Paula, new CPaulaSynth(nRate), "Paula");
 		m_pLinnDrumSynth = InitEngine(TSynth::LinnDrum, new CLinnDrumSynth(nRate), "LinnDrum");
 		m_pDmxSynth = InitEngine(TSynth::DMX, new CDmxSynth(nRate), "DMX");
+		m_pD50Synth = InitEngine(TSynth::D50, new CD50Synth(nRate), "D-50");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -419,6 +422,7 @@ namespace
 		m_Panel.AddEngine(TSynth::Paula, m_pPaulaSynth, "Paula");
 		m_Panel.AddEngine(TSynth::LinnDrum, m_pLinnDrumSynth, "LinnDrum");
 		m_Panel.AddEngine(TSynth::DMX, m_pDmxSynth, "DMX");
+		m_Panel.AddEngine(TSynth::D50, m_pD50Synth, "D-50");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -478,6 +482,7 @@ namespace
 			case TSynth::Paula: return m_pPaulaSynth;
 			case TSynth::LinnDrum: return m_pLinnDrumSynth;
 			case TSynth::DMX: return m_pDmxSynth;
+			case TSynth::D50: return m_pD50Synth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -536,6 +541,7 @@ namespace
 		if (p == m_pPaulaSynth) return "Paula";
 		if (p == m_pLinnDrumSynth) return "LinnDrum";
 		if (p == m_pDmxSynth) return "DMX";
+		if (p == m_pD50Synth) return "D-50";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -584,7 +590,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pD50Synth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
