@@ -82,7 +82,15 @@ public:
 		ENUM(Pd, pd)                \
 		ENUM(AWE32, awe32)          \
 		ENUM(GUS, gus)              \
-		ENUM(Paula, paula)
+		ENUM(Paula, paula)          \
+		ENUM(Reserved47, reserved47) \
+		ENUM(Reserved48, reserved48) \
+		ENUM(Reserved49, reserved49) \
+		ENUM(Reserved50, reserved50) \
+		ENUM(Reserved51, reserved51) \
+		ENUM(Reserved52, reserved52) \
+		ENUM(Reserved53, reserved53) \
+		ENUM(MKS20, mks20)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

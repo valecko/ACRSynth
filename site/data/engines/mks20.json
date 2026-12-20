@@ -1,0 +1,177 @@
+{
+ "n": 54,
+ "id": "mks20",
+ "name": "MKS-20",
+ "en": {
+  "summary": "The Roland MKS-20 / RD-1000 SA piano (and the Rhodes MK-80) emulated from the original ROMs: original firmware on an emulated CPU driving the SA sound chip.",
+  "what": [
+   "The MKS-20 (1986) is Roland's piano module with SA synthesis (Structured Adaptive): sampled waves in ROM played in parts and shaped by key velocity and pitch, controlled by the firmware of an HD63701 CPU and the SA sound chip (16 voices of 10 parts). The RD-1000 and RD-300 stage pianos share the sound, the Rhodes MK-80 is a close relative.",
+   "ACRSynth uses librdpiano by Giulio Zausa: the CPU runs the original firmware and the SA chip is emulated from silicon analysis, so the sound comes from the original code and waves. After the chip come the chorus of the unit (SpaceD emulation from rdpiano), tremolo, the mid EQ of rdpiano and resampling from 20 / 32 kHz.",
+   "A variant is a model whose ROMs are on the SD card (MKS-20, MK-80), a preset is one of its 8 tones (MKS-20: Piano 1-3, Harpsichord, Clavi, Vibraphone, E-Piano 1-2).",
+   "Verified without ROMs only (ROM table, error message, emulation smoke test, Pi and Windows builds). Sound, tuning and load with real ROMs and the Raspberry Pi 3 are unverified; the worst case of the SA chip may need more than one Pi 3 core."
+  ],
+  "origin": [
+   "librdpiano and the SpaceD chorus from giulioz/rdpiano (GPL-3.0), commit 9f32e02, without JUCE; the CPU core derives from MAME (m6800, BSD-3-Clause helpers). Resampling, EQ, tremolo and the engine wrapper are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) Tone (8 tones)",
+    "K2 (CC 93) Chorus depth (0 = off)",
+    "K3 (CC 76) Chorus rate",
+    "K4 (CC 92) Tremolo depth (0 = off)",
+    "K5 (CC 77) Tremolo rate",
+    "K6 (CC 74) Brightness",
+    "K7 (CC 64) Sustain"
+   ],
+   "faders": [
+    "F1 (CC 7) Volume, F2 (CC 11) Expression"
+   ],
+   "cc": [
+    [
+     "program change 0-7 / 102",
+     "Tone"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "64",
+     "Sustain (handled by the firmware)"
+    ],
+    [
+     "74",
+     "Brightness (low-pass, 127 = off)"
+    ],
+    [
+     "93 / 76",
+     "Chorus depth (0 = off) / rate"
+    ],
+    [
+     "92 / 77",
+     "Tremolo depth (0 = off) / rate"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ]
+   ],
+   "variants": [
+    "Variant = model whose ROMs are complete in mks20/ (MKS-20 first, then MK-80)."
+   ],
+   "buttons": "Button 1 selects the model (variant) and the tone (preset); buttons 3/4 move down/up. The OLED shows the tone, the model, Cho / Trm and the sample rate of the tone.",
+   "rom": "Nothing is included: the Roland ROMs are not redistributable. Copy your own dumps into mks20/ on the SD card ([mks20] path), on Windows into out\\win\\mks20\\ (file names in mks20/README.txt). Without them the engine stays in the menu as 'Missing MKS-20 ROMs'.",
+   "notes": [
+    "Notes are received on all MIDI channels.",
+    "Config: [mks20] gain, path (mks20), tone (1-8), chorus, chorus_rate, chorus_depth, tremolo, tremolo_rate, tremolo_depth (0-14 as on the panel).",
+    "SysEx F0 7D 03 36 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "rdpiano / librdpiano (HD63701 and SA chip emulation, SpaceD chorus)",
+    "Giulio Zausa",
+    "GPL-3.0",
+    "https://github.com/giulioz/rdpiano"
+   ],
+   [
+    "MAME (m6800 CPU core, helpers)",
+    "MAME contributors",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Roland MKS-20, RD-1000, Rhodes MK-80",
+    "Roland Corporation (the emulated units, ROMs not included)",
+    "trademark and copyright of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Pianový modul Roland MKS-20 / RD-1000 se syntézou SA (a Rhodes MK-80) emulovaný z originálních ROM: původní firmware na emulovaném procesoru řídí zvukový čip SA.",
+  "what": [
+   "MKS-20 (1986) je pianový modul Rolandu se syntézou SA (Structured Adaptive): vzorky v ROM se přehrávají po částech a mění podle síly úhozu a výšky, řídí je firmware procesoru HD63701 a zvukový čip SA (16 hlasů po 10 částech). Stejný zvuk mají stage piana RD-1000 a RD-300, příbuzný je Rhodes MK-80.",
+   "ACRSynth používá librdpiano Giulia Zausy: procesor běží s originálním firmwarem a čip SA je emulovaný podle analýzy křemíku, zvuk tedy dělá původní kód z původních vzorků. Za čipem je chorus jednotky (emulace SpaceD z rdpiana), tremolo, středový EQ rdpiana a převzorkování z 20 / 32 kHz.",
+   "Varianta je model, jehož ROM jsou na SD kartě (MKS-20, MK-80), preset je jeden z jeho 8 zvuků (MKS-20: Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2).",
+   "Ověřeno jen bez ROM (tabulka ROM, chybová hláška, smoke test emulace, překlad pro Pi a Windows). Zvuk, ladění a zátěž se skutečnými ROM a Raspberry Pi 3 neověřeny; nejhorší případ čipu SA může potřebovat víc než jedno jádro Pi 3."
+  ],
+  "origin": [
+   "librdpiano a chorus SpaceD z giulioz/rdpiano (GPL-3.0), commit 9f32e02, bez JUCE; jádro procesoru vychází z MAME (m6800, pomocné funkce BSD-3-Clause). Převzorkování, EQ, tremolo a obal enginu jsou vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) zvuk (8 zvuků)",
+    "K2 (CC 93) hloubka chorusu (0 = vypnuto)",
+    "K3 (CC 76) rychlost chorusu",
+    "K4 (CC 92) hloubka tremola (0 = vypnuto)",
+    "K5 (CC 77) rychlost tremola",
+    "K6 (CC 74) jas",
+    "K7 (CC 64) sustain"
+   ],
+   "faders": [
+    "F1 (CC 7) hlasitost, F2 (CC 11) expression"
+   ],
+   "cc": [
+    [
+     "program change 0–7 / 102",
+     "Zvuk"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "64",
+     "Sustain (zpracuje firmware)"
+    ],
+    [
+     "74",
+     "Jas (dolní propust, 127 = vypnuto)"
+    ],
+    [
+     "93 / 76",
+     "Hloubka chorusu (0 = vypnuto) / rychlost"
+    ],
+    [
+     "92 / 77",
+     "Hloubka tremola (0 = vypnuto) / rychlost"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ]
+   ],
+   "variants": [
+    "Varianta = model, jehož ROM jsou kompletní v mks20/ (nejdřív MKS-20, pak MK-80)."
+   ],
+   "buttons": "Tlačítko 1 vybírá model (varianta) a zvuk (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje zvuk, model, Cho / Trm a vzorkovací kmitočet zvuku.",
+   "rom": "Nic není přiloženo: ROM Rolandu nejsou volně šiřitelné. Vlastní dumpy patří do mks20/ na SD kartě ([mks20] path), ve Windows do out\\win\\mks20\\ (názvy souborů v mks20/README.txt). Bez nich zůstane engine v menu jako „Missing MKS-20 ROMs“.",
+   "notes": [
+    "Noty se přijímají na všech kanálech MIDI.",
+    "Nastavení: [mks20] gain, path (mks20), tone (1–8), chorus, chorus_rate, chorus_depth, tremolo, tremolo_rate, tremolo_depth (0–14 jako na panelu).",
+    "SysEx F0 7D 03 36 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "rdpiano / librdpiano (emulace HD63701 a čipu SA, chorus SpaceD)",
+    "Giulio Zausa",
+    "GPL-3.0",
+    "https://github.com/giulioz/rdpiano"
+   ],
+   [
+    "MAME (jádro procesoru m6800, pomocné funkce)",
+    "přispěvatelé MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Roland MKS-20, RD-1000, Rhodes MK-80",
+    "Roland Corporation (emulované nástroje, ROM nejsou přiloženy)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ]
+  ]
+ }
+}

@@ -75,9 +75,18 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	// ACRSynth: 47-53 = enginy z jiných větví; při sloučení se rezervace nahradí jejich řádky
+	Reserved47, // 47
+	Reserved48, // 48
+	Reserved49, // 49
+	Reserved50, // 50
+	Reserved51, // 51
+	Reserved52, // 52
+	Reserved53, // 53
+	MKS20,     // 54
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::MKS20;
 
 #endif

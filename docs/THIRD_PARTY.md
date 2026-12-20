@@ -44,6 +44,7 @@ Original copyright headers are kept in the sources.
 | [ESFMu](https://github.com/Kagamiin/ESFMu) (Kagamiin; contains Nuked OPL3 code by Nuke.YKT; copy from 86Box) | OPL3 (variant ESFM) | LGPL-2.1-or-later |
 | [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_emu8k.c) EMU8000 (`snd_emu8k.c/.h`, originally PCem / AWE32Emu; copy from 86Box `397e850f`, one ACRSynth performance patch) | AWE32 | GPL-2.0-or-later |
 | [86Box](https://github.com/86Box/86Box/blob/master/src/sound/snd_gus.c) GF1 (`gf1.c/.h`: voice synthesis extracted from `snd_gus.c` (Sarah Walker, Miran Grca and others); 86Box `397e850f`, ACRSynth patches for 16-bit samples) | GUS | GPL-2.0-or-later |
+| [rdpiano](https://github.com/giulioz/rdpiano) librdpiano (Giulio Zausa: HD63701 core derived from MAME m6800, SA sound chip; `mame_utils.h` BSD-3-Clause) and the SpaceD chorus from `rdpiano_juce`; commit `9f32e02`, ACRSynth patches for C++14 and robustness | MKS-20 | GPL-3.0 |
 
 ## ROMs and other non-distributable data
 

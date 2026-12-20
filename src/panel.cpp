@@ -101,6 +101,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::AWE32: return ".sf2/ROM -> awe32/";
 		case TSynth::GUS: return ".pat+cfg -> gus/";
 		case TSynth::Paula: return ".mod -> paula/<dir>/";
+		case TSynth::MKS20: return "MKS-20 ROMs -> mks20/";
 		default: return "See log for details";
 	}
 }

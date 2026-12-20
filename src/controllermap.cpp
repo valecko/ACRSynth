@@ -368,6 +368,22 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 47-53: enginy z jiných větví (při sloučení se rezervace nahradí jejich profily)
+		{TSynth::Reserved47, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved48, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved49, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved50, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved51, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved52, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved53, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 54 MKS-20 (piano SA z ROM): knoby = zvuk (CC 102 -> 8 zvuků), chorus a tremolo
+		// (hloubka 0 = vypnuto), jas; táhla = hlasitost a expression
+		{TSynth::MKS20,
+		 {CC(102, "Tone"), CC(93, "Chorus depth"), CC(76, "Chorus rate"), CC(92, "Tremolo depth"), CC(77, "Tremolo rate"),
+		  CC(74, "Brightness"), CC(64, "Sustain"), N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

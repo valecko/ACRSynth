@@ -503,3 +503,17 @@ F9 bicí (kanál 10). Varianta = podsložka `paula/<složka>/` s moduly, preset 
 vzorek kanálu 1. Nová sekce `[paula]` (`gain`, `path`, `voices` 4/8/12/16,
 `base_note` 60), SysEx `F0 7D 03 2E F7`; `default_synth = paula`.
 `README_ACRSynth.md`, kapitola 46 (2026-12-20).
+
+## MIDI v enginu MKS-20
+
+Roland MKS-20 / RD-1000 (a Rhodes MK-80) z originálních ROM (librdpiano).
+Noty na všech kanálech, sustain (CC 64) zpracuje firmware; program change
+0–7 nebo **CC 102** = zvuk; **CC 93 / 76** hloubka (0 = vypnuto) / rychlost
+chorusu, **CC 92 / 77** hloubka (0 = vypnuto) / rychlost tremola, **CC 74**
+jas, CC 7, 11, 120, 121, 123. Knoby K1–K7 → CC 102, 93, 76, 92, 77, 74, 64;
+táhla F1 hlasitost (CC 7), F2 expression (CC 11). Varianta = model podle ROM
+v `mks20/`, preset = zvuk. Nová sekce `[mks20]` (`gain`, `path`, `tone`,
+`chorus`, `chorus_rate`, `chorus_depth`, `tremolo`, `tremolo_rate`,
+`tremolo_depth`), SysEx `F0 7D 03 36 F7`; `default_synth = mks20`. Hodnoty
+`default_synth` `reserved47`–`reserved53` jsou jen rezervace čísel 47–53
+(enginy z jiných větví). `README_ACRSynth.md`, kapitola 54 (2026-12-20).
