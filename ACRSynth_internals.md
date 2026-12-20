@@ -1490,10 +1490,12 @@
     Pravidla TiMidity 0.2i (sustain u smyčky, bicí bez smyčky a obálky, odhad
     podivných obálek: samé rychlosti 0x3F „??????“ obálku vypnou). Kmitočet
     čipu `gusfreqs[voices-14]`, výstup lineárně převzorkovaný.
-  - **RAM 1 MB:** patch = souvislý blok (vzorky zarovnané na 32 B), 16bitový
-    vzorek nepřekročí banku 256 kB (delší se při načtení převede na 8 bitů);
-    nahrává se při program change a note-on, uvolňují se nejdéle nepoužité
-    patche, které nehrají. Celá sada (data patchů) je v RAM Pi.
+  - **RAM 1 MB:** po jednotlivých vzorcích (ne celých patchích jako ovladač –
+    patche freepats mají až 2,3 MB), zarovnání 32 B, 16bitový vzorek nepřekročí
+    banku 256 kB (delší se při načtení převede na 8 bitů); nahrává se při
+    note-on (program change: celý patch, pokud se vejde), uvolňují se nejdéle
+    nepoužité vzorky, které nehrají. Celá sada (data patchů) je v RAM Pi
+    (freepats 30–42 MB).
   - Číslování: `TSynth::GUS` = 45 (`F0 7D 03 2D F7`), na konci za AWE32.
   - Poučení: v kernelu Pi (newlib, `-ffreestanding`) `<cmath>` nemá `std::lround`,
     `std::fmin`, `std::fmax` (host g++ ano) – používat globální `lround`/`lroundf`,

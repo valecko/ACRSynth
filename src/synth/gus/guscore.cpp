@@ -83,8 +83,9 @@ namespace
 	// Rezerva pro patche se ziskem (amp=, normalizace TiMidity), viz Level()
 	constexpr float HeadroomDB = 6.0f;
 
-	// Výstup čipu (16 bitů, hlas při plné hlasitosti ±3072) → float, +12 dB
-	constexpr float OutputScale = 4.0f / 32768.0f;
+	// Výstup čipu (16 bitů, hlas při plné hlasitosti ±3072) → float, +17 dB:
+	// demo s freepats má pak RMS jako AWE32 s 1MB GM bankou (měřeno 2026-12-19)
+	constexpr float OutputScale = 7.0f / 32768.0f;
 
 	constexpr float TwoPi = 6.28318531f;
 	// TiMidity: kmitočet LFO = rate / 38 Hz, sweep do plné hloubky za sweep / 38 s
@@ -245,70 +246,55 @@ uint32_t CGusCore::SampleAddress(const TVoice& Voice, uint32_t nIndex, uint8_t n
 
 // --- RAM čipu -------------------------------------------------------------
 
-bool CGusCore::IsPatchPlaying(const TGusPatch* pPatch) const
+bool CGusCore::IsSamplePlaying(const TGusSample* pSample) const
 {
 	for (const TVoice& Voice : m_Voices)
-		if (Voice.bActive && Voice.pPatch == pPatch)
+		if (Voice.bActive && Voice.pSample == pSample)
 			return true;
 	return false;
 }
 
-int64_t CGusCore::MakeResident(const TGusPatch* pPatch)
+// Na rozdíl od ovladače Gravis (celý patch najednou) se do RAM nahrávají
+// jednotlivé vzorky: patche sad pro TiMidity (freepats) bývají větší než 1 MB,
+// jedna nota ale potřebuje jen svůj vzorek
+int64_t CGusCore::MakeResident(const TGusSample* pSample)
 {
 	for (unsigned i = 0; i < m_nResident; ++i)
-		if (m_Resident[i].pPatch == pPatch)
+		if (m_Resident[i].pSample == pSample)
 		{
 			m_Resident[i].nUsed = ++m_nUseCounter;
 			return m_Resident[i].nAddress;
 		}
-	if (pPatch->nBytes > RamSize || m_nResident >= sizeof(m_Resident) / sizeof(m_Resident[0]))
+	const uint32_t nSize = (pSample->GetBytes() + 31) & ~31u;
+	if (nSize > RamSize)
 		return -1;
 
 	for (;;)
 	{
-		// První mezera, kam se patch vejde; 16bitový vzorek nesmí přes
-		// hranici banky 256 kB (posun začátku na další banku)
-		for (unsigned nGap = 0; nGap <= m_nResident; ++nGap)
-		{
-			uint32_t nStart = nGap ? m_Resident[nGap - 1].nAddress + m_Resident[nGap - 1].nSize : 0;
-			const uint32_t nEnd = nGap < m_nResident ? m_Resident[nGap].nAddress : RamSize;
-			bool bFits = false;
-			while (nStart + pPatch->nBytes <= nEnd)
+		// První mezera, kam se vzorek vejde; 16bitový nesmí přes hranici
+		// banky 256 kB (posun začátku na další banku)
+		if (m_nResident < MaxResident)
+			for (unsigned nGap = 0; nGap <= m_nResident; ++nGap)
 			{
-				bFits = true;
-				for (unsigned s = 0; s < pPatch->nSamples; ++s)
-				{
-					const TGusSample& Sample = pPatch->pSamples[s];
-					if (!Sample.Is16Bit())
-						continue;
-					const uint32_t nOffset = static_cast<uint32_t>(Sample.pData - pPatch->pData);
-					const uint32_t nFirst = nStart + nOffset;
-					const uint32_t nLast = nFirst + Sample.GetBytes() - 1;
-					if ((nFirst >> 18) != (nLast >> 18))
-					{
-						nStart = (((nFirst >> 18) + 1) << 18) - nOffset;
-						bFits = false;
-						break;
-					}
-				}
-				if (bFits)
-					break;
+				uint32_t nStart = nGap ? m_Resident[nGap - 1].nAddress + m_Resident[nGap - 1].nSize : 0;
+				const uint32_t nEnd = nGap < m_nResident ? m_Resident[nGap].nAddress : RamSize;
+				if (pSample->Is16Bit() && (nStart >> 18) != ((nStart + nSize - 1) >> 18))
+					nStart = ((nStart >> 18) + 1) << 18;
+				if (nStart + nSize > nEnd)
+					continue;
+
+				for (unsigned i = m_nResident; i > nGap; --i)
+					m_Resident[i] = m_Resident[i - 1];
+				m_Resident[nGap] = {pSample, nStart, nSize, ++m_nUseCounter};
+				++m_nResident;
+				memcpy(m_pRam + nStart, pSample->pData, pSample->GetBytes());
+				return nStart;
 			}
-			if (!bFits)
-				continue;
 
-			for (unsigned i = m_nResident; i > nGap; --i)
-				m_Resident[i] = m_Resident[i - 1];
-			m_Resident[nGap] = {pPatch, nStart, pPatch->nBytes, ++m_nUseCounter};
-			++m_nResident;
-			memcpy(m_pRam + nStart, pPatch->pData, pPatch->nBytes);
-			return nStart;
-		}
-
-		// Nevejde se: uvolní se nejdéle nepoužitý patch, který nehraje
+		// Nevejde se: uvolní se nejdéle nepoužitý vzorek, který nehraje
 		int nOldest = -1;
 		for (unsigned i = 0; i < m_nResident; ++i)
-			if (!IsPatchPlaying(m_Resident[i].pPatch) &&
+			if (!IsSamplePlaying(m_Resident[i].pSample) &&
 			    (nOldest < 0 || static_cast<int32_t>(m_Resident[i].nUsed - m_Resident[nOldest].nUsed) < 0))
 				nOldest = static_cast<int>(i);
 		if (nOldest < 0)
@@ -399,9 +385,12 @@ void CGusCore::ShortMessage(uint32_t nMessage)
 		case 0xC0:
 			m_Channels[nChannel].nProgram = nData1;
 			// Ovladač nahrával patch do RAM karty při změně programu
+			// (jen patch, který se do RAM vejde celý)
 			if (nChannel != DrumChannel && m_pSet)
 				if (const TGusPatch* pPatch = m_pSet->GetMelodic(nData1))
-					MakeResident(pPatch);
+					if (pPatch->nBytes <= RamSize)
+						for (unsigned i = 0; i < pPatch->nSamples; ++i)
+							MakeResident(&pPatch->pSamples[i]);
 			break;
 		case 0xE0:
 			m_Channels[nChannel].nPitchBend = static_cast<uint16_t>(nData1 | (nData2 << 7));
@@ -549,7 +538,7 @@ void CGusCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 		nFrequency = NoteFrequency(pSample->nScaleFreq +
 		                           (nPlayNote - static_cast<int>(pSample->nScaleFreq)) * pSample->nScaleFactor / 1024.0);
 
-	const int64_t nAddress = MakeResident(pPatch);
+	const int64_t nAddress = MakeResident(pSample);
 	if (nAddress < 0)
 		return;
 
@@ -573,7 +562,7 @@ void CGusCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 	Voice.nAge = ++m_nAgeCounter;
 	Voice.pPatch = pPatch;
 	Voice.pSample = pSample;
-	Voice.nAddress = static_cast<uint32_t>(nAddress) + static_cast<uint32_t>(pSample->pData - pPatch->pData);
+	Voice.nAddress = static_cast<uint32_t>(nAddress);
 	Voice.nFrequency = nFrequency;
 
 	// Hlas se zastaví, nastaví a nakonec zápis řízení hlasu ho spustí

@@ -1,14 +1,12 @@
 # TODO – GUS (Gravis UltraSound, GF1 z 86Boxu)
 
 ## bugs / neověřeno
-- (2026-12-18) **Skutečná sada patchů neověřena:** v projektu žádné patche nejsou
-  (nic se nestahovalo). Doporučená sada **freepats** (GPL-2.0+,
-  <http://freepats.zenvoid.org/>, `freepats-20060219.tar.xz`, cca 18 MB archiv /
-  cca 30 MB rozbaleno; `freepats.cfg` + `Tone_000`, `Drum_000`). Po schválení
-  stažení: originál do `archive\banks\gus\`, rozbalit do `out\win\gus\` a
-  spustit `tests\gus\run_gus_test.ps1 <složka> freepats.cfg` (část 4: demo do
-  WAV) – hlavně **úroveň výstupu** (core +12 dB, 6 dB rezerva – doladit podle
-  ostatních GM enginů), náběhy / uvolnění obálek, bicí.
+- (2026-12-18) ~~**Skutečná sada patchů neověřena**~~ – **hotovo 2026-12-19:**
+  freepats 2006-02-19 (Debian `freepats_20060219.orig.tar.gz`, archiv
+  `archive\banks\gus\`, rozbaleno `out\win\gus\`): zní všech 128 položek
+  `freepats.cfg` i 170 položek `crude.cfg`, úroveň doladěna na AWE32 (výstup
+  +17 dB). Zbývá poslech (obálky, bicí, ladění nástrojů) – GUI v podsession
+  nespouštím; WAV `out\gus\gus_freepats.wav`, `gus_crude.wav`.
 - (2026-12-18) **Původní sada Gravis** (`ULTRASND\MIDI\*.pat` + `ultrasnd.ini`
   z instalačních disket) není volně šiřitelná – jen z vlastní karty uživatele;
   neověřeno.
@@ -38,8 +36,9 @@
   `.FFF`/`.DAT` místo `.pat`). Nevypadlo to snadno – samostatná práce.
 - (2026-12-18) Banky TiMidity jiné než `bank 0` / `drumset 0` (GS varianty,
   CC 0) – teď se přeskočí.
-- (2026-12-18) Kontrola obsazení RAM pro velké patche: patch větší než 1 MB se
-  nenahraje (nehraje); TiMidity by ho zahrál – zvážit převod na 8 bitů.
+- (2026-12-18) ~~Patch větší než 1 MB se nenahraje (nehraje)~~ – **vyřešeno
+  2026-12-19:** RAM se plní po jednotlivých vzorcích (9 patchů freepats má přes
+  1 MB). Odchylka od ovladače Gravis, který nahrával celé patche.
 
 ## optimalization
 - (2026-12-18) GF1 počítá hlasitost a panoramu v `double` pro každý vzorek a
@@ -48,6 +47,8 @@
   14 hlasech (44 100 Hz) a výstupu 44 100 Hz by šlo vynechat.
 
 ## deník
+- (2026-12-19) Test s freepats: RAM po vzorcích místo patchů, výstup +5 dB,
+  v testu kontrola, že zní každý program a bicí nástroj sady.
 - (2026-12-18) Engine hotový v podsession: GF1 z 86Boxu, loader patchů
   (`ultrasnd.ini`, TiMidity `.cfg`), GM přehrávač se správou 1 MB RAM,
   integrace, host test se syntetickými patchi, Windows a Pi build (viz

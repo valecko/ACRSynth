@@ -1,7 +1,8 @@
 # TESTS – GUS (Gravis UltraSound, GF1 z 86Boxu)
 
 Patche (`.pat`) a sady (`ultrasnd.ini`, TiMidity `.cfg`) nejsou v gitu ani v
-`out\sdcard\`. Test bez dat si syntetické patche vytvoří sám (`out\gus\synth\`);
+`out\sdcard\`. Freepats (GPL-2.0+) je v `archive\banks\gus\`, rozbalené v
+`out\win\gus\`. Test bez dat si syntetické patche vytvoří sám (`out\gus\synth\`);
 skutečná sada (např. freepats v `out\win\gus\`) se do testu mountuje **jen pro
 čtení**.
 
@@ -9,7 +10,7 @@ skutečná sada (např. freepats v `out\win\gus\`) se do testu mountuje **jen pr
 <!-- INDEX:END -->
 
 ## 2026-12-18 20-30-00 gus_wav_test – čip GF1 a přehrávač patchů
-- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: GUS, GF1, PATCH, 86BOX, ZÁTĚŽ
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: GUS, GF1, PATCH, 86BOX, ZÁTĚŽ
 
 Překládá `gf1.c` (`-w`), `guspatch.cpp` a `guscore.cpp` (`-Wall -Wextra
 -Werror`) nativním g++ v kontejneru `mt32pi-build`. WAVy do `out/gus/`
@@ -32,7 +33,8 @@ powershell -ExecutionPolicy Bypass -File tests\gus\run_gus_test.ps1 D:\Sources\C
    440 Hz, rezidentní nejvýš 1024 kB (nejdéle nepoužité se uvolní), dva vzorky
    jednoho patche podle rozsahu kmitočtů.
 3. **Zátěž:** 24 a 32 hlasů, 2 s zvuku.
-4. **Skutečná sada** (jen s parametry): načtení, demo (stupnice, akord smyčců,
+4. **Skutečná sada** (jen s parametry): načtení, každý program (nota 60) a
+   bicí nástroj sady musí znít (špička > 0,002), demo (stupnice, akord smyčců,
    bicí) do WAV.
 
 | Část | Výsledek 2026-12-18 |
@@ -40,7 +42,7 @@ powershell -ExecutionPolicy Bypass -File tests\gus\run_gus_test.ps1 D:\Sources\C
 | 1 syntetické | OK – A4 440,14 / 439,64 / 439,75 Hz (14 / 24 / 32 hlasů, kmitočet čipu 44 100 / 25 725 / 19 293 Hz), smyčka RMS 0,022 po 1 s, ticho po uvolnění, bend 493,90 Hz, 8 bitů ping-pong 439,67 Hz vlevo, bicí 219,79 Hz |
 | 2 RAM | OK – 10 patchů hraje, rezidentní 4 patche / 782 kB, dva vzorky patche hrají |
 | 3 zátěž | OK – 24 hlasů 0,71 %, 32 hlasů 0,64 % reálného času na PC (méně hlasů = vyšší kmitočet čipu) |
-| 4 skutečná sada | **neověřeno** – v projektu žádná sada není (nic se nestahovalo) |
+| 4 skutečná sada | viz záznam 2026-12-19 (freepats) |
 
 Odhad Pi 3 (7–10× pomalejší než PC, viz AWE32): **5–10 % jádra** pro 32 hlasů.
 
@@ -67,3 +69,35 @@ Pi: `docker/build_hammond.sh` v `mt32pi-build` → `out\kernel8.img` 6 470 716 B
 0x101F4C8 < limit 0x1880000. První pokus selhal: newlib bez `std::lround`/`std::fmin`/
 `std::fmax` → globální `lround`/`lroundf`/`fminf`/`fmaxf`, host test znovu OK. Na desce ani ve
 Windows exe zatím nespuštěno.
+
+## 2026-12-19 09-30-00 gus_wav_test s freepats – skutečná sada patchů
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: GUS, FREEPATS, PATCH, RAM, ÚROVEŇ
+
+Stejný test, část 4 se sadou freepats 2006-02-19 (Debian
+`freepats_20060219.orig.tar.gz`, SHA-256 shodný s `.dsc`, viz
+`archive\banks\gus\README.md`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\gus\run_gus_test.ps1 D:\Sources\CPP\ACRSynth\out\win\gus freepats.cfg
+powershell -ExecutionPolicy Bypass -File tests\gus\run_gus_test.ps1 D:\Sources\CPP\ACRSynth\out\win\gus crude.cfg
+```
+
+| Sada | Výsledek |
+|---|---|
+| `freepats.cfg` | 128 patchů (72 melodických, 56 bicích), 30 286 kB; všechny zní, nejhlasitější špička 0,201; demo špička 0,248, RMS 0,035, RAM karty 740 kB |
+| `crude.cfg` | 170 patchů, 42 791 kB; všechny zní; demo špička 0,248, RMS 0,034, RAM 791 kB |
+
+Nalezeno a opraveno:
+- **9 patchů freepats je větších než 1 MB** (Acoustic Brite Piano 2,35 MB,
+  French Horn 2,3 MB, kytary, piano 1,34 MB …) – s RAM po celých patchích
+  (jako ovladač Gravis) nehrály, demo mělo RAM 58 kB a špičku 0,129. RAM se
+  teď plní po jednotlivých vzorcích (`CGusCore::MakeResident(const TGusSample*)`).
+- **Úroveň:** demo RMS 0,020 proti AWE32 s `Creative_1mgm.sf2` 0,035 → výstup
+  jádra ×7/32768 místo ×4/32768 (+4,9 dB); syntetické části bez ořezu (24 hlasů
+  špička 0,70).
+
+WAV: `out\gus\gus_freepats.wav`, `out\gus\gus_crude.wav` (neposlechnuto).
+
+Po změně jádra znovu přeloženo: Windows `out\win\ACRSynth.exe` 14 058 496 B
+(archiv `out\builds\ACRSynth 2026-12-19 09-33.exe`), Pi `kernel8.img`
+6 471 333 B gz, konec 0x101FCC8 < 0x1880000.

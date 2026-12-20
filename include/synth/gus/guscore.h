@@ -39,6 +39,7 @@ public:
 	static constexpr unsigned ProgramCount = 128;
 	// RAM karty: 1 MB jako GUS MAX (GF1 víc neadresuje)
 	static constexpr uint32_t RamSize = 0x100000;
+	static constexpr unsigned MaxResident = 512; // vzorků v RAM čipu
 
 	explicit CGusCore(unsigned nSampleRate);
 	~CGusCore();
@@ -71,7 +72,7 @@ public:
 	uint8_t GetProgram(uint8_t nChannel) const { return m_Channels[nChannel & 15].nProgram; }
 	// Obsazená RAM čipu v kB a počet patchů v ní
 	unsigned GetRamUsedKB() const;
-	unsigned GetResidentPatches() const { return m_nResident; }
+	unsigned GetResidentSamples() const { return m_nResident; }
 
 	static const char* GetProgramName(unsigned nProgram);
 
@@ -116,7 +117,7 @@ private:
 
 	struct TResident
 	{
-		const TGusPatch* pPatch;
+		const TGusSample* pSample;
 		uint32_t nAddress;
 		uint32_t nSize;
 		uint32_t nUsed;     // čítač posledního použití
@@ -140,9 +141,9 @@ private:
 	int Level(const TVoice& Voice, unsigned nOffset) const;
 	void StartRamp(unsigned nVoice, int nTarget, uint8_t nRate);
 
-	// RAM čipu: adresa patche (nahraje ho, případně uvolní jiné); -1 = nevejde se
-	int64_t MakeResident(const TGusPatch* pPatch);
-	bool IsPatchPlaying(const TGusPatch* pPatch) const;
+	// RAM čipu: adresa vzorku (nahraje ho, případně uvolní jiné); -1 = nevejde se
+	int64_t MakeResident(const TGusSample* pSample);
+	bool IsSamplePlaying(const TGusSample* pSample) const;
 
 	// Registry hlasu přes porty čipu
 	void SelectVoice(unsigned nVoice);
@@ -166,7 +167,7 @@ private:
 	uint8_t* m_pRam;
 	const CGusPatchSet* m_pSet;
 
-	TResident m_Resident[2 * CGusPatchSet::Programs];
+	TResident m_Resident[MaxResident];
 	unsigned m_nResident;
 	uint32_t m_nUseCounter;
 

@@ -472,9 +472,9 @@ namespace
 			Render(Core, SampleRate / 4);
 		}
 		char Text[128];
-		std::snprintf(Text, sizeof(Text), "all 10 play at 440 Hz; resident %u patches, %u KB <= 1024", Core.GetResidentPatches(),
+		std::snprintf(Text, sizeof(Text), "all 10 play at 440 Hz; resident %u samples, %u KB <= 1024", Core.GetResidentSamples(),
 		              Core.GetRamUsedKB());
-		Check(bAllPlay && Core.GetResidentPatches() < 10 && Core.GetRamUsedKB() <= 1024, Text);
+		Check(bAllPlay && Core.GetResidentSamples() < 20 && Core.GetRamUsedKB() <= 1024, Text);
 
 		// Dvě noty, každá z jiného vzorku: obě hrají (vzorek přes hranici
 		// banky by v čipu zněl jinak – kontrola stejné výšky a úrovně)
@@ -530,6 +530,36 @@ namespace
 		CGusCore Core(SampleRate);
 		Core.Initialize();
 		Core.SetPatchSet(&Set);
+
+		// Každý program sady a každý bicí nástroj musí znít (RAM 1 MB)
+		unsigned nSilent = 0, nTested = 0;
+		float nLoudest = 0.0f;
+		for (unsigned p = 0; p < 128 + 128; ++p)
+		{
+			const bool bDrum = p >= 128;
+			if (bDrum ? !Set.GetDrum(static_cast<uint8_t>(p - 128)) : !Set.GetMelodic(p))
+				continue;
+			++nTested;
+			const uint8_t nChannel = bDrum ? 9 : 0;
+			const uint8_t nNote = bDrum ? static_cast<uint8_t>(p - 128) : 60;
+			if (!bDrum)
+				Core.ShortMessage(Note(0xC0, static_cast<uint8_t>(p), 0));
+			Core.ShortMessage(Note(0x90 | nChannel, nNote, 100));
+			const TStats S = Measure(Render(Core, SampleRate / 5));
+			Core.ShortMessage(Note(0x80 | nChannel, nNote, 0));
+			Core.AllSoundOff();
+			nLoudest = std::max(nLoudest, S.nPeak);
+			if (S.nPeak < 0.002f || S.bNaN)
+			{
+				++nSilent;
+				std::printf("  silent: %s %u\n", bDrum ? "drum" : "program", bDrum ? p - 128 : p);
+			}
+		}
+		std::snprintf(Text, sizeof(Text), "all %u programs / drums sound (%u silent), loudest peak %.3f", nTested, nSilent,
+		              nLoudest);
+		Check(nSilent == 0, Text);
+		Core.ShortMessage(0xFF);
+
 		std::vector<float> All;
 		// Stupnice na pianu, akord smyčců, bicí
 		for (uint8_t n : {60, 62, 64, 65, 67, 69, 71, 72})

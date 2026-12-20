@@ -2659,14 +2659,15 @@ ACRSynth to dělá stejně: hlasy GF1 jsou z **`snd_gus.c` z 86Boxu** (GPL-2.0+,
 commit `397e850f`, jen syntéza hlasů bez ISA/DMA/IRQ, s úpravou pro plných
 16 bitů vzorků), nad nimi vlastní přehrávač GM: parser patchů GF1PATCH110
 (vzorky podle rozsahu kmitočtů, smyčky, 6bodová obálka, tremolo a vibrato),
-pravidla TiMidity pro obálky a bicí, správa 1 MB RAM jako ovladač (patche se
-nahrávají podle potřeby, nejdéle nepoužité se uvolní).
+pravidla TiMidity pro obálky a bicí, správa 1 MB RAM jako ovladač (vzorky se
+nahrávají podle potřeby, nejdéle nepoužité se uvolní; po jednotlivých vzorcích,
+ne celých patchích, protože patche sad pro TiMidity mívají přes 1 MB).
 
 **Potřebuje:** složku `gus/` na SD kartě (`[gus] path`), viz `gus/README.txt`:
 
 | Soubor | Co to je |
 |---|---|
-| `*.cfg` | konfigurace TiMidity (`bank 0`, `drumset 0`, `dir`, `source`, volby `amp=`, `pan=`, `note=`, `keep=`, `strip=`). Doporučená sada **freepats** (GPL-2.0+, <http://freepats.zenvoid.org/>): `freepats.cfg` + složky `Tone_000`, `Drum_000` |
+| `*.cfg` | konfigurace TiMidity (`bank 0`, `drumset 0`, `dir`, `source`, volby `amp=`, `pan=`, `note=`, `keep=`, `strip=`). Doporučená sada **freepats** 2006-02-19 (GPL-2.0+, 26 MB archiv z Debianu `freepats_20060219.orig.tar.gz`, rozbaleno 33 MB): složka `freepats/` celá – `crude.cfg` (všechny programy GM, chybějící nahrazené podobnými) a `freepats.cfg` (jen 72 vlastních nástrojů), složky `Tone_000`, `Drum_000` |
 | `ultrasnd.ini` | sada ovladače Gravis (`[Melodic Patches]`, `[Drum Patches]`), patche vedle nebo ve složce `midi/` – např. původní patche `ULTRASND\MIDI` vlastní karty |
 
 Patche se **nikdy nedávají do gitu ani do `sdcard\`** (kromě sad s volnou
@@ -2691,13 +2692,15 @@ reset a GM master volume. Banky (CC 0) se nepoužívají – jako ovladač Gravi
 
 **Výběr enginu SysExem:** `F0 7D 03 2D F7`.
 
-> **Stav (2026-12-18):** ověřeno host testem `tests/gus` se syntetickými
+> **Stav (2026-12-19):** ověřeno host testem `tests/gus` se syntetickými
 > patchi (GF1 86Boxu + přehrávač): A4 = 440 Hz ±0,4 Hz pro 14, 24 i 32 hlasů,
 > smyčka, náběh a uvolnění obálky (ticho, volné hlasy), pitch bend, 8bitový
 > vzorek bez znaménka s obousměrnou smyčkou, bicí, `ultrasnd.ini` i TiMidity
-> `.cfg`, 10 patchů po 200 kB v 1 MB RAM. 32 hlasů < 1 % reálného času na PC →
-> **odhad Pi 3 5–10 % jádra** (neověřeno). **Neověřeno: skutečná sada patchů
-> (freepats / Gravis), Pi 3, poslech ve Windows exe** (viz `TODO_GUS.md`).
+> `.cfg`, správa 1 MB RAM. **S freepats** (`freepats.cfg` i `crude.cfg`) zní
+> všech 128 / 170 programů a bicích, demo GM má úroveň jako AWE32 (RMS 0,035).
+> 32 hlasů < 1 % reálného času na PC → **odhad Pi 3 5–10 % jádra**
+> (neověřeno). **Neověřeno: původní sada Gravis, Pi 3, poslech** (viz
+> `TODO_GUS.md`).
 
 ---
 

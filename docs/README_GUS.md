@@ -57,16 +57,19 @@ hlasitosti, 0x0C panorama (0–15), 0x0E počet hlasů, 0x4C reset. Kmitočet č
   patche do registru 0x06, cíl = offset × 16 + dB / 0,0235). Bez obálky
   note-off ukončí smyčku a vzorek dohraje.
 - Úroveň: dB = gain sady − 6 dB rezerva + 40·log10 (velocity, CC 7, CC 11) +
-  20·log10 master; výstup ×4/32768 (+12 dB), pak `[gus] gain` a měkký limiter.
+  20·log10 master; výstup ×7/32768 (+17 dB, demo s freepats má RMS jako AWE32),
+  pak `[gus] gain` a měkký limiter.
 - Řízení každých 32 vzorků čipu (jako přerušení časovače ovladače): konec
   vzorku, další bod obálky, vibrato (patch + CC 1 do 50 centů, 5,5 Hz) a
   tremolo (při stojící rampě).
 - Hlasy: volný hlas, jinak se krade uvolněný, pak nejtišší / nejstarší. Stejná
   nota na kanálu uvolní předchozí (TiMidity).
-- **RAM 1 MB:** patch = souvislý blok, vzorky zarovnané na 32 B; 16bitový vzorek
-  nesmí přes hranici banky 256 kB (delší se při načtení převede na 8 bitů).
-  Patch se nahraje při program change a note-on; když není místo, uvolní se
-  nejdéle nepoužitý patch, který nehraje.
+- **RAM 1 MB:** do RAM se nahrávají **jednotlivé vzorky** (zarovnané na 32 B),
+  ne celé patche jako ovladač Gravis – patche freepats mají až 2,3 MB (9 z 72
+  je větších než 1 MB), jedna nota ale potřebuje jen svůj vzorek. 16bitový
+  vzorek nesmí přes hranici banky 256 kB (delší se při načtení převede na 8
+  bitů). Vzorek se nahraje při note-on, při program change celý patch, pokud se
+  vejde; když není místo, uvolní se nejdéle nepoužitý vzorek, který nehraje.
 
 ## Testy
 
