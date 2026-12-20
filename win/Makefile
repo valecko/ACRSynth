@@ -106,7 +106,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/csoundsynth.cpp src/synth/csound/csoundcore.cpp \
 		   src/synth/awe32synth.cpp src/synth/awe32/awe32core.cpp src/synth/awe32/sf2bank.cpp \
 		   src/synth/gussynth.cpp src/synth/gus/guscore.cpp src/synth/gus/guspatch.cpp \
-		   src/synth/paulasynth.cpp src/synth/paula/paulachip.cpp src/synth/paula/modbank.cpp src/synth/paula/paulacore.cpp
+		   src/synth/paulasynth.cpp src/synth/paula/paulachip.cpp src/synth/paula/modbank.cpp src/synth/paula/paulacore.cpp \
+		   src/synth/d50synth.cpp src/synth/d50/d50core.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -232,6 +233,8 @@ $(OBJ)/core/win/hat.o: XFLAGS := $(SB_FLAGS) $(FS_FLAGS)
 $(OBJ)/core/src/synth/soundfontsynth.o: XFLAGS := $(FS_FLAGS)
 $(OBJ)/core/src/synth/pd/pdcore.o: XFLAGS := $(PD_FLAGS)
 $(OBJ)/core/src/synth/csound/csoundcore.o: XFLAGS := -isystem $(EXT)/csound/include -isystem $(EXT)/csound-cfg/include
+# D-50: PicoFaceD5 (header-only) needs C++17 (a later -std wins over gnu++14)
+$(OBJ)/core/src/synth/d50/d50core.o: XFLAGS := -std=gnu++17 -isystem $(SRC)/src/synth/d50/picofaced5
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)

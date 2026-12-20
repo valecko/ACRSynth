@@ -21,7 +21,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "(47)", "(48)", "(49)", "(50)", "D-50"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -311,6 +311,14 @@ int main()
 	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(0, 10, 0), "Paula knob 2 -> CC 10 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Paula, nMessage) && nMessage == CCMessage(9, 7, 90), "Paula fader 9 -> drums volume (got %08X)", nMessage);
+
+	// D-50: knob 1 -> CC 74 (cutoff), knob 3 -> CC 8 (balance), táhlo 3 -> CC 1 (modulace)
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::D50, nMessage) && nMessage == CCMessage(0, 74, 30), "D-50 knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 22, 100);
+	CHECK(Map.Translate(TSynth::D50, nMessage) && nMessage == CCMessage(0, 8, 100), "D-50 knob 3 -> CC 8 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 64);
+	CHECK(Map.Translate(TSynth::D50, nMessage) && nMessage == CCMessage(0, 1, 64), "D-50 fader 3 -> CC 1 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

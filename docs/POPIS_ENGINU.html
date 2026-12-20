@@ -76,6 +76,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-44"><span class="n">44</span> AWE32</a></li>
 <li><a href="#e-45"><span class="n">45</span> GUS</a></li>
 <li><a href="#e-46"><span class="n">46</span> Paula</a></li>
+<li><a href="#e-51"><span class="n">51</span> D-50</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -403,6 +404,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Engine napodobuje zvukový čip Paula (8364) počítačů Amiga: 4 DMA kanály s 8bitovými vzorky, perioda v taktech hodin PAL, hlasitost 0–64, kanály 0 a 3 vlevo, 1 a 2 vpravo, pevný RC filtr A500 a přepínatelný „LED“ filtr. Pro víc hlasů lze zapnout až 4 čipy (16 hlasů).</p>
 <p>Zvuky jsou vzorky z modulů MOD (ProTracker, Soundtracker, FastTracker xCHN). Varianta je složka s moduly; engine z ní načte všechny vzorky do RAM (shodné vzorky sloučí) a každý vzorek je jeden preset s názvem „modul: vzorek“. Ladění odpovídá ProTrackeru (C-2 = perioda 428 na MIDI notě 60), smyčky vzorků zůstávají. Kanál 10 je bicí sada: od klávesy 36 hraje každá klávesa další vzorek.</p>
 <p>Knoby ovládají LED filtr (CC 80), panorama (volí levý nebo pravý kanál čipu), expression, hlasitost a sustain, táhla hlasitost kanálů. Na desce zatím neověřeno.</p>
+</section>
+<section id="e-51">
+<h2><span class="n">51</span> D-50 <code>d50</code></h2>
+<p class="meta"><b>Základ:</b> PicoFaceD5 z PicoVintageSynthCollection (Michael Fischer) a vlastní MIDI / SysEx obal · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 16 (8 na tón) · <b>Potřebuje:</b> PCM ROM D-50 (IC29 + IC30) ve složce <code>d50/</code></p>
+<p>Roland D-50 (1987) a jeho lineární aritmetická syntéza: hlas má 4 parciály, dva pro horní a dva pro dolní tón. Parciál je buď syntetický (pila nebo obdélník s PWM, rezonanční filtr TVF, obálky a LFO), nebo krátký vzorek PCM z ROM D-50 (útoky, smyčky). Dvojice parciálů hraje v jedné ze 7 struktur, některé s kruhovým modulátorem; za tím je EQ, chorus a 32 typů reverbu.</p>
+<p>Varianta je banka 64 patchů ve formátu SysEx (<code>.syx</code>) ze stejné složky, preset je patch. Bez banky je k dispozici 8 vestavěných presetů od autora PicoFaceD5 (ne tovární zvuky Rolandu). Editace patche SysExem jako na D-50 fungují. Engine počítá na 32 kHz jako originál a výstup převzorkuje.</p>
+<p>Knoby ovládají cutoff a rezonanci filtru, balanci horního a dolního tónu, chorus, reverb, typ reverbu, portamento a rychlost chorusu, táhla hlasitost, expression a modulaci. Na desce ani se skutečnou ROM zatím neověřeno; zátěž Pi 3 je nejistá.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

@@ -368,6 +368,19 @@ namespace
 		{TSynth::Paula,
 		 {CC(80, "LED filter"), CC(10, "Pan L/R"), CC(11, "Expression"), CC(7, "Volume"), CC(64, "Sustain"), N, N, N},
 		 GM_MIXER_FADERS},
+
+		// 47-50: zástupci za LinnDrum, DMX, Speech a SNES (jiné větve), při sloučení smaž
+		{TSynth::Reserved47, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved48, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved49, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		{TSynth::Reserved50, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+
+		// 51 D-50 (PicoFaceD5, LA syntéza): knoby = filtr TVF, balance horního / dolního
+		// tónu, efekty a portamento; táhla = hlasitost, expression a modulace
+		{TSynth::D50,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(8, "Balance U/L"), CC(93, "Chorus"), CC(91, "Reverb"),
+		  CC(12, "Reverb type"), CC(5, "Porta time"), CC(76, "Chorus rate")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

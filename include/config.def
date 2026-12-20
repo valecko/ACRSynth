@@ -417,6 +417,13 @@ CFG(voices,			int,				PaulaVoices,				4						)
 CFG(base_note,			int,				PaulaBaseNote,				60						)
 END_SECTION
 
+BEGIN_SECTION(d50)
+CFG(gain,			float,				D50Gain,				1.0f						)
+CFG(path,			CString,			D50Path,				"d50"						)
+CFG(channel,			int,				D50Channel,				0						)
+CFG(voices,			int,				D50Voices,				16						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

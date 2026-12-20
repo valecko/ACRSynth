@@ -47,6 +47,10 @@ sdcard/gus/*
 !sdcard/paula/
 sdcard/paula/*
 !sdcard/paula/README.txt
+# D-50: PCM ROMs and patch banks (copyrighted) are never committed
+!sdcard/d50/
+sdcard/d50/*
+!sdcard/d50/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*
