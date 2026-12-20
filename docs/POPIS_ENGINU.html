@@ -80,6 +80,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-48"><span class="n">48</span> DMX</a></li>
 <li><a href="#e-51"><span class="n">51</span> D-50</a></li>
 <li><a href="#e-55"><span class="n">55</span> MIDIverb</a></li>
+<li><a href="#e-49"><span class="n">49</span> Speech</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -435,6 +436,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Alesis MIDIverb (1986) je digitální dozvuk a zpoždění se 63 programy. Jeho DSP je postavené z diskrétní logiky: pro každý vzorek (23,4 kHz) projde 128 instrukcí mikrokódu, které sčítají poloviny hodnot ze 16K slov paměti DRAM. Engine přebírá z MAME emulaci DSP i vstupních a výstupních filtrů, firmware procesoru 80C31 nahrazuje vlastní výběr programu.</p>
 <p>MIDIverb je efekt, a protože enginy ACRSynth neběží souběžně, krmí ho vestavěný zdroj z MIDI not: drnknutí (Karplus-Strong), pad, FM zvon nebo šumová perkuse. Varianta je sada ROM (MIDIverb, MIDIFEX), preset program efektu 1–63 (také program change).</p>
 <p>Knoby ovládají mix dry/wet, program, zdroj, délku tónu, barvu a vstupní úroveň, táhla hlasitost a expression. Ověřeno se syntetickým mikrokódem; se skutečnou ROM a na desce zatím neověřeno.</p>
+</section>
+<section id="e-49">
+<h2><span class="n">49</span> Speech <code>speech</code></h2>
+<p class="meta"><b>Základ:</b> porty řečových čipů z MAME (sp0256, votrax, tms5220/tms5110, mea8000) přes projekt ACRComp a vlastní přehrávač slabik · <b>Licence:</b> BSD-3-Clause (čipy), GPL-3.0+ (ACRSynth) · <b>Hlasy:</b> 1 (mono) · <b>Potřebuje:</b> ROM <code>speech/sp0256-al2.bin</code> a <code>speech/sc01a.bin</code> (TMS5220, TMS5100 a MEA 8000 nic)</p>
+<p>Řečové čipy z počátku 80. let zpívají z MIDI: GI SP0256-AL2 (alofony, LPC 12 pólů), Votrax SC-01-A (analogový formantový model), TMS5220 a TMS5100 ze Speak &amp; Spell (LPC 10 pólů) a Philips MEA 8000 (4 formanty). Čip je varianta, fráze je preset.</p>
+<p>Každá nota zazpívá další slabiku fráze ve výšce noty; samohláska zní, dokud je klávesa dole, konec slabiky přijde při uvolnění, legato mění jen výšku. A4 = 440 Hz na všech čipech, pitch bend, glide, vibrato a posun formantů; režim věta odříká celou frázi. Text ve fonémech SAM (11 frází, vlastní SysExem <code>F0 7D 20 … F7</code>). Pro TMS a MEA se rámce počítají za běhu z formantů. Na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

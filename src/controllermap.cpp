@@ -387,8 +387,15 @@ namespace
 		  CC(114, "Tom 2 volume"), CC(115, "Cymbal volume"), CC(116, "Perc 1 volume"), CC(117, "Perc 2 volume"),
 		  CC(118, "Master volume")}},
 
-		// 49-50: zástupci za Speech a SNES (jiné větve), při sloučení nahraď
-		{TSynth::Reserved49, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
+		// 49 Speech (zpívající řečové čipy): knoby = glide, posun formantů,
+		// vibrato (rychlost, hloubka, zpoždění), režim zpěv / věta, restart věty, jas;
+		// táhlo 1 = hlasitost, 2 = expression
+		{TSynth::Speech,
+		 {CC(5, "Glide"), CC(74, "Formant"), CC(76, "Vib rate"), CC(77, "Vib depth"), CC(78, "Vib delay"), CC(102, "Sing/Speak"),
+		  CC(103, "Restart"), CC(71, "Brightness")},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 50: zástupce za SNES (jiná větev), při sloučení nahraď
 		{TSynth::Reserved50, {N, N, N, N, N, N, N, N}, {N, N, N, N, N, N, N, N, N}},
 
 		// 51 D-50 (PicoFaceD5, LA syntéza): knoby = filtr TVF, balance horního / dolního

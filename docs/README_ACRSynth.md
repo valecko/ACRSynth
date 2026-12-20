@@ -62,6 +62,7 @@ se přepíná tlačítkem nebo SysExem.
 | 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 | 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
+| 49 | **Speech** (`speech`) | **zpívající řečové čipy** 80. let (porty z MAME, BSD-3): **GI SP0256-AL2** (Narrator), **Votrax SC-01-A**, **TMS5220**, **TMS5100** (Speak & Spell) a **Philips MEA 8000**; každá nota zazpívá další slabiku fráze ve výšce noty (mono, legato, pitch bend, vibrato, glide), samohláska zní, dokud je klávesa dole; text ve fonémech SAM z presetů nebo SysExem; čip = varianta, fráze = preset (11) | 1 (mono) | ROM SP0256-AL2 a SC-01-A na SD (TMS a MEA bez souborů) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -227,6 +228,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | TR-707 | **ladění**: basový buben, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride (střed = originál, ±12 půltónů; CC 102–109) | **táhla mixu** (CC 110–117): bas, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride; F9 master (CC 118) |
 | RZ-1 | **ladění**: basový buben, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely (střed = originál, ±12 půltónů; CC 102–109) | **hlasitosti** (CC 110–117): bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky 1–4; F9 master (CC 118) |
 | MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
+| Speech | **glide** (CC 5), posun formantů (CC 74, střed = beze změny), rychlost / hloubka / zpoždění vibrata (CC 76 / 77 / 78), **zpěv / věta** (CC 102, nad polovinou věta), **restart fráze** (CC 103), jas (CC 71, max = bez filtru) | F1 hlasitost, F2 expression |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -3264,6 +3266,68 @@ výchozí 0 = pluck), `mix` (0–100, výchozí 50).
 > efekt; samotný efekt 2,2 %) → **odhad Pi 3 16–50 % jádra** (neověřeno).
 > **Neověřeno: skutečné ROM (63 programů), Pi 3, poslech** (viz
 > `TODO_MIDIVERB.md`).
+
+---
+
+## 49 · Speech (zpívající řečové čipy)
+
+**Co to je:** Na začátku 80. let mluvily hračky, počítače a automaty pomocí
+řečových čipů. Engine je nechává **zpívat z MIDI**: každá nota zazpívá další
+slabiku fráze ve výšce noty. Čipy jsou porty z MAME (BSD-3, přes ACRComp):
+- **GI SP0256-AL2** (Narrator, Intellivoice, Currah µSpeech): 59 alofonů
+  z vnitřní ROM, LPC filtr 12 pólů, 10 kHz;
+- **Votrax SC-01-A** (Votrax Type 'N Talk, automaty Gottlieb): 64 fonémů,
+  analogový formantový model, 40 kHz;
+- **TMS5220** (TI-99/4A, BBC Micro, Atari) a **TMS5100** (Speak & Spell): LPC
+  10 pólů, 8 kHz – rámce si engine počítá sám z tabulky formantů;
+- **Philips MEA 8000** (Thomson, Amstrad): 4 formanty, 8 kHz, rámce také
+  z formantů.
+
+**Potřebuje:** SP0256-AL2 a Votrax hrají z ROM čipu, která se nedistribuuje:
+`speech/sp0256-al2.bin` (2048 B, CRC32 `b504ac15`) a `speech/sc01a.bin` (512 B,
+`fc416227`) na SD kartě (`[speech] path`, viz `speech/README.txt`), ve Windows
+v `out\win\speech\`. Čip bez ROM se ve variantách vynechá. TMS5220, TMS5100
+a MEA 8000 nepotřebují nic, engine je tedy vždy dostupný.
+
+**Tlačítka:** varianta = **čip**, preset = **fráze**: Aah, Ooh, La, Do Re Mi,
+Hello world, One two three, ACR Synth, Daisy Bell, Vowels, Robot a SysEx text.
+
+**Hraní:**
+- **Mono, poslední klávesa vede.** Každý stisk zazpívá další slabiku (na
+  konci fráze znovu od začátku); samohláska zní, dokud je klávesa dole, konec
+  slabiky (koncové souhlásky, druhá část dvojhlásky) přijde při uvolnění.
+  Puštění zpět na drženou klávesu změní jen výšku (legato), novou slabiku
+  nezačne.
+- **Režim věta** (CC 102 ≥ 64): každá nota odříká celou frázi v její výšce.
+  CC 103 ≥ 64 vrátí frázi na začátek.
+- **Výška:** A4 = 440 Hz na všech čipech (výšku čipu dorovná převzorkování),
+  pitch bend (výchozí ±2), glide CC 5, vibrato mod wheel (CC 1) a CC 76 / 77
+  / 78 (rychlost 1–10 Hz, hloubka, zpoždění 0–2 s). CC 74 posune formanty
+  (hlas menší / větší), CC 71 zatlumí výšky.
+- **Hlasitost** = velocity × CC 7 × CC 11, CC 64 drží notu.
+- **Vlastní text:** SysEx `F0 7D 20 <fonémy SAM v ASCII> F7` (max. 255 znaků)
+  přepíše preset „SysEx text“ a vybere ho. Fonémy SAM: samohlásky IY IH EH AE
+  AA AH AO UH AX IX ER UX OH, dvojhlásky EY AY OY AW OW UW, slabikotvorné UL UM UN, souhlásky R L W WX
+  WH Y YX RX LX /X DX Q, M N NX, B D G GX J, P T K KX CH, F TH S SH /H, V DH Z ZH;
+  mezera = slovo, `-` = hranice slabiky, číslice 1–8 = přízvuk, `.` `,` `?`
+  pauza (v režimu věta). Neznámý foném → text se odmítne (log).
+
+**Displej:** název fráze, pod ním čip, číslo slabiky (nebo „speak“) a nota.
+
+**MIDI:** note on/off, program change (fráze), pitch bend, CC 1, 5, 7, 11, 64,
+71, 74, 76, 77, 78, 102, 103, 120, 121, 123; SysEx textu.
+
+**Nastavení:** `[speech] gain` (1,0), `channel` (0 = všechny), `variant`
+(0 = první dostupný čip, 1–5), `preset` (1–11), `pitch_bend_range` (2),
+`path` (`speech`).
+
+**Výběr enginu SysExem:** `F0 7D 03 31 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/speech` (všechny fráze na
+> všech čipech zní, bez NaN a ořezu, ladění not A2–A5 a pitch bendu do ±0,2
+> centu, F1 samohlásky AA nad IY, Daisy Bell zazpívaná do WAV). Zátěž na PC
+> 0,1–1,8 % jádra → **odhad Pi 3 do ~28 % jádra (Votrax)**, neověřeno.
+> **Neověřeno: Pi 3, poslech ve Windows exe** (viz `TODO_SPEECH.md`).
 
 ---
 

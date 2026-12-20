@@ -176,7 +176,8 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pTR707Synth(nullptr),
 	  m_pRZ1Synth(nullptr),
 	  m_pMKS20Synth(nullptr),
-	  m_pMidiverbSynth(nullptr)
+	  m_pMidiverbSynth(nullptr),
+	  m_pSpeechSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -489,6 +490,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitMKS20Synth();
 	LCDLog(TLCDLogType::Startup, "Init MIDIverb");
 	InitMidiverbSynth();
+	LCDLog(TLCDLogType::Startup, "Init Speech");
+	InitSpeechSynth();
 
 	LCDLog(TLCDLogType::Startup, "Init SC-88");
 	InitSC88Synth();
@@ -569,6 +572,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::RZ1, m_pRZ1Synth, "RZ-1");
 	m_Panel.AddEngine(TSynth::MKS20, m_pMKS20Synth, "MKS-20");
 	m_Panel.AddEngine(TSynth::MIDIverb, m_pMidiverbSynth, "MIDIverb");
+	m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -679,6 +683,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pMKS20Synth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::MIDIverb)
 		m_pCurrentSynth = m_pMidiverbSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Speech)
+		m_pCurrentSynth = m_pSpeechSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -795,6 +801,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pMKS20Synth;
 		else if (m_pMidiverbSynth)
 			m_pCurrentSynth = m_pMidiverbSynth;
+		else if (m_pSpeechSynth)
+			m_pCurrentSynth = m_pSpeechSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1871,6 +1879,25 @@ bool CMT32Pi::InitMidiverbSynth()
 	return true;
 }
 
+bool CMT32Pi::InitSpeechSynth()
+{
+	assert(m_pSpeechSynth == nullptr);
+
+	m_pSpeechSynth = new CSpeechSynth(m_pConfig->AudioSampleRate);
+	if (!m_pSpeechSynth->Initialize())
+	{
+		LOGWARN("Speech init failed");
+		m_Panel.SetInitError(TSynth::Speech, m_pSpeechSynth->GetInitError());
+		delete m_pSpeechSynth;
+		m_pSpeechSynth = nullptr;
+		return false;
+	}
+
+	m_pSpeechSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -2115,6 +2142,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pRZ1Synth, TSynth::RZ1, "RZ-1"},
 		{m_pMKS20Synth, TSynth::MKS20, "MKS-20"},
 		{m_pMidiverbSynth, TSynth::MIDIverb, "MIDIverb"},
+		{m_pSpeechSynth, TSynth::Speech, "Speech"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2813,6 +2841,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pMKS20Synth->AllSoundOff();
 				if (m_pMidiverbSynth)
 					m_pMidiverbSynth->AllSoundOff();
+				if (m_pSpeechSynth)
+					m_pSpeechSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2962,6 +2992,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pMKS20Synth;
 	else if (NewSynth == TSynth::MIDIverb)
 		pNewSynth = m_pMidiverbSynth;
+	else if (NewSynth == TSynth::Speech)
+		pNewSynth = m_pSpeechSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -3039,6 +3071,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::RZ1       ? "RZ-1 mode"
 	                    : NewSynth == TSynth::MKS20     ? "MKS-20 mode"
 	                    : NewSynth == TSynth::MIDIverb  ? "MIDIverb mode"
+	                    : NewSynth == TSynth::Speech    ? "Speech mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -3205,6 +3238,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pMKS20Synth->SetMasterVolume(m_nMasterVolume);
 	if (m_pMidiverbSynth)
 		m_pMidiverbSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pSpeechSynth)
+		m_pSpeechSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

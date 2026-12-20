@@ -77,10 +77,9 @@ enum class TSynth
 	Paula,     // 46
 	LinnDrum,  // 47
 	DMX,       // 48
-	// ACRSynth: 49 Speech a 50 SNES se dodělávají v jiných větvích; zástupci drží
-	// čísla dalších enginů, při sloučení je nahraď (i v config.h, controllermap.cpp
-	// a tests/infoscreen/controllermap_test.cpp)
-	Reserved49, // 49
+	Speech,    // 49
+	// ACRSynth: 50 SNES se dodělává v jiné větvi; zástupce drží číslo, při sloučení
+	// ho nahraď (i v config.h, controllermap.cpp a tests/infoscreen/controllermap_test.cpp)
 	Reserved50, // 50
 	D50,       // 51
 	TR707,     // 52

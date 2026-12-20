@@ -85,7 +85,7 @@ public:
 		ENUM(Paula, paula)          \
 		ENUM(LinnDrum, linndrum)    \
 		ENUM(DMX, dmx)              \
-		ENUM(Reserved49, reserved49) \
+		ENUM(Speech, speech)        \
 		ENUM(Reserved50, reserved50) \
 		ENUM(D50, d50)               \
 		ENUM(TR707, tr707)          \

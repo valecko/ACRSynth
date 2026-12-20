@@ -473,6 +473,15 @@ CFG(source,			int,				MidiverbSource,				0						)
 CFG(mix,			int,				MidiverbMix,				50						)
 END_SECTION
 
+BEGIN_SECTION(speech)
+CFG(gain,			float,				SpeechGain,				1.0f						)
+CFG(channel,			int,				SpeechChannel,				0						)
+CFG(variant,			int,				SpeechVariant,				0						)
+CFG(preset,			int,				SpeechPreset,				1						)
+CFG(pitch_bend_range,		int,				SpeechPitchBendRange,			2						)
+CFG(path,			CString,			SpeechPath,				"speech"					)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

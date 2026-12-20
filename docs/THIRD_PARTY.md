@@ -31,6 +31,7 @@ Original copyright headers are kept in the sources.
 | [MAME](https://github.com/mamedev/mame) (uPD933 and others) | CZ-101, GZ-70SP, XG, TG100, Home Keys, Ensoniq, SC-88, LinnDrum, DMX | BSD-3-Clause / GPL-2.0-or-later (per file) |
 | [MAME](https://github.com/mamedev/mame) `roland_tr707.cpp` (AJR, m1macrophage), `rz1.cpp` + `upd934g.cpp` (Dirk Best), commit 148ff819 – sound circuits only, ported | TR-707, RZ-1 | BSD-3-Clause |
 | [MAME](https://github.com/mamedev/mame) `alesis/midiverb.cpp` (m1macrophage): MIDIverb DSP and analog path | MIDIverb | BSD-3-Clause |
+| [MAME](https://github.com/mamedev/mame) speech chips: `sp0256.cpp` (Joseph Zbiciak, Tim Lindner), `votrax.cpp` (Olivier Galibert), `tms5220.cpp` / `tms5110.cpp` (Frank Palazzolo, Aaron Giles, Jonathan Gevaryahu, Raphael Nabet, Couriersud, Michael Zapf), `mea8000.cpp` (Antoine Miné); ported via ACRComp, ACRSynth singing patches | Speech | BSD-3-Clause |
 | [DOSBox Staging](https://github.com/dosbox-staging/dosbox-staging) IMFC | IMFC | GPL-2.0-or-later |
 | [Aeolus](https://kokkinizita.linuxaudio.org/linuxaudio/) | Aeolus | GPL-3.0-or-later (stops GPL-2.0-or-later) |
 | [Bristol](https://sourceforge.net/projects/bristol/) | Bristol | GPL-3.0-or-later |

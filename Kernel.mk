@@ -253,6 +253,13 @@ OBJS		:=	src/config.o \
 			src/synth/midiverb/midiverbdsp.o \
 			src/synth/midiverb/midiverbcore.o \
 			src/synth/midiverbsynth.o \
+			src/synth/speech/chipsp0256.o \
+			src/synth/speech/chipvotrax.o \
+			src/synth/speech/chiptms5220.o \
+			src/synth/speech/chipmea8000.o \
+			src/synth/speech/speechphonemes.o \
+			src/synth/speech/speechcore.o \
+			src/synth/speechsynth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -319,6 +326,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/rz1/*.d src/synth/rz1/*.o \
 			src/synth/mks20/*.d src/synth/mks20/*.o \
 			src/synth/midiverb/*.d src/synth/midiverb/*.o \
+			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

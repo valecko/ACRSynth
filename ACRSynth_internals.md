@@ -1704,6 +1704,22 @@
   - Poučení: krok resampleru = **vzorky hosta na vzorek DSP** (fs / 23 437,5);
     obrácený poměr pustil DSP na 98 kHz – zpoždění byla 4× kratší a zátěž 4×
     vyšší, odhalil to teprve test zátěže, ne test pipeline přímo na DSP.
+- **Speech** (2026-12-20): `CSpeechSynth` (`src/synth/speechsynth.cpp`, vzor
+  Paula) obaluje `CSpeechCore` (`src/synth/speech/speechcore.cpp`, bez Circle,
+  host test `tests/speech`) a 4 porty čipů z ACRComp/MAME (`chipsp0256`,
+  `chipvotrax`, `chiptms5220` vč. TMS5100, `chipmea8000`). Podrobnosti
+  v `docs/README_SPEECH.md`.
+  - **Zpěv:** čipy dostaly `setPitch(Hz)` (vrací skutečný kmitočet), zbytek
+    výšky dorovná lineární převzorkování. TMS a MEA dostávají rámce počítané
+    za běhu z tabulky formantů (A(z) → step-down → K kvantované na tabulku
+    čipu), SP0256 a Votrax alofony / fonémy převedené z notace SAM.
+  - Číslování: `TSynth::Speech` = 47 ve větvi, **49 po sloučení** (47 LinnDrum,
+    48 DMX z jiných větví), SysEx `F0 7D 03 31 F7`.
+  - Poučení: SP0256 s přepsanou periodou musí posouvat čítač pulzu až po
+    kontrole opakování rámce (`rpt`), jinak hraje o 7 centů výš a vysoké noty
+    o oktávu níž. Hlasitost LPC čipů roste s výškou (víc pulzů) – kompenzovat
+    (220/f)^0,5. `enum` s názvem `ChipVotrax` uvnitř třídy zakryje stejnojmennou
+    třídu čipu – kvalifikovat `acr::sound::`.
 
 ## Informační displej a knoby / táhla (2026-12-08)
 
