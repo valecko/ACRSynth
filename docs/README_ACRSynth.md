@@ -1793,28 +1793,38 @@ omezení (rozsah, kroky hlasitosti, sdílený šum).
 | Game Boy | DMG, 4,19 MHz | 2 pulzy + kanál vlny | vlastní kanál šumu | hlasitost pulzů a šumu jen obálkou čipu: nastaví se při úderu, CC 7 / 11 během tónu nepůsobí; vlny (*Triangle / Saw / Sine / Organ*) jen na kanálu vlny (mono), 4 kroky hlasitosti |
 | Konami SCC | K051649, 1,79 MHz (MSX) | 5 vlnových | náhodná vlna na kanálu 5 (krade) | vlny zapisuje jako SCC+ (každý kanál vlastní vlnu; původní SCC má kanály 4 a 5 se společnou vlnou) |
 | HuC6280 | Hudson, 3,58 MHz (PC Engine) | 6 vlnových | šum na kanálu 6 (krade) | **stereo** podle CC 10 |
+| NES+VRC6 | NES APU + Konami VRC6 (Castlevania III JP), 1,79 MHz | NES 2 pulzy + trojúhelník, VRC6 2 pulzy (8 šířek) + pila | jako NES | presety *Pulse 6% / 37%* jen na pulzech VRC6, *Saw Lead* jen na pile VRC6 |
+| NES+N163 | NES APU + Namco 163, 1,79 MHz | NES 3 + 8 vlnových (16 vzorků, 4 bity) | jako NES | vlny v RAM čipu jako sada presetů (obdélník, pulzy, trojúhelník, pila, sinus, varhany); všech 8 kanálů je zapnuto, čip je obsluhuje po řadě (vyšší kmitočet zápisu, ale bez pískání multiplexu) |
+| NES+FDS | NES APU + Famicom Disk System, 1,79 MHz | NES 3 + 1 vlnový (64 vzorků, 6 bitů) | jako NES | vlna s modulátorem: preset *FM Bell* = FM zvon modulátorem čipu; nejvyšší tón ~1 750 Hz |
+| NES+MMC5 | NES APU + Nintendo MMC5, 1,79 MHz | NES 3 + 2 pulzy MMC5 | jako NES | pulzy jako NES bez sweepu |
+| WonderSwan | Bandai, 3,072 MHz | 4 vlnové (32 vzorků, 4 bity) | šum na kanálu 4 (krade) | **stereo** podle CC 10, tóny pod 47 Hz o oktávu výš |
+| Virtual Boy | Nintendo VSU, 5 MHz | 5 vlnových (32 vzorků, 6 bitů) | vlastní kanál šumu | **stereo** podle CC 10, tóny pod 77 Hz o oktávu výš |
+| Atari Lynx | Mikey, 1 MHz (posuvné registry s polynomem) | 4 | šum na kanálu 4 (krade) | **stereo** podle CC 10; tón = obdélník z registru, *Poly4 / Poly5* = krátké polynomy (bzučivý / kovový zvuk) |
 
 „Krade“ = čip nemá samostatný kanál šumu, bicí použijí poslední tónový kanál a
 znějící notu na něm ukončí (noty ho dostanou až nakonec).
 
 **Presety (nástroje)** – čip ukáže jen ty, které umí (AY a YM 15, SN76489 10,
-SAA1099 12, POKEY 12, NES 15, Game Boy, SCC a HuC6280 16):
+SAA1099 12, POKEY 12, NES 15, Game Boy, SCC a HuC6280 16, NES+VRC6 18,
+NES+N163 18, NES+FDS 19, NES+MMC5 15, WonderSwan 16, Virtual Boy 14, Atari Lynx 12):
 
 | Preset | Zvuk | Čipy |
 |---|---|---|
 | Square Lead | obdélník, obálka, zpožděné vibrato | všechny |
 | Square Pluck | krátký obdélník bez sustainu | všechny |
-| Pulse 25% Lead / Pulse 12.5% Lead | užší pulz (tenčí zvuk) | NES, Game Boy, SCC, HuC6280 |
+| Pulse 25% Lead / Pulse 12.5% Lead | užší pulz (tenčí zvuk) | NES a jeho rozšíření, Game Boy, SCC, HuC6280, WonderSwan (25 % i Virtual Boy) |
+| Pulse 6% Lead / Pulse 37% Lead | nejužší / široký pulz VRC6 | NES+VRC6 (pulzy VRC6) |
 | Square Bass | obdélník s krátkým poklesem | všechny |
 | Echo Lead | nota + zpožděná tišší kopie (180 ms) na volném kanálu | všechny |
 | Chord Arp | držené noty akordu se střídají na **jednom** kanálu (60 Hz) | všechny |
 | Octave Arp / Major Arp / Minor Arp | jedna nota → rychlé arpeggio oktáva / dur / moll | všechny |
 | Laser Zap | sestup o 2 oktávy za 150 ms | všechny |
-| Triangle Bass | trojúhelník | NES, Game Boy, SCC, HuC6280 |
-| Saw Lead / Sine Flute / Organ | vlna pila / sinus s vibratem / varhanní vlna | Game Boy (kanál vlny), SCC, HuC6280 |
+| Triangle Bass | trojúhelník | NES a jeho rozšíření, Game Boy, SCC, HuC6280, WonderSwan, Virtual Boy |
+| Saw Lead / Sine Flute / Organ | vlna pila / sinus s vibratem / varhanní vlna | Game Boy (kanál vlny), SCC, HuC6280, NES+N163, NES+FDS, WonderSwan; Virtual Boy bez Organ; NES+VRC6 jen Saw Lead (pila VRC6) |
+| FM Bell | FM zvon: modulátor čipu FDS, hloubka klesá s obálkou | NES+FDS |
 | Buzzer Bass / Buzzer Tri | obálka AY jako zvukový průběh | AY-3-8910, YM2149 |
-| Poly4 Buzz Bass / Poly5 Metal | zkreslení POKEY | POKEY |
-| HW Pluck / HW Stutter | **hardwarová obálka čipu**: jeden pokles 250 ms / pokles opakovaný po 125 ms | AY a YM (jen kanál A, mono), SAA1099 (kanály 3 a 6), NES (2 pulzy) |
+| Poly4 Buzz Bass / Poly5 Metal | zkreslení polynomem čipu | POKEY, Atari Lynx |
+| HW Pluck / HW Stutter | **hardwarová obálka čipu**: jeden pokles 250 ms / pokles opakovaný po 125 ms | AY a YM (jen kanál A, mono), SAA1099 (kanály 3 a 6), NES a jeho rozšíření (2 pulzy APU) |
 | HW Swell | hardwarová obálka AY: náběh 500 ms a držení | AY-3-8910, YM2149 (jen kanál A, mono) |
 | Noise Drums | celá klávesnice = sada bicích (jako kanál 10) | všechny |
 
@@ -1838,15 +1848,22 @@ ostatní krátký šum. Kopák a tomy = tón klesající výšky, malý buben = 
 šum; NES k tomu pustí vzorek kopáku z DMC.
 
 **MIDI:** note on/off (velocity = hlasitost), program change, pitch bend ±2 půltóny,
-CC 1 (vibrato), 7, 10 (jen SAA1099 a HuC6280), 11, 64, 120, 121, 123, system reset.
+CC 1 (vibrato), 7, 10 (jen SAA1099, HuC6280, WonderSwan, Virtual Boy, Atari Lynx), 11, 64, 120, 121, 123, system reset.
 SysEx se ignoruje. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10.
 
 **Nastavení:** `[chips] gain` (1,0), `chip` (čip po startu: `ay8910`, `ym2149`,
-`sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`).
+`sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`, `vrc6`, `n163`,
+`fds`, `mmc5`, `wonderswan`, `virtualboy`, `lynx`).
 
-> **Výkon:** na PC (Docker) 2–6 ms CPU na 1 s zvuku podle čipu (akord 6 not +
-> bicí, `tests/chips`). **Pi 3 zatím neověřeno**; engine každých 10 s zapíše
-> zátěž do logu.
+Rozšiřující čipy Famicomu (VRC6, N163, FDS, MMC5) hrají vždy **spolu s NES APU**:
+noty dostanou nejdřív kanály APU, potom kanály rozšíření; bicí jsou jako u NES
+(šum + DMC). Nové čipy jsou napsané ručně podle dokumentace (nesdev.org,
+ws.nesdev.org), Virtual Boy a Lynx podle známého chování (dokumentaci se nepodařilo
+stáhnout) – viz `docs/TODO_CHIPS.md`.
+
+> **Výkon:** na PC (Docker) 2–9 ms CPU na 1 s zvuku podle čipu (akord 6 not +
+> bicí, `tests/chips`; NES APU a rozšíření až ~14 ms při zatíženém PC).
+> **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
 
 ---
 

@@ -111,7 +111,9 @@ OBJS		:=	src/config.o \
 			src/synth/sid/sidcore.o \
 			src/synth/sidsynth.o \
 			src/synth/chips/ChipAy8910.o \
+			src/synth/chips/ChipFamicomExp.o \
 			src/synth/chips/ChipGbDmg.o \
+			src/synth/chips/ChipHandheld.o \
 			src/synth/chips/ChipHuC6280.o \
 			src/synth/chips/ChipK051649.o \
 			src/synth/chips/ChipNesApu.o \

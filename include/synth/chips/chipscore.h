@@ -35,11 +35,18 @@ public:
 		GameBoy,
 		SCC,
 		HuC6280,
+		NesVrc6,    // NES APU + Konami VRC6
+		NesN163,    // NES APU + Namco 163
+		NesFds,     // NES APU + Famicom Disk System
+		NesMmc5,    // NES APU + MMC5
+		WonderSwan,
+		VirtualBoy,
+		Lynx,
 		ChipCount
 	};
 
-	static constexpr unsigned MaxChannels = 6;
-	static constexpr unsigned MaxPresets = 24;
+	static constexpr unsigned MaxChannels = 12;
+	static constexpr unsigned MaxPresets = 28;
 	static constexpr unsigned ControlRate = 240; // takty MIDI vrstvy za sekundu
 
 	struct TPreset;
@@ -157,6 +164,14 @@ private:
 	void ApplyGB(unsigned nChannel, const TOut& Out);
 	void ApplySCC(unsigned nChannel, const TOut& Out);
 	void ApplyHuC(unsigned nChannel, const TOut& Out);
+	void ApplyVrc6(unsigned nChannel, const TOut& Out);
+	void ApplyN163(unsigned nChannel, const TOut& Out);
+	void ApplyFds(const TOut& Out);
+	void ApplyMmc5(unsigned nChannel, const TOut& Out);
+	void ApplyWS(unsigned nChannel, const TOut& Out);
+	void ApplyVsu(unsigned nChannel, const TOut& Out);
+	void ApplyLynx(unsigned nChannel, const TOut& Out);
+	bool IsNes() const { return m_nChip == NesApu || (m_nChip >= NesVrc6 && m_nChip <= NesMmc5); }
 	void Write(uint32_t nReg, uint8_t nValue);
 	void WriteIfChanged(uint32_t nReg, uint8_t nValue);
 	void LoadWave(unsigned nChannel, uint8_t nTimbre);

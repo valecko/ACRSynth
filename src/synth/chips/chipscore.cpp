@@ -20,7 +20,9 @@
 #include <new>
 
 #include "synth/chips/ChipAy8910.h"
+#include "synth/chips/ChipFamicomExp.h"
 #include "synth/chips/ChipGbDmg.h"
+#include "synth/chips/ChipHandheld.h"
 #include "synth/chips/ChipHuC6280.h"
 #include "synth/chips/ChipK051649.h"
 #include "synth/chips/ChipNesApu.h"
@@ -50,6 +52,9 @@ namespace
 		THwRepeat, // hardwarová obálka čipu: opakovaně dolů (AY, SAA, NES)
 		THwSwell, // hardwarová obálka čipu: nahoru a držet (jen AY)
 		TDrums,   // celá klávesnice = sada bicích
+		TPulse6,  // střída 1/16 (VRC6)
+		TPulse37, // střída 6/16 (VRC6)
+		TFmBell,  // FDS: sinus s modulátorem čipu (FM 1:1, hloubka podle obálky)
 		TNoiseWave = 0xFE // SCC: náhodná vlna místo šumu
 	};
 
@@ -85,6 +90,13 @@ namespace
 		{"Game Boy", "gameboy", 4194304, 4, 3, 1.30f},
 		{"Konami SCC", "scc", 1789772, 5, 4, 0.80f},
 		{"HuC6280", "huc6280", 3579545, 6, 5, 1.00f},
+		{"NES+VRC6", "vrc6", 1789772, 7, 3, 1.80f},
+		{"NES+N163", "n163", 1789772, 12, 3, 1.60f},
+		{"NES+FDS", "fds", 1789772, 5, 3, 1.20f},
+		{"NES+MMC5", "mmc5", 1789772, 6, 3, 1.80f},
+		{"WonderSwan", "wonderswan", 3072000, 4, 3, 1.90f},
+		{"Virtual Boy", "virtualboy", 5000000, 6, 5, 2.00f},
+		{"Atari Lynx", "lynx", 1000000, 4, 3, 1.00f},
 	};
 
 	// Sada bicích (GM noty kanálu 10): nejdřív tón (sweep f0 -> f1), pak šum
@@ -174,21 +186,53 @@ namespace
 
 	inline int ClampInt(int n, int nMin, int nMax) { return n < nMin ? nMin : (n > nMax ? nMax : n); }
 
-	// Vlna 32 vzorků -1..1 (SCC, HuC6280, kanál vlny Game Boye)
-	float WaveSample(uint8_t nTimbre, unsigned i)
+	// Vlna nLength vzorků -1..1 (32: SCC, HuC6280, Game Boy, WonderSwan, VSU; 16: N163; 64: FDS)
+	float WaveSample(uint8_t nTimbre, unsigned i, unsigned nLength = 32)
 	{
-		const float x = 6.2831853f * i / 32.0f;
+		const float x = 6.2831853f * i / nLength;
 		switch (nTimbre)
 		{
-			case TPulse25: return i < 8 ? 1.0f : -1.0f;
-			case TPulse12: return i < 4 ? 1.0f : -1.0f;
-			case TTriangle: return 4.0f * std::fabs((i + 0.5f) / 32.0f - 0.5f) - 1.0f;
-			case TSaw: return 2.0f * (i + 0.5f) / 32.0f - 1.0f;
-			case TSine: return std::sin(x);
+			case TPulse25: return i * 4 < nLength ? 1.0f : -1.0f;
+			case TPulse12: return i * 8 < nLength ? 1.0f : -1.0f;
+			case TTriangle: return 4.0f * std::fabs((i + 0.5f) / nLength - 0.5f) - 1.0f;
+			case TSaw: return 2.0f * (i + 0.5f) / nLength - 1.0f;
+			case TSine:
+			case TFmBell: return std::sin(x);
 			case TOrgan: return (std::sin(x) + 0.5f * std::sin(2 * x) + 0.33f * std::sin(3 * x) + 0.25f * std::sin(4 * x)) / 1.6f;
-			default: return i < 16 ? 1.0f : -1.0f;
+			default: return i * 2 < nLength ? 1.0f : -1.0f;
 		}
 	}
+
+	// Vlna 0..nMax (bez znaménka) pro RAM čipu
+	int WaveLevel(uint8_t nTimbre, unsigned i, unsigned nLength, int nMax)
+	{
+		const int n = static_cast<int>((WaveSample(nTimbre, i, nLength) + 1.0f) * 0.5f * nMax + 0.5f);
+		return n < 0 ? 0 : (n > nMax ? nMax : n);
+	}
+
+	// Pevné sady vln: N163 (8 × 16 vzorků od adresy 0), Virtual Boy (5 × 32 vzorků)
+	const uint8_t N163Waves[] = {TSquare, TPulse25, TPulse12, TTriangle, TSaw, TSine, TOrgan};
+	const uint8_t VsuWaves[] = {TSquare, TPulse25, TTriangle, TSaw, TSine};
+
+	int WaveSlot(const uint8_t* pWaves, unsigned nCount, uint8_t nTimbre)
+	{
+		for (unsigned i = 0; i < nCount; ++i)
+			if (pWaves[i] == nTimbre)
+				return static_cast<int>(i);
+		return -1;
+	}
+
+	// Tóny pod rozsahem čipu o oktávu (oktávy) výš (jako SN76489)
+	float RaiseIntoRange(float nFreq, float nMin)
+	{
+		while (nFreq > 0.0f && nFreq < nMin)
+			nFreq *= 2.0f;
+		return nFreq;
+	}
+
+	// Pan 0..1 -> úroveň levé / pravé strany 0..1
+	inline float PanLeft(float nPan) { return nPan < 0.5f ? 1.0f : 2.0f * (1.0f - nPan); }
+	inline float PanRight(float nPan) { return nPan > 0.5f ? 1.0f : 2.0f * nPan; }
 
 	bool IsWaveTimbre(uint8_t nTimbre) { return nTimbre >= TTriangle && nTimbre <= TOrgan; }
 	bool IsPulseTimbre(uint8_t nTimbre) { return nTimbre <= TPulse12; }
@@ -226,6 +270,8 @@ namespace
 		{"Square Pluck",      TSquare,   0, 250, 0.0f, 80, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
 		{"Pulse 25% Lead",    TPulse25,  5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
 		{"Pulse 12.5% Lead",  TPulse12,  5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
+		{"Pulse 6% Lead",     TPulse6,   5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
+		{"Pulse 37% Lead",    TPulse37,  5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
 		{"Square Bass",       TSquare,   0, 300, 0.6f, 60, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
 		{"Echo Lead",         TSquare,   5, 300, 0.75f, 200, 0.12f, 5.5f, 300, ArpNone, 180, 0.4f, 0, 0},
 		{"Chord Arp",         TSquare,   0, 0, 1.0f, 100, 0.0f, 0.0f, 0, ArpChord,       0, 0.0f, 0, 0},
@@ -237,6 +283,7 @@ namespace
 		{"Saw Lead",          TSaw,      5, 400, 0.7f, 150, 0.15f, 5.5f, 300, ArpNone,   0, 0.0f, 0, 0},
 		{"Sine Flute",        TSine,     40, 300, 0.8f, 200, 0.2f, 5.0f, 200, ArpNone,   0, 0.0f, 0, 0},
 		{"Organ",             TOrgan,    5, 0, 1.0f, 80, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
+		{"FM Bell",           TFmBell,   0, 1200, 0.0f, 300, 0.0f, 0.0f, 0, ArpNone,     0, 0.0f, 0, 0},
 		{"Buzzer Bass",       TBuzzSaw,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
 		{"Buzzer Tri",        TBuzzTri,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
 		{"Poly4 Buzz Bass",   TPoly4,    0, 300, 0.7f, 60, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
@@ -307,7 +354,22 @@ bool CChipsCore::SetChip(unsigned nChip)
 		case NesApu: pChip = new (std::nothrow) ChipNesApu(nClock); break;
 		case GameBoy: pChip = new (std::nothrow) ChipGbDmg(nClock); break;
 		case SCC: pChip = new (std::nothrow) ChipK051649(nClock); break;
-		default: pChip = new (std::nothrow) ChipHuC6280(nClock); break;
+		case HuC6280: pChip = new (std::nothrow) ChipHuC6280(nClock); break;
+		case NesVrc6: pChip = new (std::nothrow) ChipVrc6(nClock); break;
+		case NesN163: pChip = new (std::nothrow) ChipN163(nClock); break;
+		case NesFds: pChip = new (std::nothrow) ChipFds(nClock); break;
+		case NesMmc5: pChip = new (std::nothrow) ChipMmc5(nClock); break;
+		case WonderSwan: pChip = new (std::nothrow) ChipWonderSwan(nClock); break;
+		case VirtualBoy: pChip = new (std::nothrow) ChipVsu(nClock); break;
+		default: pChip = new (std::nothrow) ChipLynx(nClock); break;
+	}
+	if (pChip && nChip >= NesVrc6 && nChip <= NesMmc5)
+	{
+		// rozšiřující čip Famicomu hraje spolu s APU
+		SoundChip* pExpansion = pChip;
+		pChip = new (std::nothrow) ChipFamicom(pExpansion, nClock);
+		if (!pChip)
+			delete pExpansion;
 	}
 	if (!pChip)
 		return false;
@@ -384,6 +446,17 @@ bool CChipsCore::Supports(unsigned nChannel, uint8_t nTimbre) const
 {
 	if (nTimbre == TDrums)
 		return true;
+	// NES APU (i v kombinaci s rozšiřujícím čipem Famicomu: kanály 0–3)
+	auto SupportsNes = [](unsigned nChannel, uint8_t nTimbre)
+	{
+		if (nTimbre == TTriangle)
+			return nChannel == 2;
+		if (nTimbre == THwDecay || nTimbre == THwRepeat)
+			return nChannel < 2;
+		return IsPulseTimbre(nTimbre) && nChannel < 2;
+	};
+	if (IsNes() && nChannel < 4)
+		return SupportsNes(nChannel, nTimbre);
 	switch (m_nChip)
 	{
 		case AY8910:
@@ -404,18 +477,24 @@ bool CChipsCore::Supports(unsigned nChannel, uint8_t nTimbre) const
 			}
 			return nTimbre == TSquare && nChannel < 6;
 		case Pokey: return (nTimbre == TSquare || nTimbre == TPoly4 || nTimbre == TPoly5) && nChannel < 2;
-		case NesApu:
-			if (nTimbre == TTriangle)
-				return nChannel == 2;
-			if (nTimbre == THwDecay || nTimbre == THwRepeat)
-				return nChannel < 2;
-			return IsPulseTimbre(nTimbre) && nChannel < 2;
+		case NesApu: return false;
+		case NesVrc6:
+			if (nChannel < 6)
+				return IsPulseTimbre(nTimbre) || nTimbre == TPulse6 || nTimbre == TPulse37;
+			return nChannel == 6 && nTimbre == TSaw;
+		case NesN163: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 12;
+		case NesFds: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre) || nTimbre == TFmBell) && nChannel == 4;
+		case NesMmc5: return IsPulseTimbre(nTimbre) && nChannel < 6;
+		case WonderSwan: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 4;
+		case VirtualBoy: return WaveSlot(VsuWaves, sizeof(VsuWaves), nTimbre) >= 0 && nChannel < 5;
+		case Lynx: return (nTimbre == TSquare || nTimbre == TPoly4 || nTimbre == TPoly5) && nChannel < 4;
 		case GameBoy:
 			if (IsWaveTimbre(nTimbre))
 				return nChannel == 2;
 			return IsPulseTimbre(nTimbre) && nChannel < 2;
 		case SCC: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 5;
-		default: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 6;
+		case HuC6280: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 6;
+		default: return false;
 	}
 }
 
@@ -941,6 +1020,10 @@ void CChipsCore::ChipInit()
 			break;
 
 		case NesApu:
+		case NesVrc6:
+		case NesN163:
+		case NesFds:
+		case NesMmc5:
 		{
 			Write(0x15, 0x0F);
 			Write(0x17, 0x40);
@@ -972,6 +1055,36 @@ void CChipsCore::ChipInit()
 				Sample[i / 8] |= static_cast<uint8_t>(bUp) << (i % 8);
 			}
 			m_pChip->writeMemory(0, 0xC000, Sample, DmcBytes);
+
+			if (m_nChip == NesN163)
+			{
+				// sada vln v RAM od adresy 0: 16 vzorků po 4 bitech (8 B) na vlnu, nižší nibble první
+				for (unsigned w = 0; w < sizeof(N163Waves); ++w)
+					for (unsigned i = 0; i < 8; ++i)
+						Write(0x100 + w * 8 + i, static_cast<uint8_t>(WaveLevel(N163Waves[w], 2 * i, 16, 15) |
+						                                              WaveLevel(N163Waves[w], 2 * i + 1, 16, 15) << 4));
+				Write(0x17F, 0x70); // 8 kanálů
+			}
+			else if (m_nChip == NesFds)
+			{
+				Write(0x189, 0x00); // hlavní hlasitost ×1, zápis vlny zakázán
+				Write(0x180, 0x80); // přímý zisk 0
+				Write(0x184, 0x80);
+				Write(0x183, 0x80); // vlna stojí
+				Write(0x187, 0x80); // modulátor stojí (zápis tabulky)
+				// tabulka modulátoru: čítač jako trojúhelník ±32 (každá položka platí dvakrát):
+				// 0 = nulování (kód 4, střed modulace nezávisí na fázi tabulky), 1–8 +2,
+				// 9–24 −2, 25–30 +2, 31 +4 (cyklus končí zase na nule)
+				for (unsigned i = 0; i < 32; ++i)
+					Write(0x188, i == 0 ? 4 : (i <= 8 ? 2 : (i <= 24 ? 6 : (i <= 30 ? 2 : 3))));
+				Write(0x185, 0);
+			}
+			else if (m_nChip == NesMmc5)
+			{
+				Write(0x115, 0x03);
+				Write(0x100, 0x30);
+				Write(0x104, 0x30);
+			}
 			break;
 		}
 
@@ -986,7 +1099,7 @@ void CChipsCore::ChipInit()
 			Write(0x300, 0);
 			break;
 
-		default: // HuC6280
+		case HuC6280:
 			Write(1, 0xFF);
 			for (unsigned i = 0; i < 6; ++i)
 			{
@@ -994,6 +1107,30 @@ void CChipsCore::ChipInit()
 				Write(4, 0);
 				Write(5, 0xFF);
 				Write(7, 0);
+			}
+			break;
+
+		case WonderSwan:
+			Write(0x90, 0);
+			Write(0x8E, 0x10); // šum: LFSR zapnutý, odbočka 14 (nejdelší)
+			break;
+
+		case VirtualBoy:
+			// 5 pevných vln po 32 vzorcích 6 bitů (vlny se smí psát jen při stojících kanálech)
+			for (unsigned w = 0; w < sizeof(VsuWaves); ++w)
+				for (unsigned i = 0; i < 32; ++i)
+					Write(0x100 + w * 32 + i, static_cast<uint8_t>(WaveLevel(VsuWaves[w], i, 32, 63)));
+			for (unsigned i = 0; i < 6; ++i)
+				Write(i * 8, 0);
+			break;
+
+		default: // Lynx
+			Write(0x24, 0xFF); // útlum ATTEN pro všechny kanály a strany
+			Write(0x30, 0x00);
+			for (unsigned i = 0; i < 4; ++i)
+			{
+				Write(i * 8, 0);
+				Write(i * 8 + 5, 0x18); // reload + počítání, 1 MHz
 			}
 			break;
 	}
@@ -1011,7 +1148,25 @@ void CChipsCore::Apply(unsigned nChannel, const TOut& Out)
 		case NesApu: ApplyNes(nChannel, Out); break;
 		case GameBoy: ApplyGB(nChannel, Out); break;
 		case SCC: ApplySCC(nChannel, Out); break;
-		default: ApplyHuC(nChannel, Out); break;
+		case HuC6280: ApplyHuC(nChannel, Out); break;
+		case NesVrc6:
+		case NesN163:
+		case NesFds:
+		case NesMmc5:
+			if (nChannel < 4)
+				ApplyNes(nChannel, Out);
+			else if (m_nChip == NesVrc6)
+				ApplyVrc6(nChannel - 4, Out);
+			else if (m_nChip == NesN163)
+				ApplyN163(nChannel - 4, Out);
+			else if (m_nChip == NesFds)
+				ApplyFds(Out);
+			else
+				ApplyMmc5(nChannel - 4, Out);
+			break;
+		case WonderSwan: ApplyWS(nChannel, Out); break;
+		case VirtualBoy: ApplyVsu(nChannel, Out); break;
+		default: ApplyLynx(nChannel, Out); break;
 	}
 }
 
@@ -1055,6 +1210,20 @@ void CChipsCore::LoadWave(unsigned nChannel, uint8_t nTimbre)
 			Write(0x20 + i, static_cast<uint8_t>((a << 4) | b));
 		}
 		Write(0x0A, 0x80);
+	}
+	else if (m_nChip == NesFds)
+	{
+		// 64 vzorků po 6 bitech; při zápisu čip drží výstup
+		Write(0x189, 0x80);
+		for (unsigned i = 0; i < 64; ++i)
+			Write(0x140 + i, static_cast<uint8_t>(WaveLevel(nTimbre, i, 64, 63)));
+		Write(0x189, 0x00);
+	}
+	else if (m_nChip == WonderSwan)
+	{
+		// 32 vzorků po 4 bitech (16 B na kanál), nižší nibble = dřívější vzorek
+		for (unsigned i = 0; i < 16; ++i)
+			Write(nChannel * 16 + i, static_cast<uint8_t>(WaveLevel(nTimbre, 2 * i, 32, 15) | WaveLevel(nTimbre, 2 * i + 1, 32, 15) << 4));
 	}
 }
 
@@ -1473,4 +1642,232 @@ void CChipsCore::ApplyHuC(unsigned nChannel, const TOut& Out)
 	Set(5, 0x20 + nChannel, static_cast<uint8_t>((LinSteps(nLeft, 15) << 4) | LinSteps(nRight, 15)));
 	const int nVolume = LogSteps(Out.nLevel, 1.5f, 31);
 	Set(4, 0x10 + nChannel, static_cast<uint8_t>(nVolume ? 0x80 | nVolume : 0));
+}
+
+// Konami VRC6 (kanály 4–6 za APU): 2 pulzy s 8 střídami (D+1)/16, pila (hlasitost = rychlost akumulátoru)
+void CChipsCore::ApplyVrc6(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = 0x100 + nChannel * 4;
+	if (nChannel < 2)
+	{
+		if (!Out.bOn)
+		{
+			WriteIfChanged(nBase, 0);
+			return;
+		}
+		uint8_t nDuty;
+		switch (Out.nTimbre)
+		{
+			case TPulse6: nDuty = 0; break;
+			case TPulse12: nDuty = 1; break;
+			case TPulse25: nDuty = 3; break;
+			case TPulse37: nDuty = 5; break;
+			default: nDuty = 7; break;
+		}
+		const int nT = ClampInt(static_cast<int>(m_nClock / (16.0f * Out.nFreq) - 0.5f), 0, 4095);
+		WriteIfChanged(nBase, static_cast<uint8_t>(nDuty << 4 | LinSteps(Out.nLevel, 15)));
+		WriteIfChanged(nBase + 1, nT & 0xFF);
+		WriteIfChanged(nBase + 2, static_cast<uint8_t>(0x80 | (nT >> 8)));
+		return;
+	}
+
+	// pila: 7 kroků akumulátoru po 2 periodách, výstup = horních 5 bitů; rychlost 42 = plná, bez přetečení
+	WriteIfChanged(nBase, static_cast<uint8_t>(Out.bOn ? LinSteps(Out.nLevel, 42) : 0));
+	if (!Out.bOn)
+		return;
+	const int nT = ClampInt(static_cast<int>(m_nClock / (14.0f * Out.nFreq) - 0.5f), 0, 4095);
+	WriteIfChanged(nBase + 1, nT & 0xFF);
+	WriteIfChanged(nBase + 2, static_cast<uint8_t>(0x80 | (nT >> 8)));
+}
+
+// Namco 163 (kanály 4–11 za APU): 8 vlnových kanálů, vlny 16 × 4 bity ze sady v RAM (N163Waves)
+void CChipsCore::ApplyN163(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = 0x140 + nChannel * 8; // $40 + 8 · kanál
+	const uint8_t nTop = nChannel == 7 ? 0x70 : 0; // $7F: bity 6–4 = počet kanálů − 1
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nBase + 7, nTop);
+		return;
+	}
+	if (Out.bTrigger)
+	{
+		// fáze od začátku vlny
+		Write(nBase + 1, 0);
+		Write(nBase + 3, 0);
+		Write(nBase + 5, 0);
+	}
+	// f = clock · F / (15 · 65536 · délka · kanály)
+	const int nF = ClampInt(static_cast<int>(Out.nFreq * (15.0f * 65536.0f * 16.0f * 8.0f) / m_nClock + 0.5f), 0, 0x3FFFF);
+	const int nWave = WaveSlot(N163Waves, sizeof(N163Waves), Out.nTimbre);
+	WriteIfChanged(nBase, nF & 0xFF);
+	WriteIfChanged(nBase + 2, (nF >> 8) & 0xFF);
+	WriteIfChanged(nBase + 4, static_cast<uint8_t>(0xF0 | (nF >> 16))); // délka 256 − 0xF0 = 16 vzorků
+	WriteIfChanged(nBase + 6, static_cast<uint8_t>((nWave < 0 ? 0 : nWave) * 16));
+	WriteIfChanged(nBase + 7, static_cast<uint8_t>(nTop | LinSteps(Out.nLevel, 15)));
+}
+
+// Famicom Disk System (kanál 4 za APU): vlna 64 × 6 bitů, přímý zisk, FM Bell = modulátor čipu
+void CChipsCore::ApplyFds(const TOut& Out)
+{
+	if (!Out.bOn)
+	{
+		WriteIfChanged(0x180, 0x80); // zisk 0 ztiší hned
+		return;
+	}
+	if (m_WaveTimbre[4] != Out.nTimbre)
+		LoadWave(4, Out.nTimbre);
+
+	// f = clock · výška / 2^22 (12 bitů: nejvýš asi 1 750 Hz)
+	const int nPitch = ClampInt(static_cast<int>(Out.nFreq * 4194304.0f / m_nClock + 0.5f), 1, 4095);
+	WriteIfChanged(0x182, nPitch & 0xFF);
+	WriteIfChanged(0x183, static_cast<uint8_t>(nPitch >> 8));
+	WriteIfChanged(0x180, static_cast<uint8_t>(0x80 | LinSteps(Out.nLevel, 32)));
+
+	if (Out.nTimbre == TFmBell)
+	{
+		// modulátor se stejnou frekvencí jako vlna (poměr 1:1), hloubka klesá s obálkou;
+		// čítač ±32 × zisk 30 = ±960 (nad ±1024 vzorec výšky přetéká)
+		const float nEnv = Out.nSustain > 0.0f ? Out.nLevel / Out.nSustain : 0.0f;
+		if (Out.bTrigger)
+			Write(0x185, 0);
+		WriteIfChanged(0x184, static_cast<uint8_t>(0x80 | LinSteps(nEnv, 30)));
+		WriteIfChanged(0x186, nPitch & 0xFF);
+		WriteIfChanged(0x187, static_cast<uint8_t>(nPitch >> 8));
+	}
+	else
+	{
+		WriteIfChanged(0x184, 0x80);
+		WriteIfChanged(0x187, 0x80);
+	}
+}
+
+// MMC5 (kanály 4–5 za APU): 2 pulzy jako APU bez sweepu
+void CChipsCore::ApplyMmc5(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = 0x100 + nChannel * 4;
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nBase, 0x30);
+		return;
+	}
+	const uint8_t nDuty = Out.nTimbre == TPulse12 ? 0 : (Out.nTimbre == TPulse25 ? 1 : 2);
+	WriteIfChanged(nBase, static_cast<uint8_t>((nDuty << 6) | 0x30 | LinSteps(Out.nLevel, 15)));
+	const int nTimer = ClampInt(static_cast<int>(m_nClock / (16.0f * Out.nFreq) - 0.5f), 0, 2047);
+	WriteIfChanged(nBase + 2, nTimer & 0xFF);
+	// horní bity restartují sekvencer: jen při novém tónu nebo jejich změně
+	if (Out.bTrigger || !m_bWasOn[nChannel + 4] || m_Shadow[nBase + 3] != (nTimer >> 8))
+		Write(nBase + 3, static_cast<uint8_t>(nTimer >> 8));
+}
+
+// WonderSwan: 4 kanály s vlastní vlnou 32 × 4 bity, kanál 4 i jako šum, hlasitost L/P
+void CChipsCore::ApplyWS(unsigned nChannel, const TOut& Out)
+{
+	const bool bNoise = Out.bOn && Out.bNoise && nChannel == 3;
+	m_nMixer = static_cast<uint8_t>((m_nMixer & ~(1u << nChannel)) | (Out.bOn ? 1u << nChannel : 0));
+	if (nChannel == 3)
+		m_nNoiseMask = bNoise ? 0x80 : 0;
+	if (Out.bOn)
+	{
+		if (!bNoise && m_WaveTimbre[nChannel] != Out.nTimbre)
+			LoadWave(nChannel, Out.nTimbre);
+		// vlna: f = 96 000 / (2048 − d); šum: krok LFSR = 3 072 000 / (2048 − d)
+		const float nSteps = bNoise ? 4000.0f * std::pow(2.0f, Out.nNoise * 6.5f) : 32.0f * RaiseIntoRange(Out.nFreq, 47.0f);
+		const int nD = ClampInt(static_cast<int>(2048.0f - m_nClock / nSteps + 0.5f), 0, 2047);
+		WriteIfChanged(0x80 + 2 * nChannel, nD & 0xFF);
+		WriteIfChanged(0x81 + 2 * nChannel, static_cast<uint8_t>(nD >> 8));
+		WriteIfChanged(0x88 + nChannel, static_cast<uint8_t>(LinSteps(Out.nLevel * PanLeft(Out.nPan), 15) << 4 |
+		                                                     LinSteps(Out.nLevel * PanRight(Out.nPan), 15)));
+	}
+	WriteIfChanged(0x90, static_cast<uint8_t>(m_nMixer | m_nNoiseMask));
+}
+
+// Virtual Boy VSU: 5 kanálů s pevnými vlnami (VsuWaves), kanál 6 šum; obálka = hlasitost, LRV = panorama
+void CChipsCore::ApplyVsu(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = nChannel * 8;
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nBase, 0);
+		return;
+	}
+
+	int nF;
+	if (nChannel == 5)
+	{
+		// šum: krok LFSR = 500 kHz / (2048 − F); tónová část bicích = hluboký šum
+		const float nSteps = Out.bNoise ? 4000.0f * std::pow(2.0f, Out.nNoise * 6.5f) : 16.0f * Out.nFreq;
+		nF = ClampInt(static_cast<int>(2048.0f - 500000.0f / nSteps + 0.5f), 0, 2047);
+	}
+	else // f = 5 MHz / (32 · (2048 − F))
+		nF = ClampInt(static_cast<int>(2048.0f - m_nClock / (32.0f * RaiseIntoRange(Out.nFreq, 77.0f)) + 0.5f), 0, 2047);
+
+	const uint8_t nLrv = static_cast<uint8_t>(LinSteps(PanLeft(Out.nPan), 15) << 4 | LinSteps(PanRight(Out.nPan), 15));
+	const uint8_t nEnv = static_cast<uint8_t>(LinSteps(Out.nLevel, 15) << 4);
+	if (Out.bTrigger || !m_bWasOn[nChannel])
+	{
+		const int nWave = WaveSlot(VsuWaves, sizeof(VsuWaves), Out.nTimbre);
+		Write(nBase + 6, static_cast<uint8_t>(nWave < 0 ? 0 : nWave));
+		Write(nBase + 5, 0); // šum: odbočka 14 (nejdelší)
+		Write(nBase + 2, nF & 0xFF);
+		Write(nBase + 3, static_cast<uint8_t>(nF >> 8));
+		Write(nBase + 4, nEnv);
+		Write(nBase + 1, nLrv);
+		Write(nBase, 0x80); // start od začátku vlny
+		return;
+	}
+	WriteIfChanged(nBase + 2, nF & 0xFF);
+	WriteIfChanged(nBase + 3, static_cast<uint8_t>(nF >> 8));
+	WriteIfChanged(nBase + 4, nEnv);
+	WriteIfChanged(nBase + 1, nLrv);
+}
+
+// Atari Lynx (Mikey): 4 kanály s posuvným registrem; barva = odbočky zpětné vazby
+void CChipsCore::ApplyLynx(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = nChannel * 8;
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nBase, 0);
+		return;
+	}
+
+	// odbočky a délka cyklu od nulového stavu (tests/chips/lynx_taps.py): bit 0 = obdélník
+	// (2 posuny), bity 0+3 = 15 posunů, 1+4 = 31, 0+2+11 = 4092 (šum)
+	uint8_t nFeedback = 0x01;
+	float nRate;
+	if (Out.bNoise)
+	{
+		nFeedback = 0x85;
+		nRate = 4000.0f * std::pow(2.0f, Out.nNoise * 7.5f);
+	}
+	else if (Out.nTimbre == TPoly4)
+	{
+		nFeedback = 0x09;
+		nRate = Out.nFreq * 15.0f;
+	}
+	else if (Out.nTimbre == TPoly5)
+	{
+		nFeedback = 0x12;
+		nRate = Out.nFreq * 31.0f;
+	}
+	else
+		nRate = Out.nFreq * 2.0f;
+
+	// časovač 1 MHz >> n, posun každých BACKUP + 1 period: nejmenší n, kde BACKUP <= 255
+	unsigned n = 0;
+	while (n < 6 && 1000000.0f / (1u << n) / nRate > 256.0f)
+		++n;
+	const int nBackup = ClampInt(static_cast<int>(1000000.0f / (1u << n) / nRate + 0.5f) - 1, 0, 255);
+
+	WriteIfChanged(nBase + 1, nFeedback);
+	WriteIfChanged(nBase + 4, static_cast<uint8_t>(nBackup));
+	WriteIfChanged(nBase + 5, static_cast<uint8_t>(0x18 | n));
+	if (Out.bTrigger)
+	{
+		Write(nBase + 3, 0); // posuvný registr od nuly (známá délka cyklu)
+		Write(nBase + 7, 0);
+	}
+	WriteIfChanged(nBase, static_cast<uint8_t>(LinSteps(Out.nLevel, 127)));
+	WriteIfChanged(0x20 + nChannel, static_cast<uint8_t>(LinSteps(PanLeft(Out.nPan), 15) << 4 | LinSteps(PanRight(Out.nPan), 15)));
 }
