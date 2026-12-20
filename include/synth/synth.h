@@ -84,9 +84,10 @@ enum class TSynth
 	RZ1,       // 53
 	MKS20,     // 54
 	MIDIverb,  // 55
+	M1,        // 56
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::MIDIverb;
+constexpr TSynth LastSynth = TSynth::M1;
 
 #endif

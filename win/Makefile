@@ -116,7 +116,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/midiverbsynth.cpp src/synth/midiverb/midiverbdsp.cpp src/synth/midiverb/midiverbcore.cpp \
 		   src/synth/speechsynth.cpp src/synth/speech/chipsp0256.cpp src/synth/speech/chipvotrax.cpp src/synth/speech/chiptms5220.cpp \
 		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp \
-		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp
+		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp \
+		   src/synth/m1synth.cpp src/synth/m1/m1rom.cpp src/synth/m1/m1core.cpp \
+		   src/synth/m1/picofacem1/m1_engine/m1_engine.cpp src/synth/m1/picofacem1/m1_engine/m1_fx.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -219,6 +221,8 @@ $(OBJ)/core/src/synth/minisynth/minisynthcore.o: XFLAGS := $(MS_FLAGS)
 $(OBJ)/core/src/synth/open303/open303core.o: XFLAGS := $(O3_FLAGS)
 $(OBJ)/core/src/synth/plaits/plaitscore.o $(OBJ)/core/src/synth/physical/physicalcore.o $(OBJ)/core/src/synth/physical/ringspart.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
+$(OBJ)/core/src/synth/m1synth.o $(OBJ)/core/src/synth/m1/m1rom.o $(OBJ)/core/src/synth/m1/m1core.o \
+$(OBJ)/core/src/synth/m1/picofacem1/m1_engine/m1_engine.o $(OBJ)/core/src/synth/m1/picofacem1/m1_engine/m1_fx.o: XFLAGS := -I $(SRC)/src/synth/m1/picofacem1
 $(OBJ)/core/src/synth/epiano/epianocore.o: XFLAGS := -iquote $(EXT)/mda-lv2/src
 $(OBJ)/core/src/synth/stk/stkcore.o $(OBJ)/core/src/synth/stk/stkbase.o $(OBJ)/core/src/synth/stk/stkfileread.o: XFLAGS := $(STK_FLAGS)
 $(OBJ)/core/src/synth/stk/stkrawwaves.o: XFLAGS := -DSTK_RAWWAVES_DIR=\"$(EXT)/stk/rawwaves/\"

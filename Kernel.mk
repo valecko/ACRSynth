@@ -265,6 +265,11 @@ OBJS		:=	src/config.o \
 			src/synth/snes/snesbank.o \
 			src/synth/snes/snescore.o \
 			src/synth/snessynth.o \
+			src/synth/m1/picofacem1/m1_engine/m1_engine.o \
+			src/synth/m1/picofacem1/m1_engine/m1_fx.o \
+			src/synth/m1/m1rom.o \
+			src/synth/m1/m1core.o \
+			src/synth/m1synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -333,6 +338,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/midiverb/*.d src/synth/midiverb/*.o \
 			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/snes/*.d src/synth/snes/*.o \
+			src/synth/m1/*.d src/synth/m1/*.o \
+			src/synth/m1/picofacem1/m1_engine/*.d src/synth/m1/picofacem1/m1_engine/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -577,6 +584,11 @@ $(YMFM_OBJS): CFLAGS += -w
 # "PAIR x = {0,0};" (partial initialiser), included by the own core
 src/synth/mks20/mcu.o src/synth/mks20/sound_chip.o src/synth/mks20/spaced.o: CFLAGS += -w
 src/synth/mks20/mks20core.o src/synth/mks20/mks20core.d: CFLAGS += -Wno-missing-field-initializers
+# M1: engine PicoFaceM1 (third-party code, include root "m1_engine/...")
+M1_ENGINE_OBJS	:=	src/synth/m1/picofacem1/m1_engine/m1_engine.o src/synth/m1/picofacem1/m1_engine/m1_fx.o
+M1_OBJS		:=	$(M1_ENGINE_OBJS) src/synth/m1/m1rom.o src/synth/m1/m1core.o src/synth/m1synth.o
+$(M1_ENGINE_OBJS) $(M1_ENGINE_OBJS:.o=.d): CFLAGS += -w
+$(M1_OBJS) $(M1_OBJS:.o=.d): CPPFLAGS += -I src/synth/m1/picofacem1
 # OPL3 clones (variants of the OPL3 engine): Nuked CQM and ESFMu, LGPL-2.1+ C cores
 # copied from 86Box (tests/opl3/extract_86box_fm.py), compiled without warnings
 OPL3_CLONE_OBJS	:=	src/synth/opl3/cqm/snd_cqm_nuked.o src/synth/opl3/esfmu/esfm.o src/synth/opl3/esfmu/esfm_registers.o

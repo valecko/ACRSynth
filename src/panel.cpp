@@ -110,6 +110,7 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::MIDIverb: return "u51 ROM -> midiverb/";
 		case TSynth::Speech: return "ROMs -> speech/";
 		case TSynth::SNES: return ".sf2 -> snes/";
+		case TSynth::M1: return "m1rom.bin -> m1/";
 		default: return "See log for details";
 	}
 }

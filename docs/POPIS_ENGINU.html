@@ -81,6 +81,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-51"><span class="n">51</span> D-50</a></li>
 <li><a href="#e-55"><span class="n">55</span> MIDIverb</a></li>
 <li><a href="#e-49"><span class="n">49</span> Speech</a></li>
+<li><a href="#e-56"><span class="n">56</span> M1</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -442,6 +443,12 @@ v <code>README_ACRSynth.md</code>.</p>
 <p class="meta"><b>Základ:</b> porty řečových čipů z MAME (sp0256, votrax, tms5220/tms5110, mea8000) přes projekt ACRComp a vlastní přehrávač slabik · <b>Licence:</b> BSD-3-Clause (čipy), GPL-3.0+ (ACRSynth) · <b>Hlasy:</b> 1 (mono) · <b>Potřebuje:</b> ROM <code>speech/sp0256-al2.bin</code> a <code>speech/sc01a.bin</code> (TMS5220, TMS5100 a MEA 8000 nic)</p>
 <p>Řečové čipy z počátku 80. let zpívají z MIDI: GI SP0256-AL2 (alofony, LPC 12 pólů), Votrax SC-01-A (analogový formantový model), TMS5220 a TMS5100 ze Speak &amp; Spell (LPC 10 pólů) a Philips MEA 8000 (4 formanty). Čip je varianta, fráze je preset.</p>
 <p>Každá nota zazpívá další slabiku fráze ve výšce noty; samohláska zní, dokud je klávesa dole, konec slabiky přijde při uvolnění, legato mění jen výšku. A4 = 440 Hz na všech čipech, pitch bend, glide, vibrato a posun formantů; režim věta odříká celou frázi. Text ve fonémech SAM (11 frází, vlastní SysExem <code>F0 7D 20 … F7</code>). Pro TMS a MEA se rámce počítají za běhu z formantů. Na desce zatím neověřeno.</p>
+</section>
+<section id="e-56">
+<h2><span class="n">56</span> M1 <code>m1</code></h2>
+<p class="meta"><b>Základ:</b> engine PicoFaceM1 z PicoVintageSynthCollection (Michi71) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 16 · <b>Potřebuje:</b> <code>m1rom.bin</code> převedený z vlastních ROM Korg M1 ve složce <code>m1/</code></p>
+<p>Korg M1 (1988) je „AI“ syntezátor: 4 MB PCM multisamplů, za každým oscilátorem digitální filtr a zesilovač s obálkami, 16 hlasů a dva efekty z 33 typů. Engine není emulace procesoru, ale nová implementace hlasů M1 podle rozboru jeho operačního systému; všechny tabulky (multisamply, interpolace, filtr, obálky, efekty, tovární programy) čte z ROM M1, které si uživatel jednou převede na PC.</p>
+<p>Varianta je banka (tovární nebo dump <code>.syx</code>), preset program P00–P99 nebo kombinace C00–C99 (až 8 timbrů). Knoby posouvají cutoff, intenzitu obálky filtru, náběh a uvolnění programu, dál joystick ±Y a rotary; táhlo hlasitost. Bez ROM ověřeno syntetickým testem, s ROM a na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

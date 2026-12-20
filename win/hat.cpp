@@ -81,6 +81,7 @@
 #include "synth/midiverbsynth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
+#include "synth/m1synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -243,6 +244,7 @@ namespace
 		CMidiverbSynth* m_pMidiverbSynth = nullptr;
 		CSpeechSynth* m_pSpeechSynth = nullptr;
 		CSnesSynth* m_pSnesSynth = nullptr;
+		CM1Synth* m_pM1Synth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -358,6 +360,7 @@ namespace
 		m_pMidiverbSynth = InitEngine(TSynth::MIDIverb, new CMidiverbSynth(nRate), "MIDIverb");
 		m_pSpeechSynth = InitEngine(TSynth::Speech, new CSpeechSynth(nRate), "Speech");
 		m_pSnesSynth = InitEngine(TSynth::SNES, new CSnesSynth(nRate), "SNES");
+		m_pM1Synth = InitEngine(TSynth::M1, new CM1Synth(nRate), "M1");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -447,6 +450,7 @@ namespace
 		m_Panel.AddEngine(TSynth::MIDIverb, m_pMidiverbSynth, "MIDIverb");
 		m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 		m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
+		m_Panel.AddEngine(TSynth::M1, m_pM1Synth, "M1");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -513,6 +517,7 @@ namespace
 			case TSynth::MIDIverb: return m_pMidiverbSynth;
 			case TSynth::Speech: return m_pSpeechSynth;
 			case TSynth::SNES: return m_pSnesSynth;
+			case TSynth::M1: return m_pM1Synth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -578,6 +583,7 @@ namespace
 		if (p == m_pMidiverbSynth) return "MIDIverb";
 		if (p == m_pSpeechSynth) return "Speech";
 		if (p == m_pSnesSynth) return "SNES";
+		if (p == m_pM1Synth) return "M1";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -626,7 +632,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pD50Synth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pSpeechSynth, m_pSnesSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pD50Synth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pSpeechSynth, m_pSnesSynth, m_pM1Synth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif

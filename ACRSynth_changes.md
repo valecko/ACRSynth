@@ -625,3 +625,20 @@ převedený do BRR), preset = program kanálu 1. Nová sekce `[snes]` (`gain`,
 `path`, `echo_delay` 0–15, `echo_feedback`, `echo_filter` 0–3), SysEx
 `F0 7D 03 32 F7`; `default_synth = snes`. `README_ACRSynth.md`,
 kapitola 50 (2026-12-20).
+
+## MIDI v enginu M1
+
+Korg M1 (engine PicoFaceM1). Všechny kanály = globální kanál M1 (omni). Program
+change = program 0–99, po **CC 0 = 1** kombinace (CC 0 = 0 programy); pitch
+bend (joystick X), CC 1 / CC 2 joystick +Y / −Y, channel aftertouch, CC 7,
+64 damper, **65 rotary speaker pomalu / rychle**, **74 / 71 / 73 / 72 posun
+cutoff, VDF EG intensity, náběhu a uvolnění programu** (64 = beze změny, jen
+režim programu), 120, 121, 123–127, System Reset. SysEx Korg M1 `F0 42 3n 19`:
+40h dump programu a 49h kombinace (hraje se hned, název „P** / C**“), 4Ch /
+4Dh / 50h / 51h do paměti (do 6 400 B). Knoby K1–K7 → CC 74, 71, 73, 72, 1,
+2, 65; táhlo F1 → CC 7. Varianta = banka (`Factory` nebo `m1/*.syx`), preset
+= P00–P99 / C00–C99. Nová sekce `[m1]` (`gain`, `path` `m1`, `voices` 1–16),
+SysEx `F0 7D 03 38 F7` (56; ve větvi před sloučením 47 = `2F`);
+`default_synth = m1`. ROM se převádí nástrojem
+`tools/m1_extract/m1_make_sd.py` do `m1/m1rom.bin`. `README_ACRSynth.md`,
+kapitola 56 (2026-12-20).
