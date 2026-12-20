@@ -109,7 +109,9 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/paulasynth.cpp src/synth/paula/paulachip.cpp src/synth/paula/modbank.cpp src/synth/paula/paulacore.cpp \
 		   src/synth/linndrumsynth.cpp src/synth/linndrum/linndrumaudio.cpp src/synth/linndrum/linndrumcore.cpp \
 		   src/synth/dmxsynth.cpp src/synth/dmx/dmxaudio.cpp src/synth/dmx/dmxcore.cpp \
-		   src/synth/d50synth.cpp src/synth/d50/d50core.cpp
+		   src/synth/d50synth.cpp src/synth/d50/d50core.cpp \
+		   src/synth/tr707synth.cpp src/synth/tr707/tr707audio.cpp src/synth/tr707/tr707core.cpp \
+		   src/synth/rz1synth.cpp src/synth/rz1/rz1audio.cpp src/synth/rz1/rz1core.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))

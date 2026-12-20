@@ -239,6 +239,12 @@ OBJS		:=	src/config.o \
 			src/synth/dmxsynth.o \
 			src/synth/d50/d50core.o \
 			src/synth/d50synth.o \
+			src/synth/tr707/tr707audio.o \
+			src/synth/tr707/tr707core.o \
+			src/synth/tr707synth.o \
+			src/synth/rz1/rz1audio.o \
+			src/synth/rz1/rz1core.o \
+			src/synth/rz1synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -301,6 +307,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/linndrum/*.d src/synth/linndrum/*.o \
 			src/synth/dmx/*.d src/synth/dmx/*.o \
 			src/synth/d50/*.d src/synth/d50/*.o \
+			src/synth/tr707/*.d src/synth/tr707/*.o \
+			src/synth/rz1/*.d src/synth/rz1/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

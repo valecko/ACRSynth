@@ -1,0 +1,157 @@
+{
+ "n": 52,
+ "id": "tr707",
+ "name": "TR-707",
+ "en": {
+  "summary": "The Roland TR-707 drum machine (1985): its sound circuits ported from MAME, played from MIDI.",
+  "what": [
+   "The TR-707 plays 15 sounds from 8-bit samples: eight multiplexed voices read a 64 KB ROM, each with an RC envelope that feeds the DAC reference (the VCA and the accent); crash and ride have their own ROMs and a 6-bit DAC. The hi-hat has its own VCA, every voice has a band-pass filter, a level fader and a fixed pan position.",
+   "ACRSynth ports the sound part of the MAME driver (envelopes, filters, VCAs, mixer); the firmware is not emulated, the MIDI layer writes the accent, voice select and trigger directly. Velocity sets the accent level. Kits: GM map with the original panning, GM mono, and the 16 pads from key 36.",
+   "Verified on the PC with synthetic ROMs (pitch of all voices, variants, accent, faders, hi-hat, cymbals; all 10 voices about 2 % of one PC core). The original ROMs and the Raspberry Pi 3 are unverified. The TR-727 (Latin percussion) is not available: its ROMs are not dumped."
+  ],
+  "origin": [
+   "Sound circuits from MAME roland_tr707.cpp (AJR, m1macrophage, BSD-3-Clause), rewritten as one class without the MAME framework. MIDI layer and kits are new."
+  ],
+  "controls": {
+   "knobs": [
+    "K1-K8 (CC 102-109) tuning: bass, snare, toms, rim/cowbell, clap/tambourine, hi-hat, crash, ride"
+   ],
+   "faders": [
+    "F1-F8 (CC 110-117) faders: bass, snare, toms, rim/cowbell, clap/tambourine, hi-hat, crash, ride; F9 (CC 118) master"
+   ],
+   "cc": [
+    [
+     "note on",
+     "Plays the sound (note off is ignored)"
+    ],
+    [
+     "program change",
+     "Kit"
+    ],
+    [
+     "7",
+     "Master volume (drum channel)"
+    ],
+    [
+     "102-109",
+     "Tuning of the sound groups (64 = original, +-12 semitones)"
+    ],
+    [
+     "110-117",
+     "Level of the sound groups"
+    ],
+    [
+     "118",
+     "Master"
+    ],
+    [
+     "120",
+     "All sound off"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset (resets levels and tuning)"
+    ]
+   ],
+   "variants": [
+    "One variant: the TR-707 ROM set."
+   ],
+   "buttons": "Button 1 selects the kit (preset); buttons 3/4 move down/up. The OLED shows the kit name.",
+   "rom": "Nothing is included. Copy the 4 voice ROMs (names and CRCs from MAME, see tr707/README.txt) into tr707/ on the SD card ([tr707] path), on Windows into out\\win\\tr707\\. Without them the engine stays in the menu as 'Missing TR-707 ROMs'.",
+   "notes": [
+    "Config: [tr707] gain, path (tr707), channel (10, 0 = all), preset (kit).",
+    "SysEx F0 7D 03 34 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "TR-707 sound circuits",
+    "AJR, m1macrophage and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Roland TR-707",
+    "Roland Corporation (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Bicí automat Roland TR-707 (1985): zvukové obvody převzaté z MAME, hraný z MIDI.",
+  "what": [
+   "TR-707 hraje 15 zvuků z 8bitových vzorků: osm multiplexovaných hlasů čte 64 KB ROM, každý má RC obálku, která dává referenci DAC (VCA a akcent); crash a ride mají vlastní ROM a 6bitový DAC. Hi-hat má vlastní VCA, každý hlas pásmovou propust, táhlo hlasitosti a pevnou panoramu.",
+   "ACRSynth přebírá zvukovou část ovladače MAME (obálky, filtry, VCA, mix); firmware se neemuluje, MIDI vrstva zapisuje akcent, výběr variant a spouštění přímo. Velocity nastavuje úroveň akcentu. Kity: GM mapa s panoramou originálu, GM mono a 16 padů od klávesy 36.",
+   "Ověřeno na PC se syntetickými ROM (výšky všech hlasů, varianty, akcent, táhla, hi-hat, činely; všech 10 hlasů asi 2 % jádra PC). Originální ROM a Raspberry Pi 3 zatím neověřeny. TR-727 (latinské perkuse) není: její ROM nejsou dumpnuté."
+  ],
+  "origin": [
+   "Zvukové obvody z MAME roland_tr707.cpp (AJR, m1macrophage, BSD-3-Clause), přepsané do jedné třídy bez rámce MAME. MIDI vrstva a kity jsou nové."
+  ],
+  "controls": {
+   "knobs": [
+    "K1–K8 (CC 102–109) ladění: bas, virbl, tomy, rimshot/zvon, tleskání/tamburína, hi-hat, crash, ride"
+   ],
+   "faders": [
+    "F1–F8 (CC 110–117) táhla: bas, virbl, tomy, rimshot/zvon, tleskání/tamburína, hi-hat, crash, ride; F9 (CC 118) master"
+   ],
+   "cc": [
+    [
+     "note on",
+     "Spustí zvuk (note off se ignoruje)"
+    ],
+    [
+     "program change",
+     "Kit"
+    ],
+    [
+     "7",
+     "Master (kanál bicích)"
+    ],
+    [
+     "102–109",
+     "Ladění skupin zvuků (64 = originál, ±12 půltónů)"
+    ],
+    [
+     "110–117",
+     "Hlasitost skupin zvuků"
+    ],
+    [
+     "118",
+     "Master"
+    ],
+    [
+     "120",
+     "Vše ztlumit"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset (vrátí hlasitosti a ladění)"
+    ]
+   ],
+   "variants": [
+    "Jedna varianta: sada ROM TR-707."
+   ],
+   "buttons": "Tlačítko 1 vybírá kit (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název kitu.",
+   "rom": "Nic není přiloženo. 4 ROM hlasů (jména a CRC z MAME, viz tr707/README.txt) patří do tr707/ na SD kartě ([tr707] path), ve Windows do out\\win\\tr707\\. Bez nich zůstane engine v menu jako „Missing TR-707 ROMs“.",
+   "notes": [
+    "Nastavení: [tr707] gain, path (tr707), channel (10, 0 = všechny), preset (kit).",
+    "SysEx F0 7D 03 34 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Zvukové obvody TR-707",
+    "AJR, m1macrophage a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Roland TR-707",
+    "Roland Corporation (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ }
+}

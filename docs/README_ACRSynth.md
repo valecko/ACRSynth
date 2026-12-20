@@ -58,6 +58,8 @@ se přepíná tlačítkem nebo SysExem.
 | 47 | **LinnDrum** (`linndrum`) | **Linn LM-2 LinnDrum** (1982), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3, „imperfect sound“) – kompandovaný DAC-76, takty jader podle trimrů, filtry CEM3320 basu a tomů s obálkou, VCA hi-hatu, mixpult 15 kanálů – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); sada EPROM = varianta, kit = preset (GM, GM stereo, tlačítka panelu); trimry ladění na knobech, mixpult na táhlech | 10 jader (23 zvuků) | vzorkové EPROM na SD |
 | 48 | **DMX** (`dmx`) | **Oberheim DMX** (1981), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3) – 8 hlasových karet s taktem 555, kompandovaný DAC-76, obálka doznění, tři filtry Sallen-Key a pevné stereo mixu – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); spouštění karty v režimu 1–3 mění hlasitost, výšku tomů a polovinu EPROM (ride / crash); kit = preset (GM, GM stereo, tlačítka panelu); trimry PITCH ADJ. na knobech, táhla hlasitosti na táhlech | 8 karet (24 zvuků) | vzorkové EPROM na SD |
 | 51 | **D-50** (`d50`) | **Roland D-50** – lineární aritmetická (LA) syntéza s enginem **PicoFaceD5** (PicoVintageSynthCollection, GPL-3.0+): 4 parciály na hlas (syntetické s filtrem TVF, nebo PCM ze vzorků D-50), 7 struktur s kruhovým modulátorem, chorus a 32 reverbů; banka patchů `.syx` = varianta, patch 1–64 = preset (bez bank 8 vestavěných presetů), editace SysExem DT1 | 16 (8 na tón) | PCM ROM D-50 (IC29 + IC30) v `d50/` na SD |
+| 52 | **TR-707** (`tr707`) | **Roland TR-707** (1985) – zvukové obvody z MAME (BSD-3, bez firmwaru): 8 multiplexovaných hlasů z 64 KB ROM s RC obálkami (VCA na referenci DAC), crash a ride z vlastních ROM přes 6bitový DAC, VCA hi-hatu, mix s 10 táhly a pevnou panoramou; velocity = úroveň akcentu, kit = preset (GM, GM mono, 16 padů) | 10 | ROM hlasů na SD (`tr707/`) |
+| 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -219,6 +221,8 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | LinnDrum | **trimry ladění** (CC 102–109): snare, hi / mid / lo tom, hi / lo konga, **délka hi-hatu**, ladění ostatních zvuků (takt mux) | hlasitosti mixpultu (CC 110–117): bass, snare, sidestick, hi-hat, tomy, činely, kongy, perkuse; F9 master (CC 118) |
 | DMX | **trimry PITCH ADJ.** (CC 102–109): bas, snare, hi-hat, tom 1 (malé tomy), tom 2 (velké tomy), činel, perkuse 1, perkuse 2 | táhla hlasitosti (CC 110–117) ve stejném pořadí; F9 master (CC 118) |
 | D-50 | **cutoff** (CC 74), **rezonance** (CC 71, střed = patch), balance horní / dolní tón (CC 8), chorus, dozvuk, typ dozvuku (32), čas portamenta, rychlost chorusu | hlasitost, expression, modulace |
+| TR-707 | **ladění**: basový buben, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride (střed = originál, ±12 půltónů; CC 102–109) | **táhla mixu** (CC 110–117): bas, virbl, tomy, rimshot / zvon, tleskání / tamburína, hi-hat, crash, ride; F9 master (CC 118) |
+| RZ-1 | **ladění**: basový buben, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely (střed = originál, ±12 půltónů; CC 102–109) | **hlasitosti** (CC 110–117): bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky 1–4; F9 master (CC 118) |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -3020,6 +3024,110 @@ RQ1 se nepodporuje (bez MIDI výstupu).
 > 100–140 % jádra, nejisté – nutné změřit**, proto governor a `voices`.
 > **Neověřeno: Windows build a exe, Pi 3, skutečná ROM a banky** (viz
 > `README_D50.md`, `TODO_D50.md`).
+
+---
+
+## 52 · TR-707 (Roland TR-707)
+
+**Co to je:** Roland TR-707 (1985) je digitální bicí automat: 15 zvuků
+z 8bitových vzorků (basový buben 1/2, virbl 1/2, tři tomy, rimshot, zvon,
+tleskání, tamburína, hi-hat zavřený / otevřený, crash, ride). Osm
+„multiplexovaných“ hlasů čte vzorky z 64 KB ROM (čítač MB63H114), DAC dostává
+referenci z RC obálky hlasu (= VCA, akcent = napětí obálky), crash a ride mají
+vlastní ROM a 6bitový DAC. Zvuková část je ručně přepsaná z MAME
+(`roland_tr707.cpp`, BSD-3-Clause, autoři AJR a m1macrophage; v MAME „imperfect
+sound“) – obálky, filtry pásmových propustí, VCA hi-hatu, mix s táhly a pevnou
+panoramou. Firmware (HD6303, sekvencer) se neemuluje: MIDI vrstva zapisuje
+akcent, výběr variant a spouštění přímo.
+
+**Potřebuje:** 4 ROM hlasů ve složce `tr707/` na SD kartě (`[tr707] path`),
+jména a CRC z MAME, viz `tr707/README.txt`. ROM nejsou volně šiřitelné – nikdy
+do gitu ani do `sdcard\`. Bez nich zůstane engine v menu jako „Missing TR-707
+ROMs“, hint „ROMs -> tr707/“. Ve Windows patří do `out\win\tr707\`.
+
+**Tlačítka:** varianta = sada ROM (jedna), preset = **kit**: 0 „GM kit“ (GM
+mapa, panorama jako originál), 1 „GM mono kit“, 2 „TR-707 pads“ (pady 1–16
+od noty 36).
+
+**Hraní:** kanál 10 (`[tr707] channel`, 0 = všechny). Velocity = úroveň
+akcentu (6bitový DAC, 1 → 24, 127 → 63; originál má jen normál a akcent).
+Nový úder stejného hlasu ho přeruší, varianty jednoho hlasu se přerušují
+(bas 1/2, virbl 1/2, rimshot / zvon, tleskání / tamburína), zavřený hi-hat
+utne otevřený. Note off se ignoruje. GM mapa: 35 bas 2, 36 bas 1, 37 rimshot,
+38 virbl 1, 39 tleskání, 40 virbl 2, 41/43 low tom, 45/47 mid tom, 48/50 hi
+tom, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash, 51/53/59 ride,
+54 tamburína, 56 zvon.
+
+**Displej:** kit, pod ním poslední zvuk a počet hrajících hlasů / 10, vpravo
+úroveň výstupu.
+
+**MIDI:** note on, program change (kit), CC 7 (master na kanálu bicích),
+**CC 102–109 ladění**, **CC 110–117 táhla mixu**, **CC 118 master**, CC 120;
+GM / GS reset vrátí táhla a ladění.
+
+**Nastavení:** `[tr707] gain` (1,0), `path` (`tr707`), `channel` (10),
+`preset` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 34 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/tr707` se syntetickými ROM
+> (výšky všech 10 hlasů = takt / 32, ladění, prokládané varianty, konec
+> vzorku, akcent, táhla, master, panorama, hi-hat, start činelů, kanál).
+> Všech 10 hlasů 1,6–2,0 % jádra PC → **odhad Pi 3 12–30 % jádra** (neověřeno).
+> **Neověřeno: originální ROM, Pi 3, poslech ve Windows exe** (viz
+> `TODO_TR707.md`). TR-727 (latinské perkuse) nemá v MAME dump ROM.
+
+---
+
+## 53 · RZ-1 (Casio RZ-1)
+
+**Co to je:** Casio RZ-1 (1986) je bicí automat se samplingem: 12 zvuků
+v ROM (tomy 1–3, basový buben, virbl, rimshot, hi-hat zavřený / otevřený,
+tleskání, ride, zvon, crash) a 4 vlastní vzorky po 0,2 s. Zvuk dělají dva
+PCM čipy **NEC uPD934G** (4 kanály, 8 bitů se znaménkem, 20 kHz, efekt
+normál / akcent). Čipy jsou přepsané z MAME (`upd934g.cpp`, zapojení
+z `rz1.cpp`, BSD-3-Clause, autor Dirk Best). Firmware (uPD7811) se
+neemuluje: začáteční adresy zvuků jsou podle zveřejněného rozložení ROM
+(R-Massive), MIDI vrstva posílá čipům příkaz „hraj“ přímo.
+
+**Potřebuje:** 2 ROM zvuků (`sound_a.cm5`, `sound_b.cm6`) ve složce `rz1/` na
+SD kartě (`[rz1] path`), viz `rz1/README.txt`. ROM nejsou volně šiřitelné –
+nikdy do gitu ani do `sdcard\`. Bez nich „Missing RZ-1 ROMs“, hint
+„ROMs -> rz1/“. **Vzorky 1–4** jsou volitelné soubory `sample1.wav` až
+`sample4.wav` ve stejné složce (PCM 8/16 bitů, mono / stereo, převzorkuje se
+na 20 kHz, nejvýš 4096 vzorků = 0,2 s). Ve Windows patří do `out\win\rz1\`.
+
+**Tlačítka:** varianta = sada ROM (jedna), preset = **kit**: 0 „GM kit“ (GM
+mapa, mono jako originál), 1 „GM stereo kit“ (rozestavení z pohledu hráče),
+2 „RZ-1 pads“ (tlačítka zvuků od noty 36, vzorky 1–4 na konci).
+
+**Hraní:** kanál 10 (`[rz1] channel`, 0 = všechny). Velocity 100–127 =
+akcent (plná hlasitost), jinak normál (× 0,4) – jako tlačítko ACCENT. Zvuky
+jednoho kanálu čipu se přerušují jako v originále (tom 1 / tom 2, tom 3 /
+basový buben, rimshot / virbl, hi-hat, tleskání / ride, zvon / crash,
+vzorky 1 / 2, vzorky 3 / 4). Note off se ignoruje. GM mapa: 35/36 basový
+buben, 37 rimshot, 38/40 virbl, 39 tleskání, 41/43 tom 3, 45/47 tom 2, 48/50
+tom 1, 42/44 zavřený a 46 otevřený hi-hat, 49/52/55/57 crash, 51/53/59 ride,
+56 zvon, **60–63 vzorky 1–4**.
+
+**Displej:** kit, pod ním poslední zvuk a počet hrajících kanálů čipů / 8,
+vpravo úroveň výstupu.
+
+**MIDI:** note on, program change (kit), CC 7 (master na kanálu bicích),
+**CC 102–109 ladění**, **CC 110–117 hlasitosti**, **CC 118 master**, CC 120;
+GM / GS reset vrátí hlasitosti a ladění.
+
+**Nastavení:** `[rz1] gain` (1,0), `path` (`rz1`), `channel` (10),
+`preset` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 35 F7`.
+
+> **Stav (2026-12-20):** ověřeno host testem `tests/rz1` se syntetickými ROM
+> (adresa a takt všech 12 zvuků, ladění, konec vzorku, akcent 2,5×,
+> přerušení na kanálu, hlasitosti, panorama, vlastní vzorky a dekodér WAV).
+> Všech 8 kanálů 0,4–0,6 % jádra PC → **odhad Pi 3 3–9 % jádra** (neověřeno).
+> **Neověřeno: originální ROM (adresy zvuků podle R-Massive), Pi 3, poslech**
+> (viz `TODO_RZ1.md`). Sampling ze vstupu a klik metronomu nejsou.
 
 ---
 

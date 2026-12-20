@@ -104,6 +104,8 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::LinnDrum: return "EPROMs -> linndrum/";
 		case TSynth::DMX: return "EPROMs -> dmx/";
 		case TSynth::D50: return "PCM ROMs -> d50/";
+		case TSynth::TR707: return "ROMs -> tr707/";
+		case TSynth::RZ1: return "ROMs -> rz1/";
 		default: return "See log for details";
 	}
 }

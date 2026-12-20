@@ -438,6 +438,20 @@ CFG(channel,			int,				D50Channel,				0						)
 CFG(voices,			int,				D50Voices,				16						)
 END_SECTION
 
+BEGIN_SECTION(tr707)
+CFG(gain,			float,				TR707Gain,				1.0f						)
+CFG(path,			CString,			TR707Path,				"tr707"						)
+CFG(channel,			int,				TR707Channel,				10						)
+CFG(preset,			int,				TR707Preset,				0						)
+END_SECTION
+
+BEGIN_SECTION(rz1)
+CFG(gain,			float,				RZ1Gain,				1.0f						)
+CFG(path,			CString,			RZ1Path,				"rz1"						)
+CFG(channel,			int,				RZ1Channel,				10						)
+CFG(preset,			int,				RZ1Preset,				0						)
+END_SECTION
+
 BEGIN_SECTION(jv880)
 CFG(gain,			float,				JV880Gain,				1.0f						)
 END_SECTION

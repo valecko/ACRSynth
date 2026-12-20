@@ -83,9 +83,11 @@ enum class TSynth
 	Reserved49, // 49
 	Reserved50, // 50
 	D50,       // 51
+	TR707,     // 52
+	RZ1,       // 53
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::D50;
+constexpr TSynth LastSynth = TSynth::RZ1;
 
 #endif

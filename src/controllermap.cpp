@@ -397,6 +397,24 @@ namespace
 		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(8, "Balance U/L"), CC(93, "Chorus"), CC(91, "Reverb"),
 		  CC(12, "Reverb type"), CC(5, "Porta time"), CC(76, "Chorus rate")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N}},
+
+		// 52 TR707 (TR-707, obvody z MAME): knoby = ladění hlasů (CC 102-109, na
+		// každém kanálu), táhla 1-8 = táhla hlasitosti mixu (CC 110-117), táhlo 9 = master (CC 118)
+		{TSynth::TR707,
+		 {CC(102, "Bass tune"), CC(103, "Snare tune"), CC(104, "Toms tune"), CC(105, "Rim/cow tune"),
+		  CC(106, "Clap/tamb tune"), CC(107, "Hihat tune"), CC(108, "Crash tune"), CC(109, "Ride tune")},
+		 {CC(110, "Bass volume"), CC(111, "Snare volume"), CC(112, "Toms volume"), CC(113, "Rim/cow volume"),
+		  CC(114, "Clap/tamb volume"), CC(115, "Hihat volume"), CC(116, "Crash volume"), CC(117, "Ride volume"),
+		  CC(118, "Master volume")}},
+
+		// 53 RZ1 (RZ-1, uPD934G z MAME): knoby = ladění zvuků (CC 102-109, na každém
+		// kanálu), táhla 1-8 = hlasitosti zvuků a vzorků (CC 110-117), táhlo 9 = master (CC 118)
+		{TSynth::RZ1,
+		 {CC(102, "Bass tune"), CC(103, "Snare tune"), CC(104, "Rim tune"), CC(105, "Toms tune"),
+		  CC(106, "Hihat tune"), CC(107, "Clap tune"), CC(108, "Cowbell tune"), CC(109, "Cymbals tune")},
+		 {CC(110, "Bass volume"), CC(111, "Snare volume"), CC(112, "Rim volume"), CC(113, "Toms volume"),
+		  CC(114, "Hihat volume"), CC(115, "Clap/cow volume"), CC(116, "Cymbals volume"), CC(117, "Samples volume"),
+		  CC(118, "Master volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
