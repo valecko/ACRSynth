@@ -75,9 +75,13 @@ enum class TSynth
 	AWE32,     // 44
 	GUS,       // 45
 	Paula,     // 46
+	// ACRSynth: ve větvi engine-tr707-rz1 po Paule; po sloučení s enginy 47–51
+	// z main mají být TR707 = 52 a RZ1 = 53 (přidat je až za ně)
+	TR707,     // 47 (finálně 52)
+	RZ1,       // 48 (finálně 53)
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Paula;
+constexpr TSynth LastSynth = TSynth::RZ1;
 
 #endif

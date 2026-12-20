@@ -47,6 +47,14 @@ sdcard/gus/*
 !sdcard/paula/
 sdcard/paula/*
 !sdcard/paula/README.txt
+# TR707: voice ROMs (not freely distributable) are never committed
+!sdcard/tr707/
+sdcard/tr707/*
+!sdcard/tr707/README.txt
+# RZ1: sound ROMs and the user's sample WAVs are never committed
+!sdcard/rz1/
+sdcard/rz1/*
+!sdcard/rz1/README.txt
 # The user's WAV files (Granular sources) are never committed
 !sdcard/granular/
 sdcard/granular/*

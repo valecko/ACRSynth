@@ -101,6 +101,8 @@
 #include "synth/awe32synth.h"
 #include "synth/gussynth.h"
 #include "synth/paulasynth.h"
+#include "synth/tr707synth.h"
+#include "synth/rz1synth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -207,6 +209,8 @@ private:
 	bool InitAWE32Synth();
 	bool InitGUSSynth();
 	bool InitPaulaSynth();
+	bool InitTR707Synth();
+	bool InitRZ1Synth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -368,6 +372,8 @@ private:
 	CAwe32Synth* m_pAWE32Synth;
 	CGusSynth* m_pGUSSynth;
 	CPaulaSynth* m_pPaulaSynth;
+	CTR707Synth* m_pTR707Synth;
+	CRZ1Synth* m_pRZ1Synth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

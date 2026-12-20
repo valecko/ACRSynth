@@ -169,7 +169,9 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pCsoundSynth(nullptr),
 	  m_pAWE32Synth(nullptr),
 	  m_pGUSSynth(nullptr),
-	  m_pPaulaSynth(nullptr)
+	  m_pPaulaSynth(nullptr),
+	  m_pTR707Synth(nullptr),
+	  m_pRZ1Synth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -468,6 +470,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitGUSSynth();
 	LCDLog(TLCDLogType::Startup, "Init Paula");
 	InitPaulaSynth();
+	LCDLog(TLCDLogType::Startup, "Init TR-707");
+	InitTR707Synth();
+	LCDLog(TLCDLogType::Startup, "Init RZ-1");
+	InitRZ1Synth();
 
 	LCDLog(TLCDLogType::Startup, "Init SC-88");
 	InitSC88Synth();
@@ -541,6 +547,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::AWE32, m_pAWE32Synth, "AWE32");
 	m_Panel.AddEngine(TSynth::GUS, m_pGUSSynth, "GUS");
 	m_Panel.AddEngine(TSynth::Paula, m_pPaulaSynth, "Paula");
+	m_Panel.AddEngine(TSynth::TR707, m_pTR707Synth, "TR-707");
+	m_Panel.AddEngine(TSynth::RZ1, m_pRZ1Synth, "RZ-1");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -637,6 +645,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pGUSSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Paula)
 		m_pCurrentSynth = m_pPaulaSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::TR707)
+		m_pCurrentSynth = m_pTR707Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::RZ1)
+		m_pCurrentSynth = m_pRZ1Synth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -739,6 +751,10 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pGUSSynth;
 		else if (m_pPaulaSynth)
 			m_pCurrentSynth = m_pPaulaSynth;
+		else if (m_pTR707Synth)
+			m_pCurrentSynth = m_pTR707Synth;
+		else if (m_pRZ1Synth)
+			m_pCurrentSynth = m_pRZ1Synth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1682,6 +1698,44 @@ bool CMT32Pi::InitPaulaSynth()
 	return true;
 }
 
+bool CMT32Pi::InitTR707Synth()
+{
+	assert(m_pTR707Synth == nullptr);
+
+	m_pTR707Synth = new CTR707Synth(m_pConfig->AudioSampleRate);
+	if (!m_pTR707Synth->Initialize())
+	{
+		LOGWARN("TR-707 init failed");
+		m_Panel.SetInitError(TSynth::TR707, m_pTR707Synth->GetInitError());
+		delete m_pTR707Synth;
+		m_pTR707Synth = nullptr;
+		return false;
+	}
+
+	m_pTR707Synth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
+bool CMT32Pi::InitRZ1Synth()
+{
+	assert(m_pRZ1Synth == nullptr);
+
+	m_pRZ1Synth = new CRZ1Synth(m_pConfig->AudioSampleRate);
+	if (!m_pRZ1Synth->Initialize())
+	{
+		LOGWARN("RZ-1 init failed");
+		m_Panel.SetInitError(TSynth::RZ1, m_pRZ1Synth->GetInitError());
+		delete m_pRZ1Synth;
+		m_pRZ1Synth = nullptr;
+		return false;
+	}
+
+	m_pRZ1Synth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSC55Synth()
 {
 	assert(m_pSC55Synth == nullptr);
@@ -1919,6 +1973,8 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pAWE32Synth, TSynth::AWE32, "AWE32"},
 		{m_pGUSSynth, TSynth::GUS, "GUS"},
 		{m_pPaulaSynth, TSynth::Paula, "Paula"},
+		{m_pTR707Synth, TSynth::TR707, "TR-707"},
+		{m_pRZ1Synth, TSynth::RZ1, "RZ-1"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2603,6 +2659,10 @@ void CMT32Pi::ProcessEventQueue()
 					m_pGUSSynth->AllSoundOff();
 				if (m_pPaulaSynth)
 					m_pPaulaSynth->AllSoundOff();
+				if (m_pTR707Synth)
+					m_pTR707Synth->AllSoundOff();
+				if (m_pRZ1Synth)
+					m_pRZ1Synth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -2738,6 +2798,10 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pGUSSynth;
 	else if (NewSynth == TSynth::Paula)
 		pNewSynth = m_pPaulaSynth;
+	else if (NewSynth == TSynth::TR707)
+		pNewSynth = m_pTR707Synth;
+	else if (NewSynth == TSynth::RZ1)
+		pNewSynth = m_pRZ1Synth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -2808,6 +2872,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::AWE32     ? "AWE32 mode"
 	                    : NewSynth == TSynth::GUS       ? "GUS mode"
 	                    : NewSynth == TSynth::Paula     ? "Paula mode"
+	                    : NewSynth == TSynth::TR707     ? "TR-707 mode"
+	                    : NewSynth == TSynth::RZ1       ? "RZ-1 mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -2960,6 +3026,10 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pGUSSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pPaulaSynth)
 		m_pPaulaSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pTR707Synth)
+		m_pTR707Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pRZ1Synth)
+		m_pRZ1Synth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

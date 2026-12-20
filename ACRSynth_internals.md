@@ -1517,6 +1517,32 @@
     efektem Cxx) – kdo bere vzorky z modulů jako nástroje, musí to ošetřit.
     Doslovné „C-2 = MIDI 36“ (názvy not trackeru) nechá hratelné jen spodní
     oktávy, protože perioda < 124 nejde – proto střed klaviatury (FT2 / OpenMPT).
+- **TR-707 a RZ-1** (2026-12-20, větev `engine-tr707-rz1`): bicí automaty ze
+  zvukových obvodů MAME (BSD-3, commit `148ff819`), vzor LinnDrum (zkopírováno,
+  nesdílí kód). `CTR707Synth` → `CTR707Core` (MIDI vrstva) → `CTR707Audio`
+  (port `tr707_audio_device`: mux hlasy MB63H114, RC obálky = reference DAC08,
+  VCA hi-hatu a činelů, pásmové propusti a mix z MAME). `CRZ1Synth` →
+  `CRZ1Core` (MIDI, dekodér WAV) → `CRZ1Audio` (dva uPD934G, zapojení z
+  `rz1.cpp`). Firmware (HD6303, uPD7811) se neemuluje – MIDI vrstva volá
+  zápisy, které by dělal firmware; začáteční adresy zvuků RZ-1 (nastavuje je
+  firmware) jsou podle rozložení ROM z R-Massive. Vše bez Circle (host testy
+  `tests/tr707`, `tests/rz1`). Podrobnosti `docs/README_TR707.md`,
+  `docs/README_RZ1.md`.
+  - Číslování: ve větvi `TSynth::TR707` = 47, `RZ1` = 48 (za Paulou);
+    **finálně 52 a 53** (`F0 7D 03 34/35 F7`) za enginy 47–51 z `main`.
+  - Poučení: pásmová propust virblu TR-707 má střed ~28,6 kHz, nad Nyquistem
+    při 48 kHz. Bilineární transformace s předzkreslením (`tan(π·fc/fs)`) pak
+    dá b0 ≈ 0 nebo záporné koeficienty a hlas ztichne / je nestabilní – pro
+    fc ≥ fs/4 se používá K = π·fc/fs bez předzkreslení.
+  - Poučení: syntetická ROM v testu musí končit nulou DAC (0x80 u DAC bez
+    znaménka) – čítač na konci stojí a DAC drží poslední hodnotu.
+  - Poučení: `sed` s rozsahem `/a/,/b/c\` smaže vše do konce souboru, pokud
+    předchozí substituce v témže skriptu změní koncový vzor – rozsahové
+    příkazy dávat první.
+  - Kontrola zapojení bez buildu kernelu: `tests/tr707/check_aarch64_integration.sh`
+    přeloží `mt32pi.cpp`, `panel.cpp`, `controllermap.cpp`, `config.cpp`
+    přepínači kernelu se svazkem `mt32pi-work` jen ke čtení (pro podsessiony,
+    které nesmí dělat build Pi).
 
 ## Informační displej a knoby / táhla (2026-12-08)
 

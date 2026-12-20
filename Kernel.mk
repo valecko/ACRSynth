@@ -229,6 +229,12 @@ OBJS		:=	src/config.o \
 			src/synth/paula/modbank.o \
 			src/synth/paula/paulacore.o \
 			src/synth/paulasynth.o \
+			src/synth/tr707/tr707audio.o \
+			src/synth/tr707/tr707core.o \
+			src/synth/tr707synth.o \
+			src/synth/rz1/rz1audio.o \
+			src/synth/rz1/rz1core.o \
+			src/synth/rz1synth.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 
@@ -288,6 +294,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/gus/*.d src/synth/gus/*.o \
 			src/synth/gus/gf1/*.d src/synth/gus/gf1/*.o \
 			src/synth/paula/*.d src/synth/paula/*.o \
+			src/synth/tr707/*.d src/synth/tr707/*.o \
+			src/synth/rz1/*.d src/synth/rz1/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 

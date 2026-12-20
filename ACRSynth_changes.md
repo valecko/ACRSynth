@@ -503,3 +503,23 @@ F9 bicí (kanál 10). Varianta = podsložka `paula/<složka>/` s moduly, preset 
 vzorek kanálu 1. Nová sekce `[paula]` (`gain`, `path`, `voices` 4/8/12/16,
 `base_note` 60), SysEx `F0 7D 03 2E F7`; `default_synth = paula`.
 `README_ACRSynth.md`, kapitola 46 (2026-12-20).
+
+## MIDI v enginech TR-707 a RZ-1
+
+Bicí automaty ze zvukových obvodů MAME (bez firmwaru), oba na kanálu
+`channel` (výchozí 10, 0 = všechny). Note on spustí zvuk (note off se
+ignoruje), program change = kit (0 GM, 1 GM mono / GM stereo, 2 pady od noty
+36), CC 7 a 120 na kanálu bicích; **CC 102–109 ladění** skupin (64 =
+originál, ±12 půltónů), **CC 110–117 táhla / hlasitosti** skupin, **CC 118
+master** (na všech kanálech); GM / GS reset vrátí táhla. Knoby K1–K8 → CC
+102–109, táhla F1–F8 → CC 110–117, F9 → CC 118.
+- **TR-707:** velocity = úroveň akcentu (6bitový DAC 24–63). Nová sekce
+  `[tr707]` (`gain` 1,0, `path` `tr707`, `channel` 10, `preset` 0), SysEx
+  `F0 7D 03 34 F7`, `default_synth = tr707`. `README_ACRSynth.md`, kapitola 52.
+- **RZ-1:** velocity ≥ 100 = akcent, jinak normál; noty 60–63 = vzorky 1–4
+  (`sample1.wav`–`sample4.wav` ve složce ROM). Nová sekce `[rz1]` (`gain`,
+  `path` `rz1`, `channel`, `preset`), SysEx `F0 7D 03 35 F7`,
+  `default_synth = rz1`. `README_ACRSynth.md`, kapitola 53.
+- Menu: engine „TR-707“ / „RZ-1“, varianta = sada ROM, preset = kit; bez ROM
+  „Missing TR-707 ROMs“ / „Missing RZ-1 ROMs“, hint „ROMs -> tr707/“ /
+  „ROMs -> rz1/“ (2026-12-20).

@@ -1,0 +1,169 @@
+{
+ "n": 53,
+ "id": "rz1",
+ "name": "RZ-1",
+ "en": {
+  "summary": "The Casio RZ-1 sampling drum machine (1986): two uPD934G PCM chips from MAME, played from MIDI, with own samples from WAV files.",
+  "what": [
+   "The RZ-1 has 12 sounds in two 32 KB ROMs (8-bit, 20 kHz) and 4 user samples of 0.2 s. Two NEC uPD934G chips play them, 4 channels each, with normal and accent levels; sounds on the same chip channel cut each other off, as on the original.",
+   "ACRSynth ports the chip and its wiring from MAME; the firmware is not emulated. The start addresses of the sounds (set by the firmware) follow the published ROM layout from R-Massive. Velocity 100-127 is accent. The 4 sample slots are loaded from sample1.wav to sample4.wav (8/16-bit PCM, resampled to 20 kHz) and play on keys 60-63. Kits: GM mono, GM stereo and the pads from key 36.",
+   "Verified on the PC with synthetic ROMs (addresses and rate of all 12 sounds, accent, channel cut-off, user samples, WAV decoder; 8 channels under 1 % of one PC core). The original ROMs and the Raspberry Pi 3 are unverified. Sampling from an audio input is not available."
+  ],
+  "origin": [
+   "uPD934G emulation and RZ-1 wiring from MAME upd934g.cpp and rz1.cpp (Dirk Best, BSD-3-Clause). Sound address table from the R-Massive RZ-1 ROM articles. MIDI layer, kits and WAV loader are new."
+  ],
+  "controls": {
+   "knobs": [
+    "K1-K8 (CC 102-109) tuning: bass, snare, rim, toms, hi-hat, clap, cowbell, cymbals"
+   ],
+   "faders": [
+    "F1-F8 (CC 110-117) levels: bass, snare, rim, toms, hi-hat, clap + cowbell, cymbals, samples; F9 (CC 118) master"
+   ],
+   "cc": [
+    [
+     "note on",
+     "Plays the sound (note off is ignored)"
+    ],
+    [
+     "program change",
+     "Kit"
+    ],
+    [
+     "7",
+     "Master volume (drum channel)"
+    ],
+    [
+     "102-109",
+     "Tuning of the sound groups (64 = original, +-12 semitones)"
+    ],
+    [
+     "110-117",
+     "Level of the sound groups"
+    ],
+    [
+     "118",
+     "Master"
+    ],
+    [
+     "120",
+     "All sound off"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset (resets levels and tuning)"
+    ]
+   ],
+   "variants": [
+    "One variant: the RZ-1 ROM set."
+   ],
+   "buttons": "Button 1 selects the kit (preset); buttons 3/4 move down/up. The OLED shows the kit name.",
+   "rom": "Nothing is included. Copy sound_a.cm5 and sound_b.cm6 (names and CRCs from MAME, see rz1/README.txt) and optionally sample1.wav to sample4.wav into rz1/ on the SD card ([rz1] path), on Windows into out\\win\\rz1\\. Without the ROMs the engine stays in the menu as 'Missing RZ-1 ROMs'.",
+   "notes": [
+    "Config: [rz1] gain, path (rz1), channel (10, 0 = all), preset (kit).",
+    "SysEx F0 7D 03 35 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "uPD934G and RZ-1 sound wiring",
+    "Dirk Best and the MAME team",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "RZ-1 sound ROM layout",
+    "R-Massive zine",
+    "documentation",
+    "https://zine.r-massive.com/casio-rz-1-pcm-sound-rom-hacking/"
+   ],
+   [
+    "Casio RZ-1",
+    "Casio Computer Co. (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Samplovací bicí automat Casio RZ-1 (1986): dva PCM čipy uPD934G z MAME, hraný z MIDI, s vlastními vzorky z WAV.",
+  "what": [
+   "RZ-1 má 12 zvuků ve dvou 32 KB ROM (8 bitů, 20 kHz) a 4 vzorky uživatele po 0,2 s. Hrají je dva čipy NEC uPD934G po 4 kanálech s úrovní normál a akcent; zvuky na stejném kanálu čipu se přerušují jako v originále.",
+   "ACRSynth přebírá čip a jeho zapojení z MAME; firmware se neemuluje. Začáteční adresy zvuků (nastavuje je firmware) jsou podle zveřejněného rozložení ROM od R-Massive. Velocity 100–127 je akcent. 4 vzorky se načtou ze sample1.wav až sample4.wav (PCM 8/16 bitů, převzorkované na 20 kHz) a hrají na klávesách 60–63. Kity: GM mono, GM stereo a tlačítka od klávesy 36.",
+   "Ověřeno na PC se syntetickými ROM (adresy a takt všech 12 zvuků, akcent, přerušení na kanálu, vzorky uživatele, dekodér WAV; 8 kanálů pod 1 % jádra PC). Originální ROM a Raspberry Pi 3 zatím neověřeny. Sampling ze zvukového vstupu není."
+  ],
+  "origin": [
+   "Emulace uPD934G a zapojení RZ-1 z MAME upd934g.cpp a rz1.cpp (Dirk Best, BSD-3-Clause). Tabulka adres zvuků podle článků R-Massive o ROM RZ-1. MIDI vrstva, kity a načítání WAV jsou nové."
+  ],
+  "controls": {
+   "knobs": [
+    "K1–K8 (CC 102–109) ladění: bas, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely"
+   ],
+   "faders": [
+    "F1–F8 (CC 110–117) hlasitosti: bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky; F9 (CC 118) master"
+   ],
+   "cc": [
+    [
+     "note on",
+     "Spustí zvuk (note off se ignoruje)"
+    ],
+    [
+     "program change",
+     "Kit"
+    ],
+    [
+     "7",
+     "Master (kanál bicích)"
+    ],
+    [
+     "102–109",
+     "Ladění skupin zvuků (64 = originál, ±12 půltónů)"
+    ],
+    [
+     "110–117",
+     "Hlasitost skupin zvuků"
+    ],
+    [
+     "118",
+     "Master"
+    ],
+    [
+     "120",
+     "Vše ztlumit"
+    ],
+    [
+     "SysEx",
+     "GM reset, GS reset (vrátí hlasitosti a ladění)"
+    ]
+   ],
+   "variants": [
+    "Jedna varianta: sada ROM RZ-1."
+   ],
+   "buttons": "Tlačítko 1 vybírá kit (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název kitu.",
+   "rom": "Nic není přiloženo. sound_a.cm5 a sound_b.cm6 (jména a CRC z MAME, viz rz1/README.txt) a volitelně sample1.wav až sample4.wav patří do rz1/ na SD kartě ([rz1] path), ve Windows do out\\win\\rz1\\. Bez ROM zůstane engine v menu jako „Missing RZ-1 ROMs“.",
+   "notes": [
+    "Nastavení: [rz1] gain, path (rz1), channel (10, 0 = všechny), preset (kit).",
+    "SysEx F0 7D 03 35 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "uPD934G a zapojení zvuku RZ-1",
+    "Dirk Best a tým MAME",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Rozložení zvukové ROM RZ-1",
+    "R-Massive zine",
+    "dokumentace",
+    "https://zine.r-massive.com/casio-rz-1-pcm-sound-rom-hacking/"
+   ],
+   [
+    "Casio RZ-1",
+    "Casio Computer Co. (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ }
+}
