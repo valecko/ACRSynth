@@ -8,7 +8,24 @@
   bicí a arpeggia poslechem neověřil nikdo (WAV `out/chips/chips_*.wav` z
   `tests/chips`, `out\win\selftest\*_Chips*.wav`).
 
+- (2026-12-20) **Nové čipy (VRC6, N163, FDS, MMC5, WonderSwan, Virtual Boy,
+  Lynx) na Pi 3 neověřeny:** zvuk, zátěž z logu, přepínání tlačítkem 1 (varianty
+  10–16). Poslechem neověřeny (WAV `out\chips-test\chips_*.wav` ve worktree).
+- (2026-12-20) **Virtual Boy (VSU) a Atari Lynx (Mikey) napsány bez dokumentace**
+  (planetvb.com a atarilynxdeveloper / Handy nešly stáhnout), podle známého
+  chování emulátorů Mednafen / Handy: ověřit registry (VSU šum – odbočky EV1,
+  amplituda `(env*lrv)>>3 + 1`; Lynx odbočky zpětné vazby, prescaler, útlum
+  0x20–0x23, MPAN / MSTEREO) proti dokumentaci nebo nahrávkám.
+
 ## recommended
+- (2026-12-20) Neemulováno u nových čipů: WonderSwan sweep a hlas (PCM kanálu 2),
+  VSU krokování obálky, sweep a modulace kanálu 5, Lynx režim integrate, FDS
+  obálky hlasitosti a modulace (jen přímý gain), MMC5 obálka / délka / PCM,
+  VRC6 násobiče kmitočtu v $9003. MIDI vrstva je nepotřebuje (softwarová obálka).
+- (2026-12-20) N163: kanály se sčítají, ne multiplexují – chybí typické pískání
+  při 8 kanálech (15 taktů × 8 = 13,4 kHz). Šlo by doplnit volbou.
+- (2026-12-20) FDS: perioda 12 bitů → nejvyšší tón ~1 750 Hz (vyšší noty se
+  ořežou). Šlo by hrát o oktávu níž jako SN76489 obráceně.
 - (2026-12-09) Game Boy: hlasitost pulzů a šumu jde jen obálkou čipu při úderu,
   CC 7 / 11 během tónu se neprojeví a sustain presetů (0,7) se nedá napodobit
   (obálka klesá až k nule) – presety s `sustain >= 0,5` hrají bez poklesu. Šlo by
@@ -45,4 +62,6 @@
 
 ## deník
 
+- 2026-12-20: přidáno 7 čipů bez ROM (NES+VRC6, NES+N163, NES+FDS, NES+MMC5,
+  WonderSwan, Virtual Boy, Atari Lynx), větev `claude/chips-more-470279`.
 - 2026-12-09: sloučeno s větví SID do main (zástupné `TSynth::Sid` a prázdný profil nahrazeny).

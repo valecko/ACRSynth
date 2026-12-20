@@ -90,7 +90,11 @@ namespace
 	{
 		float nPeak = 0;
 		for (float x : S)
+		{
+			if (!std::isfinite(x))
+				return 1e9f; // NaN / nekonečno = chyba (kontroly špičky selžou)
 			nPeak = std::max(nPeak, std::fabs(x));
+		}
 		return nPeak;
 	}
 
@@ -281,6 +285,20 @@ namespace
 		Render(Core, 0.5f);
 		const float nRatio = nBase > 0 ? nBent / nBase : 0.0f;
 		Check(std::fabs(nRatio / 1.1224f - 1.0f) < 0.01f, "pitch bend ratio %.4f (expected 1.1224 = +2 semitones)", nRatio);
+
+		// unisono A4 na všech kanálech čipu (každý MIDI kanál = vlastní hlas, preset 0):
+		// ladění i kanálů, které jednotlivá nota nepoužije (rozšiřující čipy za APU)
+		for (uint8_t c = 0, n = 0; n < Core.GetChannelCount() && c < 16; ++c)
+			if (c != 9)
+			{
+				Core.ShortMessage(Msg(0x90 | c, 69, 100));
+				++n;
+			}
+		const unsigned nUnison = Core.GetActiveChannels();
+		const float nUnisonPitch = Pitch(Render(Core, 0.4f), SampleRate / 10);
+		Check(std::fabs(nUnisonPitch / 440.0f - 1.0f) < 0.02f, "unison A4 on %u channels %.1f Hz", nUnison, nUnisonPitch);
+		Core.AllSoundOff();
+		Render(Core, 0.2f);
 
 		// akord velocity 127 + bicí: špička před limiterem, zátěž
 		const uint8_t Big[] = {48, 60, 64, 67, 72, 76};

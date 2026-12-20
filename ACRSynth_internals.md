@@ -585,6 +585,18 @@
   - `TSynth`: `Chips` = 22 (SysEx `F0 7D 03 16 F7`), za `SID` (21);
     `CConfig::TSystemDefaultSynth` má `sid` a `chips` ve stejném pořadí (Windows
     `CHat` převádí enum přímo na `TSynth`).
+  - Další čipy bez ROM (2026-12-20), **vlastní kód** psaný podle dokumentace
+    (nesdev.org, ws.nesdev.org; VSU a Lynx podle chování Mednafen / Handy, bez
+    převzatého kódu): `ChipFamicomExp` (`ChipVrc6`, `ChipN163`, `ChipFds`,
+    `ChipMmc5` a složený `ChipFamicom` = `ChipNesApu` + rozšíření; registry < 0x100
+    jdou do APU, ≥ 0x100 do rozšíření), `ChipHandheld` (`ChipWonderSwan`,
+    `ChipVsu`, `ChipLynx`). Rozhraní `SoundChip` jako čipy z ACRComp. U NES variant
+    jsou kanály 0–3 APU (bicí kanál 3 = šum + DMC), rozšíření od kanálu 4;
+    `IsNes()` sdílí inicializaci a `Supports` APU. N163 sčítá kanály (bez
+    multiplexu), FDS má jen přímý gain modulace (*FM Bell*: tabulka modulace
+    začíná resetem čítače, |counter × gain| ≤ 1024, jinak se posune ladění).
+    Nové barvy `TPulse6`, `TPulse37`, `TFmBell` přidány za `TDrums` (pořadí
+    starých presetů beze změny), `MaxChannels` 12, `MaxPresets` 28.
   - Poučení: souběžné podsessiony – vlastní worktree a Docker svazek
     `mt32pi-work-chips` (kopie `hammond/external` a `win/build-munt` ze svazku
     `mt32pi-work` připojeného jen pro čtení), výstupy do `out\` worktree.
