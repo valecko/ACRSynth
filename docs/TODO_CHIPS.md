@@ -55,6 +55,10 @@
 - (2026-12-09) Stereo i u dalších čipů: AY ABC / ACB (pevné rozložení kanálů),
   Game Boy NR51 (tvrdé L / P podle CC 10), SN76489 Game Gear.
 - (2026-12-09) HuC6280 DDA a SCC vzorky bicích (PCM jako v PC Engine hrách).
+- (2026-12-21) Další čipy podle vgmrips (`docs/RESERSE_DALSI_ENGINY.md`, oddíl 3a): MSM5232
+  (8 hlasů, varhanní stopy, bez ROM), X1-010 v režimu vlnové tabulky (vgsound_emu / MAME), ES5503
+  (vlny z RAM), RF5C68/RF5C164 (8 kanálů PCM, vzorky z SF2/WAV do 64 KB RAM jako u SNES), K005289.
+  OKIM6295, uPD7759 a další ADPCM čipy patří do samostatného enginu „arkádový sampler“.
 
 ## optimalization
 - (2026-12-09) Na PC 2–6 ms CPU na 1 s; nejdražší SAA1099 a HuC6280 (6 kanálů,

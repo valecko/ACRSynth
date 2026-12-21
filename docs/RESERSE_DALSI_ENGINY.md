@@ -34,8 +34,44 @@ Linn LM-1, E-mu Drumulator, DrumTraks, Korg DDD-1 a CR-78 v MAME ovladač nemaj�
   část asi z Mednafen (GPL-2+, neověřeno).
 - **SNES S-DSP** (blargg `snes_spc` 0.9.0, LGPL-2.1+ – ověřit): 8 hlasů + echo/FIR; vzorky BRR by se
   dělaly z SF2/WAV při načtení → samostatný engine bez ROM.
-- Vzorkové arkádové čipy (QSound, SegaPCM, C140, MSM6295, YMZ280B…) bez dat nemají smysl.
+- Vzorkové arkádové čipy (QSound, SegaPCM, C140, MSM6295, YMZ280B…) bez dat nemají smysl
+  (výjimky a lo-fi sampler viz 3a).
 - Nuked LLE (hradlová úroveň) – na Pi 3 příliš těžké.
+
+### 3a · Další čipy podle vgmrips.net (doplněno 2026-12-21)
+
+Zdroj: seznam čipů na https://vgmrips.net/packs/chips (stav 2026-12-21, v závorce počet packů).
+Už máme (Chips, FM Chips, OPL3): YM2612/3438, SN76489, YM2151, NES APU (+FDS, VRC6, N163, MMC5),
+YM2203, AY-3-8910/YM2149, Game Boy, YM3812/YMF262, HuC6280, YM2610/B, YM2608, YM2413, K051649 (SCC),
+YM3526, Y8950, VSU, WonderSwan, Mikey, Pokey, SAA1099. ACRComp nové čipy neemuluje (`VgmPlayer.cpp`
+je má jen v seznamu nepodporovaných). Jádra: MAME (BSD-3), část i vgsound_emu (zlib, viz výše).
+Hry a stroje u čipů jsou z paměti, **neověřeno**. Podrobný přehled všech čipů podle typu
+(schopnosti, rok, použití): `docs/PREHLED_CIPU.md`.
+
+**a) Bez ROM nebo s RAM vzorků – hrají i bez dat z her**
+
+| Čip | Co | Kde | Závěr |
+|---|---|---|---|
+| **X1-010** (20) | Seta, 16 kanálů: vlnová tabulka 128 B + obálka, nebo 8bit PCM | arkády Seta | **varianta Chips** v režimu vlnové tabulky (vgsound_emu / MAME); PCM jen se vzorky |
+| **RF5C68 / RF5C164** (43 / 17) | Ricoh, 8 kanálů 8bit PCM z 64 KB RAM se smyčkami | FM Towns, Sega CD, Sega System 18 | vzorky z SF2/WAV při načtení jako u SNES → **varianta Chips** nebo „PCM RAM“ engine |
+| **ES5503 DOC** (11) | Ensoniq, 32 oscilátorů s vlnami z RAM | Apple IIGS, Ensoniq Mirage / ESQ-1 | vlastní vlny bez ROM; dobrý kandidát (vlnové tabulky) |
+| **MSM5232** (1) | OKI, 8 hlasů tónový generátor se stopami 2′/4′/8′/16′ a obálkami | arkády Taito | **bez ROM, varhanní / strunný charakter** – dobrý pro Chips |
+| K005289 (2) | Konami, 2 kanály 32krokových vln z PROM | Bubble System (Gradius) | malý; vlastní vlny jako ve Furnace (vgsound_emu) |
+| YMF271 OPX (20) | 4op FM, 48 slotů + PCM z ROM | arkády Jaleco / Seta | FM část bez ROM → kandidát **FM Chips** (MAME `ymf271`, ymfm ho nemá) |
+| T6W28 (20), NCR8496 (3), YMZ284 (1) | klony SN76489 (T6W28 stereo, Neo Geo Pocket) a AY | – | nic nového; T6W28 nanejvýš stereo varianta SN76489 |
+| PC Speaker (6), DAC (13), PWM 32X (11) | 1bit / přímý DAC | PC, 32X | triviální; PC Speaker už je v plánu Chips |
+
+**b) ADPCM / PCM s ROM vzorků her** – OKIM6295 (191), OKIM6258/MSM6258 (152/15), C352 (56), QSound (47),
+K054539 (32), C140/C219 (29/11), YMZ280B (23), SegaPCM (21), **uPD7759** (19), K053260 (14), K007232 (12),
+MSM5205 (11), GA20 (11), YMW258 MultiPCM (10), YMF278B OPL4 (21, FM = OPL3, vlnová část potřebuje ROM YRW801).
+
+- Bez vzorků nehrají. Smysl má jen **„arkádový lo-fi sampler“**: vlastní vzorky (SF2/WAV) se při
+  načtení zakódují do formátu čipu (4bit ADPCM OKI / NEC, 8bit PCM) a přehrají jeho kodekem a
+  kmitočtem (7–32 kHz). Typický zvuk čipu je pak v šumu a zkreslení ADPCM.
+- Jeden engine s variantami podle čipu: **OKIM6295** (4 kanály, nejčastější), **MSM5205 / OKIM6258**
+  (1 kanál), **uPD7759** (1 kanál, hlasy Sega System 16), K053260 / K007232 (Konami), C140 / C352
+  (Namco), SegaPCM, YMZ280B (8 kanálů). Vzorky z ROM her nejsou volně šiřitelné, jen data uživatele.
+- QSound (DSP16, HLE v MAME) a OPL4 / MultiPCM (ROM nástrojů) jsou samostatné větší práce.
 
 ## 4 · Softsyntezátory
 
@@ -93,6 +129,8 @@ a AMY), reface DX (TX81Z), reface CP (ePiano), YC (Combo), OB-Xf (OB-Xd), nahrá
 6. **TR-707** a **RZ-1** (MAME, ROM) – mohou být varianty bicího enginu s LinnDrum a DMX.
 7. **MKS-20 / RD piano** (rdpiano, ROM).
 8. **Alesis MIDIverb** jako společný efekt (ROM), YM2610/YM3526 do FM Chips.
+9. **Čipy z vgmrips** (sekce 3a, 2026-12-21): MSM5232, X1-010 (vlny), ES5503 a RF5C68 do Chips;
+   YMF271 do FM Chips; arkádový ADPCM sampler (OKIM6295, uPD7759, MSM5205…) jako nový engine.
 
 Každé stažení zdrojů i ROM jen se svolením uživatele.
 
