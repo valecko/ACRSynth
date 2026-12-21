@@ -1974,3 +1974,26 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   (6 400 B) nestačí na bankové dumpy M1 (ALL PROGRAM 16 350 B) – banky jen
   jako soubory na SD. Host test se syntetickými tabulkami: obálky v obrazu
   musí mít rozumné časy, jinak selhávají testy uvolnění hlasů kvůli obrazu.
+
+## Solina – ARP / Eminent String Ensemble, DSP PicoFaceSM (2026-12-20)
+
+- `CSolinaSynth` (`src/synth/solinasynth.cpp`, vzor Combo) → `CSolinaCore`
+  (`src/synth/solina/solinacore.cpp`, bez Circle: varianty, presety, CC →
+  parametry, expression) → `Solina` z PicoFaceSM
+  (`src/synth/solina/picofacesm/solina/`, GPL-3.0+, modely ze string-machine
+  pod BSL-1.0 – `LICENSE_BSL-1.0.txt` vedle).
+- Překlad převzatého DSP: `-DSOLINA_HOST_BUILD -DSAMPLES_PER_BUFFER=64`
+  (nahrazuje `audio_subsystem.h` Pico SDK, blok 64 vzorků) a include kořen
+  `-I src/synth/solina/picofacesm` jen pro objekty Soliny (`Kernel.mk`
+  `SOLINA_OBJS`, `win/Makefile` `SOLINA_FLAGS`), DSP s `-w`.
+- Patche PicoFaceSM (komentáře `ACRSynth:`): registry jako úrovně 0..1
+  (táhla), `SOLINA_OUTPUT_SCALE` +6 dB, getter počtu znějících kláves.
+- Linky ensemble mají statický buffer pro 48 kHz → `Initialize()` nad 48 kHz
+  selže s „Sample rate > 48 kHz“.
+- Číslování: `TSynth::Solina` = 57 (`F0 7D 03 39 F7`), na konci výčtu.
+- Poučení: z PicoVintageSynthCollection stačí u PicoFaceSM jen `solina/*` –
+  žádná závislost na `core/` ani `lib/`, C++14 i newlib (jen `expf`, `powf`,
+  `sinf`, `cosf`, `tanf`, `tanhf`, `sqrtf`). Kolekce staví na 44,1 kHz, ale
+  všechny bloky berou vzorkovací kmitočet z `setSampleRate()`. Odhad výšky
+  autokorelací přes jednu periodu má u 880 Hz chybu ~0,2 Hz; přesně až přes
+  desítky period.

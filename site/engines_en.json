@@ -55,5 +55,6 @@
 "53":"The Casio RZ-1 sampling drum machine (1986): two uPD934G PCM chips from MAME, played from MIDI, with own samples from WAV files",
 "54":"The Roland MKS-20 / RD-1000 SA piano (and the Rhodes MK-80) emulated from the original ROMs: original firmware on an emulated CPU driving the SA sound chip",
 "55":"Alesis MIDIverb reverb / delay (DSP from MAME) fed by a built-in synth",
-"56":"Korg M1 (PicoFaceM1 engine): PCM multisounds, filter, envelopes and 33 effects from the M1 ROMs, programs and combinations"
+"56":"Korg M1 (PicoFaceM1 engine): PCM multisounds, filter, envelopes and 33 effects from the M1 ROMs, programs and combinations",
+"57":"ARP / Eminent Solina String Ensemble: divide-down string machine with six registers, crescendo / sustain and the three-line ensemble chorus (PicoFaceSM, string-machine models)"
 }

@@ -449,6 +449,17 @@ namespace
 		 {CC(74, "Cutoff"), CC(71, "VDF EG int"), CC(73, "Attack"), CC(72, "Release"), CC(1, "Joystick +Y"),
 		  CC(2, "Joystick -Y"), CC(65, "Rotary fast"), N},
 		 {CC(7, "Volume"), N, N, N, N, N, N, N, N}},
+
+		// 57 Solina (ARP / Eminent String Ensemble, PicoFaceSM): knoby = crescendo,
+		// sustain, hloubka a rychlost ensemble (0 = ensemble vypnutý), tremolo, tón,
+		// šíře sterea, phaser (0 = vypnutý); táhla F1-F6 = úrovně registrů jako
+		// tlačítka Soliny (Contrabass ... Horn), F7 = Bass Volume, F8 = expression,
+		// F9 = hlasitost
+		{TSynth::Solina,
+		 {CC(73, "Crescendo"), CC(72, "Sustain"), CC(93, "Ensemble depth"), CC(76, "Ensemble rate"),
+		  CC(92, "Tremolo depth"), CC(74, "Tone"), CC(94, "Stereo width"), CC(95, "Phaser")},
+		 {CC(102, "Contrabass"), CC(103, "Cello"), CC(104, "Viola"), CC(105, "Violin"), CC(106, "Trumpet"),
+		  CC(107, "Horn"), CC(108, "Bass volume"), CC(11, "Expression"), CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
