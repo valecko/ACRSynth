@@ -18,7 +18,8 @@ KIND = {"emulace":"emulation","vzorky":"samples","varhany":"organ","čip":"chip"
  "MAME (68000 + ES5505 + ES5510)":"emulation","LA syntéza":"LA synthesis","efekt":"effect"}
 NEEDS = {"nic":"nothing","nic (.syx)":"nothing (.syx)","obrazy":"disk images","banky ECW":"ECW banks",
  "sady WAV":"WAV sets","patche .pat":"GUS patches (.pat)",
- "moduly .mod":"MOD modules (.mod)","PCM ROM":"PCM ROM"}
+ "moduly .mod":"MOD modules (.mod)","PCM ROM":"PCM ROM",
+ "nic (D-50, M1: ROM)":"nothing (D-50, M1: ROM)"}
 VOICES = {"vše":"all","všechny klávesy":"all keys","podle patche":"per patch","podle .csd":"per .csd",
  "6 strun (12)":"6 strings (12)","32 částí":"32 parts"}
 

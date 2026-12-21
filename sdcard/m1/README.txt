@@ -38,8 +38,9 @@ not distributable and not part of ACRSynth: use dumps of your own M1.
 Presets: P00-P99 programs, C00-C99 combinations. Program and combination
 dumps (40h / 49h) sent over MIDI play at once (name P** / C**).
 
-Settings in mt32-pi.cfg, section [m1]: path (this folder), voices (1-16),
-gain.
+Settings in mt32-pi.cfg, section [pico]: m1_path (this folder), m1_voices
+(1-16), m1_gain. The M1 is an instrument of the Pico engine (variant
+"M1 ...", or [pico] instrument = m1).
 
-Without m1rom.bin the engine stays in the menu as "Missing m1rom.bin"; the
-other engines are not affected.
+Without m1rom.bin the M1 stays in the Pico variants as "M1 N/A"; the
+other instruments and engines are not affected.

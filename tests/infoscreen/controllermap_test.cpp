@@ -12,6 +12,7 @@
 #include <cstdio>
 
 #include "controllermap.h"
+#include "synth/picoinstrument.h"
 
 static int g_nErrors = 0;
 #define CHECK(cond, ...) do { if (!(cond)) { ++g_nErrors; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
@@ -21,7 +22,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "D-50", "TR-707", "RZ-1", "MKS-20", "MIDIverb", "M1", "Solina"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -50,6 +51,26 @@ int main()
 			CHECK(Target.nChannel == 0xFF || Target.nChannel < 16, "engine %u control %u: bad channel", e, i);
 		}
 	}
+
+	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina"};
+	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
+	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
+	{
+		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(TSynth::Pico, static_cast<int>(i));
+		CHECK(pProfile && pProfile->Engine == TSynth::Pico && pProfile->nVariant == static_cast<int>(i), "Pico instrument %u has no profile", i);
+		if (!pProfile)
+			continue;
+		printf("%-11s knobs:", PicoInstrumentNames[i]);
+		for (const auto& Target : pProfile->Knobs)
+			printf(" %s;", Target.pName ? Target.pName : "-");
+		printf("\n            faders:");
+		for (const auto& Target : pProfile->Faders)
+			printf(" %s;", Target.pName ? Target.pName : "-");
+		printf("\n");
+	}
+	CHECK(CControllerMap::GetProfile(TSynth::Pico, 99) == CControllerMap::GetProfile(TSynth::Pico), "Pico fallback profile");
+	CHECK(CControllerMap::GetProfile(TSynth::Pico)->nVariant == -1, "Pico engine profile");
 
 	// Knob 1 na DX7 -> CC 74 se stejným kanálem a hodnotou
 	u32 nMessage = CCMessage(3, 20, 99);
@@ -334,13 +355,20 @@ int main()
 	nMessage = CCMessage(0, 78, 100);
 	CHECK(Map.Translate(TSynth::DMX, nMessage) && nMessage == CCMessage(0, 118, 100), "DMX fader 9 -> CC 118 (got %08X)", nMessage);
 
-	// D-50: knob 1 -> CC 74 (cutoff), knob 3 -> CC 8 (balance), táhlo 3 -> CC 1 (modulace)
+	// Pico D-50: knob 1 -> CC 74 (cutoff), knob 3 -> CC 8 (balance), táhlo 3 -> CC 1 (modulace)
 	nMessage = CCMessage(0, 20, 30);
-	CHECK(Map.Translate(TSynth::D50, nMessage) && nMessage == CCMessage(0, 74, 30), "D-50 knob 1 -> CC 74 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::D50)) && nMessage == CCMessage(0, 74, 30), "D-50 knob 1 -> CC 74 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 22, 100);
-	CHECK(Map.Translate(TSynth::D50, nMessage) && nMessage == CCMessage(0, 8, 100), "D-50 knob 3 -> CC 8 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::D50)) && nMessage == CCMessage(0, 8, 100), "D-50 knob 3 -> CC 8 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 72, 64);
-	CHECK(Map.Translate(TSynth::D50, nMessage) && nMessage == CCMessage(0, 1, 64), "D-50 fader 3 -> CC 1 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::D50)) && nMessage == CCMessage(0, 1, 64), "D-50 fader 3 -> CC 1 (got %08X)", nMessage);
+
+	// Pico bez profilu nástroje: knob 1 -> CC 74, táhlo 2 -> CC 11; Solina má táhlo 1 -> CC 102
+	nMessage = CCMessage(0, 71, 80);
+	CHECK(Map.Translate(TSynth::Pico, nMessage) && nMessage == CCMessage(0, 11, 80), "Pico fader 2 -> CC 11 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 80);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 102, 80),
+	      "Pico Solina fader 1 -> CC 102 (got %08X)", nMessage);
 
 	// TR707 a RZ1: knob 1 -> CC 102 (ladění basu), knob 8 -> CC 109, táhlo 1 -> CC 110
 	// (hlasitost basu), táhlo 9 -> CC 118 (master); kanál zůstává
@@ -391,26 +419,26 @@ int main()
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::SNES, nMessage) && nMessage == CCMessage(9, 7, 90), "SNES fader 9 -> drums volume (got %08X)", nMessage);
 
-	// M1: knob 1 -> CC 74 (cutoff), knob 7 -> CC 65 (rotary), táhlo 1 -> CC 7
+	// Pico M1: knob 1 -> CC 74 (cutoff), knob 7 -> CC 65 (rotary), táhlo 1 -> CC 7
 	nMessage = CCMessage(0, 20, 100);
-	CHECK(Map.Translate(TSynth::M1, nMessage) && nMessage == CCMessage(0, 74, 100), "M1 knob 1 -> CC 74 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::M1)) && nMessage == CCMessage(0, 74, 100), "M1 knob 1 -> CC 74 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 26, 127);
-	CHECK(Map.Translate(TSynth::M1, nMessage) && nMessage == CCMessage(0, 65, 127), "M1 knob 7 -> CC 65 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::M1)) && nMessage == CCMessage(0, 65, 127), "M1 knob 7 -> CC 65 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 70, 90);
-	CHECK(Map.Translate(TSynth::M1, nMessage) && nMessage == CCMessage(0, 7, 90), "M1 fader 1 -> CC 7 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::M1)) && nMessage == CCMessage(0, 7, 90), "M1 fader 1 -> CC 7 (got %08X)", nMessage);
 
-	// Solina: knob 1 -> CC 73 (crescendo), knob 3 -> CC 93 (ensemble), táhlo 1 -> CC 102
+	// Pico Solina: knob 1 -> CC 73 (crescendo), knob 3 -> CC 93 (ensemble), táhlo 1 -> CC 102
 	// (Contrabass), táhlo 6 -> CC 107 (Horn), táhlo 9 -> CC 7
 	nMessage = CCMessage(0, 20, 100);
-	CHECK(Map.Translate(TSynth::Solina, nMessage) && nMessage == CCMessage(0, 73, 100), "Solina knob 1 -> CC 73 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 73, 100), "Solina knob 1 -> CC 73 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 22, 0);
-	CHECK(Map.Translate(TSynth::Solina, nMessage) && nMessage == CCMessage(0, 93, 0), "Solina knob 3 -> CC 93 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 93, 0), "Solina knob 3 -> CC 93 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 70, 127);
-	CHECK(Map.Translate(TSynth::Solina, nMessage) && nMessage == CCMessage(0, 102, 127), "Solina fader 1 -> CC 102 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 102, 127), "Solina fader 1 -> CC 102 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 75, 64);
-	CHECK(Map.Translate(TSynth::Solina, nMessage) && nMessage == CCMessage(0, 107, 64), "Solina fader 6 -> CC 107 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 107, 64), "Solina fader 6 -> CC 107 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
-	CHECK(Map.Translate(TSynth::Solina, nMessage) && nMessage == CCMessage(0, 7, 90), "Solina fader 9 -> CC 7 (got %08X)", nMessage);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 7, 90), "Solina fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

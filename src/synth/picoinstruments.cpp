@@ -1,0 +1,34 @@
+//
+// picoinstruments.cpp
+//
+// ACRSynth: tabulka nástrojů enginu Pico (viz picosynth.h a docs/README_PICO.md).
+// Nový nástroj = třída CSynthBase ve vlastním souboru + řádek tady + hodnota
+// TPicoInstrument (synth/picoinstrument.h) + profil v controllermap.cpp.
+//
+// This file is part of ACRSynth (mt32-pi fork), GPLv3+.
+//
+
+#include <new>
+
+#include "config.h"
+#include "synth/d50synth.h"
+#include "synth/m1synth.h"
+#include "synth/picosynth.h"
+#include "synth/solinasynth.h"
+
+namespace
+{
+	template <class T> CSynthBase* Create(unsigned nSampleRate) { return new (std::nothrow) T(nSampleRate); }
+}
+
+// Pořadí = TPicoInstrument = pořadí variant; pNeed max. 21 znaků (OLED)
+const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
+	{"D-50", "d50", "PCM ROMs -> d50/", Create<CD50Synth>},
+	{"M1", "m1", "m1rom.bin -> m1/", Create<CM1Synth>},
+	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
+};
+
+CPicoSynth::CPicoSynth(unsigned nSampleRate)
+	: CPicoSynth(nSampleRate, PicoInstruments, PicoInstrumentCount, CConfig::Get()->PicoInstrument)
+{
+}

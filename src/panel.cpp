@@ -103,14 +103,13 @@ const char* CPanel::NeedFor(TSynth Synth)
 		case TSynth::Paula: return ".mod -> paula/<dir>/";
 		case TSynth::LinnDrum: return "EPROMs -> linndrum/";
 		case TSynth::DMX: return "EPROMs -> dmx/";
-		case TSynth::D50: return "PCM ROMs -> d50/";
+		case TSynth::Pico: return "ROMs -> d50/ or m1/"; // jen když nehraje žádný nástroj
 		case TSynth::TR707: return "ROMs -> tr707/";
 		case TSynth::RZ1: return "ROMs -> rz1/";
 		case TSynth::MKS20: return "MKS-20 ROMs -> mks20/";
 		case TSynth::MIDIverb: return "u51 ROM -> midiverb/";
 		case TSynth::Speech: return "ROMs -> speech/";
 		case TSynth::SNES: return ".sf2 -> snes/";
-		case TSynth::M1: return "m1rom.bin -> m1/";
 		default: return "See log for details";
 	}
 }

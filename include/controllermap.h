@@ -40,6 +40,7 @@ public:
 		TSynth Engine;
 		TTarget Knobs[KnobCount];
 		TTarget Faders[FaderCount];
+		int nVariant = -1; // >= 0: profil části enginu (Pico: TPicoInstrument)
 	};
 
 	CControllerMap();
@@ -47,15 +48,17 @@ public:
 	// nFirstKnobCC / nFirstFaderCC z mt32-pi.cfg ([midi] controller_knobs / controller_faders)
 	void Configure(bool bEnabled, u8 nFirstKnobCC, u8 nFirstFaderCC);
 
-	// Převede zprávu pro daný engine; false = zprávu zahodit
-	bool Translate(TSynth Engine, u32& nMessage) const;
+	// Převede zprávu pro daný engine; false = zprávu zahodit. nVariant =
+	// CSynthBase::GetControllerProfile() (Pico: nástroj), -1 = profil enginu
+	bool Translate(TSynth Engine, u32& nMessage, int nVariant = -1) const;
 
 	// Popis posledního převodu (pro informační displej); nullptr = žádný
 	const char* LastDescription() const { return m_pLastName; }
 	int LastControl() const { return m_nLastControl; }
 	u8 LastValue() const { return m_nLastValue; }
 
-	static const TProfile* GetProfile(TSynth Engine);
+	// Profil části enginu (nVariant >= 0), jinak profil enginu
+	static const TProfile* GetProfile(TSynth Engine, int nVariant = -1);
 
 private:
 	bool m_bEnabled;

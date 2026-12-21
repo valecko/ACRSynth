@@ -85,6 +85,10 @@ public:
 	// ACRSynth: placeholder of an engine that is not available (CPanel)
 	virtual bool IsUnavailable() const { return false; }
 
+	// ACRSynth: knob/fader profile of the engine's current part (Pico: instrument)
+	// for CControllerMap; -1 = the engine's own profile
+	virtual int GetControllerProfile() const { return -1; }
+
 	CSpinLock m_Lock;
 	const char* m_pInitError = nullptr;
 	unsigned int m_nSampleRate;

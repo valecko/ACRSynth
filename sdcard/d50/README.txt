@@ -25,5 +25,6 @@ Patch edits over SysEx (DT1 to the temporary area 00-00-00, or to the
 patch memory) are applied as on a real D-50; edits to the patch memory are
 kept only until the next start.
 
-Settings in mt32-pi.cfg, section [d50]: path (this folder), channel
-(0 = omni), voices (1-16), gain.
+Settings in mt32-pi.cfg, section [pico]: d50_path (this folder), d50_channel
+(0 = omni), d50_voices (1-16), d50_gain. The D-50 is an instrument of the
+Pico engine (variant "D-50 ...", or [pico] instrument = d50).

@@ -119,7 +119,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp \
 		   src/synth/m1synth.cpp src/synth/m1/m1rom.cpp src/synth/m1/m1core.cpp \
 		   src/synth/m1/picofacem1/m1_engine/m1_engine.cpp src/synth/m1/picofacem1/m1_engine/m1_fx.cpp \
-		   src/synth/solinasynth.cpp src/synth/solina/solinacore.cpp \
+		   src/synth/solinasynth.cpp src/synth/solina/solinacore.cpp src/synth/picosynth.cpp src/synth/picoinstruments.cpp \
 		   $(addprefix src/synth/solina/picofacesm/solina/,solina.cpp solina_ensemble.cpp solina_keyboard.cpp solina_phaser.cpp solina_registers.cpp)
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \

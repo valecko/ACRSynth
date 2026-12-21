@@ -1,0 +1,27 @@
+//
+// picoinstrument.h
+//
+// ACRSynth: nástroje enginu Pico (PicoVintageSynthCollection, Michi71, GPL-3.0+).
+// Pořadí výčtu = pořadí variant enginu, řádků tabulky PicoInstruments
+// (src/synth/picoinstruments.cpp) a profilů knobů v controllermap.cpp.
+// Lehká hlavička bez závislostí, aby ji mohl použít i controllermap.cpp.
+//
+// This file is part of ACRSynth (mt32-pi fork), GPLv3+.
+//
+
+#ifndef _picoinstrument_h
+#define _picoinstrument_h
+
+// Nový nástroj (např. Prophet VS) se přidá na konec: hodnota výčtu, řádek
+// v PicoInstruments a profil v controllermap.cpp (static_assert hlídají počet)
+enum class TPicoInstrument : unsigned
+{
+	D50,    // Roland D-50 (PicoFaceD5)
+	M1,     // Korg M1 (PicoFaceM1)
+	Solina, // ARP / Eminent Solina String Ensemble (PicoFaceSM)
+	Count
+};
+
+constexpr unsigned PicoInstrumentCount = static_cast<unsigned>(TPicoInstrument::Count);
+
+#endif

@@ -127,6 +127,18 @@ int CConfig::INIHandler(void* pUser, const char* pSection, const char* pName, co
 
 	//LOGDBG("'%s', '%s', '%s'", pSection, pName,  pValue);
 
+	// ACRSynth: dřívější enginy d50 / m1 / solina jsou od 2026-12-21 nástroje
+	// enginu Pico; [pico] instrument uvedený později v souboru má přednost
+	static const char* const PicoEngines[] = {"d50", "m1", "solina"};
+	if (!strcmp(pSection, "system") && !strcmp(pName, "default_synth"))
+		for (const char* pOld : PicoEngines)
+			if (!strcasecmp(pValue, pOld))
+			{
+				pConfig->SystemDefaultSynth = TSystemDefaultSynth::Pico;
+				pConfig->PicoInstrument = pOld;
+				return 1;
+			}
+
 	// Automatically generate ParseOption() calls from macro definition file
 	#define BEGIN_SECTION(SECTION)       \
 		if (!strcmp(#SECTION, pSection)) \

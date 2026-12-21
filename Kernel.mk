@@ -277,6 +277,8 @@ OBJS		:=	src/config.o \
 			src/synth/solina/picofacesm/solina/solina_registers.o \
 			src/synth/solina/solinacore.o \
 			src/synth/solinasynth.o \
+			src/synth/picosynth.o \
+			src/synth/picoinstruments.o \
 			src/synth/soundfontsynth.o \
 			src/zoneallocator.o
 

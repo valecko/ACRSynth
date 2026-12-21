@@ -6,7 +6,7 @@
 //
 // ACRSynth: D-50 engine – Roland D-50 (LA synthesis) with the PicoFaceD5 engine
 // (PicoVintageSynthCollection, GPL-3.0-or-later). Needs the user's D-50 PCM ROMs
-// (IC29 + IC30) in the [d50] path folder. Variant = patch bank (SysEx bulk dump
+// (IC29 + IC30) in the [pico] d50_path folder. Variant = patch bank (SysEx bulk dump
 // *.syx from the same folder, or the 8 built-in presets), preset = patch 1-64.
 //
 // This file is part of mt32-pi.

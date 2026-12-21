@@ -153,7 +153,7 @@ if [ -d /src/sdcard/dmx ]; then
     mkdir -p $OUT/dmx
     cp -rn /src/sdcard/dmx/. $OUT/dmx/
 fi
-# D-50: the same for the user's PCM ROMs and .syx banks ($OUT/d50, never in git)
+# Pico (D-50): the same for the user's PCM ROMs and .syx banks ($OUT/d50, never in git)
 if [ -d /src/sdcard/d50 ]; then
     mkdir -p $OUT/d50
     cp -rn /src/sdcard/d50/. $OUT/d50/
@@ -188,7 +188,7 @@ if [ -d /src/sdcard/snes ]; then
     mkdir -p $OUT/snes
     cp -rn /src/sdcard/snes/. $OUT/snes/
 fi
-# M1: README and the user's m1rom.bin / .syx banks ($OUT/m1, never in git)
+# Pico (M1): README and the user's m1rom.bin / .syx banks ($OUT/m1, never in git)
 if [ -d /src/sdcard/m1 ]; then
     mkdir -p $OUT/m1
     cp -rn /src/sdcard/m1/. $OUT/m1/

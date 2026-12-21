@@ -1997,3 +1997,37 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   všechny bloky berou vzorkovací kmitočet z `setSampleRate()`. Odhad výšky
   autokorelací přes jednu periodu má u 880 Hz chybu ~0,2 Hz; přesně až přes
   desítky period.
+
+## Pico – nástroje PicoVintageSynthCollection v jednom enginu (2026-12-21)
+
+- D-50 (51), M1 (56) a Solina (57) jsou jeden engine **Pico** (`TSynth::Pico`
+  = 51, `LastSynth = MIDIverb` 55). `CPicoSynth` (`src/synth/picosynth.cpp`)
+  drží jen **vybraný nástroj** (`CSynthBase*`), dosavadní `CD50Synth`,
+  `CM1Synth`, `CSolinaSynth` jsou nástroje beze změny (jen klíče cfg).
+  Tabulka `PicoInstruments` (`src/synth/picoinstruments.cpp`: název, klíč cfg,
+  co nahrát, továrna) v pořadí `TPicoInstrument` (`include/synth/picoinstrument.h`,
+  lehká hlavička pro `controllermap.cpp`). Postup přidání nástroje (Prophet VS):
+  `docs/README_PICO.md`, oddíl „Přidání nástroje“.
+- **Přepnutí nástroje:** pod `m_Lock` se ukazatel vynuluje (Render hraje ticho,
+  UI vidí „žádný nástroj“), mimo zámek se starý smaže a nový vytvoří
+  a inicializuje (dlouhé načtení ROM nesmí držet spinlock – audio jádro by na něm
+  viselo), pak se pod zámkem zveřejní. Ukazatel mění jen vlákno tlačítek, proto
+  varianta / preset téhož nástroje jdou bez zámku Pico. Get…() jsou `const`
+  a zámek berou přes `const_cast` (CSpinLock na Pi není rekurzivní – uvnitř
+  zamčené části nevolat jiné zamykající metody Pico; `GetNeed()` je bez zámku).
+- **Varianty** = nástroje, vybraný rozvinutý do svých variant (`Decode()`
+  index → nástroj + varianta nástroje); počet variant se mění s nástrojem.
+  Nedostupný nástroj: jeden „preset“ s textem `pNeed`, varianta „<název> N/A“.
+- **Knoby podle nástroje:** nová virtuální `CSynthBase::GetControllerProfile()`
+  (výchozí −1), host volá `CControllerMap::Translate(engine, zpráva, profil)`;
+  `TProfile::nVariant` (výchozí −1, inicializátor člena – agregát C++14 to
+  dovolí) a pole `PicoProfiles` se static_assert na `PicoInstrumentCount`.
+  Hlavní tabulka profilů dál static_assert na `LastSynth + 1`.
+- `SetUserInterface()` není virtuální – Pico ho předá nástroji až v
+  `ReportStatus()` (hostitel ho nastavuje po `Initialize()`).
+- `[pico]` v `config.def` přejmenovává klíče (`d50_path` …) na stejné členy
+  `CConfig` (`D50Path` …), nástroje se proto nemusely měnit. Staré hodnoty
+  `default_synth = d50 | m1 | solina` převádí `CConfig::INIHandler` na `pico`
+  + `PicoInstrument` (makro CFG neumí dvě sekce pro jeden člen).
+- Host test `tests/pico` překládá `picosynth.cpp` s `win/shim` a falešnými
+  nástroji; `picoinstruments.cpp` (CConfig, skutečné nástroje) v testu není.

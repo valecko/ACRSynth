@@ -17,7 +17,7 @@ m1rom_markers.txt for the host test in tests/m1.
 # Převod dělá původní konvertor PicoFaceM1 (m1_rom.py, m1_fx_tables.py,
 # m1_make_blob.py, beze změn) – tady se jen místo hlavičky C++ zapíše binární
 # obraz, který engine načte ze SD karty (src/synth/m1/m1rom.cpp, stejné pořadí
-# polí). Formát: viz docs/README_M1.md, „Soubor m1rom.bin“.
+# polí). Formát: viz docs/README_PICO.md, „Soubor m1rom.bin“.
 import math
 import os
 import struct
