@@ -408,6 +408,7 @@ BEGIN_SECTION(gus)
 CFG(gain,			float,				GUSGain,				1.0f						)
 CFG(path,			CString,			GUSPath,				"gus"						)
 CFG(voices,			int,				GUSVoices,				24						)
+CFG(interwave,			bool,				GUSInterWave,				false						)
 END_SECTION
 
 BEGIN_SECTION(paula)

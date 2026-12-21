@@ -21,10 +21,11 @@
  * ACRSynth: the GF1 voice synthesis (32 voices from the wavetable DRAM, loops,
  * volume ramps, pan, mix rate by the active voice count) taken out of
  * src/sound/snd_gus.c of 86Box commit 397e850f8360f6b9fbadfc4f6ec2ebe85a61a1ab
- * (GPL-2.0-or-later). Only the classic GF1 (GUS / GUS MAX) is kept: no ISA
- * ports other than the voice and global registers, no DMA, IRQ, timers, MIDI
- * UART, mixer, codec or InterWave enhanced mode. The state is a subset of
- * gus_t; see gf1.c for the changes.
+ * (GPL-2.0-or-later). The GF1 (GUS / GUS MAX) and the synthesizer of the
+ * InterWave (AMD AM78C201, GUS PnP: enhanced mode, LFOs, offset pan, ROM and
+ * u-law voices, 16 MB address space) are kept: no ISA ports other than the
+ * voice and global registers, no DMA, IRQ, timers, MIDI UART, mixer, codec,
+ * PnP or LMC. The state is a subset of gus_t; see gf1.c for the changes.
  */
 #ifndef ACRSYNTH_GF1_H
 #define ACRSYNTH_GF1_H
@@ -61,18 +62,48 @@ typedef struct gf1_t {
     double out_r;
 
     uint8_t *ram;
+    uint8_t *rom;
     uint32_t gus_end_ram;
+    uint32_t gus_end_rom;
+
+    /* ACRSynth: the InterWave part of gus_t (type == GUS_INTERWAVE) */
+    int      interwave;
+    uint8_t  voice_autoinc;
+    uint8_t  synth_global;
+    uint8_t  iw_enhanced;
+    uint16_t lfo_base;
+    uint8_t  synth_upper[32];
+    uint8_t  lfo_freq[32];
+    uint8_t  lfo_vol[32];
+    uint16_t r_offset[32];
+    uint16_t r_offset_final[32];
+    uint16_t l_offset[32];
+    uint16_t l_offset_final[32];
+    uint16_t effects_vol[32];
+    uint16_t effects_vol_final[32];
+    uint8_t  effects_accum[32];
+    uint8_t  synth_mode[32];
+    uint64_t effects_addr[32];
+
+    /* InterWave LFO processing */
+    uint8_t lfo_cur_voice      : 5;
+    uint8_t lfo_cur_mode       : 1;
+    uint8_t lfo_cur_ramp_voice : 5;
+    uint8_t lfo_cur_ramp_mode  : 1;
 } gf1_t;
 
-/* gus_reset(): voices stopped, 14 active voices. ram: up to 1 MB (0x100000) */
-void gf1_init(gf1_t *gus, uint8_t *ram, uint32_t ram_size);
+/* gus_reset(): voices stopped, 14 active voices, compatibility mode.
+   GF1: ram up to 1 MB (0x100000), no ROM. InterWave (interwave = 1): ram up
+   to 16 MB, rom (sample ROM such as IWROM.BIN) optional (NULL, 0) */
+void gf1_init(gf1_t *gus, uint8_t *ram, uint32_t ram_size, uint8_t *rom, uint32_t rom_size, int interwave);
 
 /* Register ports of the card at base 0x200: 0x302 voice select,
    0x303 register select, 0x304 data low, 0x305 data high */
 void    gf1_write(gf1_t *gus, uint16_t addr, uint8_t val);
 uint8_t gf1_read(gf1_t *gus, uint16_t addr);
 
-/* Mix rate of the GF1 in Hz for the active voice count (14 voices = 44.1 kHz) */
+/* Mix rate of the GF1 in Hz for the active voice count (14 voices = 44.1 kHz,
+   InterWave enhanced mode always 44.1 kHz) */
 double gf1_samp_rate(const gf1_t *gus);
 
 /* One output sample at gf1_samp_rate(): gus->out_l, gus->out_r (16-bit scale) */

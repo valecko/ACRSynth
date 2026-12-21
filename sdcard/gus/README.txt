@@ -1,5 +1,5 @@
-GUS engine (Gravis UltraSound, GF1 chip) - patch sets
-=====================================================
+GUS engine (Gravis UltraSound, GF1 and InterWave chips) - patch sets
+===================================================================
 
 The GF1 chip only plays samples from the 1 MB RAM of the card; General MIDI
 came from the Gravis patches (*.pat, format GF1PATCH110) that the driver
@@ -24,9 +24,14 @@ Samples are loaded into the 1 MB card RAM on demand (note-on, program
 change); the least recently used ones are dropped. Unlike the Gravis driver
 single samples are loaded, so patches larger than 1 MB (freepats) play too.
 
+After the GF1 variants the same sets follow as "IW <set>": the InterWave
+chip (UltraSound PnP) in enhanced mode - always 32 voices at 44.1 kHz, 8 MB
+of sample RAM, smooth pan, vibrato and tremolo from the chip LFOs. InterWave
+driver sets (*.FFF / *.DAT) and the ROM IWROM.BIN are not supported yet.
+
 Settings in mt32-pi.cfg, section [gus]: path (this folder), voices (14-32
 active voices: 14 = 44.1 kHz, 24 = 25.7 kHz, 32 = 19.3 kHz, like the real
-chip), gain.
+chip; GF1 only), interwave (on = start with the InterWave), gain.
 
 Without a set the engine stays in the menu as "Missing GUS patches"; the
 other engines are not affected.

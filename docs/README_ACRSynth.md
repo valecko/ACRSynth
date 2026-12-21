@@ -53,7 +53,7 @@ se přepíná tlačítkem nebo SysExem.
 | 42 | **Guitar** (`guitar`) | **fyzikální model kytary** (vlastní kód): struny jako smyčky se zpožděním (rozšířený Karplus-Strong, přesné ladění allpassem), úder trsátkem / prsty se silou a místem úderu, **rezonance těla** (dreadnought, klasická, jumbo, archtop, semi, solid), **snímače na své poloze** (single coil, P90, humbucker, piezo, mikrofon), volitelně **zesilovač** s reprobednou a dozvuk; 6 strun E A D G H E (12strunná, basa 4), strum; typ = varianta (Acoustic, Archtop, Electric, Bass), kytara = preset (20) | 6 strun (12strunná 12) | nic |
 | 43 | **Csound** (`csound`) | **Csound 7** (LGPL 2.1+): hraje **vlastní nástroje** v textových souborech `.csd` ze SD karty (bez souborových opcodů, pluginů a GUI); MIDI do Csoundu (`massign`, `midinoteon`, `ctrl7`…), knoby a táhla jako kanály `k1`–`k8`, `f1`–`f8` (`chnget`); podsložka = varianta (banka), `.csd` = preset; 12 nástrojů v 5 bankách (vlastní demo a upravené ze sbírek FLOSS Manual a csound-explore: syntezátory, FM piana, smyčec, bicí, dron) | podle `.csd` (demo bez omezení) | `.csd` na SD (demo přibalené) |
 | 44 | **AWE32** (`awe32`) | **Creative Sound Blaster AWE32 / AWE64** – wavetable čip **E-mu EMU8000** (emulace z 86Boxu / PCem, GPL-2.0+: 32 hlasů, rezonanční filtr, 2 LFO, 2 obálky, chorus a reverb čipu) jako GM modul: hraje **SoundFont 2 banky** (`.sf2`) jako ovladač AWE32 – banky s vlastními vzorky do RAM čipu (až 28 MB), GM banku karty (`SYNTHGM.SF2`) z 1 MB ROM `AWE32.RAW`; banka = varianta, program kanálu 1 = preset | 32 | `.sf2` (a pro GM ROM `AWE32.RAW`) na SD |
-| 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; sada = varianta, program kanálu 1 = preset | 14–32 (24) | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
+| 45 | **GUS** (`gus`) | **Gravis UltraSound** – wavetable čip **GF1** (emulace z 86Boxu, GPL-2.0+: 14–32 hlasů z 1 MB RAM karty, smyčky, rampy hlasitosti, 16 poloh panoramy; víc hlasů = nižší vzorkovací kmitočet čipu jako na kartě) jako GM modul: hraje **patche Gravis** (`.pat`, GF1PATCH110) jako ovladač – sada podle `ultrasnd.ini` nebo konfigurace TiMidity (`.cfg`, např. freepats), patche se nahrávají do 1 MB RAM podle potřeby; varianta `IW <sada>` = čip **InterWave** (GUS PnP) v rozšířeném režimu: 32 hlasů při 44,1 kHz, 8 MB RAM, LFO; sada × čip = varianta, program kanálu 1 = preset | 14–32 (24), IW 32 | sada `.pat` + `.cfg`/`ultrasnd.ini` na SD |
 | 46 | **Paula** (`paula`) | **Amiga** – zvukový čip **8364 Paula** (vlastní emulace z ACRComp podle Amiga HRM: 4 kanály DMA s 8bitovými vzorky, hlasitost 0–64, perioda v taktech PAL, pevné stereo 0+3 / 1+2, dolní propust A500 a filtr LED) hraje **vzorky z modulů MOD** (ProTracker / Soundtracker): složka modulů = varianta (načtou se vzorky všech modulů v ní), vzorek = preset (bank select × 128 + program), kanál 10 = bicí sada ze vzorků | 4 (8/12/16 = víc čipů) | moduly `.mod` v `paula/<složka>/` na SD |
 | 47 | **LinnDrum** (`linndrum`) | **Linn LM-2 LinnDrum** (1982), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3, „imperfect sound“) – kompandovaný DAC-76, takty jader podle trimrů, filtry CEM3320 basu a tomů s obálkou, VCA hi-hatu, mixpult 15 kanálů – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); sada EPROM = varianta, kit = preset (GM, GM stereo, tlačítka panelu); trimry ladění na knobech, mixpult na táhlech | 10 jader (23 zvuků) | vzorkové EPROM na SD |
 | 48 | **DMX** (`dmx`) | **Oberheim DMX** (1981), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3) – 8 hlasových karet s taktem 555, kompandovaný DAC-76, obálka doznění, tři filtry Sallen-Key a pevné stereo mixu – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); spouštění karty v režimu 1–3 mění hlasitost, výšku tomů a polovinu EPROM (ride / crash); kit = preset (GM, GM stereo, tlačítka panelu); trimry PITCH ADJ. na knobech, táhla hlasitosti na táhlech | 8 karet (24 zvuků) | vzorkové EPROM na SD |
@@ -2719,7 +2719,7 @@ pitch bend (RPN 0 rozsah), CC 1 (vibrato), 7, 10, 11, 64, 91 (dozvuk), 93
 > jádra** (neověřeno). **Neověřeno: skutečná `AWE32.RAW` + `SYNTHGM.SF2`, Pi 3,
 > poslech ve Windows exe** (viz `TODO_AWE32.md`).
 
-## 45 · GUS (Gravis UltraSound, GF1)
+## 45 · GUS (Gravis UltraSound, GF1 a InterWave)
 
 **Co to je:** zvuková karta Gravis UltraSound (1992, GUS MAX 1994) měla wavetable
 čip **GF1**: 14–32 hlasů ze vzorků v RAM karty (max. 1 MB), smyčky (i
@@ -2735,6 +2735,15 @@ pravidla TiMidity pro obálky a bicí, správa 1 MB RAM jako ovladač (vzorky se
 nahrávají podle potřeby, nejdéle nepoužité se uvolní; po jednotlivých vzorcích,
 ne celých patchích, protože patche sad pro TiMidity mívají přes 1 MB).
 
+**InterWave** (AMD AM78C201, Gravis UltraSound PnP 1995): nástupce GF1, který
+umí režim GF1 i **rozšířený režim** – vždy 32 hlasů při 44,1 kHz, až 16 MB
+paměti (ACRSynth 8 MB), panorama útlumem L/P s plynulou změnou, dvě LFO na hlas
+(vibrato, tremolo), vzorky z ROM a u-law. V ACRSynth je to tentýž čip z 86Boxu
+v rozšířeném režimu (s opravami chyb LFO) a tytéž patche `.pat`: varianty
+`IW <sada>` za variantami GF1. Vibrato a tremolo patchů i modulační kolečko
+dělají LFO čipu. Ovladačové sady InterWave (`.FFF`/`.DAT`) a GM sada z ROM
+karty `IWROM.BIN` zatím **nejsou** (chybí popis formátu).
+
 **Potřebuje:** složku `gus/` na SD kartě (`[gus] path`), viz `gus/README.txt`:
 
 | Soubor | Co to je |
@@ -2748,8 +2757,9 @@ jako „Missing GUS patches“, hint „.pat+cfg -> gus/“. Ve Windows patří 
 do `out\win\gus\`.
 
 **Tlačítka:** varianta = **sada patchů** (soubory `.cfg` / `.ini` řazené podle
-názvu, při startu se načte první, která jde načíst), preset = program na
-**kanálu 1** (128 programů GM).
+názvu, při startu se načte první, která jde načíst) s čipem GF1, za nimi tytéž
+sady s InterWave (`IW freepats` …); preset = program na **kanálu 1** (128
+programů GM).
 
 **Displej:** číslo a název programu kanálu 1, pod ním sada s počtem znějících
 hlasů (x/hlasů čipu), vpravo úroveň výstupu.
@@ -2760,7 +2770,7 @@ a hrubé ladění), CC 1 (vibrato), 7, 10, 11, 64, 120, 121, 123; bicí na
 reset a GM master volume. Banky (CC 0) se nepoužívají – jako ovladač Gravis.
 
 **Nastavení:** `[gus] gain` (1,0), `path` (`gus`), `voices` (14–32, výchozí
-24 = 25,7 kHz).
+24 = 25,7 kHz; jen GF1), `interwave` (`off`; `on` = při startu InterWave).
 
 **Výběr enginu SysExem:** `F0 7D 03 2D F7`.
 
@@ -2773,6 +2783,12 @@ reset a GM master volume. Banky (CC 0) se nepoužívají – jako ovladač Gravi
 > 32 hlasů < 1 % reálného času na PC → **odhad Pi 3 5–10 % jádra**
 > (neověřeno). **Neověřeno: původní sada Gravis, Pi 3, poslech** (viz
 > `TODO_GUS.md`).
+>
+> **InterWave (2026-12-21):** host test – 32 hlasů při 44,1 kHz, A4 440,14 Hz,
+> úroveň jako GF1 (−0,6 dB), plynulé panorama, vibrato / kolečko ±46 centů a
+> tremolo 5,7 dB z LFO čipu, 8 MB RAM; freepats zní celá (128/128). Zátěž
+> 32 hlasů 2,1 % reálného času na PC (GF1 0,7 %) → **odhad Pi 3 15–25 %
+> jádra**. Neověřeno na Pi ani poslechem.
 
 ---
 

@@ -153,6 +153,7 @@ bool CGusSynth::Initialize()
 		return false;
 	}
 	m_pCore->SetVoices(static_cast<unsigned>(Utility::Clamp(pConfig->GUSVoices, 14, 32)));
+	m_pCore->SetInterWave(pConfig->GUSInterWave);
 
 	if (m_nSets == 0)
 	{
@@ -189,14 +190,27 @@ bool CGusSynth::LoadSet(size_t nIndex)
 	m_pCore->SetPatchSet(pSet);
 	m_Lock.Release();
 
-	LOGNOTE("%s: %u patches (%u missing), %u KB, %u voices at %u Hz, %u ms", m_SetFiles[nIndex], pSet->GetPatchCount(),
-	        pSet->GetMissingCount(), static_cast<unsigned>(pSet->GetDataBytes() >> 10), m_pCore->GetVoices(),
-	        static_cast<unsigned>(m_pCore->GetChipRate()), (CTimer::GetClockTicks() - nStart) / 1000);
+	LOGNOTE("%s: %u patches (%u missing), %u KB, %s %u voices at %u Hz, %u ms", m_SetFiles[nIndex], pSet->GetPatchCount(),
+	        pSet->GetMissingCount(), static_cast<unsigned>(pSet->GetDataBytes() >> 10),
+	        m_pCore->IsInterWave() ? "InterWave" : "GF1", m_pCore->GetVoices(), static_cast<unsigned>(m_pCore->GetChipRate()),
+	        (CTimer::GetClockTicks() - nStart) / 1000);
 
 	delete m_pSet;
 	m_pSet = pSet;
 	m_nSet = nIndex;
 	return true;
+}
+
+// Čip GF1 / InterWave: RAM čipu se vyprázdní, patche se nahrají podle potřeby
+void CGusSynth::SetChip(bool bInterWave)
+{
+	if (bInterWave == m_pCore->IsInterWave())
+		return;
+	m_Lock.Acquire();
+	m_pCore->SetInterWave(bInterWave);
+	m_Lock.Release();
+	LOGNOTE("%s: %u voices at %u Hz", bInterWave ? "InterWave" : "GF1", m_pCore->GetVoices(),
+	        static_cast<unsigned>(m_pCore->GetChipRate()));
 }
 
 void CGusSynth::HandleMIDIShortMessage(u32 nMessage)
@@ -377,35 +391,38 @@ void CGusSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 
 size_t CGusSynth::GetVariantCount() const
 {
-	return m_nSets;
+	// Každá sada s GF1 a s InterWave
+	return m_nSets * 2;
 }
 
 size_t CGusSynth::GetVariantIndex() const
 {
-	return m_nSet;
+	return m_nSet + (m_pCore && m_pCore->IsInterWave() ? m_nSets : 0);
 }
 
 void CGusSynth::GetVariantName(char* pBuffer, size_t nSize) const
 {
 	if (!nSize)
 		return;
-	// Název souboru bez přípony (freepats, ultrasnd)
+	// Název souboru bez přípony (freepats, ultrasnd), InterWave s "IW "
 	const char* pName = m_nSets ? m_SetFiles[m_nSet] : "";
 	const size_t nLength = strlen(pName);
 	const int nShown = static_cast<int>(nLength >= 4 ? nLength - 4 : nLength);
-	snprintf(pBuffer, nSize, "%.*s", nShown, pName);
+	snprintf(pBuffer, nSize, "%s%.*s", m_pCore && m_pCore->IsInterWave() ? "IW " : "", nShown, pName);
 }
 
 bool CGusSynth::SetVariant(size_t nIndex)
 {
-	if (!m_pCore || nIndex >= m_nSets)
+	if (!m_pCore || nIndex >= GetVariantCount())
 		return false;
-	if (nIndex == m_nSet)
+	if (nIndex == GetVariantIndex())
 		return true;
-	// Načtení trvá (všechny patche sady ze SD karty); program kanálu 1 zůstane
+	// Načtení sady trvá (všechny patche ze SD karty); program kanálu 1 zůstane
+	const size_t nSet = nIndex % m_nSets;
 	const u8 nProgram = m_nProgram;
-	if (!LoadSet(nIndex))
+	if (nSet != m_nSet && !LoadSet(nSet))
 		return false;
+	SetChip(nIndex >= m_nSets);
 	SetPreset(nProgram);
 	return true;
 }

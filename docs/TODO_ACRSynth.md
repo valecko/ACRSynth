@@ -26,7 +26,7 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   syntetickou ROM a buildy OK; se skutečnou ROM a na desce neověřeno – `docs/TODO_FMCHIPS.md`).
   Větší (nové enginy s GM přehrávačem): ~~Sound Blaster AWE32/AWE64 (`snd_emu8k.c`, ROM
   `AWE32.RAW`)~~ – **hotovo 2026-12-18** (engine 44 AWE32: banky `.sf2` do RAM čipu, ROM volitelná;
-  host test a buildy OK; se skutečnou ROM a na desce neověřeno – `docs/TODO_AWE32.md`), ~~Gravis UltraSound (`snd_gus.c`, patche `.pat`)~~ – **hotovo 2026-12-18** (engine 45 GUS: GF1 + patche `.pat` přes `ultrasnd.ini` / TiMidity `.cfg`; host test se syntetickými patchi a buildy OK; se skutečnou sadou a na desce neověřeno – `docs/TODO_GUS.md`); zbývá InterWave (`IWROM.BIN`, rozšířený režim – `docs/TODO_GUS.md`).
+  host test a buildy OK; se skutečnou ROM a na desce neověřeno – `docs/TODO_AWE32.md`), ~~Gravis UltraSound (`snd_gus.c`, patche `.pat`)~~ – **hotovo 2026-12-18** (engine 45 GUS: GF1 + patche `.pat` přes `ultrasnd.ini` / TiMidity `.cfg`; host test se syntetickými patchi a buildy OK; se skutečnou sadou a na desce neověřeno – `docs/TODO_GUS.md`); InterWave (rozšířený režim čipu) jako varianta `IW` **hotovo 2026-12-21**, zbývají sady `.FFF`/`.DAT` a `IWROM.BIN` (`docs/TODO_GUS.md`).
   Stažení ROM jen se schválením uživatele.
 - **Skupiny SoundFontů jako samostatné enginy** (navrženo 2026-12-11, zadání
   uživatele): ~90 SoundFontů z archive.org (`free-soundfonts-sf2-2019-04`, rešerše

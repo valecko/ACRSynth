@@ -1507,7 +1507,7 @@
   `snd_gus.c` 86Box `397e850f` (GPL-2.0+): registry hlasů přes porty
   0x302–0x305 (`gf1_write`/`gf1_read`), `gf1_poll_wave` (jeden vzorek čipu),
   tabulky `gusfreqs` a `vol16bit`. Bez ISA, DMA, IRQ, časovačů, MIDI UART, kodeku
-  a InterWave. Přeloženo s `-w`.
+  (InterWave od 2026-12-21, viz níže). Přeloženo s `-w`.
   - **Úpravy GF1 (`ACRSynth:` v `gf1.c`):** 16bitové vzorky se čtou celé (86Box
     bere jen horní bajt), 8bitové `<< 8`; hlasitost a panorama v `double`
     (stejné tabulky, bez ořezu na 16 bitů na hlas); smyčka hlasů jen do
@@ -1529,6 +1529,28 @@
   - Poučení: v kernelu Pi (newlib, `-ffreestanding`) `<cmath>` nemá `std::lround`,
     `std::fmin`, `std::fmax` (host g++ ano) – používat globální `lround`/`lroundf`,
     `fminf`, `fmaxf`.
+  - **InterWave** (2026-12-21): `gf1_t` má navíc část `gus_t` InterWave
+    (`interwave` = `type == GUS_INTERWAVE`, registry 0x10–0x1D, LFO, ROM);
+    `gf1_init(..., rom, rom_size, interwave)`. Rozšířený režim zapíná přehrávač
+    registrem 0x19 = 0x03 až **po** resetu 0x4C (náběžná hrana bitu 0 vrací
+    InterWave do režimu GF1). `CGusCore::SetInterWave()` inicializuje čip znovu
+    (RAM 8 MB alokovaná vždy, GF1 z ní bere 1 MB); varianty `CGusSynth` = sady
+    × {GF1, IW}, přepnutí čipu sadu znovu nenačítá.
+  - **Chyby 86Boxu v InterWave** (opraveno v `gf1.c`, `ACRSynth:`): bity řízení
+    LFO `ctrl & 0x8000 >> 15` = `ctrl & 1` (priorita operátorů – všechny čtyři
+    příznaky z bitu 0); výstup LFO `((m * d) >> 8) & 0x7f` přetéká pro hloubku
+    > 2 (teď 14 × 13 bitů >> 20); záporné LFO hlasitosti ORuje `0x07 << 19`
+    místo odečtení; rampa hloubky, jejíž krok trefí cíl přesně, se zastaví o
+    krok před ním; u-law se po dekódování znovu bere jako 8bitový vzorek
+    (256× hlasitější). Efektové hlasy 86Box nepočítá.
+  - Nastavení LFO z přehrávače: jedno LFO za vzorek čipu → fáze 1× za 64
+    vzorků (krok = Hz · 65536 / 689), rampa hloubky 1× za 512 vzorků; výstup
+    ±127 se přičítá přímo k FC → hloubku vibrata přepočítávat se změnou FC
+    (pitch bend). Vypnuté LFO nechává poslední výstup v registru 0x17/0x18 –
+    při vypnutí ho vynulovat. Panorama útlumem má ve středu −3 dB na kanál
+    (GF1 0 dB) → výstup ×√2.
+  - Formát sad InterWave `.FFF`/`.DAT` a rozložení `IWROM.BIN` v archivu není
+    (86Box je nemá) – viz `TODO_GUS.md`.
 - **Paula** (2026-12-20): `CPaulaSynth` (`src/synth/paulasynth.cpp`, vzor GUS a
   Tape – varianty = podsložky) obaluje `CPaulaCore` (`src/synth/paula/paulacore.cpp`),
   `CModBank` (`modbank.cpp`) a `CPaulaChip` (`paulachip.cpp`), vše bez Circle
