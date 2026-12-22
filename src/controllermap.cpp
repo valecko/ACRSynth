@@ -496,6 +496,16 @@ namespace
 		  CC(73, "Attack"), CC(72, "Release"), CC(18, "Mix env time")},
 		 {CC(7, "Volume"), CC(1, "Mod wheel"), CC(93, "Chorus"), CC(76, "LFO rate"), CC(5, "Glide"), N, N, N, N},
 		 static_cast<int>(TPicoInstrument::ProphetVS)},
+
+		// JV-880 (PicoFaceJV): knoby 1-5 = posun parametrů všech tónů patche kolem
+		// jeho hodnoty (64 = beze změny, od další noty): cutoff, rezonance, náběh,
+		// pokles a doznění TVA; 6/7 = podíl dozvuku / chorusu patche (127 = jak je
+		// v patchi), 8 = čas portamenta; táhla = hlasitost, expression, modulace
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(73, "Attack"), CC(75, "Decay"), CC(72, "Release"),
+		  CC(91, "Reverb"), CC(93, "Chorus"), CC(5, "Porta time")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N},
+		 static_cast<int>(TPicoInstrument::JV880)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

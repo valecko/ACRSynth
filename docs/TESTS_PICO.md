@@ -1,8 +1,9 @@
-# TESTS – Pico (D-50, M1, Solina, Prophet VS – PicoVintageSynthCollection)
+# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
 nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`,
-`TESTS_PROPHETVS.md`) v oddílech D-50, M1, Solina a Prophet VS. ROM D-50 a M1 nejsou v gitu ani v `out\sdcard\`.
+`TESTS_PROPHETVS.md`) v oddílech D-50, M1, Solina a Prophet VS, testy JV-880 v oddílu
+JV-880. ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
 
 <!-- INDEX:START – generuje tools/tests_index.py, ručně neupravovat -->
 
@@ -10,7 +11,7 @@ nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.m
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 23 záznamů: OK 14, ČÁSTEČNĚ 1, MĚŘENÍ 1, NÁSTROJ 4, ZASTARALÉ 3.
+Celkem 27 záznamů: OK 17, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -37,8 +38,51 @@ Celkem 23 záznamů: OK 14, ČÁSTEČNĚ 1, MĚŘENÍ 1, NÁSTROJ 4, ZASTARALÉ 
 | 2026-12-21 18-50-00 check_aarch64 – překlad pro Pi (newlib) | OK | ano | Docker | PROPHETVS, AARCH64, NEWLIB, PŘEKLAD |
 | 2026-12-22 10-00-00 pico_vs_test – Prophet VS v enginu Pico, přepínání a paměť | OK | ano | Docker | PICO, PROPHETVS, PAMĚŤ, PRESETY |
 | 2026-12-22 10-10-00 regrese Prophet VS, aarch64 a controllermap po přidání VS do Pico | OK | ano | Docker | PICO, PROPHETVS, AARCH64, CONTROLLERMAP |
+| 2026-12-22 20-00-00 jvpico_wav_test – jádro JV-880, ROM, WAV, knoby, úrovně, zátěž | OK | ano | Docker | JV880, PICOFACEJV, ROM, ZÁTĚŽ, WAV |
+| 2026-12-22 20-05-00 srovnání zátěže s enginem JV-880 (Mini-JV880) na stejném PC | MĚŘENÍ | ano | Docker | JV880, ZÁTĚŽ, MINI-JV880, SROVNÁNÍ |
+| 2026-12-22 20-15-00 pico_jv_test – JV-880 v enginu Pico, chybějící ROM, přepínání a paměť | OK | ano | Docker | PICO, JV880, PAMĚŤ, PRESETY, ROM |
+| 2026-12-22 20-20-00 regrese aarch64 a controllermap po přidání JV-880 do Pico | OK | ano | Docker | PICO, JV880, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-22 20-15-00 pico_jv_test – JV-880 v enginu Pico, chybějící ROM, přepínání a paměť
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JV880, PAMĚŤ, PRESETY, ROM
+
+`tests/pico/pico_jv_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_vs_test`; ROM uživatele jen ke čtení z archivu (bez `/roms` proběhne jen
+část bez ROM):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Tabulka: falešný nástroj + skutečný `CJVPicoSynth` (obal, `CJVPicoCore`,
+PicoFaceJV); `f_open` mapuje `SD:jv880/` na složku z příkazové řádky,
+počítadlo živých bajtů přes `operator new/delete`.
+Výsledek 2026-12-22: **ALL OK** (s ROM i bez).
+- Bez ROM: `[pico] instrument = jv880` spadne na falešný nástroj („JV-880 not
+  available (Missing JV-880 ROMs)“), výběr JV-880 selže, varianta „JV-880 N/A“,
+  po návratu halda přesně jako předtím.
+- S ROM: varianty „JV-880 Preset A / Preset B / Internal“, 3 × 64 patchů
+  („A11 A.Piano 1“ … „I88 REVERSE MAD“), ticho před notou, nota C4 na A11 špička
+  0,069 (po −6 dB obalu), profil knobů = index JV-880 v tabulce, JV-880 na haldě
+  4 631 968 B, po návratu na falešný nástroj i po zrušení enginu halda přesně na
+  výchozí hodnotě, po návratu obnovena banka B a preset 10.
+- Stejný běh: `pico_test` ALL OK, `pico_vs_test` ALL OK (beze změny).
+
+## 2026-12-22 20-20-00 regrese aarch64 a controllermap po přidání JV-880 do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JV880, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově i `jvpicosynth.cpp`, `jvpicocore.cpp`
+  s `-Werror` a engine `jv_engine.cpp` s `-w`): **aarch64 OK**. Nedefinované
+  matematické symboly enginu a jádra (`cosf`, `exp2f`, `powf`, `sinf`, `floorf`,
+  `fmaxf`, `fminf`, `sqrt`, `sin`, `fabs`) jsou v newlib `libm.a` / `libc.a`
+  z circle-stdlib (ověřeno `nm`); PicoFaceJV na rozdíl od PicoFaceVS žádný
+  patch pro newlib nepotřebuje.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**,
+  profil „Pico JV-880“ (Cutoff, Resonance, Attack, Decay, Release, Reverb,
+  Chorus, Porta time), Translate K1 → CC 74, K4 → 75, K6 → 91, K8 → 5,
+  F2 → 11, F3 → 1, F4 volné.
 
 ## 2026-12-22 10-00-00 pico_vs_test – Prophet VS v enginu Pico, přepínání a paměť
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, PROPHETVS, PAMĚŤ, PRESETY
@@ -501,3 +545,54 @@ C:\ProgramData\anaconda3\python.exe -I tests\prophetvs\vs_wave_survey.py
 („Without ROM. Waves: harmonic table“, špička vln 1,2651), `pvm_state.h`
 zapsal `gen_pvm.py` z kolekce bez dat Behringer. Příkaz je v
 `docs/README_PICO.md` (oddíl Prophet VS).
+
+## JV-880 (PicoFaceJV)
+
+Jádro `CJVPicoCore` + engine PicoFaceJV s ROM uživatele z `archive\roms\jv880\`
+(jen lokálně, nikdy do gitu ani na SD v `out\`).
+
+## 2026-12-22 20-00-00 jvpico_wav_test – jádro JV-880, ROM, WAV, knoby, úrovně, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: JV880, PICOFACEJV, ROM, ZÁTĚŽ, WAV
+
+`tests/jvpico/jvpico_wav_test.cpp` + `tests/jvpico/build_jvpico_test.sh`
+(nativní g++ v `mt32pi-build`, engine `-w`, jádro `-Wall -Wextra -Werror`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" -v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro" mt32pi-build sh /src/tests/jvpico/build_jvpico_test.sh
+```
+
+Výsledek 2026-12-22: **ALL OK**.
+- Nulová rom2 → „Unknown jv880_rom2“ (≤ 21 znaků). `jv880_rom2_1.0.1.bin` funguje
+  stejně jako 1.0.0 (tabulky na stejném místě, A11 = „A11 A.Piano 1“).
+- Init + rozšifrování 4 MB wave ROM: 10–11 ms. Paměť: engine 140 536 B
+  (28 hlasů), rom2 262 144 B, wave 4 194 304 B, jádro 34 936 B.
+- Názvy: A11 A.Piano 1 … A88 Stereoww Bs, B11 Pizzicato … B88 Analog Seq,
+  I11 JV Strings … I88 REVERSE MAD.
+- WAV (akord C dur 2 s + 2 s doznění, 48 kHz) `out\jvpico\jvpico_{a11,a22,b33,b61,i11,i44}.wav`:
+  špičky 0,33 / 0,29 / 2,46 / 1,03 / 0,26 / 0,22 (před obalem; B33 Arasian Morn
+  je pomalu nabíhající plocha s úrovní ~2,4), ticho před notou.
+- Knob CC 74 (patch A12 A.Piano 2, všechny tóny LPF): jas 0,035 při 10 proti
+  0,157 při 127.
+- Úrovně akordu 4 not přes všech 192 patchů: min 0,036, medián 0,352, 90 %
+  0,698, max 2,108 (I86 Arctic Winds) → `OutputGain` obalu 0,5 + limiter.
+- Sustain (CC 64) drží 2 hlasy po note-off, po uvolnění pedálu ticho;
+  program change 70 → Preset B #6; CC 0 = 80 + PC 5 → Internal #5.
+- **Zátěž (PC, výstup 48 kHz):** ticho 0,0038 s CPU na 1 s zvuku, 1 nota
+  (4 hlasy) 0,0089, **28 hlasů (B33) 0,0282**; ~0,00087 na hlas, pevná část
+  (převzorkování, chorus, dozvuk) ~0,0038. Odhad Pi 3 (×10): ~30 % jádra při
+  28 hlasech.
+
+## 2026-12-22 20-05-00 srovnání zátěže s enginem JV-880 (Mini-JV880) na stejném PC
+- Stav: **MĚŘENÍ** · Opakovat: ano · Prostředí: Docker · Klíče: JV880, ZÁTĚŽ, MINI-JV880, SROVNÁNÍ
+
+Stávající host test enginu JV-880 (`tests/jv880/build_jv880_test.sh`, TESTS_JV880.md)
+spuštěný ve stejné relaci a na stejném PC jako `jvpico_wav_test`:
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "<repozitář>:/src:ro" -v "<scratch>:/out" -v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro" mt32pi-build sh /src/tests/jv880/build_jv880_test.sh
+```
+
+Výsledek: engine JV-880 **0,190 s CPU na 1 s zvuku** (emulace MCU + PCM běží
+stále, nezávisle na počtu hlasů; dříve naměřeno 0,23). Pico JV-880: 0,004 naprázdno,
+0,028 při 28 hlasech → **~7× méně při plné polyfonii, ~50× naprázdno**. RAM
+obou ~4,3–4,6 MB (obě drží celou wave ROM). Souhrn v `README_PICO.md`, oddíl JV-880.

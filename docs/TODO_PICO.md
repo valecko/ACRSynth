@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina a Prophet VS.
+D-50, M1, Solina, Prophet VS a JV-880.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,11 @@ D-50, M1, Solina a Prophet VS.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-22: JV-880 (PicoFaceJV) přidán jako pátý nástroj (`CJVPicoSynth` +
+  jádro `CJVPicoCore`, ROM ze složky `jv880/` enginu JV-880, klíče
+  `[pico] jv880_gain / jv880_path / jv880_voices`, profil knobů, host testy
+  `pico_jv_test` a `tests/jvpico`). Zrealizován „lehčí JV-880 pro Pi 3“ z
+  `RESERSE_DALSI_ENGINY.md` 4a.
 - 2026-12-22: Prophet VS přidán jako čtvrtý nástroj (`CProphetVSSynth` ze zálohy
   samostatného enginu na nové rozhraní jádra, klíče `[pico] prophetvs_gain /
   prophetvs_path`, profil knobů, host test `pico_vs_test`). Zrealizována položka
@@ -199,3 +204,37 @@ D-50, M1, Solina a Prophet VS.
 - (2026-12-21) Po měření na Pi: pokud zátěž > 50 %, zvážit `kControlSamples`
   (32) nebo levnější výpočet koeficientu filtru (`tan`/`sin`/`cos` za řídicí
   takt a hlas).
+
+## JV-880 (PicoFaceJV)
+
+### bugs / neověřeno
+- (2026-12-22) **Pi 3 neověřeno:** zvuk, zátěž (odhad ~4 % naprázdno + ~1 %
+  na hlas, ~30 % jádra při 28 hlasech; zkusit B33 Arasian Morn s plnou
+  polyfonií, log „Render load“), doba načtení 4,3 MB ROM ze SD a paměť po
+  opakovaném přepínání nástrojů.
+- (2026-12-22) **Windows build neověřen:** JV-880 v menu Pico, varianty
+  Preset A / B / Internal, OLED, knoby K1–K8, chybějící ROM („JV-880 N/A“).
+- (2026-12-22) Neposlechnuto: WAV z host testu (`out\jvpico\jvpico_*.wav`)
+  a poslech proti enginu JV-880 (12) se stejným patchem (úroveň, dozvuk,
+  ladění). Engine 12 ladí A4 na 443 Hz (TESTS_JV880) – porovnat.
+
+### new features
+- (2026-12-22) Performance JV-880 (8 partů, multitimbrál): engine má jeden
+  patch; šlo by víc instancí `jv::Engine` (každá ~140 kB, sdílená ROM) a
+  rozdělení hlasů podle performance z rom2 / NVRAM.
+- (2026-12-22) SysEx JV-880 (DT1 patche / tónu, jako Roland) → editace kopie
+  patche (`Engine::setPatch` nebo přímo bajty v kopii rom2 jako knoby).
+- (2026-12-22) Vnitřní banka z `jv880_nvram.bin` enginu JV-880 (uživatelovy
+  patche místo továrního obsahu rom2), pokud soubor ve složce je.
+- (2026-12-22) Rozšiřující karty / PCM karta (`jv880_waverom_expansion.bin`,
+  `…_pcmcard.bin`) – PicoFaceJV je nečte.
+- (2026-12-22) Knoby s okamžitou změnou i u znějících not (dnes od další
+  noty): engine čte cutoff / obálky při note-on do hlasu.
+
+### recommended
+- (2026-12-22) Po poslechu doladit `OutputGain` (0,5): medián akordu 0,35,
+  plochy přes 2 (B33, I86) jdou do limiteru.
+
+### optimalization
+- (2026-12-22) Načítání: zašifrovaná wave ROM se čte celá (2 MB) a rozšifruje
+  do 4 MB – šlo by po blocích 1 MB (stránka permutace) a ušetřit 2 MB špičky.

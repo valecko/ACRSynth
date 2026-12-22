@@ -20,6 +20,7 @@ enum class TPicoInstrument : unsigned
 	M1,     // Korg M1 (PicoFaceM1)
 	Solina, // ARP / Eminent Solina String Ensemble (PicoFaceSM)
 	ProphetVS, // Sequential Prophet VS (PicoFaceVS)
+	JV880,  // Roland JV-880 (PicoFaceJV)
 	Count
 };
 

@@ -275,6 +275,9 @@ OBJS		:=	src/config.o \
 			src/synth/prophetvs/picofacevs/provs_engine.o \
 			src/synth/prophetvs/prophetvscore.o \
 			src/synth/prophetvssynth.o \
+			src/synth/jvpico/picofacejv/jv_engine/jv_engine.o \
+			src/synth/jvpico/jvpicocore.o \
+			src/synth/jvpicosynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -357,6 +360,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/m1/picofacem1/m1_engine/*.d src/synth/m1/picofacem1/m1_engine/*.o \
 			src/synth/prophetvs/*.d src/synth/prophetvs/*.o \
 			src/synth/prophetvs/picofacevs/*.d src/synth/prophetvs/picofacevs/*.o \
+			src/synth/jvpico/*.d src/synth/jvpico/*.o \
+			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -611,6 +616,10 @@ $(M1_OBJS) $(M1_OBJS:.o=.d): CPPFLAGS += -I src/synth/m1/picofacem1
 PROPHETVS_ENGINE_OBJS	:=	src/synth/prophetvs/picofacevs/provs_engine.o
 $(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d) src/synth/prophetvs/prophetvscore.o src/synth/prophetvs/prophetvscore.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/prophetvs/picofacevs
+# JV-880 (Pico): engine PicoFaceJV (third-party code, include root "jv_engine/...")
+JVPICO_ENGINE_OBJS	:=	src/synth/jvpico/picofacejv/jv_engine/jv_engine.o
+$(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d): CFLAGS += -w
+$(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d) src/synth/jvpico/jvpicocore.o src/synth/jvpico/jvpicocore.d: CPPFLAGS += -I src/synth/jvpico/picofacejv
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)

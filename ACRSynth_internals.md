@@ -2127,3 +2127,35 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `write_text(..., newline="")` nebo `write_bytes`, jinak commit přepíše celý soubor.
   2026-12-22 tak vznikly CRLF v `THIRD_PARTY.md`, `engines_en.json` a přehledech enginů
   (vráceno na LF; `site/build_site.py` zpět na původní CRLF).
+
+## JV-880 – nástroj enginu Pico, PicoFaceJV (2026-12-22)
+
+- Pátý nástroj Pico: `CJVPicoSynth` (`src/synth/jvpicosynth.cpp`, obal jako M1)
+  → `CJVPicoCore` (`src/synth/jvpico/jvpicocore.cpp`, bez Circle) →
+  `jv::Engine` z PicoFaceJV (`src/synth/jvpico/picofacejv/`, include root
+  `jv_engine/…`, `jv_calibration.h` a `jv_tone_map.h` z `tools/jv_extract/`).
+  Engine je C++14-kompatibilní (žádné `-std=gnu++17`), v `Kernel.mk` jen `-w`
+  a `-I src/synth/jvpico/picofacejv` (jádro i engine), newlib bez patchů.
+- **Patch (`ACRSynth:`):** `kMaxVoices` 24 → 28 v `jv_engine.h` (JV-880 má 28
+  hlasů; 24 bylo omezení RP2350). Nic jiného se neměnilo.
+- **32 kHz + převzorkování:** koeficienty filtru (`JV_TVF_F` = hodnota z čipu),
+  délky combů dozvuku a chorusu jsou ve vzorcích při 32 kHz – engine proto běží
+  na 32 kHz (jako PicoFaceJV) a jádro převzorkuje na výstup (Kaiser 32 tapů ×
+  256 fází, kód jako `CM1Core`).
+- **ROM:** wave ROM se rozšifruje v jádru (permutace 20 adresních bitů a 8
+  datových bitů z `tools/jv_extract/jv_rom.py`; adresa = OR permutací dolní a
+  horní 10bitové půlky → dvě tabulky po 1024, 4 MB za ~10 ms na PC). Obal čte
+  wave ROM po jedné (špička RAM +2 MB při načítání). Rom2 1.0.0 i 1.0.1 mají
+  tabulky na stejném místě; jiná rom2 se pozná podle nečitelných názvů patchů
+  (`Unknown jv880_rom2`).
+- **Knoby bez resetu efektů:** `Engine::setPatch()` resetuje chorus a dozvuk
+  (useknutý dozvuk při každém pohybu knobu). Engine ale čte patch přes ukazatel
+  do rom2, kterou drží jádro v RAM – knoby proto přepisují bajty tónů přímo
+  v kopii rom2 (posun proti `m_PatchOrig`), při změně patche se originál vrátí.
+  Engine si tóny kopíruje do hlasu při note-on → změna platí od další noty.
+- Úroveň: medián akordu 4 not přes 192 patchů 0,35, plochy přes 2 → obal −6 dB
+  a měkký limiter.
+- Host test nástroje v Pico s ROM (`tests/pico/pico_jv_test.cpp`): `f_open`
+  testu mapuje `SD:jv880/` na složku z příkazové řádky (FIL shimu má `FILE*`).
+  `std::string` delší než 15 znaků alokuje na haldě – v testu s počítadlem paměti
+  mezi dvěma měřeními haldy použít `char[]`.

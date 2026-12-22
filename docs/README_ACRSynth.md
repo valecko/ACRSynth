@@ -59,7 +59,7 @@ se přepíná tlačítkem nebo SysExem.
 | 48 | **DMX** (`dmx`) | **Oberheim DMX** (1981), bicí automat s 8bitovými vzorky: **zvukové obvody z MAME** (BSD-3) – 8 hlasových karet s taktem 555, kompandovaný DAC-76, obálka doznění, tři filtry Sallen-Key a pevné stereo mixu – bez firmwaru, hraný z MIDI (GM mapa bicích na kanálu 10); spouštění karty v režimu 1–3 mění hlasitost, výšku tomů a polovinu EPROM (ride / crash); kit = preset (GM, GM stereo, tlačítka panelu); trimry PITCH ADJ. na knobech, táhla hlasitosti na táhlech | 8 karet (24 zvuků) | vzorkové EPROM na SD |
 | 49 | **Speech** (`speech`) | **zpívající řečové čipy** 80. let (porty z MAME, BSD-3): **GI SP0256-AL2** (Narrator), **Votrax SC-01-A**, **TMS5220**, **TMS5100** (Speak & Spell) a **Philips MEA 8000**; každá nota zazpívá další slabiku fráze ve výšce noty (mono, legato, pitch bend, vibrato, glide), samohláska zní, dokud je klávesa dole; text ve fonémech SAM z presetů nebo SysExem; čip = varianta, fráze = preset (11) | 1 (mono) | ROM SP0256-AL2 a SC-01-A na SD (TMS a MEA bez souborů) |
 | 50 | **SNES** (`snes`) | **Super Nintendo** – zvukový čip **S-DSP** (emulace blargg snes_spc 0.9.0, LGPL-2.1+, bez procesoru SPC700: 8 hlasů se vzorky **BRR** v 64 KB ARAM, obálky ADSR / GAIN, šum, echo s 8krokovým filtrem FIR, 32 kHz) jako GM modul: varianta = zdroj vzorků – **vestavěná sada** (syntetické vlny a bicí) nebo **SoundFont** (`.sf2`) převedený do BRR tak, aby se celá sada GM vešla do 64 KB (vzorek na rodinu GM, 11 skupin bicích); program kanálu 1 = preset | 8 | nic (SoundFonty volitelně v `snes/` nebo `soundfonts/`) |
-| 51 | **Pico** (`pico`) | nástroje **PicoVintageSynthCollection** (Michi71, GPL-3.0+), varianta = nástroj (vybraný rozvinutý do svých variant), v paměti jen vybraný: **Roland D-50** (LA syntéza, PicoFaceD5: 4 parciály na hlas, 7 struktur, chorus a 32 reverbů; banka `.syx` = varianta, patch = preset), **Korg M1** (syntéza AI, PicoFaceM1: PCM 4 MB, VDF/VDA, 33 efektů, kombinace; banka = varianta, P00–P99 / C00–C99 = preset) **ARP Solina String Ensemble** (PicoFaceSM: dělička, 6 registrů, ensemble; charakter = varianta, registrace = preset) a **Sequential Prophet VS** (PicoFaceVS: vektorová syntéza, 4 oscilátory s vlnami VS, joystick a obálka mixu, filtr CEM3379, chorus; banka `.syx` = varianta, program = preset); bez ROM hraje Solina | D-50 16, M1 16, Solina 49 kláves, VS 8 | D-50: PCM ROM v `d50/`, M1: `m1rom.bin` v `m1/`, Solina a VS nic |
+| 51 | **Pico** (`pico`) | nástroje **PicoVintageSynthCollection** (Michi71, GPL-3.0+), varianta = nástroj (vybraný rozvinutý do svých variant), v paměti jen vybraný: **Roland D-50** (LA syntéza, PicoFaceD5: 4 parciály na hlas, 7 struktur, chorus a 32 reverbů; banka `.syx` = varianta, patch = preset), **Korg M1** (syntéza AI, PicoFaceM1: PCM 4 MB, VDF/VDA, 33 efektů, kombinace; banka = varianta, P00–P99 / C00–C99 = preset) **ARP Solina String Ensemble** (PicoFaceSM: dělička, 6 registrů, ensemble; charakter = varianta, registrace = preset) **Sequential Prophet VS** (PicoFaceVS: vektorová syntéza, 4 oscilátory s vlnami VS, joystick a obálka mixu, filtr CEM3379, chorus; banka `.syx` = varianta, program = preset) a **Roland JV-880** (PicoFaceJV: vlastní engine nad PCM a patchi ROM JV-880, ne emulace CPU – lehčí alternativa k enginu JV-880; Preset A / B / Internal = varianta, patch = preset); bez ROM hraje Solina | D-50 16, M1 16, Solina 49 kláves, VS 8, JV-880 28 | D-50: PCM ROM v `d50/`, M1: `m1rom.bin` v `m1/`, JV-880: `jv880_rom2.bin` + wave ROM v `jv880/`, Solina a VS nic |
 | 52 | **TR-707** (`tr707`) | **Roland TR-707** (1985) – zvukové obvody z MAME (BSD-3, bez firmwaru): 8 multiplexovaných hlasů z 64 KB ROM s RC obálkami (VCA na referenci DAC), crash a ride z vlastních ROM přes 6bitový DAC, VCA hi-hatu, mix s 10 táhly a pevnou panoramou; velocity = úroveň akcentu, kit = preset (GM, GM mono, 16 padů) | 10 | ROM hlasů na SD (`tr707/`) |
 | 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
@@ -236,6 +236,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Pico: M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Pico: Solina | **crescendo** (CC 73), **sustain** (CC 72), **hloubka ensemble** (CC 93, 0 = ensemble vypnutý), rychlost ensemble (CC 76), hloubka tremola (CC 92), **tón** (CC 74, střed = originál), šíře sterea (CC 94), phaser (CC 95, 0 = vypnutý) | **úrovně registrů** Contrabass, Cello, Viola, Violin, Trumpet, Horn (CC 102–107), F7 Bass Volume (CC 108), F8 expression, F9 hlasitost |
 | Pico: Prophet VS | **vektor X / Y** (joystick, CC 16 / 17, střed = 64), **cutoff** (CC 74), **rezonance** (CC 71), hloubka obálky filtru (CC 79), náběh (CC 73), doznění (CC 72), čas obálky mixu (CC 18); knoby 3–8 posouvají parametry programu (střed = beze změny) | F1 hlasitost, F2 mod wheel, F3 chorus (CC 93), F4 rychlost LFO (CC 76), F5 glide (CC 5) |
+| Pico: JV-880 | **cutoff** (CC 74), **rezonance** (CC 71), **náběh** (CC 73), **pokles** (CC 75), **doznění** (CC 72) – posun všech tónů patche (střed = beze změny, od další noty); podíl dozvuku (CC 91) a chorusu (CC 93) patche (127 = jak v patchi), čas portamenta (CC 5) | F1 hlasitost, F2 expression, F3 modulace |
 | FM Chips | modulační index (TL modulátorů), feedback, algoritmus, náběh, pokles, uvolnění (relativně k nástroji, střed = beze změny), vibrato, rychlost vibrata | hlasitost kanálů 1–8, F9 bicí (kanál 10) |
 | Granular | pozice, velikost zrn, hustota, textura, výška zrn (střed = 0, ±24 půltónů), rozptyl, zpětná vazba (u vln Beads banka), reverb | F1 hlasitost, F2 dry/wet, F3 freeze (nad polovinou), F4 náběh, F5 uvolnění, F6 expression |
 | Vector | **joystick X, Y** (střed = poloha z presetu), cutoff, rezonance, rychlost obálky vektoru a řad vln (střed = jak v presetu), náběh, uvolnění, rychlost LFO | F1 hlasitost, F2 expression, F3 obálka filtru, F4 pokles (decay), F5 chorus, F6 LFO na vektor (kruh), F7 vibrato |
@@ -3122,33 +3123,33 @@ výchozí 4 = 64 ms), `echo_feedback` (−128–127, výchozí 56), `echo_filter
 
 ---
 
-## 51 · Pico (D-50, M1, Solina, Prophet VS – PicoVintageSynthCollection)
+## 51 · Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
 
 **Co to je:** jeden engine s nástroji kolekce **PicoVintageSynthCollection**
 (Michi71, GPL-3.0+): **Roland D-50**, **Korg M1**, **ARP Solina String
-Ensemble** a **Sequential Prophet VS** (od 2026-12-22). Do 2026-12-21 to byly
+Ensemble**, **Sequential Prophet VS** a **Roland JV-880** (oba od 2026-12-22). Do 2026-12-21 to byly
 enginy 51, 56 a 57.
 V paměti je vždy jen **vybraný nástroj** (RAM a CPU Pi 3); přepnutí na jiný
 nástroj starý uvolní a nový inicializuje (načte ROM).
 
 **Tlačítka:** varianta = **nástroj**; vybraný nástroj je ve variantách
-rozvinutý do svých variant (banky D-50, M1 a VS, charakter Soliny); při hrající
+rozvinutý do svých variant (banky D-50, M1, VS a JV-880, charakter Soliny); při hrající
 Solině jsou varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina
-Phaser“, „Solina Mono 1974“ a „Prophet VS“. Preset = program vybraného nástroje.
+Phaser“, „Solina Mono 1974“, „Prophet VS“ a „JV-880“. Preset = program vybraného nástroje.
 Návrat k nástroji obnoví jeho poslední variantu a preset (do dalšího startu).
-Nástroj bez ROM zůstane ve variantách jako „D-50 N/A“ / „M1 N/A“, hraje ticho
+Nástroj bez ROM zůstane ve variantách jako „D-50 N/A“ / „M1 N/A“ / „JV-880 N/A“, hraje ticho
 a místo presetu ukáže, co nahrát a kam.
 
-**Start:** nástroj z `[pico] instrument` (`solina`, `d50`, `m1`, `prophetvs`); když nejde
+**Start:** nástroj z `[pico] instrument` (`solina`, `d50`, `m1`, `prophetvs`, `jv880`); když nejde
 (chybí ROM), hraje **Solina** (bez dat, hraje vždy). Staré hodnoty
 `default_synth = d50 | m1 | solina` vyberou Pico s daným nástrojem.
 
 **Knoby a táhla:** profil podle nástroje (tabulka „Knoby a táhla MIDI
-klávesnice“: Pico D-50 / M1 / Solina / Prophet VS).
+klávesnice“: Pico D-50 / M1 / Solina / Prophet VS / JV-880).
 
 **Nastavení:** jedna sekce `[pico]`: `instrument` a klíče nástrojů s prefixem
-`d50_`, `m1_`, `solina_`, `prophetvs_` (níž). Data na SD kartě zůstala (`d50/`, `m1/`),
-banky VS jsou v `prophetvs/`.
+`d50_`, `m1_`, `solina_`, `prophetvs_`, `jv880_` (níž). Data na SD kartě zůstala (`d50/`, `m1/`),
+banky VS jsou v `prophetvs/`, ROM JV-880 ve stejné složce `jv880/` jako pro engine JV-880.
 
 **Výběr enginu SysExem:** `F0 7D 03 33 F7` (51). Rozhraní nástroje, přidání
 dalšího a podrobnosti: `docs/README_PICO.md`.
@@ -3380,6 +3381,49 @@ F2 mod wheel, F3 chorus, F4 rychlost LFO, F5 glide.
 > 25–40 % jádra**) a `tests/pico` (VS v enginu Pico: přepnutí, presety,
 > uvolnění paměti) a překladem pro aarch64. **Neověřeno: Windows exe, Pi 3,
 > poslech, banky `.syx` VS** (viz `TODO_PICO.md`).
+
+### JV-880 (Roland JV-880, PicoFaceJV)
+
+**Co to je:** Roland JV-880 (1992), ROMpler ve formátu 1U: 4 MB vzorků PCM,
+28 hlasů, patch ze 4 **tónů** (vlna, TVF, TVA, obálky, 2 LFO, modulační
+matice), chorus a dozvuk / delay. Nástroj hraje **PicoFaceJV** z kolekce
+PicoVintageSynthCollection (Michi71, GPL-3.0+): **vlastní engine nad daty ROM**
+(DPCM vzorky, tabulky multisamplů a patche z rom2) kalibrovaný proti emulátoru –
+**není to emulace CPU** jako engine **JV-880** (12, Mini-JV880), proto je
+**mnohem lehčí** (na PC ~7× méně při 28 hlasech, ~50× naprázdno; odhad Pi 3
+~30 % jednoho jádra při 28 hlasech proti ~190 % emulace) a je v každém kernelu.
+Engine JV-880 zůstává beze změny.
+
+**Potřebuje:** vlastní ROM JV-880 ve složce `jv880/` – **stejné soubory jako
+engine JV-880**, nekopírují se dvakrát: `jv880_rom2.bin` (256 kB, verze 1.0.0
+i 1.0.1) a `jv880_waverom1.bin` + `jv880_waverom2.bin` (2 MB, zašifrované jako
+originál; rozšifrují se při výběru nástroje). Bez nich zůstane ve variantách
+jako „JV-880 N/A“ s textem „JV-880 ROMs -> jv880/“.
+
+**Tlačítka:** varianta (v Pico „JV-880 …“) = **banka**: Preset A, Preset B,
+Internal (tovární obsah vnitřní paměti). Preset = **patch** „A11 A.Piano 1“
+(skupina a číslo 11–88). Performance a karty nejsou.
+
+**MIDI:** všechny kanály (omni); program change 0–63 Preset A, 64–127 Preset B,
+po CC 0 = 80 Internal; pitch bend s rozsahem z patche (RPN 0 ho přepíše),
+RPN 1/2 ladění, aftertouch, CC 1 modulace, 5 / 65 portamento, 7 hlasitost,
+10 panorama, 11 expression, 64 sustain, 91 / 93 podíl dozvuku / chorusu,
+126 / 127 mono / poly. SysEx JV-880 engine nezná.
+
+**Knoby:** K1–K5 posun cutoffu, rezonance, náběhu, poklesu a doznění **všech
+tónů** patche (64 = jak v patchi, platí od další noty), K6 / K7 dozvuk / chorus,
+K8 čas portamenta; táhla F1 hlasitost, F2 expression, F3 modulace.
+
+**Nastavení:** `[pico] jv880_gain` (1,0), `jv880_path` (`jv880`),
+`jv880_voices` (1–28, výchozí 28).
+
+**Výběr:** engine Pico (`F0 7D 03 33 F7`) a varianta „JV-880 …“, po startu `[pico] instrument = jv880`.
+
+> **Stav (2026-12-22):** ověřeno host testy `tests/jvpico` (ROM z archivu:
+> názvy 192 patchů, WAV, knoby, sustain, úrovně, zátěž) a `tests/pico`
+> (JV-880 v enginu Pico: chybějící ROM, přepnutí, presety, uvolnění paměti)
+> a překladem pro aarch64. **Neověřeno: Windows exe, Pi 3, poslech proti
+> enginu JV-880** (viz `TODO_PICO.md`, srovnání v `README_PICO.md`).
 
 ---
 

@@ -12,6 +12,7 @@
 
 #include "config.h"
 #include "synth/d50synth.h"
+#include "synth/jvpicosynth.h"
 #include "synth/m1synth.h"
 #include "synth/picosynth.h"
 #include "synth/prophetvssynth.h"
@@ -28,6 +29,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"M1", "m1", "m1rom.bin -> m1/", Create<CM1Synth>},
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
+	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)

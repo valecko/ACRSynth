@@ -1,12 +1,13 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
 [PicoVintageSynthCollection](https://github.com/Michi71/PicoVintageSynthCollection)
 (Michael Fischer / Michi71, GPL-3.0-or-later): **Roland D-50** (PicoFaceD5),
 **Korg M1** (PicoFaceM1), **ARP / Eminent Solina String Ensemble** (PicoFaceSM)
-a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS; přidán postupem
-z oddílu „Přidání nástroje“).
+a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
+(PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880); oba přidány postupem
+z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -30,12 +31,13 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
-  a „Prophet VS <soubor .syx>“…. Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
+  a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
+  „JV-880 Internal“. Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
   znát banky D-50 a M1 bez inicializace (čtení SD karty a ROM všech nástrojů při
@@ -44,7 +46,8 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
   co nástroje uměly, a nevyžaduje nic načítat dopředu. Počet variant se po
   přepnutí nástroje změní (panel ho čte pokaždé znovu).
 - **Preset = program vybraného nástroje** (patch D-50 1–64, program / kombinace
-  M1 P00–P99 / C00–C99, registrace Soliny 1–10, program VS „NN NAME“).
+  M1 P00–P99 / C00–C99, registrace Soliny 1–10, program VS „NN NAME“, patch
+  JV-880 „A11 A.Piano 1“).
 - Návrat k dříve hranému nástroji obnoví jeho **poslední variantu a preset**
   (jen do dalšího startu).
 - **Nedostupný nástroj** (chybí ROM) zůstává ve variantách: po výběru hraje
@@ -66,7 +69,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880).
 
 ## Rozhraní nástroje
 
@@ -89,6 +92,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"M1", "m1", "m1rom.bin -> m1/", Create<CM1Synth>},
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
+	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
 };
 ```
 
@@ -135,18 +139,20 @@ uvolnění paměti).
 
 | Klíč | Výchozí | Význam |
 |---|---|---|
-| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs` |
+| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880` |
 | `d50_gain`, `d50_path`, `d50_channel`, `d50_voices` | 1,0 / `d50` / 0 / 16 | D-50 (dříve `[d50]`) |
 | `m1_gain`, `m1_path`, `m1_voices` | 1,0 / `m1` / 16 | M1 (dříve `[m1]`) |
 | `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` | 1,0 / 0 / 1 / 3 | Solina (dříve `[solina]`) |
 | `prophetvs_gain`, `prophetvs_path` | 1,0 / `prophetvs` | Prophet VS (omni, banky `.syx` ve složce) |
+| `jv880_gain`, `jv880_path`, `jv880_voices` | 1,0 / `jv880` / 28 | JV-880 (omni, ROM ze stejné složky jako engine JV-880) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
 m1 | solina` funguje dál: vybere Pico s tím nástrojem (`[pico] instrument`
 uvedený v souboru později má přednost). Data na SD kartě zůstala kvůli
 zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
-(`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS); Solina žádná nepotřebuje.
+(`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
+(ROM JV-880, sdílené s enginem JV-880); Solina žádná nepotřebuje.
 
 ## Soubory
 
@@ -158,11 +164,20 @@ zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
   instrument`.
 - Nástroje: `src/synth/d50synth.cpp` + `src/synth/d50/`, `src/synth/m1synth.cpp`
   + `src/synth/m1/`, `src/synth/solinasynth.cpp` + `src/synth/solina/`,
-  `src/synth/prophetvssynth.cpp` + `src/synth/prophetvs/`.
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS), `tests/d50/`, `tests/m1/`,
-  `tests/solina/`, `tests/prophetvs/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
+  `src/synth/prophetvssynth.cpp` + `src/synth/prophetvs/`,
+  `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`.
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS a JV-880), `tests/d50/`, `tests/m1/`,
+  `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
 ## Stav (2026-12-22)
+
+2026-12-22 přidán JV-880: host test `tests/pico/pico_jv_test.cpp` (skutečný
+`CJVPicoSynth` v Pico: bez ROM „JV-880 N/A“ a nic v paměti; s ROM přepnutí na
+JV-880 a zpět, 3 banky × 64 patchů s názvy, nota, profil knobů, návrat banky
+a presetu, halda zpět na výchozí hodnotu), `tests/jvpico` (WAV, knoby, sustain,
+program change, úrovně 192 patchů, zátěž), aarch64 (obal, jádro, engine; matematika
+newlib), `controllermap_test` s profilem JV-880. **Neověřeno:** Windows a Pi build,
+poslech proti enginu JV-880, zátěž na Pi 3.
 
 2026-12-22 přidán Prophet VS: host test `tests/pico/pico_vs_test.cpp` (skutečný
 `CProphetVSSynth` v Pico: přepnutí na VS a zpět, 16 presetů, nota, profil knobů,
@@ -669,3 +684,97 @@ mixu (není součástí programu, jako panel VS).
 - Patche Behringer Pro VS Mini (`F0 00 20 32`) a vlny 0–31 Mini nejsou
   (potřebují firmware Mini).
 - Vlny z ROM VS (přesné místo harmonické tabulky) – TODO, volitelně.
+
+## JV-880 – Roland JV-880 (PicoFaceJV)
+
+Nástroj `jv880` (2026-12-22). Roland JV-880 (1992, ROMpler: 4 MB PCM, 28 hlasů,
+patche ze 4 tónů s TVF / TVA / LFO, chorus a dozvuk / delay) jako **vlastní engine
+nad originálními daty ROM** – PicoFaceJV (Michi71, GPL-3.0-or-later): sekvenční
+dekódování DPCM, výška, TVF, TVA, obálky, dvě LFO, modulační matice, FXM,
+portamento / solo, chorus a dozvuk / delay, kalibrované proti emulátoru (README
+PicoFaceJV). **Není to emulace CPU** jako engine JV-880 (12, Mini-JV880 nad
+Nuked-SC55): proto je mnohem lehčí, překládá se v každém kernelu (GPL-3, ne jen
+`JV880=1`) a engine JV-880 zůstává beze změny vedle něj.
+
+### Soubory a ROM
+
+- Převzatý kód: `instruments/PicoFaceJV/{src,include}/jv_engine/jv_engine.*` a
+  `tools/jv_extract/jv_calibration.h`, `jv_tone_map.h` (commit `523cf0d`) →
+  `src/synth/jvpico/picofacejv/` (include root `jv_engine/…`, LICENSE GPL-3).
+  Jediná úprava: `kMaxVoices` 24 → **28** (jako JV-880; PicoFaceJV na RP2350 má 24).
+- Jádro `CJVPicoCore` (`include/synth/jvpico/jvpicocore.h`, bez Circle): drží ROM,
+  rozšifruje wave ROM (permutace adresních a datových bitů jako
+  `tools/jv_extract/jv_rom.py`, dvě 10bitové tabulky – 4 MB za ~10 ms na PC),
+  MIDI, knoby a převzorkování **32 kHz → výstup** (Kaiser 32 tapů jako M1).
+  Engine běží na 32 kHz, protože koeficienty filtru i délky dozvuku jsou
+  kalibrované ve vzorcích 32 kHz.
+- Obal `CJVPicoSynth` (`src/synth/jvpicosynth.cpp`) čte ze složky
+  `[pico] jv880_path` (výchozí `jv880` = **stejná složka jako engine JV-880**,
+  ROM se nekopírují dvakrát): `jv880_rom2.bin` (256 kB, 1.0.0 i 1.0.1 – tabulky
+  jsou na stejném místě, ověřeno názvy 192 patchů) a `jv880_waverom1.bin` +
+  `jv880_waverom2.bin` (2× 2 MB, zašifrované jako originál). `jv880_rom1.bin`
+  a NVRAM nepotřebuje. Chybí-li ROM: `Missing JV-880 ROMs`, varianta
+  „JV-880 N/A“ a text „JV-880 ROMs -> jv880/“; neznámá rom2: `Unknown jv880_rom2`.
+
+### Banky a patche
+
+- **Varianty:** Preset A, Preset B (tovární presety), Internal (tovární obsah
+  vnitřní paměti z rom2, banka „User“ PicoFaceJV). Patch = preset 0–63, název
+  „A11 A.Piano 1“ (skupina a číslo 11–88 jako na JV-880).
+- MIDI (omni): program change 0–63 = Preset A, 64–127 = Preset B; po `CC 0 = 80`
+  vnitřní banka 0–63 (jako PicoFaceJV a JV-880).
+- Performance (8 partů, multitimbrál), karty a SysEx JV-880 nejsou (engine je
+  jednotimbrální) – TODO.
+
+### Hraní a knoby
+
+- Noty, pitch bend s **rozsahem z patche** (nahoru a dolů zvlášť, RPN 0 ho
+  přepíše), RPN 1/2 jemné / hrubé ladění, aftertouch, `CC 1` modulace, `5` /
+  `65` portamento, `7` hlasitost (zákon úrovně JV-880), `10` panorama
+  (konstantní výkon), `11` expression, `64` sustain, `91` / `93` podíl dozvuku /
+  chorusu patche (127 = jak je v patchi), `120`/`123` všechny noty, `121` reset
+  ovladačů, `126` / `127` mono (SOLO) / poly.
+- **Knoby K1–K5** = posun parametrů **všech tónů** patche kolem uložené hodnoty
+  (64 = beze změny, platí **od další noty**): `CC 74` cutoff (+52), `71`
+  rezonance (+53, bit režimu zůstane), `73` náběh TVA (T1, +74), `75` pokles TVA
+  (T2, +76), `72` doznění TVA (T4, +80). Upravují se bajty patche přímo v kopii
+  rom2 v RAM (engine je čte při note-on), při změně patche se vrátí originál –
+  dozvuk a chorus se tím neresetují. K6/K7 = `CC 91` / `93`, K8 = `CC 5` čas
+  portamenta; táhla F1–F3 = hlasitost, expression, modulace.
+
+### Úrovně
+
+Akord 4 not (vel. 100, 1 s) přes všech 192 patchů: medián špičky 0,35, 90 %
+0,70, nejhlasitější plochy (I86 Arctic Winds, B33 Arasian Morn) přes 2. Obal
+proto dává **−6 dB** (`OutputGain` 0,5) a měkký limiter (koleno 0,75);
+`jv880_gain` dorovná. Jedna nota A11 při 0,5: špička 0,07.
+
+### Zátěž a RAM – srovnání s enginem JV-880 (12)
+
+Měřeno na stejném PC (host testy v kontejneru, výstup 48 kHz):
+
+| | Pico JV-880 (PicoFaceJV) | engine JV-880 (Mini-JV880) |
+|---|---|---|
+| CPU na 1 s zvuku, ticho | 0,004 s | 0,19 s (emulace běží stále) |
+| CPU, 1 nota (4 hlasy) | 0,009 s | 0,19 s |
+| CPU, plná polyfonie 28 hlasů | **0,028 s** | 0,19 s |
+| na hlas | ~0,0009 s | – |
+| **odhad Pi 3** (A53 1,2 GHz ≈ 10× pomalejší než PC, jako u ostatních nástrojů Pico) | **~4 % naprázdno, ~1 % na hlas, ~30 % jednoho jádra při 28 hlasech** | ~190 % jednoho jádra – Mini-JV880 dělí MCU a PCM na dvě jádra |
+| RAM | 4,63 MB (wave 4 MB rozšifrovaná, rom2 256 kB, engine 140 kB, jádro 35 kB); při načítání navíc 2 MB jedné zašifrované wave ROM | ~4,3 MB ROM (rom1 32 kB, rom2 256 kB, 2× wave 2 MB) + NVRAM 32 kB a stav emulátoru |
+| start | načtení 4,3 MB ze SD + rozšifrování (~10 ms na PC) | načtení ROM + boot firmwaru JV-880 |
+
+Odhad Pi 3 sedí s měřením PicoFaceJV na RP2350 (444 MHz Cortex-M33: 24 hlasů
+69 % špičky, ~2,7 % na hlas, tj. ~12 M cyklů/s na hlas). Hlas stojí víc ve
+vysokých polohách (víc kroků DPCM na výstupní vzorek, ±15 %). RAM obou enginů
+je zhruba stejná (obě drží celou wave ROM); rozdíl je v CPU – **asi 7× méně
+při plné polyfonii a ~50× naprázdno**. Zátěž na Pi 3 **neověřena**.
+
+### Rozdíly proti JV-880 / PicoFaceJV
+
+- Proti JV-880: jen patche (ne performance), bez karet a rozšiřujících desek,
+  bez SysEx a editace, dozvuk je Schroederova síť nastavená na změřenou délku
+  (ne topologie čipu), drobné odchylky v citlivosti na rychlost úhozu (README
+  PicoFaceJV, „Open“).
+- Proti PicoFaceJV: 28 hlasů místo 24, ovládání MIDI a knoby místo panelu
+  (bez stránek VELO / TUNE / VOICES – hlasy z cfg `jv880_voices`), ROM ze SD
+  karty místo `.incbin` ve firmwaru, výstup převzorkovaný na 48 kHz.
