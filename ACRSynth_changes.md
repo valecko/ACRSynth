@@ -498,6 +498,12 @@ F9 bicí (kanál 10). Varianta = sada patchů (`*.cfg` TiMidity nebo
 `path`, `voices`), SysEx `F0 7D 03 2D F7`; `default_synth = gus`.
 `README_ACRSynth.md`, kapitola 45 (2026-12-18).
 
+InterWave (2026-12-21): za variantami GF1 jsou tytéž sady jako `IW <sada>` –
+čip InterWave (GUS PnP) v rozšířeném režimu: 32 hlasů při 44,1 kHz, RAM 8 MB,
+plynulé panorama, vibrato (patch, CC 1) a tremolo z LFO čipu. Nový klíč
+`[gus] interwave` (`off`*/`on`: InterWave při startu). Sady `.FFF`/`.DAT` a ROM
+`IWROM.BIN` zatím ne.
+
 ## MIDI v enginu Paula
 
 Amiga Paula (vlastní emulace z ACRComp) hraje vzorky z modulů MOD. Note on/off

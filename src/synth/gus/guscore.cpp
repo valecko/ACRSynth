@@ -18,6 +18,20 @@
 // Rampa ani vzorek nevyvolávají přerušení: přehrávač stav čte každých
 // ControlBlock vzorků čipu (jako ovladač v obsluze přerušení).
 //
+// InterWave v rozšířeném režimu (registr 0x19 = 0x03: rozšířený režim a LFO):
+//   adresy mají o 2 bity víc (0x10 = bity 31-32 adresy pro start, konec
+//   i aktuální), 16bitová data lineárně (adresa ve vzorcích, bez bank);
+//   0x15 režim hlasu: 0x20 panorama útlumem (0x0C/0x13 pravý / levý útlum,
+//   0x1B/0x1C cílové hodnoty, čip k nim jde o 1 krok za vzorek; útlum v
+//   bitech 15-4, 0,0235 dB na krok); 0x17/0x18 výstup LFO kmitočtu /
+//   hlasitosti; 0x1A adresa tabulky LFO / 1 kB. LFO hlasu v RAM: 16 B pro
+//   hlasitost, 16 B pro kmitočet: +0 řízení (bit 15 zap., bity 10-0 krok
+//   fáze), +2 cílová hloubka / 32, +3 krok hloubky (sweep), +8 fáze
+//   (trojúhelník, perioda 65536), +10 hloubka (13 bitů). Čip počítá jedno LFO
+//   za vzorek (každé LFO 1× za 64 vzorků) a hloubku 1× za 512 vzorků; výstup
+//   = fáze (14 bitů) · hloubka >> 20 se znaménkem (±127), přičte se k FC,
+//   resp. ke hlasitosti (1 = 4 kroky = 0,094 dB).
+//
 // Obálka, vibrato a tremolo patche se vykládají jako v TiMidity 0.2i:
 // body 0-2 náběh až sustain (bod 2 se drží, pokud má vzorek Sustain), uvolnění
 // = body 3-5; kmitočet LFO = rate / 38 Hz, sweep = sweep / 38 s, vibrato
@@ -60,6 +74,16 @@ namespace
 		RegPan = 0x0C,
 		RegRampControl = 0x0D,
 		RegActiveVoices = 0x0E,
+		// InterWave
+		RegUpperAddress = 0x10,
+		RegLeftOffset = 0x13,
+		RegSynthMode = 0x15,
+		RegFrequencyLfo = 0x17,
+		RegVolumeLfo = 0x18,
+		RegGlobalMode = 0x19,
+		RegLfoBase = 0x1A,
+		RegRightFinal = 0x1B,
+		RegLeftFinal = 0x1C,
 		RegReset = 0x4C,
 		RegRead = 0x80,
 	};
@@ -70,6 +94,17 @@ namespace
 	constexpr uint8_t ControlBidirectional = 0x10;
 	constexpr uint8_t ControlBackward = 0x40;
 	constexpr uint8_t RampDown = 0x40;
+	// InterWave: rozšířený režim + LFO; režim hlasu s panoramou útlumem
+	constexpr uint8_t GlobalEnhanced = 0x03;
+	constexpr uint8_t SynthModeOffset = 0x20;
+	// LFO: jedno za vzorek čipu, 64 LFO → fáze 1× za 64 vzorků, hloubka 1× za 512
+	constexpr float LfoTickRate = 44100.0f / 64.0f;
+	constexpr float LfoRampRate = 44100.0f / 512.0f;
+	constexpr float LfoMaxDepth = 255.0f * 32.0f;
+	// Výstup LFO ±127: hloubka = 64 · špička (fáze 14 bitů · hloubka >> 20)
+	constexpr float LfoDepthPerUnit = 64.0f;
+	// Hlasitostní LFO: 1 jednotka = 4 kroky hlasitosti
+	constexpr float LfoVolumeDBPerUnit = 4.0f * 0.02350f;
 
 	constexpr uint8_t DrumChannel = 9;
 	constexpr unsigned ControlBlock = 32;
@@ -86,6 +121,8 @@ namespace
 	// Výstup čipu (16 bitů, hlas při plné hlasitosti ±3072) → float, +17 dB:
 	// demo s freepats má pak RMS jako AWE32 s 1MB GM bankou (měřeno 2026-12-19)
 	constexpr float OutputScale = 7.0f / 32768.0f;
+	// InterWave: panorama útlumem má ve středu -3 dB na kanál (GF1 0 dB)
+	constexpr float IwOutputScale = OutputScale * 1.41421356f;
 
 	constexpr float TwoPi = 6.28318531f;
 	// TiMidity: kmitočet LFO = rate / 38 Hz, sweep do plné hloubky za sweep / 38 s
@@ -132,6 +169,7 @@ namespace
 CGusCore::CGusCore(unsigned nSampleRate)
 	: m_nSampleRate(nSampleRate ? nSampleRate : 44100),
 	  m_nVoices(DefaultVoices),
+	  m_bInterWave(false),
 	  m_nStep(1.0),
 	  m_nPhase(1.0),
 	  m_Prev{},
@@ -164,7 +202,8 @@ const char* CGusCore::GetProgramName(unsigned nProgram)
 bool CGusCore::Initialize()
 {
 	m_pChip = new (std::nothrow) gf1_t;
-	m_pRam = new (std::nothrow) uint8_t[RamSize];
+	// RAM pro oba režimy (GF1 z ní používá 1 MB)
+	m_pRam = new (std::nothrow) uint8_t[IwRamSize];
 	if (!m_pChip || !m_pRam)
 		return false;
 	InitChip();
@@ -173,12 +212,31 @@ bool CGusCore::Initialize()
 
 void CGusCore::InitChip()
 {
-	gf1_init(m_pChip, m_pRam, RamSize);
+	gf1_init(m_pChip, m_pRam, m_bInterWave ? IwRamSize : RamSize, nullptr, 0, m_bInterWave);
 	memset(m_Voices, 0, sizeof(m_Voices));
 	m_nResident = 0;
 	// Běh čipu a výstup DAC, pak počet aktivních hlasů (kmitočet čipu)
 	WriteReg8(RegReset, 0x03);
+	if (m_bInterWave)
+	{
+		// Po resetu je InterWave v režimu GF1: tabulka LFO, rozšířený režim
+		// s LFO, všechny hlasy s panoramou útlumem
+		WriteReg16(RegLfoBase, static_cast<uint16_t>((IwRamSize - IwLfoSize) >> 10));
+		WriteReg8(RegGlobalMode, GlobalEnhanced);
+		for (unsigned i = 0; i < MaxVoices; ++i)
+		{
+			SelectVoice(i);
+			WriteReg8(RegSynthMode, SynthModeOffset);
+		}
+	}
 	SetVoices(m_nVoices);
+}
+
+void CGusCore::SetInterWave(bool bInterWave)
+{
+	m_bInterWave = bInterWave;
+	if (m_pChip)
+		InitChip();
 }
 
 void CGusCore::SetVoices(unsigned nVoices)
@@ -187,7 +245,7 @@ void CGusCore::SetVoices(unsigned nVoices)
 	if (!m_pChip)
 		return;
 	AllSoundOff();
-	WriteReg8(RegActiveVoices, static_cast<uint8_t>(0xC0 | (m_nVoices - 1)));
+	WriteReg8(RegActiveVoices, static_cast<uint8_t>(0xC0 | (GetVoices() - 1)));
 	m_nStep = GetChipRate() / m_nSampleRate;
 }
 
@@ -240,7 +298,9 @@ uint32_t CGusCore::SampleAddress(const TVoice& Voice, uint32_t nIndex, uint8_t n
 {
 	uint32_t nAddress = Voice.nAddress + nIndex;
 	if (Voice.pSample->Is16Bit())
-		nAddress = (Voice.nAddress & 0xC0000) | (((Voice.nAddress & 0x3FFFF) >> 1) + nIndex);
+		nAddress = m_bInterWave ? (Voice.nAddress >> 1) + nIndex
+		                        : (Voice.nAddress & 0xC0000) | (((Voice.nAddress & 0x3FFFF) >> 1) + nIndex);
+	// InterWave: bit 31 (8bitová data od 4 MB) nese registr 0x10
 	return (nAddress << 9) | ((nFraction & 0x0F) << 5);
 }
 
@@ -266,20 +326,26 @@ int64_t CGusCore::MakeResident(const TGusSample* pSample)
 			return m_Resident[i].nAddress;
 		}
 	const uint32_t nSize = (pSample->GetBytes() + 31) & ~31u;
-	if (nSize > RamSize)
+	if (nSize > RamLimit())
 		return -1;
+
+	// Vzorek nesmí přes hranici banky: GF1 16 bitů 256 kB, InterWave 8 bitů
+	// 4 MB (registr 0x10 je společný pro začátek, konec i aktuální adresu)
+	unsigned nBankShift = 0;
+	if (pSample->Is16Bit() != m_bInterWave)
+		nBankShift = m_bInterWave ? 22 : 18;
 
 	for (;;)
 	{
-		// První mezera, kam se vzorek vejde; 16bitový nesmí přes hranici
-		// banky 256 kB (posun začátku na další banku)
+		// První mezera, kam se vzorek vejde (přes hranici banky: posun
+		// začátku na další banku)
 		if (m_nResident < MaxResident)
 			for (unsigned nGap = 0; nGap <= m_nResident; ++nGap)
 			{
 				uint32_t nStart = nGap ? m_Resident[nGap - 1].nAddress + m_Resident[nGap - 1].nSize : 0;
-				const uint32_t nEnd = nGap < m_nResident ? m_Resident[nGap].nAddress : RamSize;
-				if (pSample->Is16Bit() && (nStart >> 18) != ((nStart + nSize - 1) >> 18))
-					nStart = ((nStart >> 18) + 1) << 18;
+				const uint32_t nEnd = nGap < m_nResident ? m_Resident[nGap].nAddress : RamLimit();
+				if (nBankShift && (nStart >> nBankShift) != ((nStart + nSize - 1) >> nBankShift))
+					nStart = ((nStart >> nBankShift) + 1) << nBankShift;
 				if (nStart + nSize > nEnd)
 					continue;
 
@@ -388,7 +454,7 @@ void CGusCore::ShortMessage(uint32_t nMessage)
 			// (jen patch, který se do RAM vejde celý)
 			if (nChannel != DrumChannel && m_pSet)
 				if (const TGusPatch* pPatch = m_pSet->GetMelodic(nData1))
-					if (pPatch->nBytes <= RamSize)
+					if (pPatch->nBytes <= RamLimit())
 						for (unsigned i = 0; i < pPatch->nSamples; ++i)
 							MakeResident(&pPatch->pSamples[i]);
 			break;
@@ -435,7 +501,13 @@ void CGusCore::ControlChange(uint8_t nChannel, uint8_t nController, uint8_t nVal
 	TChannel& Channel = m_Channels[nChannel];
 	switch (nController)
 	{
-		case 1: Channel.nModulation = nValue; break; // vibrato: ControlUpdate
+		case 1:
+			Channel.nModulation = nValue; // vibrato: ControlUpdate, InterWave LFO
+			if (m_bInterWave)
+				for (unsigned i = 0; i < MaxVoices; ++i)
+					if (m_Voices[i].bActive && m_Voices[i].nChannel == nChannel)
+						UpdatePitch(i);
+			break;
 		case 7:
 		case 11:
 			(nController == 7 ? Channel.nVolume : Channel.nExpression) = nValue;
@@ -570,6 +642,8 @@ void CGusCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 	WriteReg8(RegControl, ControlStop);
 	WriteReg8(RegRampControl, ControlStop);
 	WriteReg16(RegVolume, 0);
+	if (m_bInterWave)
+		WriteReg8(RegUpperAddress, static_cast<uint8_t>(pSample->Is16Bit() ? 0 : (nAddress >> 22) & 3));
 
 	uint8_t nControl = pSample->Is16Bit() ? Control16Bit : 0;
 	if (pSample->nModes & GusModeLoop)
@@ -584,8 +658,8 @@ void CGusCore::NoteOn(uint8_t nChannel, uint8_t nNote, uint8_t nVelocity)
 		WriteAddress(RegEndHigh, SampleAddress(Voice, pSample->nLength - 1, 0));
 	}
 	WriteAddress(RegCurrentHigh, SampleAddress(Voice, 0, 0));
-	UpdatePan(nVoice);
-	UpdatePitch(nVoice);
+	UpdatePan(nVoice, true);
+	UpdatePitch(nVoice, true);
 
 	if (Voice.bEnvelope)
 		StartRamp(nVoice, Level(Voice, pSample->EnvOffset[0]), pSample->EnvRate[0]);
@@ -617,7 +691,8 @@ void CGusCore::NoteOff(uint8_t nChannel, uint8_t nNote)
 
 unsigned CGusCore::AllocateVoice()
 {
-	for (unsigned i = 0; i < m_nVoices; ++i)
+	const unsigned nVoices = GetVoices();
+	for (unsigned i = 0; i < nVoices; ++i)
 		if (!m_Voices[i].bActive)
 			return i;
 
@@ -625,7 +700,7 @@ unsigned CGusCore::AllocateVoice()
 	int nBest = -1;
 	int nBestVolume = 0;
 	bool bBestReleased = false;
-	for (unsigned i = 0; i < m_nVoices; ++i)
+	for (unsigned i = 0; i < nVoices; ++i)
 	{
 		const TVoice& Voice = m_Voices[i];
 		const int nVolume = m_pChip->rcur[i] >> 10;
@@ -723,7 +798,7 @@ void CGusCore::StartRamp(unsigned nVoice, int nTarget, uint8_t nRate)
 	}
 }
 
-void CGusCore::UpdatePitch(unsigned nVoice)
+void CGusCore::UpdatePitch(unsigned nVoice, bool bStart)
 {
 	const TVoice& Voice = m_Voices[nVoice];
 	const TChannel& Channel = m_Channels[Voice.nChannel];
@@ -737,6 +812,87 @@ void CGusCore::UpdatePitch(unsigned nVoice)
 	const long nFC = Clamp(lround(nRatio * 1024.0), 1L, 32767L);
 	SelectVoice(nVoice);
 	WriteReg16(RegFrequency, static_cast<uint16_t>(nFC));
+	// InterWave: hloubka vibrata LFO je v jednotkách FC
+	if (m_bInterWave)
+		UpdateLfo(nVoice, static_cast<uint16_t>(nFC), bStart);
+}
+
+// InterWave: vibrato a tremolo patche (TiMidity: kmitočet rate / 38 Hz, sweep
+// do plné hloubky za sweep / 38 s) a modulační kolečko z LFO čipu. Na rozdíl
+// od GF1 (ovladač v čase) běží LFO trojúhelníkem a tremolo i během obálky,
+// souměrně kolem úrovně obálky (TiMidity jen dolů).
+void CGusCore::UpdateLfo(unsigned nVoice, uint16_t nFC, bool bStart)
+{
+	const TVoice& Voice = m_Voices[nVoice];
+	const TGusSample& Sample = *Voice.pSample;
+
+	// Vibrato: odchylka FC pro hloubku v centech
+	const uint8_t nModulation = m_Channels[Voice.nChannel].nModulation;
+	const bool bPatchVibrato = Sample.nVibratoDepth && Sample.nVibratoRate;
+	const float nRate = bPatchVibrato ? Sample.nVibratoRate / LfoTuning : ModulationRate;
+	const float nCents = (bPatchVibrato ? Sample.nVibratoDepth * VibratoCentsPerStep : 0.0f) +
+	                     nModulation * ModulationCents / 127.0f;
+	const float nDeltaFC = nFC * (std::pow(2.0f, nCents / 1200.0f) - 1.0f);
+	WriteLfo(nVoice, 1, nRate, nDeltaFC * LfoDepthPerUnit, bPatchVibrato ? Sample.nVibratoSweep / LfoTuning : 0.0f,
+	         bStart);
+
+	// Tremolo: rozkmit v dB jako TiMidity (útlum až 1 - 2 · depth / 1024), polovina na každou stranu
+	if (bStart)
+	{
+		float nDepth = 0.0f;
+		if (Sample.nTremoloDepth && Sample.nTremoloRate)
+		{
+			const float nRangeDB = -20.0f * std::log10(fmaxf(1.0f - 2.0f * Sample.nTremoloDepth / 1024.0f, 0.01f));
+			nDepth = nRangeDB * 0.5f / LfoVolumeDBPerUnit * LfoDepthPerUnit;
+		}
+		WriteLfo(nVoice, 0, Sample.nTremoloRate / LfoTuning, nDepth, Sample.nTremoloSweep / LfoTuning, true);
+	}
+}
+
+// LFO hlasu v RAM čipu: nMode 0 = hlasitost, 1 = kmitočet; nDepth v jednotkách
+// hloubky čipu, nSweep v sekundách
+void CGusCore::WriteLfo(unsigned nVoice, unsigned nMode, float nRate, float nDepth, float nSweep, bool bStart)
+{
+	uint8_t* pLfo = m_pRam + (IwRamSize - IwLfoSize) + nVoice * 32 + nMode * 16;
+	const unsigned nFinal = static_cast<unsigned>(lroundf(fminf(nDepth, LfoMaxDepth) / 32.0f));
+	if (nFinal == 0 || nRate <= 0.0f)
+	{
+		// Vypnuté LFO výstup nemění: vynulovat i registr výstupu
+		pLfo[0] = pLfo[1] = 0;
+		SelectVoice(nVoice);
+		WriteReg8(nMode ? RegFrequencyLfo : RegVolumeLfo, 0);
+		return;
+	}
+
+	pLfo[2] = static_cast<uint8_t>(nFinal);
+	uint16_t nDepthNow = static_cast<uint16_t>(nFinal * 32);
+	if (bStart)
+	{
+		// Sweep = rampa hloubky od nuly (krok 1× za 512 vzorků)
+		uint8_t nStep = 0;
+		if (nSweep > 0.0f)
+		{
+			const float nSteps = nSweep * LfoRampRate;
+			nStep = static_cast<uint8_t>(Clamp(lroundf(nFinal * 32.0f / fmaxf(nSteps, 1.0f)), 1L, 255L));
+			nDepthNow = 0;
+		}
+		pLfo[3] = nStep;
+		pLfo[8] = pLfo[9] = 0; // fáze od nuly
+		pLfo[10] = static_cast<uint8_t>(nDepthNow & 0xFF);
+		pLfo[11] = static_cast<uint8_t>(nDepthNow >> 8);
+		SelectVoice(nVoice);
+		WriteReg8(nMode ? RegFrequencyLfo : RegVolumeLfo, 0);
+	}
+	else if (pLfo[3] == 0 || (pLfo[0] | pLfo[1]) == 0)
+	{
+		// Bez sweepu (nebo LFO dosud vypnuté): nová hloubka hned
+		pLfo[3] = 0;
+		pLfo[10] = static_cast<uint8_t>(nDepthNow & 0xFF);
+		pLfo[11] = static_cast<uint8_t>(nDepthNow >> 8);
+	}
+	const unsigned nIncrement = static_cast<unsigned>(Clamp(lroundf(nRate * 65536.0f / LfoTickRate), 1L, 2047L));
+	pLfo[0] = static_cast<uint8_t>(nIncrement & 0xFF);
+	pLfo[1] = static_cast<uint8_t>(0x80 | (nIncrement >> 8)); // bit 15 = zapnuto
 }
 
 void CGusCore::UpdateVolume(unsigned nVoice)
@@ -753,14 +909,37 @@ void CGusCore::UpdateVolume(unsigned nVoice)
 		StartRamp(nVoice, Level(Voice, Voice.pSample->EnvOffset[2]), FastRamp);
 }
 
-void CGusCore::UpdatePan(unsigned nVoice)
+void CGusCore::UpdatePan(unsigned nVoice, bool bImmediate)
 {
 	TVoice& Voice = m_Voices[nVoice];
 	const int nChannelPan = m_Channels[Voice.nChannel].nPan;
 	const int nPan = nChannelPan >= 0 ? nChannelPan : Voice.pPatch->nPan;
 	Voice.nPan = nPan >= 0 ? static_cast<uint8_t>((nPan * 15 + 63) / 127) : Voice.pSample->nBalance;
 	SelectVoice(nVoice);
-	WriteReg8(RegPan, Voice.nPan);
+	if (!m_bInterWave)
+	{
+		WriteReg8(RegPan, Voice.nPan);
+		return;
+	}
+
+	// InterWave: útlum L/P se stálým výkonem (střed -3 dB) z jemné hodnoty
+	// 0..127 (balance patche 0..15); změna během noty plynule (cílové registry)
+	const float nPosition = nPan >= 0 ? nPan / 127.0f : Voice.pSample->nBalance / 15.0f;
+	const float nAngle = nPosition * 1.57079633f;
+	uint16_t Offset[2];
+	const float Gain[2] = {std::cos(nAngle), std::sin(nAngle)};
+	for (unsigned i = 0; i < 2; ++i)
+	{
+		const long nSteps = Gain[i] > 1e-4f ? lroundf(-20.0f * std::log10(Gain[i]) / DBPerStep) : 4095L;
+		Offset[i] = static_cast<uint16_t>(Clamp(nSteps, 0L, 4095L) << 4);
+	}
+	if (bImmediate)
+	{
+		WriteReg16(RegLeftOffset, Offset[0]);
+		WriteReg16(RegPan, Offset[1]); // pravý útlum (s režimem hlasu 0x20)
+	}
+	WriteReg16(RegLeftFinal, Offset[0]);
+	WriteReg16(RegRightFinal, Offset[1]);
 }
 
 // Stav hlasů každých ControlBlock vzorků čipu: konec vzorku, další bod obálky,
@@ -768,7 +947,8 @@ void CGusCore::UpdatePan(unsigned nVoice)
 void CGusCore::ControlUpdate()
 {
 	const float nSeconds = static_cast<float>(ControlBlock / GetChipRate());
-	for (unsigned i = 0; i < m_nVoices; ++i)
+	const unsigned nVoices = GetVoices();
+	for (unsigned i = 0; i < nVoices; ++i)
 	{
 		TVoice& Voice = m_Voices[i];
 		if (!Voice.bActive)
@@ -801,6 +981,10 @@ void CGusCore::ControlUpdate()
 				bRampStopped = false;
 			}
 		}
+
+		// InterWave: vibrato a tremolo dělá LFO čipu
+		if (m_bInterWave)
+			continue;
 
 		// Vibrato patche (se sweepem) a modulační kolečko
 		const uint8_t nModulation = m_Channels[Voice.nChannel].nModulation;
@@ -843,8 +1027,9 @@ float CGusCore::ChipSample(float& nRight)
 	}
 	--m_nControlCount;
 	gf1_poll_wave(m_pChip);
-	nRight = static_cast<float>(m_pChip->out_r) * OutputScale;
-	return static_cast<float>(m_pChip->out_l) * OutputScale;
+	const float nScale = m_bInterWave ? IwOutputScale : OutputScale;
+	nRight = static_cast<float>(m_pChip->out_r) * nScale;
+	return static_cast<float>(m_pChip->out_l) * nScale;
 }
 
 void CGusCore::Render(float* pOutBuffer, size_t nFrames)

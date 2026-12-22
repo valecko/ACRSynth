@@ -8,8 +8,9 @@
 // MIDI module like the Gravis driver: GUS patches (.pat) listed in a patch set
 // config (TiMidity .cfg such as freepats.cfg, or ultrasnd.ini of the Gravis
 // driver) in the SD card folder [gus] path are loaded into the 1 MB card RAM
-// when needed. Variant = patch set (config file), preset = GM program on
-// MIDI channel 1.
+// when needed. Variant = patch set (config file) on the GF1, then the same
+// sets on the InterWave (GUS PnP chip in enhanced mode, "IW <set>"), preset =
+// GM program on MIDI channel 1.
 //
 // This file is part of mt32-pi.
 //
@@ -55,7 +56,8 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
-	// CSynthBase: varianta = sada patchů (konfigurační soubor), preset = GM program na kanálu 1
+	// CSynthBase: varianta = sada patchů (konfigurační soubor) s čipem GF1, za nimi
+	// tytéž sady s InterWave; preset = GM program na kanálu 1
 	virtual size_t GetVariantCount() const override;
 	virtual size_t GetVariantIndex() const override;
 	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
@@ -70,6 +72,7 @@ private:
 	static constexpr size_t MaxSets = 16;
 
 	bool LoadSet(size_t nIndex);
+	void SetChip(bool bInterWave);
 
 	CGusCore* m_pCore;
 	CGusPatchSet* m_pSet;

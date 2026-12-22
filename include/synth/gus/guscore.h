@@ -16,6 +16,11 @@
 //
 // Čip běží na svém kmitočtu, výstup se převzorkuje lineárně na nSampleRate.
 //
+// Režim InterWave (AMD AM78C201, Gravis UltraSound PnP, SetInterWave): stejný
+// čip v rozšířeném režimu – vždy 32 hlasů při 44,1 kHz, RAM 8 MB s lineární
+// adresou 16bitových vzorků, panorama útlumem L/P (12 bitů, plynulá změna) a
+// vibrato / tremolo z LFO čipu (tabulka LFO v posledním 1 kB RAM).
+//
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
 
@@ -39,7 +44,11 @@ public:
 	static constexpr unsigned ProgramCount = 128;
 	// RAM karty: 1 MB jako GUS MAX (GF1 víc neadresuje)
 	static constexpr uint32_t RamSize = 0x100000;
-	static constexpr unsigned MaxResident = 512; // vzorků v RAM čipu
+	// InterWave: 8 MB (GUS PnP s rozšířením SIMM, čip adresuje až 16 MB);
+	// poslední 1 kB = LFO 32 hlasů
+	static constexpr uint32_t IwRamSize = 0x800000;
+	static constexpr uint32_t IwLfoSize = 0x400;
+	static constexpr unsigned MaxResident = 1024; // vzorků v RAM čipu
 
 	explicit CGusCore(unsigned nSampleRate);
 	~CGusCore();
@@ -50,10 +59,16 @@ public:
 	// RAM čipu; false = málo paměti
 	bool Initialize();
 
-	// Počet aktivních hlasů čipu 14..32 (polyfonie a vzorkovací kmitočet)
+	// Počet aktivních hlasů čipu 14..32 (polyfonie a vzorkovací kmitočet);
+	// v režimu InterWave platí vždy 32
 	void SetVoices(unsigned nVoices);
-	unsigned GetVoices() const { return m_nVoices; }
+	unsigned GetVoices() const { return m_bInterWave ? MaxVoices : m_nVoices; }
 	double GetChipRate() const;
+
+	// Čip GF1 (false) nebo InterWave v rozšířeném režimu (true): RAM čipu se
+	// vyprázdní, hlasy zastaví. Volat pod zámkem.
+	void SetInterWave(bool bInterWave);
+	bool IsInterWave() const { return m_bInterWave; }
 
 	// Nová sada patchů (patří volajícímu, musí žít, dokud se nenastaví jiná);
 	// RAM čipu se vyprázdní. Volat pod zámkem.
@@ -70,7 +85,7 @@ public:
 
 	unsigned GetActiveVoices() const;
 	uint8_t GetProgram(uint8_t nChannel) const { return m_Channels[nChannel & 15].nProgram; }
-	// Obsazená RAM čipu v kB a počet patchů v ní
+	// Obsazená RAM čipu v kB a počet vzorků v ní
 	unsigned GetRamUsedKB() const;
 	unsigned GetResidentSamples() const { return m_nResident; }
 
@@ -132,10 +147,14 @@ private:
 	unsigned AllocateVoice();
 	void ReleaseVoice(unsigned nVoice);
 	void StopVoice(unsigned nVoice);
-	void UpdatePitch(unsigned nVoice);
+	void UpdatePitch(unsigned nVoice, bool bStart = false);
 	void UpdateVolume(unsigned nVoice);
-	void UpdatePan(unsigned nVoice);
+	void UpdatePan(unsigned nVoice, bool bImmediate = false);
 	void ControlUpdate();
+
+	// InterWave: LFO hlasu v RAM čipu (vibrato, tremolo); bStart = nová nota
+	void UpdateLfo(unsigned nVoice, uint16_t nFC, bool bStart);
+	void WriteLfo(unsigned nVoice, unsigned nMode, float nRate, float nDepth, float nSweep, bool bStart);
 
 	// Hlasitost GF1 (12 bitů, 4095 = 0 dB) pro bod obálky s útlumem kanálu
 	int Level(const TVoice& Voice, unsigned nOffset) const;
@@ -152,11 +171,13 @@ private:
 	uint8_t ReadReg8(uint8_t nReg);
 	void WriteAddress(uint8_t nRegHigh, uint32_t nValue);
 	uint32_t SampleAddress(const TVoice& Voice, uint32_t nIndex, uint8_t nFraction) const;
+	uint32_t RamLimit() const { return m_bInterWave ? IwRamSize - IwLfoSize : RamSize; }
 
 	float ChipSample(float& nRight);
 
 	unsigned m_nSampleRate;
 	unsigned m_nVoices;
+	bool m_bInterWave;
 	double m_nStep;     // kmitočet čipu / výstup
 	double m_nPhase;
 	float m_Prev[2];
