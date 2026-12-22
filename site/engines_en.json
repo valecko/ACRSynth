@@ -50,7 +50,7 @@
 "48":"Oberheim DMX drum machine (MAME sound circuits) with the GM drum map",
 "49":"Speech chips of the early 80s (SP0256, Votrax, TMS5220, TMS5100, MEA 8000) singing from MIDI: each note sings the next syllable of a phrase",
 "50":"The S-DSP sound chip of the Super Nintendo as a General MIDI module: 8 voices of BRR samples in 64 KB, ADSR envelopes, noise and the famous echo",
-"51":"PicoVintageSynthCollection instruments in one engine: ARP Solina string machine, Roland D-50 LA synthesis and Korg M1 (PicoFaceSM, PicoFaceD5, PicoFaceM1)",
+"51":"PicoVintageSynthCollection instruments in one engine: ARP Solina string machine, Roland D-50 LA synthesis, Korg M1 and Sequential Prophet VS vector synthesis (PicoFaceSM, PicoFaceD5, PicoFaceM1, PicoFaceVS)",
 "52":"The Roland TR-707 drum machine (1985): its sound circuits ported from MAME, played from MIDI",
 "53":"The Casio RZ-1 sampling drum machine (1986): two uPD934G PCM chips from MAME, played from MIDI, with own samples from WAV files",
 "54":"The Roland MKS-20 / RD-1000 SA piano (and the Rhodes MK-80) emulated from the original ROMs: original firmware on an emulated CPU driving the SA sound chip",

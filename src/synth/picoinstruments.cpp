@@ -14,6 +14,7 @@
 #include "synth/d50synth.h"
 #include "synth/m1synth.h"
 #include "synth/picosynth.h"
+#include "synth/prophetvssynth.h"
 #include "synth/solinasynth.h"
 
 namespace
@@ -26,6 +27,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"D-50", "d50", "PCM ROMs -> d50/", Create<CD50Synth>},
 	{"M1", "m1", "m1rom.bin -> m1/", Create<CM1Synth>},
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
+	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)

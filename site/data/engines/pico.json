@@ -3,9 +3,9 @@
  "id": "pico",
  "name": "Pico",
  "en": {
-  "summary": "Instruments from the PicoVintageSynthCollection in one engine: ARP Solina String Ensemble, Roland D-50 and Korg M1. The variant selects the instrument; only the selected one is in memory.",
+  "summary": "Instruments from the PicoVintageSynthCollection in one engine: ARP Solina String Ensemble, Roland D-50, Korg M1 and Sequential Prophet VS. The variant selects the instrument; only the selected one is in memory.",
   "what": [
-   "Pico groups the instruments ported from Michael Fischer's PicoVintageSynthCollection. Button 1 lists the instruments as variants; the selected instrument is expanded into its own variants (Solina ensemble modes, D-50 banks, M1 banks) and presets. Only one instrument core is loaded, so it gets the whole CPU and RAM. An instrument whose ROMs are missing stays in the list as \"<name> N/A\" with a note on what to copy where. Solina needs no ROM and is the default instrument.",
+   "Pico groups the instruments ported from Michael Fischer's PicoVintageSynthCollection. Button 1 lists the instruments as variants; the selected instrument is expanded into its own variants (Solina ensemble modes, D-50, M1 and VS banks) and presets. Only one instrument core is loaded, so it gets the whole CPU and RAM. An instrument whose ROMs are missing stays in the list as \"<name> N/A\" with a note on what to copy where. Solina needs no ROM and is the default instrument.",
    "Solina: The ARP / Eminent Solina String Ensemble (1974) played from MIDI: a divide-down string machine with six registers, crescendo / sustain and the famous three-line ensemble chorus.",
    "The Solina is not a polysynth but an organ with frequency dividers: one master oscillator feeds all 49 keys with phase-locked sawtooths, so there is no detuning between notes. The registers Viola 8', Violin 4', Trumpet 8', Horn 4', Cello 8' and Contrabass 16' are filter taps; the bass section plays only the lowest held note. The envelope has just crescendo and sustain, and there is no velocity.",
    "All the movement comes from the ensemble: three delay lines of about 5 ms modulated by a fast (tremolo) and a slow (chorus) LFO, each in three phases 120 degrees apart. The variants change its character: Solina, String Machine (the string-machine calibration with deeper tremolo and full stereo), Solina Phaser (the phaser of the Behringer remake) and Mono 1974 (mono like the original).",
@@ -17,12 +17,18 @@
    "M1: The Korg M1 workstation (1988) played from MIDI: the PicoFaceM1 engine over the M1's own PCM multisounds, filters, envelopes and 33 effect types, with programs and combinations.",
    "The Korg M1 is an 'AI' synthesizer: 4 MB of 16-bit PCM multisounds and DWGS waves, a digital filter (VDF) and amplifier (VDA) per oscillator with software envelopes and MGs, 16 voices and an effect processor with two effects out of 33 types. Programs are Single, Double (two oscillators) or Drums; combinations layer and split up to 8 programs.",
    "The engine is PicoFaceM1 by Michi71: not a CPU emulation but a re-implementation of the M1's voice architecture from a disassembly of the M1 OS (Rev 19). It reads every table from the M1 ROMs (multisounds, the 8-tap interpolation kernel, filter coefficients, envelope, MG, velocity and pan tables, effect coefficients, the factory programs) and runs at the M1's own 31 250 Hz; ACRSynth resamples to the output rate.",
-   "Verified on the PC without ROMs with a synthetic image (file layout of all effect tables, A4 tuning, 16 voices, voice stealing, Double, drums, combination splits, SysEx program dump, ALL PROGRAM bank, knobs). With the real ROMs and on the Raspberry Pi 3 it is unverified."
+   "Verified on the PC without ROMs with a synthetic image (file layout of all effect tables, A4 tuning, 16 voices, voice stealing, Double, drums, combination splits, SysEx program dump, ALL PROGRAM bank, knobs). With the real ROMs and on the Raspberry Pi 3 it is unverified.",
+   "Prophet VS: The Sequential Prophet VS (1986) played from MIDI: the PicoFaceVS engine with the VS waves, the vector mix by joystick and mix envelope, the CEM3379 filter and the VS chorus. Needs no ROM.",
+   "The Prophet VS was the first vector synthesizer: each of its 8 voices has four oscillators with single-cycle waves (A, B, C, D) that are mixed by the position of a joystick in a diamond (A left, B top, C right, D bottom); a five-point mix envelope with loops moves that position for every note. Behind the mix is an analog 4-pole CEM3379 low-pass and amplifier, five-point envelopes, two LFOs, a modulation matrix, split / double, unison, glide, an arpeggiator and a stereo chorus.",
+   "The engine is PicoFaceVS by Michi71: a re-implementation from a disassembly of the VS operating system r1.2, its service manual and the CEM3379 data sheet (envelope, LFO, velocity and glide tables from the firmware's rules, pitch in cents like the firmware, the filter from the schematic). The waves 32-126 are recomputed from a harmonic table that is part of PicoFaceVS; 127 is noise.",
+   "It is a separate engine next to Vector (24), ACRSynth's own engine in the style of the VS, which stays unchanged.",
+   "Verified on the PC (tuning, levels of all 16 programs, silence after note off, knobs, joystick, a 100-program bank, program and wave dumps over SysEx; 8 voices take about 3 % of real time). On the Raspberry Pi 3 it is unverified (estimate 25-40 % of a core)."
   ],
   "origin": [
    "Solina: PicoFaceSM from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), built after the ARP schematics; its filter, waveshaper and ensemble models are adapted from string-machine by Jean Pierre Cimalando (Boost Software License 1.0). Only the DSP is used; ACRSynth patches the registers to levels for the faders and adds variants, presets and the MIDI layer.",
    "D-50: PicoFaceD5 from the PicoVintageSynthCollection by Michael Fischer (GPL-3.0-or-later): the DSP headers, presets and PCM sample table are used unchanged. The MIDI, SysEx, bank and ROM loading code replacing its Raspberry Pi Pico wrapper is new.",
-   "M1: PicoFaceM1 from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), engine files unchanged. The ROM converter of the collection (MIT) is used unchanged on the PC; ACRSynth adds the binary SD card image, the MIDI layer, banks and resampling."
+   "M1: PicoFaceM1 from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), engine files unchanged. The ROM converter of the collection (MIT) is used unchanged on the PC; ACRSynth adds the binary SD card image, the MIDI layer, banks and resampling.",
+   "Prophet VS: PicoFaceVS from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the DSP engine (provs_engine.cpp and the provs headers) with two newlib patches, the data headers generated by its gen_data.py without ROM. ACRSynth adds the MIDI layer, banks, knobs and 16 programs of its own."
   ],
   "controls": {
    "knobs": [
@@ -48,7 +54,15 @@
     "M1: K4 (CC 72) VDA release (shift)",
     "M1: K5 (CC 1) Joystick +Y (vibrato)",
     "M1: K6 (CC 2) Joystick -Y (VDF MG)",
-    "M1: K7 (CC 65) Rotary speaker slow / fast"
+    "M1: K7 (CC 65) Rotary speaker slow / fast",
+    "Prophet VS: K1 (CC 16) Vector X (64 = center, added to the mix envelope)",
+    "Prophet VS: K2 (CC 17) Vector Y",
+    "Prophet VS: K3 (CC 74) Cutoff (shift around the program value, 64 = as stored)",
+    "Prophet VS: K4 (CC 71) Resonance (shift)",
+    "Prophet VS: K5 (CC 79) Filter envelope amount (shift)",
+    "Prophet VS: K6 (CC 73) Attack (shift)",
+    "Prophet VS: K7 (CC 72) Release (shift)",
+    "Prophet VS: K8 (CC 18) Mix envelope time (shift)"
    ],
    "faders": [
     "Solina: F1-F6 (CC 102-107) levels of the registers Contrabass, Cello, Viola, Violin, Trumpet, Horn",
@@ -58,7 +72,12 @@
     "D-50: F1 (CC 7) Volume",
     "D-50: F2 (CC 11) Expression",
     "D-50: F3 (CC 1) Modulation",
-    "M1: F1 (CC 7) Volume"
+    "M1: F1 (CC 7) Volume",
+    "Prophet VS: F1 (CC 7) Volume",
+    "Prophet VS: F2 (CC 1) Mod wheel (vibrato of LFO 1 in the programs)",
+    "Prophet VS: F3 (CC 93) Chorus depth (shift; switches the chorus on above the center)",
+    "Prophet VS: F4 (CC 76) LFO rate (shift)",
+    "Prophet VS: F5 (CC 5) Glide (shift)"
    ],
    "cc": [
     [
@@ -148,13 +167,42 @@
     [
      "M1 SysEx",
      "Korg M1 program (40h) and combination (49h) dumps play at once; GLOBAL (51h)"
+    ],
+    [
+     "Prophet VS Program change",
+     "Program of the bank"
+    ],
+    [
+     "Prophet VS Pitch bend / 1 / 2",
+     "+/- 2 semitones / mod wheel / pressure (also channel aftertouch)"
+    ],
+    [
+     "Prophet VS 16 / 17",
+     "Joystick X / Y, 64 = center"
+    ],
+    [
+     "Prophet VS 7 / 64 / 66 / 69",
+     "Volume / hold / hold / alternate release (rate 4A)"
+    ],
+    [
+     "Prophet VS 74 / 71 / 79 / 73 / 72 / 18 / 76 / 93 / 5",
+     "Shift cutoff, resonance, filter envelope, attack, release, mix envelope time, LFO rate, chorus depth, glide"
+    ],
+    [
+     "Prophet VS 120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "Prophet VS SysEx",
+     "Prophet VS program dump (F0 01 0A nn) goes into the current bank and plays"
     ]
    ],
    "variants": [
-    "Variant = instrument, then the instrument's own variant: Solina <mode>, D-50 <bank>, M1 <bank>. Leaving an instrument remembers its variant and preset. The start instrument is [pico] instrument in mt32-pi.cfg (solina, d50, m1).",
+    "Variant = instrument, then the instrument's own variant: Solina <mode>, D-50 <bank>, M1 <bank>, Prophet VS <bank>. Leaving an instrument remembers its variant and preset. The start instrument is [pico] instrument in mt32-pi.cfg (solina, d50, m1, prophetvs).",
     "Solina: Variant = ensemble character: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registration: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn.",
     "D-50: Variant = patch bank: *.syx bulk dumps of 64 patches from the d50 folder, sorted by name (up to 32); without banks one variant with 8 presets.",
-    "M1: Variant = bank: 'Factory' (the preload of the ROM set) and the *.syx dumps of the M1 in m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00-P99 or combination C00-C99."
+    "M1: Variant = bank: 'Factory' (the preload of the ROM set) and the *.syx dumps of the M1 in m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00-P99 or combination C00-C99.",
+    "Prophet VS: Variant = bank: 'ACRSynth' (16 programs of our own) and the *.syx dumps of the VS in prophetvs/ (bank F0 01 0A 64, single programs, user waves F0 01 0A 7F). Preset = program 00-99."
    ],
    "notes": [
     "Solina: Config: [solina] gain, channel (0 = all), variant (1-4), preset (1-10, 3 Full Strings).",
@@ -163,9 +211,11 @@
     "D-50: Config: [d50] gain, path (d50), channel (0 = omni), voices (1-16, 16).",
     "D-50: SysEx F0 7D 03 33 F7 selects the engine.",
     "M1: Config: [m1] gain, path (m1), voices (1-16, 16).",
-    "M1: SysEx F0 7D 03 38 F7 selects the engine."
+    "M1: SysEx F0 7D 03 38 F7 selects the engine.",
+    "Prophet VS: Config: [pico] prophetvs_gain, prophetvs_path (prophetvs). 8 voices as on the original.",
+    "Prophet VS: SysEx F0 7D 03 3A F7 selects the engine."
    ],
-   "rom": "Solina: Nothing is needed. D-50: Nothing is included. Copy the PCM ROMs of your own D-50 (IC30 PCM A and IC29 PCM B, 256 KB each, or one 512 KB image) into d50/ on the SD card ([d50] path), on Windows into out\\win\\d50\\. They are recognised by content; the program EPROM is not needed. Without them the engine stays in the menu as 'Missing D-50 PCM ROMs'. M1: Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([m1] path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'.",
+   "rom": "Solina: Nothing is needed. D-50: Nothing is included. Copy the PCM ROMs of your own D-50 (IC30 PCM A and IC29 PCM B, 256 KB each, or one 512 KB image) into d50/ on the SD card ([d50] path), on Windows into out\\win\\d50\\. They are recognised by content; the program EPROM is not needed. Without them the engine stays in the menu as 'Missing D-50 PCM ROMs'. M1: Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([m1] path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'. Prophet VS: Nothing needed. Optionally SysEx banks of your own VS in prophetvs/ on the SD card ([pico] prophetvs_path), on Windows in out\\win\\prophetvs\\. The factory banks of the VS are not included.",
    "buttons": "Button 1 selects the variant (instrument, then its mode or bank) and the preset; buttons 3/4 move down/up. The OLED shows the preset name."
   },
   "credits": [
@@ -222,13 +272,25 @@
     "Korg Inc. (the original instrument; ROMs not included)",
     "trademark and copyright of its owner",
     ""
+   ],
+   [
+    "PicoFaceVS engine",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Sequential Prophet VS",
+    "Sequential Circuits (the original instrument; no ROM or factory banks included)",
+    "trademark and copyright of its owner",
+    ""
    ]
   ]
  },
  "cs": {
-  "summary": "Nástroje z PicoVintageSynthCollection v jednom enginu: ARP Solina String Ensemble, Roland D-50 a Korg M1. Varianta vybírá nástroj, v paměti je jen vybraný.",
+  "summary": "Nástroje z PicoVintageSynthCollection v jednom enginu: ARP Solina String Ensemble, Roland D-50, Korg M1 a Sequential Prophet VS. Varianta vybírá nástroj, v paměti je jen vybraný.",
   "what": [
-   "Pico sdružuje nástroje převzaté z PicoVintageSynthCollection Michaela Fischera. Tlačítko 1 nabízí nástroje jako varianty; vybraný nástroj je rozvinutý do svých variant (režimy ensemble Solina, banky D-50, banky M1) a presetů. V paměti je jen jedno jádro, má tedy celý výkon i RAM. Nástroj bez ROM zůstává v seznamu jako „<název> N/A“ s poznámkou, co kam nahrát. Solina ROM nepotřebuje a je výchozí nástroj.",
+   "Pico sdružuje nástroje převzaté z PicoVintageSynthCollection Michaela Fischera. Tlačítko 1 nabízí nástroje jako varianty; vybraný nástroj je rozvinutý do svých variant (režimy ensemble Solina, banky D-50, M1 a VS) a presetů. V paměti je jen jedno jádro, má tedy celý výkon i RAM. Nástroj bez ROM zůstává v seznamu jako „<název> N/A“ s poznámkou, co kam nahrát. Solina ROM nepotřebuje a je výchozí nástroj.",
    "Solina: ARP / Eminent Solina String Ensemble (1974) hraný z MIDI: smyčcový „string machine“ s děličkou kmitočtu, šesti registry, crescendem / sustainem a slavným ensemble se třemi zpožďovacími linkami.",
    "Solina není polyfonní syntezátor, ale varhany s děličkou kmitočtu: jeden hlavní oscilátor dává všem 49 klávesám fázově svázanou pilu, mezi notami tedy není rozladění. Registry Viola 8′, Violin 4′, Trumpet 8′, Horn 4′, Cello 8′ a Contrabass 16′ jsou filtrové odbočky; basová sekce hraje jen nejnižší drženou klávesu. Obálka má jen crescendo a sustain, dynamika není.",
    "Veškerý pohyb dělá ensemble: tři zpožďovací linky kolem 5 ms modulované rychlým (tremolo) a pomalým (chorus) LFO, každé ve třech fázích po 120°. Varianty mění jeho charakter: Solina, String Machine (kalibrace string-machine s hlubším tremolem a plným sterem), Solina Phaser (phaser remaku Behringer) a Mono 1974 (mono jako originál).",
@@ -240,12 +302,18 @@
    "M1: Workstation Korg M1 (1988) hraná z MIDI: engine PicoFaceM1 nad vlastními PCM multisamply, filtry, obálkami a 33 typy efektů M1, s programy a kombinacemi.",
    "Korg M1 je syntezátor „AI“: 4 MB 16bitových PCM multisamplů a vln DWGS, za každým oscilátorem digitální filtr (VDF) a zesilovač (VDA) se softwarovými obálkami a MG, 16 hlasů a efektový procesor se 2 efekty z 33 typů. Programy jsou Single, Double (dva oscilátory) nebo Drums; kombinace vrství a dělí až 8 programů.",
    "Engine je PicoFaceM1 od Michi71: ne emulace CPU, ale nová implementace hlasů M1 podle disassembly OS M1 (Rev 19). Všechny tabulky čte z ROM M1 (multisamply, interpolační jádro 8 bodů, koeficienty filtru, tabulky obálek, MG, velocity a panoramy, koeficienty efektů, tovární programy) a běží na vlastních 31 250 Hz M1; ACRSynth převzorkuje na výstup.",
-   "Ověřeno na PC bez ROM se syntetickým obrazem (rozložení souboru se všemi efektovými tabulkami, ladění A4, 16 hlasů, krádež hlasů, Double, bicí, dělení klaviatury kombinace, SysEx dump programu, banka ALL PROGRAM, knoby). S ROM a na Raspberry Pi 3 zatím neověřeno."
+   "Ověřeno na PC bez ROM se syntetickým obrazem (rozložení souboru se všemi efektovými tabulkami, ladění A4, 16 hlasů, krádež hlasů, Double, bicí, dělení klaviatury kombinace, SysEx dump programu, banka ALL PROGRAM, knoby). S ROM a na Raspberry Pi 3 zatím neověřeno.",
+   "Prophet VS: Sequential Prophet VS (1986) hraný z MIDI: engine PicoFaceVS s vlnami VS, vektorovým mixem joystickem a obálkou mixu, filtrem CEM3379 a chorusem VS. Nepotřebuje ROM.",
+   "Prophet VS byl první vektorový syntezátor: každý z 8 hlasů má 4 oscilátory s jednocyklovými vlnami (A, B, C, D), které se míchají podle polohy joysticku v kosočtverci (A vlevo, B nahoře, C vpravo, D dole); 5bodová obálka mixu se smyčkami posouvá polohu pro každou notu. Za mixem je analogová 4pólová dolní propust CEM3379 a zesilovač, 5bodové obálky, 2 LFO, modulační matice, split / double, unison, glide, arpeggiátor a stereo chorus.",
+   "Engine je PicoFaceVS od Michi71: nová implementace podle disassembly operačního systému VS r1.2, servisního manuálu a datasheetu CEM3379 (tabulky obálek, LFO, velocity a glide z pravidel firmwaru, výška v centech jako firmware, filtr podle schématu). Vlny 32–126 jsou přepočítané z harmonické tabulky, která je součástí PicoFaceVS; 127 je šum.",
+   "Je to samostatný engine vedle enginu Vector (24), vlastního enginu ACRSynth ve stylu VS, který zůstává beze změny.",
+   "Ověřeno na PC (ladění, úrovně všech 16 programů, ticho po note off, knoby, joystick, banka 100 programů, dump programu a vln SysExem; 8 hlasů asi 3 % reálného času). Na Raspberry Pi 3 zatím neověřeno (odhad 25–40 % jádra)."
   ],
   "origin": [
    "Solina: PicoFaceSM z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), postavený podle schémat ARP; modely filtrů, tvarovače a ensemble převzal ze string-machine (Jean Pierre Cimalando, Boost Software License 1.0). Použito jen DSP; ACRSynth mění registry na úrovně pro táhla a přidává varianty, presety a MIDI vrstvu.",
    "D-50: PicoFaceD5 z PicoVintageSynthCollection od Michaela Fischera (GPL-3.0-or-later): hlavičky DSP, presety a tabulka vzorků PCM jsou beze změny. Kód pro MIDI, SysEx, banky a načítání ROM místo jeho obalu pro Raspberry Pi Pico je nový.",
-   "M1: PicoFaceM1 z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), soubory enginu beze změn. Konvertor ROM z kolekce (MIT) se používá beze změn na PC; ACRSynth přidává binární obraz pro SD kartu, MIDI vrstvu, banky a převzorkování."
+   "M1: PicoFaceM1 z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), soubory enginu beze změn. Konvertor ROM z kolekce (MIT) se používá beze změn na PC; ACRSynth přidává binární obraz pro SD kartu, MIDI vrstvu, banky a převzorkování.",
+   "Prophet VS: PicoFaceVS z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): DSP engine (provs_engine.cpp a hlavičky provs) se dvěma úpravami pro newlib, datové hlavičky vygenerované jeho gen_data.py bez ROM. ACRSynth přidává MIDI vrstvu, banky, knoby a 16 vlastních programů."
   ],
   "controls": {
    "knobs": [
@@ -271,7 +339,15 @@
     "M1: K4 (CC 72) uvolnění VDA (posun)",
     "M1: K5 (CC 1) joystick +Y (vibrato)",
     "M1: K6 (CC 2) joystick −Y (VDF MG)",
-    "M1: K7 (CC 65) rotary speaker pomalu / rychle"
+    "M1: K7 (CC 65) rotary speaker pomalu / rychle",
+    "Prophet VS: K1 (CC 16) vektor X (64 = střed, přičte se k obálce mixu)",
+    "Prophet VS: K2 (CC 17) vektor Y",
+    "Prophet VS: K3 (CC 74) cutoff (posun kolem hodnoty programu, 64 = uložená)",
+    "Prophet VS: K4 (CC 71) rezonance (posun)",
+    "Prophet VS: K5 (CC 79) hloubka obálky filtru (posun)",
+    "Prophet VS: K6 (CC 73) náběh (posun)",
+    "Prophet VS: K7 (CC 72) doznění (posun)",
+    "Prophet VS: K8 (CC 18) čas obálky mixu (posun)"
    ],
    "faders": [
     "Solina: F1–F6 (CC 102–107) úrovně registrů Contrabass, Cello, Viola, Violin, Trumpet, Horn",
@@ -281,7 +357,12 @@
     "D-50: F1 (CC 7) hlasitost",
     "D-50: F2 (CC 11) expression",
     "D-50: F3 (CC 1) modulace",
-    "M1: F1 (CC 7) hlasitost"
+    "M1: F1 (CC 7) hlasitost",
+    "Prophet VS: F1 (CC 7) hlasitost",
+    "Prophet VS: F2 (CC 1) mod wheel (v programech vibrato LFO 1)",
+    "Prophet VS: F3 (CC 93) hloubka chorusu (posun; nad středem chorus zapne)",
+    "Prophet VS: F4 (CC 76) rychlost LFO (posun)",
+    "Prophet VS: F5 (CC 5) glide (posun)"
    ],
    "cc": [
     [
@@ -371,13 +452,42 @@
     [
      "M1 SysEx",
      "Dump programu (40h) a kombinace (49h) Korg M1 se hned hraje; GLOBAL (51h)"
+    ],
+    [
+     "Prophet VS Program change",
+     "Program banky"
+    ],
+    [
+     "Prophet VS Pitch bend / 1 / 2",
+     "±2 půltóny / mod wheel / pressure (i aftertouch kanálu)"
+    ],
+    [
+     "Prophet VS 16 / 17",
+     "Joystick X / Y, 64 = střed"
+    ],
+    [
+     "Prophet VS 7 / 64 / 66 / 69",
+     "Hlasitost / hold / hold / alternativní doznění (rate 4A)"
+    ],
+    [
+     "Prophet VS 74 / 71 / 79 / 73 / 72 / 18 / 76 / 93 / 5",
+     "Posun cutoff, rezonance, obálky filtru, náběhu, doznění, času obálky mixu, rychlosti LFO, hloubky chorusu, glide"
+    ],
+    [
+     "Prophet VS 120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "Prophet VS SysEx",
+     "Dump programu Prophet VS (F0 01 0A nn) se uloží do aktuální banky a hraje"
     ]
    ],
    "variants": [
-    "Varianta = nástroj a jeho vlastní varianta: Solina <režim>, D-50 <banka>, M1 <banka>. Při opuštění si nástroj pamatuje variantu a preset. Startovní nástroj je [pico] instrument v mt32-pi.cfg (solina, d50, m1).",
+    "Varianta = nástroj a jeho vlastní varianta: Solina <režim>, D-50 <banka>, M1 <banka>, Prophet VS <banka>. Při opuštění si nástroj pamatuje variantu a preset. Startovní nástroj je [pico] instrument v mt32-pi.cfg (solina, d50, m1, prophetvs).",
     "Solina: Varianta = charakter ensemble: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registrace: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn.",
     "D-50: Varianta = banka patchů: SysEx bulk dumpy *.syx (64 patchů) ze složky d50 řazené podle názvu (nejvýš 32); bez bank jedna varianta s 8 presety.",
-    "M1: Varianta = banka: „Factory“ (preload ze sady ROM) a dumpy M1 *.syx v m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00–P99 nebo kombinace C00–C99."
+    "M1: Varianta = banka: „Factory“ (preload ze sady ROM) a dumpy M1 *.syx v m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00–P99 nebo kombinace C00–C99.",
+    "Prophet VS: Varianta = banka: „ACRSynth“ (16 vlastních programů) a dumpy VS *.syx v prophetvs/ (banka F0 01 0A 64, jednotlivé programy, uživatelské vlny F0 01 0A 7F). Preset = program 00–99."
    ],
    "notes": [
     "Solina: Nastavení: [solina] gain, channel (0 = všechny), variant (1–4), preset (1–10, 3 Full Strings).",
@@ -386,9 +496,11 @@
     "D-50: Nastavení: [d50] gain, path (d50), channel (0 = omni), voices (1–16, 16).",
     "D-50: SysEx F0 7D 03 33 F7 vybere engine.",
     "M1: Nastavení: [m1] gain, path (m1), voices (1–16, 16).",
-    "M1: SysEx F0 7D 03 38 F7 vybere engine."
+    "M1: SysEx F0 7D 03 38 F7 vybere engine.",
+    "Prophet VS: Nastavení: [pico] prophetvs_gain, prophetvs_path (prophetvs). 8 hlasů jako originál.",
+    "Prophet VS: SysEx F0 7D 03 3A F7 vybere engine."
    ],
-   "rom": "Solina: Nic není potřeba. D-50: Nic není přiloženo. PCM ROM vlastního D-50 (IC30 PCM A a IC29 PCM B po 256 kB, nebo jeden obraz 512 kB) patří do d50/ na SD kartě ([d50] path), ve Windows do out\\win\\d50\\. Poznají se podle obsahu; programová EPROM není potřeba. Bez nich zůstane engine v menu jako „Missing D-50 PCM ROMs“. M1: Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([m1] path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“.",
+   "rom": "Solina: Nic není potřeba. D-50: Nic není přiloženo. PCM ROM vlastního D-50 (IC30 PCM A a IC29 PCM B po 256 kB, nebo jeden obraz 512 kB) patří do d50/ na SD kartě ([d50] path), ve Windows do out\\win\\d50\\. Poznají se podle obsahu; programová EPROM není potřeba. Bez nich zůstane engine v menu jako „Missing D-50 PCM ROMs“. M1: Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([m1] path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“. Prophet VS: Nic není potřeba. Volitelně banky SysEx vlastního VS v prophetvs/ na SD kartě ([pico] prophetvs_path), ve Windows v out\\win\\prophetvs\\. Tovární banky VS nejsou přiloženy.",
    "buttons": "Tlačítko 1 vybírá variantu (nástroj a jeho režim nebo banku) a preset; tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název presetu."
   },
   "credits": [
@@ -443,6 +555,18 @@
    [
     "Korg M1",
     "Korg Inc. (původní nástroj; ROM nejsou přiloženy)",
+    "ochranná známka a autorské právo vlastníka",
+    ""
+   ],
+   [
+    "Engine PicoFaceVS",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Sequential Prophet VS",
+    "Sequential Circuits (původní nástroj; ROM ani tovární banky nejsou přiloženy)",
     "ochranná známka a autorské právo vlastníka",
     ""
    ]

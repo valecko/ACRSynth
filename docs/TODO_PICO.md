@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1 a Solina.
+D-50, M1, Solina a Prophet VS.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -15,8 +15,6 @@ D-50, M1 a Solina.
   něj čeká. Ověřit, že dlouhé načtení M1 (4,3 MB) nevadí MIDI vstupu.
 
 ## Pico – new features
-- (2026-12-21) **Prophet VS** (PicoFaceVS) jako čtvrtý nástroj – postup
-  v `README_PICO.md`, oddíl „Přidání nástroje“ (dělá samostatná podsession).
 - (2026-12-21) Zapamatovat nástroj, variantu a preset přes restart (dnes jen
   do dalšího startu; `[pico] instrument` určuje start).
 - (2026-12-21) Další nástroje kolekce PicoVintageSynthCollection podle
@@ -30,6 +28,11 @@ D-50, M1 a Solina.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-22: Prophet VS přidán jako čtvrtý nástroj (`CProphetVSSynth` ze zálohy
+  samostatného enginu na nové rozhraní jádra, klíče `[pico] prophetvs_gain /
+  prophetvs_path`, profil knobů, host test `pico_vs_test`). Zrealizována položka
+  „Prophet VS jako čtvrtý nástroj“ (new features, 2026-12-21) a „integrace do
+  enginu Pico“ z TODO_PROPHETVS.md.
 - 2026-12-21: D-50 (51), M1 (56) a Solina (57) sloučeny do enginu Pico (51),
   přečíslování souvislé (`LastSynth = MIDIverb` 55), sekce `[pico]`, profily
   knobů podle nástroje. README / TODO / TESTS nástrojů přesunuty sem.
@@ -155,3 +158,44 @@ D-50, M1 a Solina.
 - 2026-12-20: engine hotový ve větvi `claude/engine-solina-824c88` (DSP
   PicoFaceSM, 4 varianty, 10 presetů, mapa knobů / táhel, host test a
   kontrola aarch64 OK). Build Windows / Pi dělá hlavní session po sloučení.
+
+## Prophet VS (PicoFaceVS)
+
+### bugs / neověřeno
+- (2026-12-21) **Pi 3 neověřeno:** zvuk, zátěž (odhad 25–40 % jádra při
+  8 hlasech), přepnutí banky `.syx` (integrace do Pico hotová 2026-12-22).
+- (2026-12-22) **Windows build neověřen:** VS v menu Pico, OLED, banky `.syx`
+  ze složky `prophetvs/`, knoby (joystick K1/K2).
+- (2026-12-21) Neposlechnuto; poslechnout vlastní programy
+  (`out\prophetvs\prophetvs_presets.wav` z host testu) a úroveň proti
+  enginu Vector (24).
+- (2026-12-21) Tovární banky VS (`.syx` uživatele) neověřeny – test používá
+  jen syntetickou banku 100 programů. Po dodání banky do `archive\banks\prophetvs\`
+  projít všechny programy (ticho, NaN, špička, Split / Double s linked programem).
+
+### new features
+- (2026-12-21) Arpeggiátor VS: engine ho má (`Engine::setArp`, latch,
+  clocks/step, MIDI clock `arpTick`), ACRSynth ho nezapíná. Návrh: CC 80 =
+  off / on / latch, MIDI clock (0xF8) do `arpTick` při externím hodinovém
+  signálu, volba v `mt32-pi.cfg` (internal / midi) podle enginu Pico.
+- (2026-12-21) Vlny z vlastní ROM VS OS r1.2 (přesné místo harmonické
+  tabulky): přečíst soubor ROM ze složky nástroje na SD (např. `vs_os12.bin`, 64 KiB nebo dvě EPROM), vlny
+  na 0xA0C0 + n·0xC0, mip úrovně spočítat jako `Engine::buildUserWaves`; engine
+  má `kWaveDataVS` jako `constexpr` – patch na RAM pole.
+- (2026-12-21) NRPN parametrů VS (CC 98/99 + 6/38, tabulka 14-1) – PicoFaceVS
+  to má ve `vs_params.cpp` (s editorem); převzít jen příjem.
+- (2026-12-21) MIDI režimy VS 3 (dva kanály pro Split / Double) a 4 (kanál na
+  hlas): `Engine::layerOn`, `voiceOn` existují.
+- (2026-12-21) Dump banky a vln přes MIDI (16 405 / 12 293 B) – buffer SysExu
+  mt32-pi má 6 400 B; řešit společně s M1 (větší buffer nebo příjem po částech).
+- (2026-12-21) Informační displej: joystick (poloha v kosočtverci a podíly A–D
+  jako PicoFaceVS), `CProphetVSCore::GetJoystickX/Y` už existují.
+
+### recommended
+- (2026-12-21) Doladit vlastní programy po poslechu (úrovně jsou −4 až
+  −14 dBFS špička; WIND a VS BRASS nejtišší).
+
+### optimalization
+- (2026-12-21) Po měření na Pi: pokud zátěž > 50 %, zvážit `kControlSamples`
+  (32) nebo levnější výpočet koeficientu filtru (`tan`/`sin`/`cos` za řídicí
+  takt a hlas).

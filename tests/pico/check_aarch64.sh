@@ -18,9 +18,10 @@ F="-O2 -g -std=c++14 -Wno-aligned-new -mcpu=cortex-a53 -mlittle-endian -fsigned-
    -I /src/include -I /work/hammond/external/inih $INC"
 W="-Wall -Wextra -Wno-unused-parameter -Wno-parentheses"
 
-for f in picosynth picoinstruments d50synth solinasynth; do
+for f in picosynth picoinstruments d50synth solinasynth prophetvssynth; do
     aarch64-none-elf-g++ $F $W -Werror -c /src/src/synth/$f.cpp -o $B/$f.o
 done
+# Jádro a engine Prophet VS (C++17) kontroluje tests/prophetvs/check_aarch64.sh
 # M1 jako v Kernel.mk (include root PicoFaceM1)
 aarch64-none-elf-g++ $F $W -Werror -I /src/src/synth/m1/picofacem1 -c /src/src/synth/m1synth.cpp -o $B/m1synth.o
 for f in controllermap panel config; do

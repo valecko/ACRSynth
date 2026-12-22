@@ -193,6 +193,11 @@ if [ -d /src/sdcard/m1 ]; then
     mkdir -p $OUT/m1
     cp -rn /src/sdcard/m1/. $OUT/m1/
 fi
+# Pico (Prophet VS): README and the user's .syx banks ($OUT/prophetvs, never in git)
+if [ -d /src/sdcard/prophetvs ]; then
+    mkdir -p $OUT/prophetvs
+    cp -rn /src/sdcard/prophetvs/. $OUT/prophetvs/
+fi
 # Granular: the user's WAV files ($OUT/granular, never in git; tests/granular writes test WAVs there)
 if [ -d /src/sdcard/granular ]; then
     mkdir -p $OUT/granular
