@@ -477,6 +477,16 @@ namespace
 		  CC(92, "Tremolo depth"), CC(74, "Tone"), CC(94, "Stereo width"), CC(95, "Phaser")},
 		 {CC(102, "Contrabass"), CC(103, "Cello"), CC(104, "Viola"), CC(105, "Violin"), CC(106, "Trumpet"),
 		  CC(107, "Horn"), CC(108, "Bass volume"), CC(11, "Expression"), CC(7, "Volume")}, static_cast<int>(TPicoInstrument::Solina)},
+
+		// Prophet VS (PicoFaceVS): knoby 1/2 = joystick vektoru X / Y (64 = střed),
+		// 3-8 = posun parametrů programu kolem jeho hodnoty (64 = beze změny): cutoff,
+		// rezonance, hloubka obálky filtru, náběh, doznění, čas obálky mixu; táhla =
+		// hlasitost, mod wheel (cíle podle programu), chorus, rychlost LFO, glide
+		{TSynth::Pico,
+		 {CC(16, "Vector X"), CC(17, "Vector Y"), CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"),
+		  CC(73, "Attack"), CC(72, "Release"), CC(18, "Mix env time")},
+		 {CC(7, "Volume"), CC(1, "Mod wheel"), CC(93, "Chorus"), CC(76, "LFO rate"), CC(5, "Glide"), N, N, N, N},
+		 static_cast<int>(TPicoInstrument::ProphetVS)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

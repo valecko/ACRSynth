@@ -61,6 +61,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[guitar]` | nová sekce: `gain` (1,0), `channel` (0), `variant` (1–4: Acoustic, Archtop, Electric, Bass), `preset` (kytara typu, 1), `pitch_bend_range` (0–24, 2), `strum` (0–100 ms, 0 = vypnuto), `amp` (`on`, zesilovač presetu), `reverb` (0–127, 20); `default_synth = guitar` | 2026-12-15 |
 | `[jv880]` | nová sekce: `gain` (1,0); ROM ve složce `jv880/` | 2026-12-07 |
 | `[pico]` | nová sekce místo `[d50]`, `[m1]` a `[solina]` (ty se už nečtou): `instrument` (`solina`, `d50`, `m1`; nástroj po startu, bez ROM hraje Solina), `d50_gain`, `d50_path`, `d50_channel`, `d50_voices`, `m1_gain`, `m1_path`, `m1_voices`, `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` (dřívější klíče s prefixem nástroje); složky `d50/` a `m1/` na SD beze změny | 2026-12-21 |
+| `[pico]` | nástroj Prophet VS: `instrument` navíc `prophetvs`, nové klíče `prophetvs_gain` (1,0) a `prophetvs_path` (`prophetvs`, složka bank `*.syx` VS na SD) | 2026-12-22 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 
 ## SysEx
@@ -95,6 +96,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1 | OPL3: varianty navíc čipy Creative CQM a ESS ESFM – za variantami OPL3 (bankami) následují tytéž banky na CQM (`CQM <banka>`) a na ESFM (`ESFM <banka>`); pořadí dosavadních variant beze změny | 2026-12-18 |
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
 | 1, 3/4 | engine **Pico** (51) místo D-50 (51), M1 (56) a Solina (57): varianta = nástroj, vybraný nástroj rozvinutý do svých variant (banky D-50 / M1, charakter Soliny), preset = program nástroje; nástroj bez ROM je ve variantách jako „D-50 N/A“ / „M1 N/A“ s textem, co nahrát; v paměti jen vybraný nástroj. Knoby a táhla podle nástroje (profily jako dřív) | 2026-12-21 |
+| 1, 3/4 | Pico: nástroj **Prophet VS** (varianty „Prophet VS ACRSynth“ a „Prophet VS <soubor .syx>“, preset = program VS); knoby K1/K2 joystick X / Y (CC 16 / 17), K3–K8 CC 74, 71, 79, 73, 72, 18; táhla F1–F5 CC 7, 1, 93, 76, 5 | 2026-12-22 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
@@ -545,13 +547,21 @@ Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
 
-## Engine Pico (D-50, M1, Solina)
+## Engine Pico (D-50, M1, Solina, Prophet VS)
 
 Od 2026-12-21 jsou D-50, M1 a Solina **nástroje enginu Pico** (51, SysEx
 `F0 7D 03 33 F7`, `default_synth = pico`): varianta = nástroj, MIDI, SysEx
 a knoby nástrojů beze změny (oddíly níž). Klíče cfg jsou v sekci `[pico]`
 s prefixem nástroje (`d50_…`, `m1_…`, `solina_…`), `[pico] instrument` vybírá
 nástroj po startu. `README_PICO.md`, `README_ACRSynth.md`, kapitola 51.
+
+Od 2026-12-22 čtvrtý nástroj **Prophet VS** (PicoFaceVS, bez ROM): omni,
+pitch bend, channel pressure, CC 1 / 4 mod wheel, **CC 16 / 17 joystick X / Y**,
+CC 74 / 71 / 79 / 73 / 72 / 18 posun cutoffu, rezonance, obálky filtru, náběhu,
+doznění a času obálky mixu (64 = program), 93 chorus, 76 rychlost LFO, 5 glide,
+7 hlasitost, 64 / 66 hold, 69 alternativní doznění VS, 120 / 121 / 123;
+SysEx VS `F0 01 0A nn` (program do aktuální banky). Varianta = banka
+(„ACRSynth“ + `*.syx` v `[pico] prophetvs_path`), preset = program.
 
 ## MIDI v enginu D-50
 

@@ -6,7 +6,7 @@
 // src/synth/prophetvs/picofacevs/) bez Circle a bez CSynthBase: banky programů
 // (vlastní nebo SysEx VS), MIDI, knoby jako posun parametrů programu,
 // uživatelské vlny z dumpu VS. Soubory nečte – banky .syx předává obal enginu
-// (LoadBank). Rozhraní a profil knobů: docs/README_PROPHETVS.md.
+// (LoadBank). Rozhraní a profil knobů: docs/README_PICO.md, oddíl Prophet VS.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //

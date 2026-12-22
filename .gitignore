@@ -199,3 +199,7 @@ sdcard/sc88/*
 !sdcard/ensoniq/
 sdcard/ensoniq/*
 !sdcard/ensoniq/README.txt
+# Pico (Prophet VS): .syx banks of the user (factory VS banks are not distributable)
+!sdcard/prophetvs/
+sdcard/prophetvs/*
+!sdcard/prophetvs/README.txt

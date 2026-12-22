@@ -150,7 +150,9 @@ namespace
 		{"M1", "m1", "m1rom.bin -> m1/", CreateFake<1>},
 		{"Solina", "solina", nullptr, CreateFake<2>},
 	};
-	static_assert(sizeof(Instruments) / sizeof(Instruments[0]) == PicoInstrumentCount, "fake table must follow TPicoInstrument");
+	// První tři nástroje (D-50, M1, Solina); Prophet VS je skutečný v pico_vs_test.cpp
+	constexpr size_t FakeCount = sizeof(Instruments) / sizeof(Instruments[0]);
+	static_assert(FakeCount <= PicoInstrumentCount && static_cast<size_t>(TPicoInstrument::Solina) == 2, "fake table must follow TPicoInstrument");
 
 	std::string VariantName(const CPicoSynth& Pico)
 	{
@@ -181,7 +183,7 @@ int main()
 	const size_t Solina = static_cast<size_t>(TPicoInstrument::Solina);
 
 	// 1. Výchozí D-50 bez ROM -> hraje Solina (bez dat), D-50 se uvolnila
-	CPicoSynth* pPico = new CPicoSynth(48000, Instruments, PicoInstrumentCount, "d50");
+	CPicoSynth* pPico = new CPicoSynth(48000, Instruments, FakeCount, "d50");
 	pPico->SetMasterVolume(70);
 	CHECK(pPico->Initialize(), "Initialize with missing D-50 ROM must succeed");
 	CHECK(pPico->GetInstrument() == Solina && pPico->IsInstrumentReady(), "fallback to Solina (got %u)", static_cast<unsigned>(pPico->GetInstrument()));
@@ -246,7 +248,7 @@ int main()
 
 	// 7. D-50 s ROM jako výchozí nástroj, master volume
 	g_bRomD50 = true;
-	pPico = new CPicoSynth(48000, Instruments, PicoInstrumentCount, "D50");
+	pPico = new CPicoSynth(48000, Instruments, FakeCount, "D50");
 	pPico->SetMasterVolume(42);
 	CHECK(pPico->Initialize() && pPico->GetInstrument() == D50 && pPico->IsInstrumentReady(), "D-50 with ROM starts");
 	CHECK(VariantName(*pPico) == "D-50 Presets" && pPico->GetVariantCount() == 3, "D-50 variant '%s'", VariantName(*pPico).c_str());
@@ -256,7 +258,7 @@ int main()
 	// 8. Neznámý klíč -> Solina; bez ROM D-50 i M1 hraje Solina
 	g_bRomD50 = false;
 	g_bRomM1 = false;
-	pPico = new CPicoSynth(48000, Instruments, PicoInstrumentCount, "prophetvs");
+	pPico = new CPicoSynth(48000, Instruments, FakeCount, "unknown");
 	CHECK(pPico->Initialize() && pPico->GetInstrument() == Solina, "unknown key -> Solina");
 	CHECK(!pPico->SetVariant(1) && VariantName(*pPico) == "M1 N/A" && PresetName(*pPico) == "m1rom.bin -> m1/", "M1 N/A");
 	// Nedostupný nástroj se při dalším výběru zkusí znovu

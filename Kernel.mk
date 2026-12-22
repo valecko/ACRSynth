@@ -270,6 +270,9 @@ OBJS		:=	src/config.o \
 			src/synth/m1/m1rom.o \
 			src/synth/m1/m1core.o \
 			src/synth/m1synth.o \
+			src/synth/prophetvs/picofacevs/provs_engine.o \
+			src/synth/prophetvs/prophetvscore.o \
+			src/synth/prophetvssynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -349,6 +352,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/snes/*.d src/synth/snes/*.o \
 			src/synth/m1/*.d src/synth/m1/*.o \
 			src/synth/m1/picofacem1/m1_engine/*.d src/synth/m1/picofacem1/m1_engine/*.o \
+			src/synth/prophetvs/*.d src/synth/prophetvs/*.o \
+			src/synth/prophetvs/picofacevs/*.d src/synth/prophetvs/picofacevs/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -598,6 +603,11 @@ M1_ENGINE_OBJS	:=	src/synth/m1/picofacem1/m1_engine/m1_engine.o src/synth/m1/pic
 M1_OBJS		:=	$(M1_ENGINE_OBJS) src/synth/m1/m1rom.o src/synth/m1/m1core.o src/synth/m1synth.o
 $(M1_ENGINE_OBJS) $(M1_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(M1_OBJS) $(M1_OBJS:.o=.d): CPPFLAGS += -I src/synth/m1/picofacem1
+# Prophet VS: engine PicoFaceVS (third-party code, C++17, include root "provs/..."); the own
+# core includes its headers as system headers, the synth wrapper stays C++14
+PROPHETVS_ENGINE_OBJS	:=	src/synth/prophetvs/picofacevs/provs_engine.o
+$(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d): CFLAGS += -w
+$(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d) src/synth/prophetvs/prophetvscore.o src/synth/prophetvs/prophetvscore.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/prophetvs/picofacevs
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)

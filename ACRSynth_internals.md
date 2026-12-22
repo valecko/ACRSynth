@@ -2084,3 +2084,24 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   v cp1250 – české texty se rozbijí a skript může soubor zkrátit. Náhrady
   v dokumentaci psát jako `.py` soubor v UTF-8 (zdroj Pythonu se čte jako UTF-8)
   a soubory otevírat s `newline=''`, jinak se LF přepíše na CRLF.
+- **Prophet VS (2026-12-22):** čtvrtý nástroj. `CProphetVSSynth`
+  (`src/synth/prophetvssynth.cpp`) je převzatý ze zálohy samostatného enginu
+  (`backup/prophetvs-standalone`, a4552b8) a přepsaný na nové rozhraní jádra
+  `CProphetVSCore` (konstruktor bez parametrů, `Initialize(rate)` vrací krátkou
+  chybu do `m_pInitError`, `Render(L, R, n)` – obal prokládá po 64 vzorcích).
+  Klíče `[pico] prophetvs_gain / prophetvs_path` mapují na dřívější členy
+  `ProphetVSGain / ProphetVSPath`. Jádro a engine (`prophetvscore.cpp`,
+  `provs_engine.cpp`) jsou C++17 (`-std=gnu++17 -isystem
+  src/synth/prophetvs/picofacevs`, engine `-w`) v `Kernel.mk` i `win/Makefile`,
+  obal zůstává C++14.
+- Host test nástroje se skutečnou třídou v Pico (`tests/pico/pico_vs_test.cpp`)
+  potřebuje `config.h` → hlavičky munt a inih ze svazku `mt32pi-work`; `CConfig`
+  (konstruktor přes `config.def`), `CString` a FatFs jsou v testu nahrazené.
+  Uvolnění nástroje hlídá vlastní globální `operator new/delete` s počítadlem
+  živých bajtů (nutné i `operator delete(void*, nothrow_t)`, jinak GCC hlásí
+  `-Wmismatched-new-delete` u `new (std::nothrow)`).
+- **Konce řádků:** `pathlib.Path.write_text()` v Pythonu na Windows píše CRLF
+  (textový režim) – úpravy souborů repozitáře skriptem psát přes
+  `write_text(..., newline="")` nebo `write_bytes`, jinak commit přepíše celý soubor.
+  2026-12-22 tak vznikly CRLF v `THIRD_PARTY.md`, `engines_en.json` a přehledech enginů
+  (vráceno na LF; `site/build_site.py` zpět na původní CRLF).

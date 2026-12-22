@@ -19,6 +19,7 @@ enum class TPicoInstrument : unsigned
 	D50,    // Roland D-50 (PicoFaceD5)
 	M1,     // Korg M1 (PicoFaceM1)
 	Solina, // ARP / Eminent Solina String Ensemble (PicoFaceSM)
+	ProphetVS, // Sequential Prophet VS (PicoFaceVS)
 	Count
 };
 
