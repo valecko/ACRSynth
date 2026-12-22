@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prophet-5 - ACR MultiSynth</title><meta name="description" content="The analog voices of the Sequential Circuits Prophet-5 and Six-Trak from MAME, played straight from MIDI without firmware.">
+<link rel="alternate" hreflang="en" href="../../en/engines/prophet5.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/prophet5.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">All engines</a><a href="../../cs/engines/prophet5.html">Česky</a></nav></header>
+<main><h1>Prophet-5 <small>#56</small></h1><p class="lead2">The analog voices of the Sequential Circuits Prophet-5 and Six-Trak from MAME, played straight from MIDI without firmware.</p>
+<h2>What it does</h2><p>The Prophet-5 (1980) was the first fully programmable polyphonic analog synthesizer: 5 voices, each with two CEM3340 VCOs, a 4-pole CEM3320 filter, two CEM3310 envelopes and poly-mod (filter envelope and osc B modulate the frequency and pulse width of osc A and the filter). The Six-Trak (1984) is a six-voice successor built on the CEM3394 chip (VCO, filter and VCA in one).</p><p>ACRSynth takes the voice circuits and component values from the MAME drivers and computes from MIDI the control voltages the Z80 firmware used to set (tuning as an ideal autotune; Six-Trak envelopes and LFO are own code). Unison with legato, glide, sustain, pitch bend +-2 semitones.</p><p>Verified on the PC with host tests (tuning within 4 cents, filter and self-oscillation, envelopes, polyphony; Prophet-5 5 voices 2.5-3 % of a PC core, Six-Trak 6 voices 1.3 %). Listening and the Raspberry Pi 3 are unverified.</p>
+<h2>Where it comes from</h2><p>Port of the analog voices from MAME (src/mame/sequential/prophet5.cpp, sixtrak.cpp and the CEM3340, CEM3320, CEM3310, CEM3394, va_vcf, va_ops devices; m1macrophage, BSD-3-Clause) without the MAME framework; the MIDI control, Six-Trak envelopes and patches are own code.</p>
+
+<h2>Controls</h2>
+<h3>ROM and data files</h3><p>Nothing - the engine needs no ROM or firmware.</p>
+<h3>Variants / subtypes</h3><ul><li>Variant = model: Prophet-5 (5 voices, 11 patches) or Six-Trak (6 voices, 9 patches).</li></ul>
+<h3>Knobs (CC 20-27)</h3><ul><li>K1 (CC 74) Cutoff</li><li>K2 (CC 71) Resonance</li><li>K3 (CC 79) Filter envelope amount</li><li>K4 (CC 73) Attack (both envelopes)</li><li>K5 (CC 75) Decay (both envelopes)</li><li>K6 (CC 72) Release (both envelopes)</li><li>K7 (CC 77) Poly-mod osc B (Six-Trak: filter modulation by the VCO)</li><li>K8 (CC 5) Glide</li></ul>
+<h3>Faders (CC 70-78)</h3><ul><li>F1 (CC 7) Volume</li><li>F2 (CC 11) Expression</li><li>F3 (CC 1) Mod wheel</li><li>F4 (CC 78) Noise</li><li>F5 (CC 76) LFO rate</li><li>F6 (CC 94) Osc B detune (Six-Trak: unison detune)</li></ul>
+<h3>MIDI controllers</h3><table><tbody><tr><td><code>Program change</code></td><td>Patch of the current model (any channel)</td></tr><tr><td><code>71-79</code></td><td>Patch knobs (middle = patch), see knobs and faders</td></tr><tr><td><code>102</code></td><td>Unison (&gt;= 64)</td></tr><tr><td><code>1 / 5</code></td><td>Mod wheel (wheel-mod amount) / glide</td></tr><tr><td><code>7 / 11 / 64</code></td><td>Volume / expression / sustain</td></tr><tr><td><code>120 / 121 / 123</code></td><td>All sound off / reset controllers / all notes off</td></tr><tr><td><code>Pitch bend</code></td><td>+-2 semitones</td></tr></tbody></table>
+<h3>Buttons and display</h3><p>Button 1 selects the model (variant) and the patch (preset); buttons 3/4 move down/up. The OLED shows the patch name.</p>
+<h3>Notes</h3><ul><li>Config: [prophet5] gain, model (prophet5 / sixtrak), preset (1-11), oversample (1 / 2).</li><li>SysEx F0 7D 03 38 F7 selects the engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Component</th><th>Author</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">Prophet-5 and Six-Trak analog voices</a></td><td>m1macrophage (MAME)</td><td>BSD-3-Clause</td></tr><tr><td>MIDI control, Six-Trak envelopes, patches</td><td>own code</td><td>GPL-3.0-or-later</td></tr><tr><td>Sequential Circuits, Prophet-5, Six-Trak</td><td>Sequential (the emulated instrument)</td><td>trademark of its owner</td></tr></tbody></table><p class="pn"><a href="midiverb.html">&larr; MIDIverb</a> </p></main><footer>Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others). <a href="#" id="cb-open">Cookie settings</a></footer><div id="cb" hidden><span>This site uses Google Analytics (cookies) to count visits. No ads. Do you agree?</span> <button id="cb-y">Accept</button> <button id="cb-n">Decline</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

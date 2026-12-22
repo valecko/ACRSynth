@@ -20,7 +20,7 @@ Furnace a přenositelné softsyntezátory. Údaje označené „neověřeno“ j
 | Roland TR-707 (`roland/roland_tr707.cpp`) | IMPERFECT_SOUND (lineární VCA činelů) | firmware + 4 × HN61256P | malá–střední, levné | dobrý; TR-727 bez ROM (NO_DUMP) |
 | Casio RZ-1 (`casio/rz1.cpp`) | funkční, 2 × uPD934G | interní ROM uPD7811, program, 2 zvukové ROM | malá, levné | dobrý |
 | Alesis MIDIverb / MIDIFEX (`alesis/midiverb.cpp`) | funkční, DSP z mikrokódu, 63 programů | MCU + mikrokód 16 KB | malá–střední | **společný efekt** pro všechny enginy, ne engine |
-| Prophet-5 rev 3, Six-Trak (`sequential/`) | IMPERFECT, analogové modely hlasů | firmware Z80 | střední, zátěž neznámá | později, nejdřív změřit |
+| Prophet-5 rev 3, Six-Trak (`sequential/`) | IMPERFECT, analogové modely hlasů | firmware Z80 (netřeba) | střední; PC 2,5 % (P5 5 hlasů) / 1,3 % (Six-Trak 6 hlasů) | **hotovo 2026-12-22** jako engine 56 Prophet-5 (hlasy z MAME, CV z MIDI bez firmwaru; `docs/README_PROPHET5.md`) |
 | DX100, CM-32P, SC-8850, ESQ-1/SQ-80, Proteus/1 XR | duplicita nebo NOT_WORKING | – | – | ne |
 | TR-808/909/606, Juno, D-50/D-110, Korg M1, Kawai K1/K4, RX15, VL1, Oberheim OB-8/Matrix… | NO_SOUND / kostry | – | – | nepoužitelné |
 

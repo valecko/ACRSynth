@@ -482,6 +482,13 @@ CFG(source,			int,				MidiverbSource,				0						)
 CFG(mix,			int,				MidiverbMix,				50						)
 END_SECTION
 
+BEGIN_SECTION(prophet5)
+CFG(gain,			float,				Prophet5Gain,				1.0f						)
+CFG(model,			CString,			Prophet5Model,				"prophet5"					)
+CFG(preset,			int,				Prophet5Preset,				1						)
+CFG(oversample,			int,				Prophet5Oversample,			1						)
+END_SECTION
+
 BEGIN_SECTION(speech)
 CFG(gain,			float,				SpeechGain,				1.0f						)
 CFG(channel,			int,				SpeechChannel,				0						)

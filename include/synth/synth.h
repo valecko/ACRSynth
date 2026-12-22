@@ -84,9 +84,10 @@ enum class TSynth
 	RZ1,       // 53
 	MKS20,     // 54
 	MIDIverb,  // 55
+	Prophet5,  // 56 // Prophet-5 a Six-Trak (MAME)
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::MIDIverb;
+constexpr TSynth LastSynth = TSynth::Prophet5;
 
 #endif

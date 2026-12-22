@@ -1,0 +1,185 @@
+{
+ "n": 56,
+ "id": "prophet5",
+ "name": "Prophet-5",
+ "en": {
+  "summary": "The analog voices of the Sequential Circuits Prophet-5 and Six-Trak from MAME, played straight from MIDI without firmware.",
+  "what": [
+   "The Prophet-5 (1980) was the first fully programmable polyphonic analog synthesizer: 5 voices, each with two CEM3340 VCOs, a 4-pole CEM3320 filter, two CEM3310 envelopes and poly-mod (filter envelope and osc B modulate the frequency and pulse width of osc A and the filter). The Six-Trak (1984) is a six-voice successor built on the CEM3394 chip (VCO, filter and VCA in one).",
+   "ACRSynth takes the voice circuits and component values from the MAME drivers and computes from MIDI the control voltages the Z80 firmware used to set (tuning as an ideal autotune; Six-Trak envelopes and LFO are own code). Unison with legato, glide, sustain, pitch bend +-2 semitones.",
+   "Verified on the PC with host tests (tuning within 4 cents, filter and self-oscillation, envelopes, polyphony; Prophet-5 5 voices 2.5-3 % of a PC core, Six-Trak 6 voices 1.3 %). Listening and the Raspberry Pi 3 are unverified."
+  ],
+  "origin": [
+   "Port of the analog voices from MAME (src/mame/sequential/prophet5.cpp, sixtrak.cpp and the CEM3340, CEM3320, CEM3310, CEM3394, va_vcf, va_ops devices; m1macrophage, BSD-3-Clause) without the MAME framework; the MIDI control, Six-Trak envelopes and patches are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Cutoff",
+    "K2 (CC 71) Resonance",
+    "K3 (CC 79) Filter envelope amount",
+    "K4 (CC 73) Attack (both envelopes)",
+    "K5 (CC 75) Decay (both envelopes)",
+    "K6 (CC 72) Release (both envelopes)",
+    "K7 (CC 77) Poly-mod osc B (Six-Trak: filter modulation by the VCO)",
+    "K8 (CC 5) Glide"
+   ],
+   "faders": [
+    "F1 (CC 7) Volume",
+    "F2 (CC 11) Expression",
+    "F3 (CC 1) Mod wheel",
+    "F4 (CC 78) Noise",
+    "F5 (CC 76) LFO rate",
+    "F6 (CC 94) Osc B detune (Six-Trak: unison detune)"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Patch of the current model (any channel)"
+    ],
+    [
+     "71-79",
+     "Patch knobs (middle = patch), see knobs and faders"
+    ],
+    [
+     "102",
+     "Unison (>= 64)"
+    ],
+    [
+     "1 / 5",
+     "Mod wheel (wheel-mod amount) / glide"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "Pitch bend",
+     "+-2 semitones"
+    ]
+   ],
+   "variants": [
+    "Variant = model: Prophet-5 (5 voices, 11 patches) or Six-Trak (6 voices, 9 patches)."
+   ],
+   "buttons": "Button 1 selects the model (variant) and the patch (preset); buttons 3/4 move down/up. The OLED shows the patch name.",
+   "rom": "Nothing - the engine needs no ROM or firmware.",
+   "notes": [
+    "Config: [prophet5] gain, model (prophet5 / sixtrak), preset (1-11), oversample (1 / 2).",
+    "SysEx F0 7D 03 38 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "Prophet-5 and Six-Trak analog voices",
+    "m1macrophage (MAME)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "MIDI control, Six-Trak envelopes, patches",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Sequential Circuits, Prophet-5, Six-Trak",
+    "Sequential (the emulated instrument)",
+    "trademark of its owner",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Analogové hlasy Sequential Circuits Prophet-5 a Six-Trak z MAME, hrané přímo z MIDI bez firmwaru.",
+  "what": [
+   "Prophet-5 (1980) byl první plně programovatelný polyfonní analogový syntezátor: 5 hlasů, v každém dva VCO CEM3340, čtyřpólový filtr CEM3320, dvě obálky CEM3310 a poly-mod (obálka filtru a osc B modulují frekvenci a šířku pulzu osc A a filtr). Six-Trak (1984) je šestihlasý nástupce s čipem CEM3394 (VCO, filtr a VCA v jednom).",
+   "ACRSynth přebírá z ovladačů MAME zapojení a konstanty součástek hlasů a sám z MIDI počítá řídicí napětí, která nastavoval firmware Z80 (ladění jako ideální autotune; obálky a LFO Six-Traku jsou vlastní kód). Unison s legatem, glide, sustain, pitch bend ±2 půltóny.",
+   "Ověřeno na PC host testy (ladění < 4 centy, filtr a samooscilace, obálky, polyfonie; Prophet-5 5 hlasů 2,5–3 % jádra PC, Six-Trak 6 hlasů 1,3 %). Poslech a Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Port analogových hlasů z MAME (src/mame/sequential/prophet5.cpp, sixtrak.cpp a zařízení CEM3340, CEM3320, CEM3310, CEM3394, va_vcf, va_ops; m1macrophage, BSD-3-Clause) bez frameworku MAME; řízení z MIDI, obálky Six-Traku a patche jsou vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) cutoff",
+    "K2 (CC 71) rezonance",
+    "K3 (CC 79) obálka filtru",
+    "K4 (CC 73) náběh (obě obálky)",
+    "K5 (CC 75) pokles (obě obálky)",
+    "K6 (CC 72) uvolnění (obě obálky)",
+    "K7 (CC 77) poly-mod osc B (Six-Trak: modulace filtru VCO)",
+    "K8 (CC 5) glide"
+   ],
+   "faders": [
+    "F1 (CC 7) hlasitost",
+    "F2 (CC 11) expression",
+    "F3 (CC 1) mod wheel",
+    "F4 (CC 78) šum",
+    "F5 (CC 76) rychlost LFO",
+    "F6 (CC 94) rozladění osc B (Six-Trak: unisonu)"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Patch aktuálního modelu (kterýkoli kanál)"
+    ],
+    [
+     "71–79",
+     "Knoby patche (střed = patch), viz knoby a táhla"
+    ],
+    [
+     "102",
+     "Unison (≥ 64)"
+    ],
+    [
+     "1 / 5",
+     "Mod wheel (hloubka wheel-mod) / glide"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "Pitch bend",
+     "±2 půltóny"
+    ]
+   ],
+   "variants": [
+    "Varianta = model: Prophet-5 (5 hlasů, 11 patchů) nebo Six-Trak (6 hlasů, 9 patchů)."
+   ],
+   "buttons": "Tlačítko 1 vybírá model (varianta) a patch (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název patche.",
+   "rom": "Nic – engine nepotřebuje ROM ani firmware.",
+   "notes": [
+    "Nastavení: [prophet5] gain, model (prophet5 / sixtrak), preset (1–11), oversample (1 / 2).",
+    "SysEx F0 7D 03 38 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "Analogové hlasy Prophet-5 a Six-Trak",
+    "m1macrophage (MAME)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Řízení z MIDI, obálky Six-Traku, patche",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "Sequential Circuits, Prophet-5, Six-Trak",
+    "Sequential (emulovaný nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ]
+  ]
+ }
+}

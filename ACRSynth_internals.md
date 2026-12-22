@@ -1951,6 +1951,28 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `docker/rebuild_circle.sh` hodnotu ve svazku přepíše a `docker/build_hammond.sh` porovná `_end`
   s limitem (build skončí chybou).
 
+## Prophet-5 – hlasy Prophet-5 a Six-Trak z MAME, engine 56 (2026-12-22)
+
+- `CProphet5Synth` (`src/synth/prophet5synth.cpp`, vzor MIDIverb: limiter,
+  detekce ticha, log zátěže) obaluje `CProphet5Core`
+  (`src/synth/prophet5/prophet5core.cpp`, bez Circle, host test `tests/prophet5`).
+  Jádro je ruční port zapojení hlasů `prophet5_voice_device` /
+  `prophet5_audio_device` a `sixtrak` z MAME (CEM3340, CEM3320, CEM3310,
+  CEM3394, CA3280) bez frameworku MAME; konstanty součástek beze změny.
+- **Firmware Z80 se neemuluje:** CV počítá jádro z MIDI (ideální autotune,
+  přidělování hlasů, unison se zásobníkem not, glide); u Six-Traku jsou
+  obálky a LFO vlastní (dělal je firmware). ROM netřeba.
+- **Zátěž:** první verze 4,8 % / 11,9 % jádra PC (P5, 1× / 2×). Pomohlo
+  počítat kroky VCO (exp převodník) a LFO / wheel-mod / glide v řídicím
+  taktu 16 vzorků (osc A každý vzorek jen při poly-mod na frekvenci A),
+  koeficienty filtru každé 4 vzorky (každý vzorek jen při audio FM filtru) a
+  u Six-Traku vyhlazovat S/H v lineární doméně (zisk, fc) místo CV → 2,5 / 5,2 %.
+- Poučení: **měření výšky průchody nulou** u signálů s pulzem / sync /
+  filtrem dává falešné chyby (9,8 centu, unison „469 Hz“) – v testech ladění
+  použít **autokorelaci** (`PitchAC` v `tests/prophet5/prophet5_wav_test.cpp`).
+- Po `StartVoice` vynulovat řídicí čítač (`m_nControlCounter = 0`), jinak nová
+  nota hraje až 16 vzorků starou výškou (slyšitelné v unisonu / legatu).
+
 ## Úpravy upstream kódu
 
 - `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7) → 6400 (banka FB-01, TX81Z).
