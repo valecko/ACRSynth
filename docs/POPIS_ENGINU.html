@@ -78,11 +78,9 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-46"><span class="n">46</span> Paula</a></li>
 <li><a href="#e-47"><span class="n">47</span> LinnDrum</a></li>
 <li><a href="#e-48"><span class="n">48</span> DMX</a></li>
-<li><a href="#e-51"><span class="n">51</span> D-50</a></li>
+<li><a href="#e-51"><span class="n">51</span> Pico</a></li>
 <li><a href="#e-55"><span class="n">55</span> MIDIverb</a></li>
 <li><a href="#e-49"><span class="n">49</span> Speech</a></li>
-<li><a href="#e-56"><span class="n">56</span> M1</a></li>
-<li><a href="#e-57"><span class="n">57</span> Solina</a></li>
 </ol></nav>
 <section id="e-0">
 <h2><span class="n">0</span> MT-32 <code>mt32</code></h2>
@@ -441,11 +439,22 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Emulace S-DSP: snes_spc 0.9.0 od Shay Greena (blargg), nezměněná kopie SPC_DSP. Kodér BRR, rozložení 64 KB, převod SoundFontu a MIDI přehrávač jsou vlastní kód; parser SoundFontu je sdílený s enginem AWE32.</p>
 </section>
 <section id="e-51">
-<h2><span class="n">51</span> D-50 <code>d50</code></h2>
+<h2><span class="n">51</span> Pico <code>pico</code></h2>
+<p class="meta"><b>Základ:</b> PicoVintageSynthCollection (Michael Fischer / Michi71) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> podle nástroje · <b>Potřebuje:</b> Solina nic, D-50 PCM ROM v <code>d50/</code>, M1 <code>m1rom.bin</code> v <code>m1/</code></p>
+<p>Pico sdružuje nástroje převzaté z PicoVintageSynthCollection. Varianta je nástroj (Solina, D-50, M1), vybraný nástroj je rozvinutý do svých variant a presetů. V paměti je vždy jen jedno jádro. Nástroj bez ROM zůstává v seznamu jako „N/A“ s poznámkou, co kam nahrát. Výchozí je Solina (<code>[pico] instrument</code>), knoby se řídí profilem vybraného nástroje. Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).</p>
+<h3>Solina</h3>
+<p class="meta"><b>Základ:</b> DSP PicoFaceSM z PicoVintageSynthCollection (Michi71), modely filtrů a ensemble ze string-machine (Jean Pierre Cimalando) · <b>Licence:</b> GPL-3.0+ (string-machine BSL-1.0) · <b>Hlasy:</b> 49 kláves · <b>Potřebuje:</b> nic</p>
+<p>ARP Solina String Ensemble (Eminent, 1974) je „string machine“: varhany s děličkou kmitočtu, kde všech 49 kláves hraje fázově svázanou pilu z jednoho oscilátoru. Registry Viola, Violin, Trumpet, Horn, Cello a Contrabass jsou filtrové odbočky, obálka má jen crescendo a sustain. Celý pohyb zvuku dělá ensemble: tři zpožďovací linky kolem 5 ms modulované rychlým a pomalým LFO ve třech fázích po 120°.</p>
+<p>Varianta je charakter ensemble (Solina, String Machine podle kalibrace string-machine, Solina Phaser jako remake Behringer, Mono 1974), preset registrace (Full Strings, Cello+Bass, Brass…). Knoby ovládají crescendo, sustain, hloubku a rychlost ensemble, tremolo, tón, šíři sterea a phaser, táhla úrovně šesti registrů, hlasitost basů, expression a hlasitost. Ověřeno testy na PC, na desce zatím neověřeno.</p>
+<h3>D-50</h3>
 <p class="meta"><b>Základ:</b> PicoFaceD5 z PicoVintageSynthCollection (Michael Fischer) a vlastní MIDI / SysEx obal · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 16 (8 na tón) · <b>Potřebuje:</b> PCM ROM D-50 (IC29 + IC30) ve složce <code>d50/</code></p>
 <p>Roland D-50 (1987) a jeho lineární aritmetická syntéza: hlas má 4 parciály, dva pro horní a dva pro dolní tón. Parciál je buď syntetický (pila nebo obdélník s PWM, rezonanční filtr TVF, obálky a LFO), nebo krátký vzorek PCM z ROM D-50 (útoky, smyčky). Dvojice parciálů hraje v jedné ze 7 struktur, některé s kruhovým modulátorem; za tím je EQ, chorus a 32 typů reverbu.</p>
 <p>Varianta je banka 64 patchů ve formátu SysEx (<code>.syx</code>) ze stejné složky, preset je patch. Bez banky je k dispozici 8 vestavěných presetů od autora PicoFaceD5 (ne tovární zvuky Rolandu). Editace patche SysExem jako na D-50 fungují. Engine počítá na 32 kHz jako originál a výstup převzorkuje.</p>
 <p>Knoby ovládají cutoff a rezonanci filtru, balanci horního a dolního tónu, chorus, reverb, typ reverbu, portamento a rychlost chorusu, táhla hlasitost, expression a modulaci. Na desce ani se skutečnou ROM zatím neověřeno; zátěž Pi 3 je nejistá.</p>
+<h3>M1</h3>
+<p class="meta"><b>Základ:</b> engine PicoFaceM1 z PicoVintageSynthCollection (Michi71) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 16 · <b>Potřebuje:</b> <code>m1rom.bin</code> převedený z vlastních ROM Korg M1 ve složce <code>m1/</code></p>
+<p>Korg M1 (1988) je „AI“ syntezátor: 4 MB PCM multisamplů, za každým oscilátorem digitální filtr a zesilovač s obálkami, 16 hlasů a dva efekty z 33 typů. Engine není emulace procesoru, ale nová implementace hlasů M1 podle rozboru jeho operačního systému; všechny tabulky (multisamply, interpolace, filtr, obálky, efekty, tovární programy) čte z ROM M1, které si uživatel jednou převede na PC.</p>
+<p>Varianta je banka (tovární nebo dump <code>.syx</code>), preset program P00–P99 nebo kombinace C00–C99 (až 8 timbrů). Knoby posouvají cutoff, intenzitu obálky filtru, náběh a uvolnění programu, dál joystick ±Y a rotary; táhlo hlasitost. Bez ROM ověřeno syntetickým testem, s ROM a na desce zatím neověřeno.</p>
 </section>
 <section id="e-52">
 <h2><span class="n">52</span> TR-707 <code>tr707</code></h2>
@@ -481,18 +490,6 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Alesis MIDIverb (1986) je digitální dozvuk a zpoždění se 63 programy. Jeho DSP je postavené z diskrétní logiky: pro každý vzorek (23,4 kHz) projde 128 instrukcí mikrokódu, které sčítají poloviny hodnot ze 16K slov paměti DRAM. Engine přebírá z MAME emulaci DSP i vstupních a výstupních filtrů, firmware procesoru 80C31 nahrazuje vlastní výběr programu.</p>
 <p>MIDIverb je efekt, a protože enginy ACRSynth neběží souběžně, krmí ho vestavěný zdroj z MIDI not: drnknutí (Karplus-Strong), pad, FM zvon nebo šumová perkuse. Varianta je sada ROM (MIDIverb, MIDIFEX), preset program efektu 1–63 (také program change).</p>
 <p>Knoby ovládají mix dry/wet, program, zdroj, délku tónu, barvu a vstupní úroveň, táhla hlasitost a expression. Ověřeno se syntetickým mikrokódem; se skutečnou ROM a na desce zatím neověřeno.</p>
-</section>
-<section id="e-56">
-<h2><span class="n">56</span> M1 <code>m1</code></h2>
-<p class="meta"><b>Základ:</b> engine PicoFaceM1 z PicoVintageSynthCollection (Michi71) · <b>Licence:</b> GPL-3.0+ · <b>Hlasy:</b> 16 · <b>Potřebuje:</b> <code>m1rom.bin</code> převedený z vlastních ROM Korg M1 ve složce <code>m1/</code></p>
-<p>Korg M1 (1988) je „AI“ syntezátor: 4 MB PCM multisamplů, za každým oscilátorem digitální filtr a zesilovač s obálkami, 16 hlasů a dva efekty z 33 typů. Engine není emulace procesoru, ale nová implementace hlasů M1 podle rozboru jeho operačního systému; všechny tabulky (multisamply, interpolace, filtr, obálky, efekty, tovární programy) čte z ROM M1, které si uživatel jednou převede na PC.</p>
-<p>Varianta je banka (tovární nebo dump <code>.syx</code>), preset program P00–P99 nebo kombinace C00–C99 (až 8 timbrů). Knoby posouvají cutoff, intenzitu obálky filtru, náběh a uvolnění programu, dál joystick ±Y a rotary; táhlo hlasitost. Bez ROM ověřeno syntetickým testem, s ROM a na desce zatím neověřeno.</p>
-</section>
-<section id="e-57">
-<h2><span class="n">57</span> Solina <code>solina</code></h2>
-<p class="meta"><b>Základ:</b> DSP PicoFaceSM z PicoVintageSynthCollection (Michi71), modely filtrů a ensemble ze string-machine (Jean Pierre Cimalando) · <b>Licence:</b> GPL-3.0+ (string-machine BSL-1.0) · <b>Hlasy:</b> 49 kláves · <b>Potřebuje:</b> nic</p>
-<p>ARP Solina String Ensemble (Eminent, 1974) je „string machine“: varhany s děličkou kmitočtu, kde všech 49 kláves hraje fázově svázanou pilu z jednoho oscilátoru. Registry Viola, Violin, Trumpet, Horn, Cello a Contrabass jsou filtrové odbočky, obálka má jen crescendo a sustain. Celý pohyb zvuku dělá ensemble: tři zpožďovací linky kolem 5 ms modulované rychlým a pomalým LFO ve třech fázích po 120°.</p>
-<p>Varianta je charakter ensemble (Solina, String Machine podle kalibrace string-machine, Solina Phaser jako remake Behringer, Mono 1974), preset registrace (Full Strings, Cello+Bass, Brass…). Knoby ovládají crescendo, sustain, hloubku a rychlost ensemble, tremolo, tón, šíři sterea a phaser, táhla úrovně šesti registrů, hlasitost basů, expression a hlasitost. Ověřeno testy na PC, na desce zatím neověřeno.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

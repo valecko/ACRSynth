@@ -1,0 +1,157 @@
+# TODO – Pico (D-50, M1, Solina – PicoVintageSynthCollection)
+
+Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
+D-50, M1 a Solina.
+
+## Pico – bugs / neověřeno
+- (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
+  OLED (varianta „D-50 N/A“ a text „PCM ROMs -> d50/“ místo presetu), knoby
+  podle nástroje, `default_synth = d50` ze starého cfg.
+- (2026-12-21) **Pi 3:** doba přepnutí na D-50 / M1 (načtení a dekódování ROM
+  ze SD, ticho po dobu načítání), paměť po opakovaném přepínání nástrojů
+  (fragmentace haldy), zátěž beze změny proti samostatným enginům.
+- (2026-12-21) Při přepnutí nástroje drží `SelectInstrument()` jen krátce
+  zámek; načítání ROM běží na vlákně tlačítek (hlavní jádro) – MIDI během
+  něj čeká. Ověřit, že dlouhé načtení M1 (4,3 MB) nevadí MIDI vstupu.
+
+## Pico – new features
+- (2026-12-21) **Prophet VS** (PicoFaceVS) jako čtvrtý nástroj – postup
+  v `README_PICO.md`, oddíl „Přidání nástroje“ (dělá samostatná podsession).
+- (2026-12-21) Zapamatovat nástroj, variantu a preset přes restart (dnes jen
+  do dalšího startu; `[pico] instrument` určuje start).
+- (2026-12-21) Další nástroje kolekce PicoVintageSynthCollection podle
+  `RESERSE_DALSI_ENGINY.md`, oddíl 4a.
+
+## Pico – recommended
+- (2026-12-21) Sjednotit převzorkování D-50 (Hermite z 32 kHz), M1 (Kaiser
+  z 31 250 Hz) a CZ-101 do sdílené třídy (z předávky M1).
+- (2026-12-21) Doplnit do repozitáře `tools/tests_index.py` z ACRComp (CLAUDE.md
+  na něj odkazuje, v repozitáři chybí; index `TESTS_PICO.md` byl vygenerován
+  skriptem z ACRComp jen pro tento deník).
+
+## Pico – deník
+- 2026-12-21: D-50 (51), M1 (56) a Solina (57) sloučeny do enginu Pico (51),
+  přečíslování souvislé (`LastSynth = MIDIverb` 55), sekce `[pico]`, profily
+  knobů podle nástroje. README / TODO / TESTS nástrojů přesunuty sem.
+
+## D-50 (PicoFaceD5)
+
+### bugs / neověřeno
+- (2026-12-20) **Pi 3 neověřeno – hlavně zátěž.** Na PC 16 hlasů 10–16 %
+  reálného času (1 hlas ~2,4 % = efekty). Odhad Pi 3 podle poměru PC : Pi 3
+  (7–10×) je 100–140 % jádra pro 16 hlasů, podle RP2350 autora (12 hlasů na
+  150 MHz) by Pi 3 mělo stačit s rezervou – rozhodne až log „Render load …“.
+  Pokud nestačí: `[pico] d50_voices` 8–12, governor, případně `-O3` / `-ffast-math`
+  pro `d50core.o`, nebo reverb a chorus na nižším kmitočtu.
+- (2026-12-20) **Skutečná ROM D-50 a skutečné banky `.syx` neověřeny** (v
+  archivu nejsou). Ověřeno jen falešnou ROM (inverzní kódování) a
+  syntetickými bankami. Až budou: `tests\d50\run_d50_test.ps1 <složka>`.
+- (2026-12-20) Windows build neproběhl (podsession buildy nespouští, udělá
+  ho hlavní session po sloučení do main); exe neposlechnuto,
+  poslech jen přes `out\d50\d50_norom.wav` z host testu.
+- (2026-12-20) OLED: řádek 2 „banka struktura hlasy“ na 128×32 ověřit, jestli
+  se vejde (banka zkrácena na 9 znaků).
+
+### new features
+- (2026-12-20) Odpovědi na RQ1 (čtení patche / bulk dump) – PicoFaceD5 je
+  umí, ACRSynth nemá MIDI výstup. Až bude MIDI OUT, doplnit.
+- (2026-12-20) Ukládání editací (DT1 do paměti patchů) zpět do `.syx` na SD.
+- (2026-12-20) Joystick D-50 (balance + LFO) – teď jen CC 8 balance a CC 1.
+- (2026-12-20) Formát banky D-550 / PG-1000 a jiné výpisy (např. `.d50`,
+  `.bin` z editorů) – teď jen SysEx bulk dump DT1.
+- (2026-12-20) Volitelná programová EPROM: názvy vzorků PCM pro displej
+  při editaci (teď z tabulky JSON).
+
+### recommended
+- (2026-12-20) Výchozí `voices = 16` podle D-50; po měření na desce případně
+  snížit výchozí hodnotu.
+- ~~(2026-12-20) Číslo 51 předpokládá, že 47–50 obsadí LinnDrum, DMX, Speech a
+  SNES. Při sloučení smazat zástupce `Reserved47`–`Reserved50` v
+  `include/synth/synth.h`, `include/config.h` (`reserved47`–`reserved50`),
+  `src/controllermap.cpp` a `tests/infoscreen/controllermap_test.cpp`.~~ **Hotovo
+  2026-12-20** (sloučeno do `main`).
+
+### optimalization
+- (2026-12-20) PCM se drží jako 512 kB `int16` v RAM (dekódováno při startu);
+  ROM soubory se po dekódování uvolní.
+- (2026-12-20) Převzorkování 32 → 48 kHz Hermite stojí málo; pokud by bylo
+  třeba, výstup na 32 kHz (I2S) by ho ušetřil.
+
+## M1 (PicoFaceM1)
+
+### bugs / neověřeno
+- (2026-12-20) **S ROM neověřeno:** uživatel dodá ROM set do `archive\roms\m1\`
+  (IC36–IC43, IC30, OS Rev 19, `M1preld.syx`), pak
+  `powershell -ExecutionPolicy Bypass -File tests\m1\run_m1_test.ps1` převede
+  ROM (`out\m1\rom\m1rom.bin`) a spustí část 3 testu: 200 presetů (ticho, NaN,
+  špička), zátěž 16 hlasů s efekty, `out\m1\m1_demo.wav` k poslechu.
+  Zkontrolovat i výpis konvertoru (odhadnuté hodnoty efektů).
+- (2026-12-20) **Pi 3 neověřeno:** zvuk, OLED (název programu / kombinace,
+  banka, hlasy), doba načtení `m1rom.bin` (4,3 MB) při startu, zátěž z logu
+  („Render load …“, odhad 15–25 % jádra s efekty), přepnutí banky `.syx`.
+- (2026-12-20) Windows exe neposlechnuto (GUI se v podsession nespouští);
+  `m1rom.bin` patří do `out\win\m1\`.
+- (2026-12-20) Úroveň výstupu (× 2 jako PicoFaceM1) ověřit s ROM proti
+  ostatním enginům (`m1_demo.wav`, RMS).
+
+### new features
+- (2026-12-20) Převod ROM přímo na desce (C++ port `m1_rom.py` +
+  `m1_fx_tables.py`), aby stačilo nahrát ROM soubory na SD bez PC – port
+  efektových tabulek je ~300 řádků aritmetiky firmwaru; ověřit bajt po bajtu
+  proti `m1rom.bin` z Python konvertoru.
+- (2026-12-20) Multitimbrální režim: timbry kombinací na vlastních MIDI
+  kanálech (bajt 10 timbru), volba `[pico] m1_channel_mode = omni | multi`.
+- (2026-12-20) Bankové dumpy přes MIDI (4Ch 16 kB, 50h ~28 kB) – buffer SysExu
+  mt32-pi má 6 400 B; buď větší buffer pro M1, nebo proudové zpracování.
+- (2026-12-20) Knoby pro efekty (balance efektu 1 / 2): `refreshEffects` maže
+  paměť zpoždění → nutná funkce jen pro balance bez rekonfigurace.
+- (2026-12-20) Knoby i v kombinacích (kopie programů timbrů).
+- (2026-12-20) Odpovědi SysEx (data load completed / error, dump request) –
+  chybí MIDI výstup enginu v ACRSynth.
+
+### recommended
+- (2026-12-20) **Sjednotit s D-50 (PicoFaceD5)** po sloučení: oba enginy jsou
+  z jedné kolekce, ale nesdílejí kód (M1 nepotřebuje `core/` kolekce).
+  Společné by mohly být: převzorkování z nativního kmitočtu (M1 31 250 Hz, D-50
+  32 000 Hz; tady kopie z CZ-101 – kandidát na sdílenou třídu `CResampler`),
+  čtení `.syx` s více zprávami a 7bitové balení Korg/Roland se liší, a jeden
+  README archivu `archive\src\picovintage\`.
+- (2026-12-20) Číslo 56: ve větvi je `TSynth::M1` hned za Paulou (hodnota 47);
+  po sloučení se 47–55 vloží před M1 do `TSynth`, `ENUM_SYSTEMDEFAULTSYNTH`,
+  profilů `controllermap.cpp`, pole `Engines` v `controllermap_test.cpp` a
+  seznamů v `mt32pi.cpp` / `win/hat.cpp`. **Hotovo 2026-12-20:** sloučeno do `main`, M1 = 56.
+
+### optimalization
+- (2026-12-20) Převzorkování 32 bodů stereo na 48 kHz (~3 M násobení/s):
+  změřit jeho podíl na zátěži; 16–24 bodů by stačilo (signál M1 končí pod
+  15,6 kHz).
+- (2026-12-20) Paměť: `m1rom.bin` se při startu načte celý do RAM (4,3 MB)
+  a pak zkopíruje do tabulek (dočasně 8,6 MB) – lze číst po částech.
+
+## Solina (PicoFaceSM)
+
+### bugs / neověřeno
+- (2026-12-20) **Pi 3 neověřeno:** zvuk, OLED (preset, varianta, počet kláves),
+  zátěž z logu („Render load …“) při 49 klávesách, všech 6 registrech a
+  phaseru (odhad z PC 20–50 % jádra; host test: 4,7 % jádra PC při 49
+  klávesách, 2,1 % při 10).
+- (2026-12-20) Windows exe neposlechnuto (GUI se v podsession nespouští):
+  ensemble, crescendo, varianty, knoby a táhla z MIDI klávesnice.
+- (2026-12-20) Úroveň výstupu (+6 dB proti PicoFaceSM, akord −23 až −16 dBFS
+  RMS, špička 0,16–0,6) porovnat poslechem s ostatními enginy.
+
+### recommended
+- (2026-12-20) Pitch bend range z `[pico]` (klíče `solina_…`) (PicoFaceSM má pevně ±2 půltóny,
+  `Solina::setPitchBend`) – doplnit parametr do převzatého kódu.
+- (2026-12-20) Zvážit knob / CC pro Tune (±1 půltón, parametr `SOLINA_TUNE`)
+  a Ensemble Tone (rekonstrukční filtr) – teď jen přes variantu.
+
+### optimalization
+- (2026-12-20) Při zátěži na Pi nad ~50 %: zmenšit `SOLINA_MAX_ACTIVE_KEYS`
+  nebo zrychlit `SolinaKeyboard::process` (pila s polyBLEP na klávesu je
+  hlavní náklad), případně phaser jen při zapnutí (už se přeskakuje).
+
+### deník
+- 2026-12-20: engine hotový ve větvi `claude/engine-solina-824c88` (DSP
+  PicoFaceSM, 4 varianty, 10 presetů, mapa knobů / táhel, host test a
+  kontrola aarch64 OK). Build Windows / Pi dělá hlavní session po sloučení.

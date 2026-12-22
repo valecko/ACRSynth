@@ -172,15 +172,13 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pPaulaSynth(nullptr),
 	  m_pLinnDrumSynth(nullptr),
 	  m_pDmxSynth(nullptr),
-	  m_pD50Synth(nullptr),
+	  m_pPicoSynth(nullptr),
 	  m_pTR707Synth(nullptr),
 	  m_pRZ1Synth(nullptr),
 	  m_pMKS20Synth(nullptr),
 	  m_pMidiverbSynth(nullptr),
 	  m_pSpeechSynth(nullptr),
-	  m_pSnesSynth(nullptr),
-	  m_pM1Synth(nullptr),
-	  m_pSolinaSynth(nullptr)
+	  m_pSnesSynth(nullptr)
 #ifdef ACRSYNTH_JV880
 	  ,
 	  m_pJV880Synth(nullptr)
@@ -483,8 +481,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitLinnDrumSynth();
 	LCDLog(TLCDLogType::Startup, "Init DMX");
 	InitDmxSynth();
-	LCDLog(TLCDLogType::Startup, "Init D-50");
-	InitD50Synth();
+	LCDLog(TLCDLogType::Startup, "Init Pico");
+	InitPicoSynth();
 	LCDLog(TLCDLogType::Startup, "Init TR-707");
 	InitTR707Synth();
 	LCDLog(TLCDLogType::Startup, "Init RZ-1");
@@ -497,10 +495,6 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitSpeechSynth();
 	LCDLog(TLCDLogType::Startup, "Init SNES");
 	InitSnesSynth();
-	LCDLog(TLCDLogType::Startup, "Init M1");
-	InitM1Synth();
-	LCDLog(TLCDLogType::Startup, "Init Solina");
-	InitSolinaSynth();
 
 	LCDLog(TLCDLogType::Startup, "Init SC-88");
 	InitSC88Synth();
@@ -576,15 +570,13 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::Paula, m_pPaulaSynth, "Paula");
 	m_Panel.AddEngine(TSynth::LinnDrum, m_pLinnDrumSynth, "LinnDrum");
 	m_Panel.AddEngine(TSynth::DMX, m_pDmxSynth, "DMX");
-	m_Panel.AddEngine(TSynth::D50, m_pD50Synth, "D-50");
+	m_Panel.AddEngine(TSynth::Pico, m_pPicoSynth, "Pico");
 	m_Panel.AddEngine(TSynth::TR707, m_pTR707Synth, "TR-707");
 	m_Panel.AddEngine(TSynth::RZ1, m_pRZ1Synth, "RZ-1");
 	m_Panel.AddEngine(TSynth::MKS20, m_pMKS20Synth, "MKS-20");
 	m_Panel.AddEngine(TSynth::MIDIverb, m_pMidiverbSynth, "MIDIverb");
 	m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 	m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
-	m_Panel.AddEngine(TSynth::M1, m_pM1Synth, "M1");
-	m_Panel.AddEngine(TSynth::Solina, m_pSolinaSynth, "Solina");
 	m_Panel.AddPlannedEngines();
 	m_UserInterface.SetPanel(&m_Panel);
 
@@ -685,8 +677,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pLinnDrumSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::DMX)
 		m_pCurrentSynth = m_pDmxSynth;
-	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::D50)
-		m_pCurrentSynth = m_pD50Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Pico)
+		m_pCurrentSynth = m_pPicoSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::TR707)
 		m_pCurrentSynth = m_pTR707Synth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::RZ1)
@@ -699,10 +691,6 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pSpeechSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SNES)
 		m_pCurrentSynth = m_pSnesSynth;
-	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::M1)
-		m_pCurrentSynth = m_pM1Synth;
-	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Solina)
-		m_pCurrentSynth = m_pSolinaSynth;
 #ifdef ACRSYNTH_JV880
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::JV880)
 		m_pCurrentSynth = m_pJV880Synth;
@@ -809,8 +797,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pLinnDrumSynth;
 		else if (m_pDmxSynth)
 			m_pCurrentSynth = m_pDmxSynth;
-		else if (m_pD50Synth)
-			m_pCurrentSynth = m_pD50Synth;
+		else if (m_pPicoSynth)
+			m_pCurrentSynth = m_pPicoSynth;
 		else if (m_pTR707Synth)
 			m_pCurrentSynth = m_pTR707Synth;
 		else if (m_pRZ1Synth)
@@ -823,10 +811,6 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pSpeechSynth;
 		else if (m_pSnesSynth)
 			m_pCurrentSynth = m_pSnesSynth;
-		else if (m_pM1Synth)
-			m_pCurrentSynth = m_pM1Synth;
-		else if (m_pSolinaSynth)
-			m_pCurrentSynth = m_pSolinaSynth;
 #ifdef ACRSYNTH_JV880
 		else if (m_pJV880Synth)
 			m_pCurrentSynth = m_pJV880Synth;
@@ -1808,21 +1792,21 @@ bool CMT32Pi::InitDmxSynth()
 	return true;
 }
 
-bool CMT32Pi::InitD50Synth()
+bool CMT32Pi::InitPicoSynth()
 {
-	assert(m_pD50Synth == nullptr);
+	assert(m_pPicoSynth == nullptr);
 
-	m_pD50Synth = new CD50Synth(m_pConfig->AudioSampleRate);
-	if (!m_pD50Synth->Initialize())
+	m_pPicoSynth = new CPicoSynth(m_pConfig->AudioSampleRate);
+	if (!m_pPicoSynth->Initialize())
 	{
-		LOGWARN("D-50 init failed");
-		m_Panel.SetInitError(TSynth::D50, m_pD50Synth->GetInitError());
-		delete m_pD50Synth;
-		m_pD50Synth = nullptr;
+		LOGWARN("Pico init failed");
+		m_Panel.SetInitError(TSynth::Pico, m_pPicoSynth->GetInitError());
+		delete m_pPicoSynth;
+		m_pPicoSynth = nullptr;
 		return false;
 	}
 
-	m_pD50Synth->SetUserInterface(&m_UserInterface);
+	m_pPicoSynth->SetUserInterface(&m_UserInterface);
 
 	return true;
 }
@@ -1937,44 +1921,6 @@ bool CMT32Pi::InitSnesSynth()
 	}
 
 	m_pSnesSynth->SetUserInterface(&m_UserInterface);
-
-	return true;
-}
-
-bool CMT32Pi::InitM1Synth()
-{
-	assert(m_pM1Synth == nullptr);
-
-	m_pM1Synth = new CM1Synth(m_pConfig->AudioSampleRate);
-	if (!m_pM1Synth->Initialize())
-	{
-		LOGWARN("M1 init failed");
-		m_Panel.SetInitError(TSynth::M1, m_pM1Synth->GetInitError());
-		delete m_pM1Synth;
-		m_pM1Synth = nullptr;
-		return false;
-	}
-
-	m_pM1Synth->SetUserInterface(&m_UserInterface);
-
-	return true;
-}
-
-bool CMT32Pi::InitSolinaSynth()
-{
-	assert(m_pSolinaSynth == nullptr);
-
-	m_pSolinaSynth = new CSolinaSynth(m_pConfig->AudioSampleRate);
-	if (!m_pSolinaSynth->Initialize())
-	{
-		LOGWARN("Solina init failed");
-		m_Panel.SetInitError(TSynth::Solina, m_pSolinaSynth->GetInitError());
-		delete m_pSolinaSynth;
-		m_pSolinaSynth = nullptr;
-		return false;
-	}
-
-	m_pSolinaSynth->SetUserInterface(&m_UserInterface);
 
 	return true;
 }
@@ -2218,15 +2164,13 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pPaulaSynth, TSynth::Paula, "Paula"},
 		{m_pLinnDrumSynth, TSynth::LinnDrum, "LinnDrum"},
 		{m_pDmxSynth, TSynth::DMX, "DMX"},
-		{m_pD50Synth, TSynth::D50, "D-50"},
+		{m_pPicoSynth, TSynth::Pico, "Pico"},
 		{m_pTR707Synth, TSynth::TR707, "TR-707"},
 		{m_pRZ1Synth, TSynth::RZ1, "RZ-1"},
 		{m_pMKS20Synth, TSynth::MKS20, "MKS-20"},
 		{m_pMidiverbSynth, TSynth::MIDIverb, "MIDIverb"},
 		{m_pSpeechSynth, TSynth::Speech, "Speech"},
 		{m_pSnesSynth, TSynth::SNES, "SNES"},
-		{m_pM1Synth, TSynth::M1, "M1"},
-		{m_pSolinaSynth, TSynth::Solina, "Solina"},
 #ifdef ACRSYNTH_JV880
 		{m_pJV880Synth, TSynth::JV880, "JV-880"},
 #endif
@@ -2437,7 +2381,7 @@ void CMT32Pi::OnShortMessage(u32 nMessage)
 	m_Panel.OnShortMessage(nMessage);
 
 	// ACRSynth: knoby a táhla klávesnice -> parametry aktuálního enginu
-	if (!m_ControllerMap.Translate(CurrentSynthID(), nMessage))
+	if (!m_ControllerMap.Translate(CurrentSynthID(), nMessage, m_pCurrentSynth->GetControllerProfile()))
 		return;
 
 	m_pCurrentSynth->HandleMIDIShortMessage(nMessage);
@@ -2915,8 +2859,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pLinnDrumSynth->AllSoundOff();
 				if (m_pDmxSynth)
 					m_pDmxSynth->AllSoundOff();
-				if (m_pD50Synth)
-					m_pD50Synth->AllSoundOff();
+				if (m_pPicoSynth)
+					m_pPicoSynth->AllSoundOff();
 				if (m_pTR707Synth)
 					m_pTR707Synth->AllSoundOff();
 				if (m_pRZ1Synth)
@@ -2929,10 +2873,6 @@ void CMT32Pi::ProcessEventQueue()
 					m_pSpeechSynth->AllSoundOff();
 				if (m_pSnesSynth)
 					m_pSnesSynth->AllSoundOff();
-				if (m_pM1Synth)
-					m_pM1Synth->AllSoundOff();
-				if (m_pSolinaSynth)
-					m_pSolinaSynth->AllSoundOff();
 #ifdef ACRSYNTH_JV880
 				if (m_pJV880Synth)
 					m_pJV880Synth->AllSoundOff();
@@ -3072,8 +3012,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pLinnDrumSynth;
 	else if (NewSynth == TSynth::DMX)
 		pNewSynth = m_pDmxSynth;
-	else if (NewSynth == TSynth::D50)
-		pNewSynth = m_pD50Synth;
+	else if (NewSynth == TSynth::Pico)
+		pNewSynth = m_pPicoSynth;
 	else if (NewSynth == TSynth::TR707)
 		pNewSynth = m_pTR707Synth;
 	else if (NewSynth == TSynth::RZ1)
@@ -3086,10 +3026,6 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pSpeechSynth;
 	else if (NewSynth == TSynth::SNES)
 		pNewSynth = m_pSnesSynth;
-	else if (NewSynth == TSynth::M1)
-		pNewSynth = m_pM1Synth;
-	else if (NewSynth == TSynth::Solina)
-		pNewSynth = m_pSolinaSynth;
 #ifdef ACRSYNTH_JV880
 	else if (NewSynth == TSynth::JV880)
 		pNewSynth = m_pJV880Synth;
@@ -3162,15 +3098,13 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::Paula     ? "Paula mode"
 	                    : NewSynth == TSynth::LinnDrum  ? "LinnDrum mode"
 	                    : NewSynth == TSynth::DMX       ? "DMX mode"
-	                    : NewSynth == TSynth::D50       ? "D-50 mode"
+	                    : NewSynth == TSynth::Pico      ? "Pico mode"
 	                    : NewSynth == TSynth::TR707     ? "TR-707 mode"
 	                    : NewSynth == TSynth::RZ1       ? "RZ-1 mode"
 	                    : NewSynth == TSynth::MKS20     ? "MKS-20 mode"
 	                    : NewSynth == TSynth::MIDIverb  ? "MIDIverb mode"
 	                    : NewSynth == TSynth::Speech    ? "Speech mode"
 	                    : NewSynth == TSynth::SNES      ? "SNES mode"
-	                    : NewSynth == TSynth::M1        ? "M1 mode"
-	                    : NewSynth == TSynth::Solina    ? "Solina mode"
 	                                                    : "JV-880 mode";
 	if (pNewSynth->IsUnavailable())
 		pMode = "Engine not available";
@@ -3327,8 +3261,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pLinnDrumSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pDmxSynth)
 		m_pDmxSynth->SetMasterVolume(m_nMasterVolume);
-	if (m_pD50Synth)
-		m_pD50Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pPicoSynth)
+		m_pPicoSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pTR707Synth)
 		m_pTR707Synth->SetMasterVolume(m_nMasterVolume);
 	if (m_pRZ1Synth)
@@ -3341,10 +3275,6 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pSpeechSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pSnesSynth)
 		m_pSnesSynth->SetMasterVolume(m_nMasterVolume);
-	if (m_pM1Synth)
-		m_pM1Synth->SetMasterVolume(m_nMasterVolume);
-	if (m_pSolinaSynth)
-		m_pSolinaSynth->SetMasterVolume(m_nMasterVolume);
 #ifdef ACRSYNTH_JV880
 	if (m_pJV880Synth)
 		m_pJV880Synth->SetMasterVolume(m_nMasterVolume);

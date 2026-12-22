@@ -11,6 +11,7 @@
 //
 
 #include "controllermap.h"
+#include "synth/picoinstrument.h"
 
 namespace
 {
@@ -402,12 +403,12 @@ namespace
 		  CC(10, "Pan"), CC(7, "Volume"), CC(64, "Sustain")},
 		 GM_MIXER_FADERS},
 
-		// 51 D-50 (PicoFaceD5, LA syntéza): knoby = filtr TVF, balance horního / dolního
-		// tónu, efekty a portamento; táhla = hlasitost, expression a modulace
-		{TSynth::D50,
-		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(8, "Balance U/L"), CC(93, "Chorus"), CC(91, "Reverb"),
-		  CC(12, "Reverb type"), CC(5, "Porta time"), CC(76, "Chorus rate")},
-		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N}},
+		// 51 Pico: profil nástroje je v PicoProfiles níž; tento platí jen pro nástroj
+		// bez vlastního řádku (obecné CC syntezátoru)
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(73, "Attack"), CC(72, "Release"), CC(91, "Reverb"),
+		  CC(93, "Chorus"), CC(1, "Modulation"), N},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 
 		// 52 TR707 (TR-707, obvody z MAME): knoby = ladění hlasů (CC 102-109, na
 		// každém kanálu), táhla 1-8 = táhla hlasitosti mixu (CC 110-117), táhlo 9 = master (CC 118)
@@ -441,31 +442,45 @@ namespace
 		 {CC(91, "Mix"), CC(106, "Program"), CC(102, "Source"), CC(103, "Length"), CC(104, "Tone"),
 		  CC(105, "Input level"), N, N},
 		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
-
-		// 56 M1 (Korg M1, PicoFaceM1): knoby 1-4 = posun parametrů programu kolem jeho
-		// hodnoty (64 = beze změny; jen režim programu), 5/6 = joystick +Y / -Y (vibrato,
-		// VDF MG), 7 = rotary pomalu / rychle; táhlo 1 = hlasitost
-		{TSynth::M1,
-		 {CC(74, "Cutoff"), CC(71, "VDF EG int"), CC(73, "Attack"), CC(72, "Release"), CC(1, "Joystick +Y"),
-		  CC(2, "Joystick -Y"), CC(65, "Rotary fast"), N},
-		 {CC(7, "Volume"), N, N, N, N, N, N, N, N}},
-
-		// 57 Solina (ARP / Eminent String Ensemble, PicoFaceSM): knoby = crescendo,
-		// sustain, hloubka a rychlost ensemble (0 = ensemble vypnutý), tremolo, tón,
-		// šíře sterea, phaser (0 = vypnutý); táhla F1-F6 = úrovně registrů jako
-		// tlačítka Soliny (Contrabass ... Horn), F7 = Bass Volume, F8 = expression,
-		// F9 = hlasitost
-		{TSynth::Solina,
-		 {CC(73, "Crescendo"), CC(72, "Sustain"), CC(93, "Ensemble depth"), CC(76, "Ensemble rate"),
-		  CC(92, "Tremolo depth"), CC(74, "Tone"), CC(94, "Stereo width"), CC(95, "Phaser")},
-		 {CC(102, "Contrabass"), CC(103, "Cello"), CC(104, "Viola"), CC(105, "Violin"), CC(106, "Trumpet"),
-		  CC(107, "Horn"), CC(108, "Bass volume"), CC(11, "Expression"), CC(7, "Volume")}},
 	};
 
 	#undef GM_MIXER_FADERS
 
 	static_assert(sizeof(Profiles) / sizeof(Profiles[0]) == static_cast<unsigned>(LastSynth) + 1,
 	              "every engine (TSynth) needs a knob/fader profile in controllermap.cpp");
+
+	// 51 Pico: profily nástrojů (nVariant = TPicoInstrument, Pico ho vrací
+	// z GetControllerProfile()); pořadí jako TPicoInstrument
+	const CControllerMap::TProfile PicoProfiles[] = {
+		// D-50 (PicoFaceD5, LA syntéza): knoby = filtr TVF, balance horního / dolního
+		// tónu, efekty a portamento; táhla = hlasitost, expression a modulace
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(8, "Balance U/L"), CC(93, "Chorus"), CC(91, "Reverb"),
+		  CC(12, "Reverb type"), CC(5, "Porta time"), CC(76, "Chorus rate")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N}, static_cast<int>(TPicoInstrument::D50)},
+
+		// M1 (Korg M1, PicoFaceM1): knoby 1-4 = posun parametrů programu kolem jeho
+		// hodnoty (64 = beze změny; jen režim programu), 5/6 = joystick +Y / -Y (vibrato,
+		// VDF MG), 7 = rotary pomalu / rychle; táhlo 1 = hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "VDF EG int"), CC(73, "Attack"), CC(72, "Release"), CC(1, "Joystick +Y"),
+		  CC(2, "Joystick -Y"), CC(65, "Rotary fast"), N},
+		 {CC(7, "Volume"), N, N, N, N, N, N, N, N}, static_cast<int>(TPicoInstrument::M1)},
+
+		// Solina (ARP / Eminent String Ensemble, PicoFaceSM): knoby = crescendo,
+		// sustain, hloubka a rychlost ensemble (0 = ensemble vypnutý), tremolo, tón,
+		// šíře sterea, phaser (0 = vypnutý); táhla F1-F6 = úrovně registrů jako
+		// tlačítka Soliny (Contrabass ... Horn), F7 = Bass Volume, F8 = expression,
+		// F9 = hlasitost
+		{TSynth::Pico,
+		 {CC(73, "Crescendo"), CC(72, "Sustain"), CC(93, "Ensemble depth"), CC(76, "Ensemble rate"),
+		  CC(92, "Tremolo depth"), CC(74, "Tone"), CC(94, "Stereo width"), CC(95, "Phaser")},
+		 {CC(102, "Contrabass"), CC(103, "Cello"), CC(104, "Viola"), CC(105, "Violin"), CC(106, "Trumpet"),
+		  CC(107, "Horn"), CC(108, "Bass volume"), CC(11, "Expression"), CC(7, "Volume")}, static_cast<int>(TPicoInstrument::Solina)},
+	};
+
+	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,
+	              "every Pico instrument (TPicoInstrument) needs a knob/fader profile in controllermap.cpp");
 }
 
 CControllerMap::CControllerMap()
@@ -485,15 +500,19 @@ void CControllerMap::Configure(bool bEnabled, u8 nFirstKnobCC, u8 nFirstFaderCC)
 	m_nFirstFaderCC = nFirstFaderCC;
 }
 
-const CControllerMap::TProfile* CControllerMap::GetProfile(TSynth Engine)
+const CControllerMap::TProfile* CControllerMap::GetProfile(TSynth Engine, int nVariant)
 {
+	if (Engine == TSynth::Pico)
+		for (const auto& Profile : PicoProfiles)
+			if (Profile.nVariant == nVariant)
+				return &Profile;
 	for (const auto& Profile : Profiles)
 		if (Profile.Engine == Engine)
 			return &Profile;
 	return nullptr;
 }
 
-bool CControllerMap::Translate(TSynth Engine, u32& nMessage) const
+bool CControllerMap::Translate(TSynth Engine, u32& nMessage, int nVariant) const
 {
 	if (!m_bEnabled || (nMessage & 0xF0) != 0xB0)
 		return true;
@@ -509,7 +528,7 @@ bool CControllerMap::Translate(TSynth Engine, u32& nMessage) const
 	else
 		return true;
 
-	const TProfile* pProfile = GetProfile(Engine);
+	const TProfile* pProfile = GetProfile(Engine, nVariant);
 	if (!pProfile)
 		return true;
 

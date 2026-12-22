@@ -60,6 +60,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[ensoniq]` | nová sekce: `gain` (2,0), `channel` (0), `model` (`auto`, `vfx`, `vfxsd`, `sd1`, `sd132`), `effects` (`off`, ESP efekty), `rom_path` (`ensoniq`, podsložky modelů) | 2026-12-15 |
 | `[guitar]` | nová sekce: `gain` (1,0), `channel` (0), `variant` (1–4: Acoustic, Archtop, Electric, Bass), `preset` (kytara typu, 1), `pitch_bend_range` (0–24, 2), `strum` (0–100 ms, 0 = vypnuto), `amp` (`on`, zesilovač presetu), `reverb` (0–127, 20); `default_synth = guitar` | 2026-12-15 |
 | `[jv880]` | nová sekce: `gain` (1,0); ROM ve složce `jv880/` | 2026-12-07 |
+| `[pico]` | nová sekce místo `[d50]`, `[m1]` a `[solina]` (ty se už nečtou): `instrument` (`solina`, `d50`, `m1`; nástroj po startu, bez ROM hraje Solina), `d50_gain`, `d50_path`, `d50_channel`, `d50_voices`, `m1_gain`, `m1_path`, `m1_voices`, `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` (dřívější klíče s prefixem nástroje); složky `d50/` a `m1/` na SD beze změny | 2026-12-21 |
+| `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 
 ## SysEx
 
@@ -76,6 +78,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | Yamaha IMFC / FB-01 (`F0 43 75 …`) | v enginu IMFC jde do firmwaru karty (parametry uzlu a nástrojů, hlasy, konfigurace; např. `F0 43 75 00 10 22 nn F7` = konfigurace `nn`) | 2026-12-08 |
 | GM reset, GS reset, GM master volume | v enginu AWE32 zpracuje přehrávač GM, ostatní SysEx se ignoruje | 2026-12-18 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
+| `F0 7D 03 33 F7` | engine **Pico** (D-50, M1, Solina; nástroj = varianta) místo D-50; `F0 7D 03 38 F7` (M1) a `F0 7D 03 39 F7` (Solina) už nic nevyberou, poslední engine je MIDIverb `37` | 2026-12-21 |
 
 ## Tlačítka
 
@@ -91,6 +94,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1, 3/4 | enginy přečíslované a seřazené podle druhu: MT-32, SoundFont (a skupiny `SF …` bez čísla), GM a jiné moduly, klávesy, piana, varhany, klasické syntezátory, FM, čipy, fyzikální modely, makrooscilátory, vzorky, ostatní, programovatelné; ve skupině podle abecedy. Pořadí v menu = číslo enginu (SysEx); klíče `default_synth` beze změny | 2026-12-17 |
 | 1 | OPL3: varianty navíc čipy Creative CQM a ESS ESFM – za variantami OPL3 (bankami) následují tytéž banky na CQM (`CQM <banka>`) a na ESFM (`ESFM <banka>`); pořadí dosavadních variant beze změny | 2026-12-18 |
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
+| 1, 3/4 | engine **Pico** (51) místo D-50 (51), M1 (56) a Solina (57): varianta = nástroj, vybraný nástroj rozvinutý do svých variant (banky D-50 / M1, charakter Soliny), preset = program nástroje; nástroj bez ROM je ve variantách jako „D-50 N/A“ / „M1 N/A“ s textem, co nahrát; v paměti jen vybraný nástroj. Knoby a táhla podle nástroje (profily jako dřív) | 2026-12-21 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
@@ -535,6 +539,14 @@ Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
 
+## Engine Pico (D-50, M1, Solina)
+
+Od 2026-12-21 jsou D-50, M1 a Solina **nástroje enginu Pico** (51, SysEx
+`F0 7D 03 33 F7`, `default_synth = pico`): varianta = nástroj, MIDI, SysEx
+a knoby nástrojů beze změny (oddíly níž). Klíče cfg jsou v sekci `[pico]`
+s prefixem nástroje (`d50_…`, `m1_…`, `solina_…`), `[pico] instrument` vybírá
+nástroj po startu. `README_PICO.md`, `README_ACRSynth.md`, kapitola 51.
+
 ## MIDI v enginu D-50
 
 Roland D-50 (PicoFaceD5, LA syntéza), monotimbrální na `[d50] channel`
@@ -548,7 +560,7 @@ rychlost chorusu, 91 reverb, 93 chorus, 120, 121, 123. SysEx Roland D-50 DT1
 → CC 7, 11, 1. Varianta = banka `*.syx` ze složky `d50/` (bez bank 8 presetů),
 preset = patch. Nová sekce `[d50]` (`gain`, `path`, `channel` 0, `voices` 16),
 SysEx `F0 7D 03 33 F7`; `default_synth = d50`. `README_ACRSynth.md`, kapitola
-51 (2026-12-20).
+51 (2026-12-20). Od 2026-12-21 nástroj Pico (`[pico] d50_…`).
 
 ## MIDI v enginech TR-707 a RZ-1
 
@@ -641,7 +653,7 @@ režim programu), 120, 121, 123–127, System Reset. SysEx Korg M1 `F0 42 3n 19`
 SysEx `F0 7D 03 38 F7` (56; ve větvi před sloučením 47 = `2F`);
 `default_synth = m1`. ROM se převádí nástrojem
 `tools/m1_extract/m1_make_sd.py` do `m1/m1rom.bin`. `README_ACRSynth.md`,
-kapitola 56 (2026-12-20).
+kapitola 56 (2026-12-20). Od 2026-12-21 nástroj Pico (`[pico] m1_…`).
 
 ## MIDI v enginu Solina
 
@@ -657,4 +669,4 @@ expression, 7 hlasitost, 120 / 121 / 123, System Reset. Knoby K1–K8 → CC 73,
 charakter ensemble (Solina, String Machine, Solina Phaser, Mono 1974), preset
 = registrace. Nová sekce `[solina]` (`gain`, `channel`, `variant` 1–4,
 `preset` 1–10), SysEx `F0 7D 03 39 F7` (57); `default_synth = solina`.
-`README_ACRSynth.md`, kapitola 57 (2026-12-20).
+`README_ACRSynth.md`, kapitola 57 (2026-12-20). Od 2026-12-21 nástroj Pico (`[pico] solina_…`).

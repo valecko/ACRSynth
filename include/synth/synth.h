@@ -79,16 +79,14 @@ enum class TSynth
 	DMX,       // 48
 	Speech,    // 49
 	SNES,      // 50
-	D50,       // 51
+	Pico,      // 51 // D-50, M1, Solina (PicoVintageSynthCollection)
 	TR707,     // 52
 	RZ1,       // 53
 	MKS20,     // 54
 	MIDIverb,  // 55
-	M1,        // 56
-	Solina,    // 57
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Solina;
+constexpr TSynth LastSynth = TSynth::MIDIverb;
 
 #endif

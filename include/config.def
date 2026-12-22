@@ -431,11 +431,19 @@ CFG(channel,			int,				DmxChannel,				10						)
 CFG(preset,			int,				DmxPreset,				0						)
 END_SECTION
 
-BEGIN_SECTION(d50)
-CFG(gain,			float,				D50Gain,				1.0f						)
-CFG(path,			CString,			D50Path,				"d50"						)
-CFG(channel,			int,				D50Channel,				0						)
-CFG(voices,			int,				D50Voices,				16						)
+BEGIN_SECTION(pico)
+CFG(instrument,			CString,			PicoInstrument,				"solina"					)
+CFG(d50_gain,			float,				D50Gain,				1.0f						)
+CFG(d50_path,			CString,			D50Path,				"d50"						)
+CFG(d50_channel,		int,				D50Channel,				0						)
+CFG(d50_voices,			int,				D50Voices,				16						)
+CFG(m1_gain,			float,				M1Gain,					1.0f						)
+CFG(m1_path,			CString,			M1Path,					"m1"						)
+CFG(m1_voices,			int,				M1Voices,				16						)
+CFG(solina_gain,		float,				SolinaGain,				1.0f						)
+CFG(solina_channel,		int,				SolinaChannel,				0						)
+CFG(solina_variant,		int,				SolinaVariant,				1						)
+CFG(solina_preset,		int,				SolinaPreset,				3						)
 END_SECTION
 
 BEGIN_SECTION(tr707)
@@ -488,19 +496,6 @@ CFG(path,			CString,			SnesPath,				"snes"						)
 CFG(echo_delay,			int,				SnesEchoDelay,				4						)
 CFG(echo_feedback,		int,				SnesEchoFeedback,			56						)
 CFG(echo_filter,		int,				SnesEchoFilter,				1						)
-END_SECTION
-
-BEGIN_SECTION(m1)
-CFG(gain,			float,				M1Gain,					1.0f						)
-CFG(path,			CString,			M1Path,					"m1"						)
-CFG(voices,			int,				M1Voices,				16						)
-END_SECTION
-
-BEGIN_SECTION(solina)
-CFG(gain,			float,				SolinaGain,				1.0f						)
-CFG(channel,			int,				SolinaChannel,				0						)
-CFG(variant,			int,				SolinaVariant,				1						)
-CFG(preset,			int,				SolinaPreset,				3						)
 END_SECTION
 
 BEGIN_SECTION(jv880)

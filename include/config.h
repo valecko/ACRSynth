@@ -87,13 +87,11 @@ public:
 		ENUM(DMX, dmx)              \
 		ENUM(Speech, speech)        \
 		ENUM(SNES, snes)            \
-		ENUM(D50, d50)               \
+		ENUM(Pico, pico)            \
 		ENUM(TR707, tr707)          \
 		ENUM(RZ1, rz1)              \
 		ENUM(MKS20, mks20)          \
-		ENUM(MIDIverb, midiverb)    \
-		ENUM(M1, m1)                \
-		ENUM(Solina, solina)
+		ENUM(MIDIverb, midiverb)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

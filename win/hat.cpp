@@ -74,15 +74,13 @@
 #include "synth/paulasynth.h"
 #include "synth/linndrumsynth.h"
 #include "synth/dmxsynth.h"
-#include "synth/d50synth.h"
+#include "synth/picosynth.h"
 #include "synth/tr707synth.h"
 #include "synth/rz1synth.h"
 #include "synth/mks20synth.h"
 #include "synth/midiverbsynth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
-#include "synth/m1synth.h"
-#include "synth/solinasynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #include "synth/minisynthsynth.h"
@@ -238,15 +236,13 @@ namespace
 		CPaulaSynth* m_pPaulaSynth = nullptr;
 		CLinnDrumSynth* m_pLinnDrumSynth = nullptr;
 		CDmxSynth* m_pDmxSynth = nullptr;
-		CD50Synth* m_pD50Synth = nullptr;
+		CPicoSynth* m_pPicoSynth = nullptr;
 		CTR707Synth* m_pTR707Synth = nullptr;
 		CRZ1Synth* m_pRZ1Synth = nullptr;
 		CMKS20Synth* m_pMKS20Synth = nullptr;
 		CMidiverbSynth* m_pMidiverbSynth = nullptr;
 		CSpeechSynth* m_pSpeechSynth = nullptr;
 		CSnesSynth* m_pSnesSynth = nullptr;
-		CM1Synth* m_pM1Synth = nullptr;
-		CSolinaSynth* m_pSolinaSynth = nullptr;
 #ifdef ACRSYNTH_JV880
 		CJV880Synth* m_pJV880Synth = nullptr;
 #endif
@@ -355,15 +351,13 @@ namespace
 		m_pPaulaSynth = InitEngine(TSynth::Paula, new CPaulaSynth(nRate), "Paula");
 		m_pLinnDrumSynth = InitEngine(TSynth::LinnDrum, new CLinnDrumSynth(nRate), "LinnDrum");
 		m_pDmxSynth = InitEngine(TSynth::DMX, new CDmxSynth(nRate), "DMX");
-		m_pD50Synth = InitEngine(TSynth::D50, new CD50Synth(nRate), "D-50");
+		m_pPicoSynth = InitEngine(TSynth::Pico, new CPicoSynth(nRate), "Pico");
 		m_pTR707Synth = InitEngine(TSynth::TR707, new CTR707Synth(nRate), "TR-707");
 		m_pRZ1Synth = InitEngine(TSynth::RZ1, new CRZ1Synth(nRate), "RZ-1");
 		m_pMKS20Synth = InitEngine(TSynth::MKS20, new CMKS20Synth(nRate), "MKS-20");
 		m_pMidiverbSynth = InitEngine(TSynth::MIDIverb, new CMidiverbSynth(nRate), "MIDIverb");
 		m_pSpeechSynth = InitEngine(TSynth::Speech, new CSpeechSynth(nRate), "Speech");
 		m_pSnesSynth = InitEngine(TSynth::SNES, new CSnesSynth(nRate), "SNES");
-		m_pM1Synth = InitEngine(TSynth::M1, new CM1Synth(nRate), "M1");
-		m_pSolinaSynth = InitEngine(TSynth::Solina, new CSolinaSynth(nRate), "Solina");
 #ifdef ACRSYNTH_JV880
 		m_pJV880Synth = InitEngine(TSynth::JV880, new CJV880Synth(nRate), "JV-880");
 #endif
@@ -446,15 +440,13 @@ namespace
 		m_Panel.AddEngine(TSynth::Paula, m_pPaulaSynth, "Paula");
 		m_Panel.AddEngine(TSynth::LinnDrum, m_pLinnDrumSynth, "LinnDrum");
 		m_Panel.AddEngine(TSynth::DMX, m_pDmxSynth, "DMX");
-		m_Panel.AddEngine(TSynth::D50, m_pD50Synth, "D-50");
+		m_Panel.AddEngine(TSynth::Pico, m_pPicoSynth, "Pico");
 		m_Panel.AddEngine(TSynth::TR707, m_pTR707Synth, "TR-707");
 		m_Panel.AddEngine(TSynth::RZ1, m_pRZ1Synth, "RZ-1");
 		m_Panel.AddEngine(TSynth::MKS20, m_pMKS20Synth, "MKS-20");
 		m_Panel.AddEngine(TSynth::MIDIverb, m_pMidiverbSynth, "MIDIverb");
 		m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 		m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
-		m_Panel.AddEngine(TSynth::M1, m_pM1Synth, "M1");
-		m_Panel.AddEngine(TSynth::Solina, m_pSolinaSynth, "Solina");
 		m_Panel.AddPlannedEngines();
 		m_UserInterface.SetPanel(&m_Panel);
 		pSynth->ReportStatus();
@@ -514,15 +506,13 @@ namespace
 			case TSynth::Paula: return m_pPaulaSynth;
 			case TSynth::LinnDrum: return m_pLinnDrumSynth;
 			case TSynth::DMX: return m_pDmxSynth;
-			case TSynth::D50: return m_pD50Synth;
+			case TSynth::Pico: return m_pPicoSynth;
 			case TSynth::TR707: return m_pTR707Synth;
 			case TSynth::RZ1: return m_pRZ1Synth;
 			case TSynth::MKS20: return m_pMKS20Synth;
 			case TSynth::MIDIverb: return m_pMidiverbSynth;
 			case TSynth::Speech: return m_pSpeechSynth;
 			case TSynth::SNES: return m_pSnesSynth;
-			case TSynth::M1: return m_pM1Synth;
-			case TSynth::Solina: return m_pSolinaSynth;
 #ifdef ACRSYNTH_JV880
 			case TSynth::JV880: return m_pJV880Synth;
 #endif
@@ -581,15 +571,13 @@ namespace
 		if (p == m_pPaulaSynth) return "Paula";
 		if (p == m_pLinnDrumSynth) return "LinnDrum";
 		if (p == m_pDmxSynth) return "DMX";
-		if (p == m_pD50Synth) return "D-50";
+		if (p == m_pPicoSynth) return "Pico";
 		if (p == m_pTR707Synth) return "TR-707";
 		if (p == m_pRZ1Synth) return "RZ-1";
 		if (p == m_pMKS20Synth) return "MKS-20";
 		if (p == m_pMidiverbSynth) return "MIDIverb";
 		if (p == m_pSpeechSynth) return "Speech";
 		if (p == m_pSnesSynth) return "SNES";
-		if (p == m_pM1Synth) return "M1";
-		if (p == m_pSolinaSynth) return "Solina";
 #ifdef ACRSYNTH_JV880
 		if (p == m_pJV880Synth) return "JV-880";
 #endif
@@ -638,7 +626,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pD50Synth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pSpeechSynth, m_pSnesSynth, m_pM1Synth, m_pSolinaSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pPicoSynth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pSpeechSynth, m_pSnesSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif
@@ -671,7 +659,7 @@ namespace
 		m_Panel.OnShortMessage(nMessage);
 
 		// Knoby a táhla klávesnice -> parametry aktuálního enginu
-		if (!m_ControllerMap.Translate(CurrentSynthID(), nMessage))
+		if (!m_ControllerMap.Translate(CurrentSynthID(), nMessage, m_pCurrentSynth.load()->GetControllerProfile()))
 			return;
 		m_pCurrentSynth.load()->HandleMIDIShortMessage(nMessage);
 	}

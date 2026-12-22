@@ -103,15 +103,13 @@
 #include "synth/paulasynth.h"
 #include "synth/linndrumsynth.h"
 #include "synth/dmxsynth.h"
-#include "synth/d50synth.h"
+#include "synth/picosynth.h"
 #include "synth/tr707synth.h"
 #include "synth/rz1synth.h"
 #include "synth/mks20synth.h"
 #include "synth/midiverbsynth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
-#include "synth/m1synth.h"
-#include "synth/solinasynth.h"
 #include "synth/dexedsynth.h"
 #include "synth/hammondsynth.h"
 #ifdef ACRSYNTH_JV880
@@ -220,15 +218,13 @@ private:
 	bool InitPaulaSynth();
 	bool InitLinnDrumSynth();
 	bool InitDmxSynth();
-	bool InitD50Synth();
+	bool InitPicoSynth();
 	bool InitTR707Synth();
 	bool InitRZ1Synth();
 	bool InitMKS20Synth();
 	bool InitMidiverbSynth();
 	bool InitSpeechSynth();
 	bool InitSnesSynth();
-	bool InitM1Synth();
-	bool InitSolinaSynth();
 #ifdef ACRSYNTH_JV880
 	bool InitJV880Synth();
 #endif
@@ -392,15 +388,13 @@ private:
 	CPaulaSynth* m_pPaulaSynth;
 	CLinnDrumSynth* m_pLinnDrumSynth;
 	CDmxSynth* m_pDmxSynth;
-	CD50Synth* m_pD50Synth;
+	CPicoSynth* m_pPicoSynth;
 	CTR707Synth* m_pTR707Synth;
 	CRZ1Synth* m_pRZ1Synth;
 	CMKS20Synth* m_pMKS20Synth;
 	CMidiverbSynth* m_pMidiverbSynth;
 	CSpeechSynth* m_pSpeechSynth;
 	CSnesSynth* m_pSnesSynth;
-	CM1Synth* m_pM1Synth;
-	CSolinaSynth* m_pSolinaSynth;
 #ifdef ACRSYNTH_JV880
 	CJV880Synth* m_pJV880Synth;
 #endif

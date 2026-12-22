@@ -1,0 +1,387 @@
+# TESTS – Pico (D-50, M1, Solina – PicoVintageSynthCollection)
+
+Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
+nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`)
+v oddílech D-50, M1 a Solina. ROM D-50 a M1 nejsou v gitu ani v `out\sdcard\`.
+
+<!-- INDEX:START – generuje tools/tests_index.py, ručně neupravovat -->
+
+## Přehled
+
+Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
+
+Celkem 17 záznamů: OK 10, ČÁSTEČNĚ 1, MĚŘENÍ 1, NÁSTROJ 2, ZASTARALÉ 3.
+
+| Test | Stav | Opakovat | Prostředí | Klíče |
+|---|---|---|---|---|
+| 2026-12-20 13-05-00 m1_wav_test – načítání m1rom.bin, engine a jádro M1 | ČÁSTEČNĚ | ano | Docker | M1, KORG, ROM, ZÁTĚŽ |
+| 2026-12-20 13-10-00 m1_make_sd.py – převod ROM M1 na m1rom.bin | NÁSTROJ | ano | Win | M1, KORG, ROM, KONVERTOR |
+| 2026-12-20 13-15-00 check_aarch64.sh – překlad M1 pro kernel Pi | OK | ano | Docker | M1, AARCH64, KERNEL, NEWLIB |
+| 2026-12-20 13-20-00 controllermap_test – profil M1 | ZASTARALÉ | ano | Docker | M1, CC, CONTROLLERMAP, INFOSCREEN |
+| 2026-12-20 13-50-00 Windows build – engine M1 | OK | ano | Docker | M1, WINDOWS, BUILD, MINGW |
+| 2026-12-20 15-00-00 solina_wav_test – ladění, polyfonie, obálka, ensemble, zátěž | OK | ano | Docker | SOLINA, ENSEMBLE, LADĚNÍ, ZÁTĚŽ |
+| 2026-12-20 15-10-00 check_aarch64.sh – překlad pro Pi 3 | OK | ano | Docker | SOLINA, AARCH64, BUILD, NEWLIB |
+| 2026-12-20 15-15-00 controllermap_test – profil knobů Soliny | ZASTARALÉ | ano | Docker | SOLINA, CC, CONTROLLERMAP, INFOSCREEN |
+| 2026-12-20 16-30-00 d50_wav_test – jádro D-50, banky SysEx a dekodér ROM | OK | ano | Docker | D50, PICOFACED5, SYSEX, ROM, ZÁTĚŽ |
+| 2026-12-20 16-35-00 make_pcm_table – tabulka vzorků PCM z JSON | NÁSTROJ | ano | Win | D50, PICOFACED5, PCM, ROM |
+| 2026-12-20 16-40-00 d50_bench – zátěž jádra D-50 na PC | MĚŘENÍ | ano | Docker | D50, PICOFACED5, ZÁTĚŽ |
+| 2026-12-20 16-45-00 check_aarch64 – překlad D-50 pro kernel Pi | OK | ano | Docker | D50, AARCH64, KERNEL, CONTROLLERMAP |
+| 2026-12-20 16-50-00 controllermap_test – profil D-50 | ZASTARALÉ | ano | Docker | D50, CC, CONTROLLERMAP, INFOSCREEN |
+| 2026-12-21 14-00-00 pico_test – přepínání nástrojů, paměť, chybějící ROM, presety | OK | ano | Docker | PICO, D50, M1, SOLINA, PANEL |
+| 2026-12-21 14-10-00 check_aarch64.sh – překlad Pico a společných souborů pro Pi | OK | ano | Docker | PICO, AARCH64, KERNEL, CONFIG |
+| 2026-12-21 14-15-00 controllermap_test – profily nástrojů Pico | OK | ano | Docker | PICO, CC, CONTROLLERMAP, INFOSCREEN |
+| 2026-12-21 14-20-00 regrese jader D-50, M1 a Solina po sloučení | OK | ano | Docker | PICO, D50, M1, SOLINA |
+
+<!-- INDEX:END -->
+
+## 2026-12-21 14-00-00 pico_test – přepínání nástrojů, paměť, chybějící ROM, presety
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, D50, M1, SOLINA, PANEL
+- Soubor: `tests/pico/pico_test.cpp`, `tests/pico/build_pico_test.sh`
+
+`CPicoSynth` s tabulkou **falešných nástrojů** (1 MB RAM každý, počítadlo
+živých instancí, ROM jako přepínač): start s `d50` bez ROM → Solina, nejvýš
+jeden nástroj v paměti v celém testu, varianty 6 = D-50 + M1 + 4 režimy Soliny,
+názvy („Solina String Machine“, „Solina Phaser“ bez zdvojení), výběr D-50 bez
+ROM uvolní Solinu → „D-50 N/A“, preset „PCM ROMs -> d50/“, ticho, MIDI bez
+pádu; M1 rozvinutá na 2 banky, návrat k Solině / M1 obnoví variantu a preset,
+D-50 s ROM jako výchozí, neznámý klíč → Solina, M1 bez ROM → N/A a nový pokus
+po doplnění dat, destruktor uvolní nástroj, profil knobů = nástroj.
+Výsledek 2026-12-21: ALL OK (0 chyb).
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+## 2026-12-21 14-10-00 check_aarch64.sh – překlad Pico a společných souborů pro Pi
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, AARCH64, KERNEL, CONFIG
+- Soubor: `tests/pico/check_aarch64.sh`
+
+`picosynth`, `picoinstruments`, `d50synth`, `m1synth`, `solinasynth`,
+`controllermap`, `panel`, `config` (static_assert `ENUM_SYSTEMDEFAULTSYNTH`
+= `TSynth`) s `-Werror` a `mt32pi.cpp` přepínači kernelu (aarch64-none-elf,
+C++14, newlib), jen překlad do `/tmp`. Nedefinované symboly `picosynth.o` jen
+knihovní (`snprintf`, `strcasecmp`, …) a z mt32-pi. Výsledek 2026-12-21: OK.
+Pi build se v podsession nespouští.
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "<repozitář>:/src:ro" mt32pi-build sh /src/tests/pico/check_aarch64.sh
+```
+
+## 2026-12-21 14-15-00 controllermap_test – profily nástrojů Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, CC, CONTROLLERMAP, INFOSCREEN
+- Soubor: `tests/infoscreen/controllermap_test.cpp`
+
+Static_assert profilů podle `TSynth` (56 = `LastSynth` MIDIverb + 1) a podle
+`PicoInstrumentCount` (3). Profily D-50 / M1 / Solina převedené beze změny
+na `Translate(TSynth::Pico, zpráva, TPicoInstrument)`, profil enginu Pico pro
+nástroj bez řádku (F2 → CC 11), neznámý profil → profil enginu; tabulka pro
+README vypisuje řádky „Pico D-50 / M1 / Solina“. Spolu s `infoscreen_test`:
+OK (2026-12-21).
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "<worktree>:/src:ro" -v "<worktree>\out:/out" mt32pi-build sh /src/tests/infoscreen/build_infoscreen_test.sh
+```
+
+## 2026-12-21 14-20-00 regrese jader D-50, M1 a Solina po sloučení
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, D50, M1, SOLINA
+- Spuštění: `tests\d50\run_d50_test.ps1`, `tests\m1\run_m1_test.ps1`, `tests/solina/build_solina_test.sh`
+
+Jádra nástrojů se sloučením nezměnila; host testy bez ROM po sloučení znovu:
+D-50 PASSED, M1 ALL OK (syntetický obraz), Solina ALL OK (zátěž PC 3,1 %
+10 kláves / 5,2 % 49 kláves). Výsledek 2026-12-21: OK.
+
+## D-50 (dříve TESTS_D50.md)
+
+PCM ROM D-50 a tovární patche nejsou v gitu ani v `out\sdcard\`. Skutečná ROM
+zatím není ani v `archive\roms\d50\` – testy proto ověřují dekodér falešnou
+ROM (kódovanou inverzně) a banky syntetickými bulk dumpy sestavenými v testu.
+Složka ROM se mountuje **jen pro čtení**.
+
+## 2026-12-20 16-30-00 d50_wav_test – jádro D-50, banky SysEx a dekodér ROM
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: D50, PICOFACED5, SYSEX, ROM, ZÁTĚŽ
+
+Překládá `src/synth/d50/d50core.cpp` (`-Wall -Wextra -Werror -std=gnu++17`,
+hlavičky PicoFaceD5 jako `-isystem`) a `tests/d50/d50_wav_test.cpp` nativním
+g++ v kontejneru `mt32pi-build`. Výstup do `out/d50/` (`d50_norom.wav`, se
+skutečnou ROM i `d50_demo.wav`). Návratový kód 0 = OK, 1 = chyba.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\d50\run_d50_test.ps1
+powershell -ExecutionPolicy Bypass -File tests\d50\run_d50_test.ps1 D:\Sources\CPP\ACRSynth\archive\roms\d50
+```
+
+Části testu:
+1. **Bez ROM (presety):** 8 presetů, Soft Pad A4 / A3, pitch bend o 2
+   půltóny, 16 hlasů a krádež 17. noty, uvolnění hlasů po note off, zátěž
+   16 hlasů, bez NaN, knob cutoff (CC 74) zavře TVF, špičky všech presetů,
+   ukázka `d50_norom.wav`.
+2. **Banka SysEx** (sestavená v testu, 64 patchů „TEST nn“, DT1 s kontrolním
+   součtem): načtení, název patche, odmítnutí chybného součtu, cizího souboru
+   a struktury mimo rozsah; 2 banky nahradí presety; bank select + program
+   change; DT1 do dočasné oblasti přejmenuje hraný patch; DT1 do paměti
+   patchů uloží patch do banky (RAM).
+3. **Dekodér ROM** (falešná ROM kódovaná inverzní permutací bitů a log2):
+   neplatná ROM se nepozná jako D-50, zdvojený výpis se složí na 256 kB,
+   dekódování = původní vzorky (čip A pak B), Fantasia s PCM zní.
+4. **Skutečná ROM** (jen když je složka `/roms`): poznání podle CRC32, banky
+   `.syx` ze složky, ukázka `d50_demo.wav`.
+
+| Část | Výsledek 2026-12-20 |
+|---|---|
+| 1 presety | OK – A4 440,17 Hz, A3 220,06 Hz, bend 246,97 Hz; 16/16 hlasů, špička 16 hlasů 0,957 / 0,961; cutoff 64 → 0: HF 0,0106 → 0,0000 |
+| 1 špičky presetů | Fantasia 0,496, Glass Voices 0,714, Soft Pad 0,802, Bell Ring 0,577, **Steel Pluck 0 (P*S) a Breath Choir 0 (P+P) – bez ROM mlčí**, Digital Bass 0,632, Sweep Lead 0,497 |
+| 1 zátěž | 16 hlasů 13,7–14,7 % reálného času na PC (Docker, souběžně jiné buildy) |
+| 2 banky | OK – vše podle očekávání |
+| 3 dekodér | OK – max. chyba 0,00011, Fantasia s falešnou PCM špička 0,142 |
+| 4 skutečná ROM | **neověřeno** – ROM není k dispozici |
+
+Poučení: presety PicoFaceD5 s parciály PCM bez ROM mlčí (struktury P*S, P+P),
+proto engine bez ROM nestartuje (init error), i když by syntetické presety
+hrály.
+
+## 2026-12-20 16-35-00 make_pcm_table – tabulka vzorků PCM z JSON
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: D50, PICOFACED5, PCM, ROM
+
+`tests/d50/make_pcm_table.py` převede `src/synth/d50/picofaced5/d5_sample_table.json`
+(začátky, délky, smyčky a ladění 100 vzorků, změřené autorem PicoFaceD5 ze
+zvuku – bez dat ROM) na hlavičku `d5_pcm_table.h` (namespace `d5`,
+`PcmSample`, `kPcmCount` 100, `kPcmWords` 262144). Použito pro vygenerování
+hlavičky v gitu; spustit znovu jen při aktualizaci PicoFaceD5.
+
+```powershell
+C:\ProgramData\anaconda3\python.exe -I tests\d50\make_pcm_table.py
+```
+
+## 2026-12-20 16-40-00 d50_bench – zátěž jádra D-50 na PC
+- Stav: **MĚŘENÍ** · Opakovat: ano · Prostředí: Docker · Klíče: D50, PICOFACED5, ZÁTĚŽ
+
+`tests/d50/d50_bench.cpp` (`tests/d50/build_d50_bench.sh`): presety Soft Pad,
+Fantasia, Bell Ring, Sweep Lead bez ROM, efekty vypnuté / zapnuté, 1 a 16
+hlasů, 10 s výstupu 48 kHz; druhý běh s FTZ/DAZ.
+
+```powershell
+docker run --rm -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/d50/build_d50_bench.sh
+```
+
+| Měření | Výsledek 2026-12-20 (PC, Docker) |
+|---|---|
+| 1 hlas | ~2,4 % reálného času (z velké části efekty: reverb a chorus) |
+| 16 hlasů | 10–16 % podle presetu |
+| FTZ/DAZ | rozdíl malý (denormály nejsou problém) |
+| 2. běh (Docker vytížený ~10 souběžnými buildy jiných session) | 1 hlas 3,5–9 %, 16 hlasů 20–39 % – hodnoty rozházené (bez efektů občas víc než s nimi), jen orientačně; měřit na klidném PC |
+
+Odhad Pi 3: poměr PC : Pi 3 z dřívějších měření (7–10×) dává pro 16 hlasů
+100–140 % jádra, porovnání s RP2350 autora (12 hlasů na 150 MHz Cortex-M33)
+naopak rezervu – **nejisté, rozhodne log „Render load“ na desce**. Proto
+governor (ukončení doznívajících hlasů při zátěži nad 86 / 92 %) a
+`[pico] d50_voices`.
+
+## 2026-12-20 16-45-00 check_aarch64 – překlad D-50 pro kernel Pi
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: D50, AARCH64, KERNEL, CONTROLLERMAP
+
+`tests/d50/check_aarch64.sh`: `aarch64-none-elf-g++` s přepínači kernelu
+(newlib z circle-stdlib, `-Wall -Wextra -Werror`), `d50core.cpp` s
+`-std=gnu++17 -isystem src/synth/d50/picofaced5` jako v `Kernel.mk`, dále
+`d50synth.cpp`, `controllermap.cpp`, `config.cpp` (static_assert pořadí
+`TSynth`) a `panel.cpp`. Objekty jen do `/tmp` kontejneru – nesahá na
+sdílený build Pi.
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/d50/check_aarch64.sh
+```
+
+Výsledek 2026-12-20: OK – `d50core.o` 83,8 kB kódu + 1,4 kB bss, `d50synth.o`
+13,5 kB.
+
+## 2026-12-20 16-50-00 controllermap_test – profil D-50
+- Stav: **ZASTARALÉ** · Opakovat: ano · Prostředí: Docker · Klíče: D50, CC, CONTROLLERMAP, INFOSCREEN
+- Nahrazeno 2026-12-21 záznamem „controllermap_test – profily nástrojů Pico“ (profil přes `TSynth::Pico` a nástroj).
+
+`tests/infoscreen/controllermap_test.cpp`: profil 51 D-50 – K1 → CC 74
+(cutoff), K3 → CC 8 (balance), F3 → CC 1 (modulace); static_assert počtu
+profilů podle `TSynth` (52, včetně zástupců 47–50) prošel. Příkaz v hlavičce
+`tests/infoscreen/build_infoscreen_test.sh` (v podsession bez svazku
+`mt32pi-work`, binárky jen v kontejneru).
+
+## M1 (dříve TESTS_M1.md)
+
+ROM M1 nejsou v gitu ani v `out\sdcard\`. Test bez ROM používá syntetický
+obraz `m1rom.bin`, který zapíše `tools\m1_extract\m1_make_sd.py --synthetic`
+(sinus 440 Hz, šumový bicí zvuk, tabulky ze vzorců, efektové tabulky =
+značky). S ROM v `archive\roms\m1\` test navíc převede ROM do
+`out\m1\rom\m1rom.bin` a projde všechny presety.
+
+## 2026-12-20 13-05-00 m1_wav_test – načítání m1rom.bin, engine a jádro M1
+- Stav: **ČÁSTEČNĚ** · Opakovat: ano · Prostředí: Docker · Klíče: M1, KORG, ROM, ZÁTĚŽ
+
+Překládá engine PicoFaceM1 (`m1_engine.cpp`, `m1_fx.cpp`, C++14, `-w`),
+`m1rom.cpp` a `m1core.cpp` (`-Wall -Wextra -Werror`) a
+`tests/m1/m1_wav_test.cpp` nativním g++ v kontejneru `mt32pi-build`. Výstup do
+`out/m1/` (`m1_sine_a4.wav`, `m1_slowfilter.wav`, s ROM `m1_demo.wav`).
+Návratový kód 0 = OK, 1 = chyba. Stav ČÁSTEČNĚ: část 3 (ROM) zatím neběžela.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\m1\run_m1_test.ps1
+powershell -ExecutionPolicy Bypass -File tests\m1\run_m1_test.ps1 D:\cesta\k\ROM\M1
+```
+
+Části testu:
+1. **Načítání:** nesmysl, zkrácený soubor a soubor s bajtem navíc odmítnuty;
+   syntetický obraz načten (100 multisamplů, 1 bicí zvuk); **rozložení
+   efektových tabulek**: počet hodnot (zapsané = přečtené = součet z `m1_fx.h`
+   = 7 832) a 27 polí na hranicích struktur (reverby, zpoždění, LFO, ER,
+   rotary, symphonic, combo reverby, combo ER, EQ) má hodnotu svého pořadí.
+2. **Zvuk (syntetický obraz, 48 kHz):** A4 = vzorek 440 Hz + 3/128 půltónu
+   firmwaru (440,60 Hz) ±1 cent, A5 ±1 cent; program hraje na sběrnice A/B
+   5:5 (L = P); pitch bend při JS bend 0 nemění výšku; uvolnění hlasů po
+   release; 16 hlasů, 17. nota krade; zátěž 16 hlasů za 10 s; limit hlasů 8;
+   Double = 2 hlasy na notu; Drums (kit 0: klávesa 36 hraje, 37 ne, one-shot
+   uvolní hlas); CC 0 = 1 + program change = kombinace, dělení klaviatury
+   (C3 1 hlas, C5 + 2 hlasy Double); SysEx dump programu 40h (7bitové balení,
+   bajt s bitem 7) → „P** SysExProg“ hraje; banka ALL PROGRAM 4Ch (16 350 B,
+   stejná velikost jako banky z presetpatch.com) přejmenuje program 5,
+   kombinace zůstanou tovární, zkrácená banka odmítnuta a paměť beze změny,
+   Factory obnoví paměť; pomalý náběh (attack 40) začíná potichu; knob CC 74
+   (0 / 64 / 127) mění jas, program change knob vrátí.
+3. **S ROM** (`m1rom.bin` z ROM uživatele): 100 programů (C4) a 100 kombinací
+   (akord), každý 1,2 s + 0,6 s doznění: ticho, NaN, špička > 4; zátěž 16 not
+   programu P00 s efekty za 10 s; `m1_demo.wav` (každý 10. preset).
+
+| Část | Výsledek 2026-12-20 |
+|---|---|
+| 1 načítání | OK – 7 832 hodnot efektových tabulek, všechna pole na svých pozicích; RAM obrazu 4 224 kB |
+| 2 zvuk | OK – A4 440,54 Hz (−0,23 centu), A5 881,20 Hz, 1 hlas špička 0,325; 16 hlasů špička ≤ 16 × 1 hlas; banka 16 350 B; knob CC 74: RMS 0,028 / 0,213 / 0,230 |
+| 2 zátěž | 16 hlasů bez efektů (sinus, převzorkování 48 kHz) 4,4–5,1 % reálného času na PC (PC vytížený souběžnými buildy) |
+| 3 ROM | neběželo – ROM nejsou k dispozici |
+
+Poučení: první pokus se syntetickými tabulkami obálek měl dozvuk ~23 s
+(rychlost pádu podle `i²`) – testy uvolnění hlasů pak selhávaly kvůli obrazu,
+ne enginu. Po `AllSoundOff` zůstane v bufferech převzorkování ~3 ms starého
+zvuku (≤ 64 + 48 vzorků 31,25 kHz) – měření začátku tónu až po krátkém renderu.
+
+## 2026-12-20 13-10-00 m1_make_sd.py – převod ROM M1 na m1rom.bin
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: M1, KORG, ROM, KONVERTOR
+
+`tools/m1_extract/m1_make_sd.py <složka ROM> <výstup>` zapíše `m1rom.bin` pro
+SD kartu (původní konvertor PicoFaceM1 `m1_rom.py` / `m1_fx_tables.py` /
+`m1_make_blob.py` beze změn, jen binární zápis místo hlavičky C++).
+`--synthetic <výstup>` zapíše testovací obraz bez ROM a `m1rom_markers.txt`
+(počet hodnot efektových tabulek) pro `m1_wav_test`. Python 3 bez dalších
+modulů: `C:\ProgramData\anaconda3\python.exe -I tools\m1_extract\m1_make_sd.py …`.
+Použito k testu rozložení souboru a zvuku bez ROM (výše).
+
+## 2026-12-20 13-15-00 check_aarch64.sh – překlad M1 pro kernel Pi
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: M1, AARCH64, KERNEL, NEWLIB
+
+`tests/m1/check_aarch64.sh`: engine PicoFaceM1 (`-w`), `m1rom`, `m1core`,
+`m1synth`, `controllermap`, `panel`, `config` (static_assert pořadí
+`ENUM_SYSTEMDEFAULTSYNTH` = `TSynth`) přepínači kernelu (aarch64-none-elf,
+C++14, newlib, `-Werror`), jen kontrola překladu do `/tmp`; vypíše
+nedefinované symboly – `exp2f`, `lrintf`, `floorf`, `roundf` v `libm.a`
+circle-stdlib jsou (ověřeno `nm`). Pi build se v podsession nespouští.
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "<repozitář>:/src:ro" mt32pi-build sh /src/tests/m1/check_aarch64.sh
+```
+
+## 2026-12-20 13-20-00 controllermap_test – profil M1
+- Stav: **ZASTARALÉ** · Opakovat: ano · Prostředí: Docker · Klíče: M1, CC, CONTROLLERMAP, INFOSCREEN
+- Nahrazeno 2026-12-21 záznamem „controllermap_test – profily nástrojů Pico“ (profil přes `TSynth::Pico` a nástroj).
+
+`tests/infoscreen/controllermap_test.cpp`: profil M1 – K1 → CC 74 (cutoff),
+K7 → CC 65 (rotary), F1 → CC 7; static_assert počtu profilů podle `TSynth`
+(ve větvi 48, po sloučení 57) prošel. Spuštěno jen překladem do `/tmp`
+(`build_infoscreen_test.sh` píše do sdíleného `/work`).
+
+## 2026-12-20 13-50-00 Windows build – engine M1
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: M1, WINDOWS, BUILD, MINGW
+
+`win/build_win.sh` v kontejneru `mt32pi-win` s vlastními složkami worktree
+(`WIN_WORK=/work/win-m1`, `WIN_OUT=/out/win-m1`, `/src` = worktree): soubory M1
+bez chyb, `out\win-m1\ACRSynth.exe` (14,2 MB) + `m1\README.txt`, archiv
+`out\builds\ACRSynth 2026-12-20 13-50.exe` (ve worktree). Exe nespuštěno (GUI
+jen na pokyn uživatele; bez `m1rom.bin` ukáže „Missing m1rom.bin“).
+
+## Solina (dříve TESTS_SOLINA.md)
+
+Engine je bez ROM, všechny testy běží bez dalších souborů. Výstupy do
+`out\solina\` (gitignorováno).
+
+## 2026-12-20 15-00-00 solina_wav_test – ladění, polyfonie, obálka, ensemble, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SOLINA, ENSEMBLE, LADĚNÍ, ZÁTĚŽ
+
+Překládá DSP PicoFaceSM (`src/synth/solina/picofacesm/solina/*.cpp`,
+`-Wall -Wextra`) a `solinacore.cpp` (`-Werror`) s
+`-DSOLINA_HOST_BUILD -DSAMPLES_PER_BUFFER=64` a `tests/solina/solina_wav_test.cpp`
+nativním g++ v kontejneru `mt32pi-build`, 48 kHz. Návratový kód 0 = OK.
+
+```powershell
+docker run --rm -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out:/out" mt32pi-build sh /src/tests/solina/build_solina_test.sh
+```
+
+Části testu:
+1. **Ladění:** A4 na Viola 8′ (varianta Mono 1974, ensemble vypnutý CC 93 = 0)
+   autokorelací přes 20 period ±0,05 Hz; pitch bend nahoru = B4; Violin 4′ zní
+   o oktávu výš (880 Hz ±0,1).
+2. **Polyfonie:** všech 49 kláves C2–C6 (Full Strings) v každé variantě: 49
+   znějících kláves, žádný NaN, špička ≤ 1.
+3. **Crescendo / sustain:** CC 73 = 0 / 127 → náběh na 90 % < 50 ms / > 0,5 s;
+   CC 72 = 0 / 100 → doznění na −40 dB < 150 ms / > 0,8 s; klávesy se po
+   doznění uvolní.
+4. **Ensemble:** směrodatná odchylka energie pásma 1–4 kHz v rámcích 50 ms
+   (pohyb spektra v čase) se zapnutým ensemble o > 1 dB vyšší než bez něj;
+   korelace L/R: Mono 1974 > 0,999, ostatní varianty < 0,9.
+5. **Presety:** akord C3–C5 (6 not) v každém z 10 presetů: slyšitelný
+   (> −40 dBFS), konečný, bez clippingu; nejhorší případ (všechny knoby a táhla
+   na 127, 49 kláves) ≤ 1; program change 5 = Brass; AllSoundOff ztiší.
+6. **Ukázka** `solina_demo_strings.wav` (4 akordy Full Strings), dál
+   `solina_49keys.wav`, `solina_ensemble_note.wav`, `solina_variant0–3.wav`.
+7. **Zátěž:** 20 s renderu po 256 rámcích, varianta s phaserem, všech 6
+   registrů, 10 a 49 kláves.
+
+| Část | Výsledek 2026-12-20 |
+|---|---|
+| 1 ladění | OK – A4 439,997 Hz, bend 493,872 Hz, Violin 4′ 879,989 Hz |
+| 2 polyfonie | OK – 49 kláves; RMS −8,0 / −6,5 / −10,7 / −10,0 dBFS (Solina, String Machine, Phaser, Mono), špička ≤ 1,000 (soft limiter) |
+| 3 obálka | OK – náběh 0,00 / 0,84 s, doznění 0,05 / 2,99 s |
+| 4 ensemble | OK – pohyb 0,17 dB (vypnuto) / 1,23 dB (zapnuto); korelace L/R 0,04 / −0,22 / −0,02 / 1,00 |
+| 5 presety | OK – akord RMS −23,1 (Violin) až −16,3 dBFS (Strings+Brass), špička 0,16–0,59; vše na max 0,9998 |
+| 7 zátěž | 10 kláves 47× reálný čas (2,1 % jádra PC), 49 kláves 21× (4,7 %) → odhad Pi 3 (Cortex-A53 1,2 GHz ~10× pomalejší) 20–50 % jádra |
+
+Poučení: první odhad výšky (parabolická interpolace přes jednu periodu) dával
+u 880 Hz chybu 0,2 Hz – měření, ne engine; zpřesnění přes 20 period dává
+±0,01 Hz. Úroveň PicoFaceSM (`SOLINA_OUTPUT_SCALE` 0,115) byla o ~10 dB pod
+ostatními enginy (akord špička 0,1–0,3) → +6 dB.
+
+## 2026-12-20 15-10-00 check_aarch64.sh – překlad pro Pi 3
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: SOLINA, AARCH64, BUILD, NEWLIB
+
+Překlad DSP PicoFaceSM (`-w`), `solinacore.cpp`, `solinasynth.cpp`,
+`controllermap.cpp`, `panel.cpp` a `config.cpp` s přepínači kernelu
+(aarch64-none-elf, C++14, newlib z circle-stdlib, `-Werror`) a výpis
+nedefinovaných symbolů. Druhý skript `check_mt32pi_aarch64.sh` přeloží
+`src/mt32pi.cpp` se všemi enginy.
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/solina/check_aarch64.sh
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/solina/check_mt32pi_aarch64.sh
+```
+
+Výsledek 2026-12-20: OK, objekty 88 595 B (text 86 750 B); knihovní funkce
+jen `expf`, `powf`, `sinf`, `cosf`, `tanf`, `tanhf`, `sqrtf`, `memset`,
+`snprintf` (v newlib jsou). `mt32pi.cpp` přeložen bez chyb a varování.
+
+## 2026-12-20 15-15-00 controllermap_test – profil knobů Soliny
+- Stav: **ZASTARALÉ** · Opakovat: ano · Prostředí: Docker · Klíče: SOLINA, CC, CONTROLLERMAP, INFOSCREEN
+- Nahrazeno 2026-12-21 záznamem „controllermap_test – profily nástrojů Pico“ (profil přes `TSynth::Pico` a nástroj).
+
+`tests/infoscreen/controllermap_test.cpp` (static_assert počtu profilů podle
+`TSynth`, název „Solina“ v poli enginů, K1 → CC 73, K3 → CC 93, F1 → CC 102,
+F6 → CC 107, F9 → CC 7). Spuštěno jen překladem testu do `/tmp` (bez zápisu do
+svazku `mt32pi-work`):
+
+```powershell
+docker run --rm -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh -c "g++ -std=gnu++17 -O2 -Wall -Wextra -I /src/win/shim -I /src/include /src/tests/infoscreen/controllermap_test.cpp /src/src/controllermap.cpp -o /tmp/cm && /tmp/cm"
+```
+
+Výsledek 2026-12-20: OK.
