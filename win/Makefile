@@ -114,6 +114,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/rz1synth.cpp src/synth/rz1/rz1audio.cpp src/synth/rz1/rz1core.cpp \
 		   src/synth/mks20synth.cpp src/synth/mks20/mks20core.cpp src/synth/mks20/mcu.cpp src/synth/mks20/sound_chip.cpp src/synth/mks20/spaced.cpp \
 		   src/synth/midiverbsynth.cpp src/synth/midiverb/midiverbdsp.cpp src/synth/midiverb/midiverbcore.cpp \
+		   src/synth/prophet5synth.cpp src/synth/prophet5/prophet5core.cpp \
 		   src/synth/speechsynth.cpp src/synth/speech/chipsp0256.cpp src/synth/speech/chipvotrax.cpp src/synth/speech/chiptms5220.cpp \
 		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp \
 		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp \

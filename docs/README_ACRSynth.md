@@ -64,6 +64,7 @@ se přepíná tlačítkem nebo SysExem.
 | 53 | **RZ-1** (`rz1`) | **Casio RZ-1** (1986) – dva PCM čipy **uPD934G** z MAME (BSD-3, bez firmwaru): 12 zvuků z dvou 32 KB ROM (8 bitů, 20 kHz) + 4 vlastní vzorky (sampling) z WAV na SD, akcent, zvuky jednoho kanálu čipu se přerušují; kit = preset (GM mono, GM stereo, tlačítka) | 8 | ROM zvuků na SD (`rz1/`) |
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 | 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
+| 56 | **Prophet-5** (`prophet5`) | **Sequential Circuits Prophet-5 rev 3** (1980) a **Six-Trak** (1984) – analogové hlasy **z MAME** (BSD-3) buzené přímo z MIDI bez firmwaru: Prophet-5 se 2 VCO CEM3340, filtrem CEM3320, obálkami CEM3310, poly-mod, LFO a wheel-mod; Six-Trak s čipem CEM3394; unison, glide; model = varianta, patch = preset (11 / 9) | 5 / 6 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -143,7 +144,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb.
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -172,7 +173,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -231,6 +232,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | RZ-1 | **ladění**: basový buben, virbl, rimshot, tomy, hi-hat, tleskání, zvon, činely (střed = originál, ±12 půltónů; CC 102–109) | **hlasitosti** (CC 110–117): bas, virbl, rimshot, tomy, hi-hat, tleskání + zvon, činely, vzorky 1–4; F9 master (CC 118) |
 | MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
 | MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
+| Prophet-5 | **cutoff** (CC 74), **rezonance** (CC 71), **obálka filtru** (CC 79), náběh / pokles / uvolnění obou obálek (CC 73 / 75 / 72), **poly-mod** osc B (CC 77; Six-Trak modulace filtru VCO), glide (CC 5) – střed = patch | F1 hlasitost, F2 expression, F3 mod wheel (CC 1), F4 šum (CC 78), F5 rychlost LFO (CC 76), F6 rozladění osc B (CC 94; Six-Trak rozladění unisonu) |
 | Pico: M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Pico: Solina | **crescendo** (CC 73), **sustain** (CC 72), **hloubka ensemble** (CC 93, 0 = ensemble vypnutý), rychlost ensemble (CC 76), hloubka tremola (CC 92), **tón** (CC 74, střed = originál), šíře sterea (CC 94), phaser (CC 95, 0 = vypnutý) | **úrovně registrů** Contrabass, Cello, Viola, Violin, Trumpet, Horn (CC 102–107), F7 Bass Volume (CC 108), F8 expression, F9 hlasitost |
 | Pico: Prophet VS | **vektor X / Y** (joystick, CC 16 / 17, střed = 64), **cutoff** (CC 74), **rezonance** (CC 71), hloubka obálky filtru (CC 79), náběh (CC 73), doznění (CC 72), čas obálky mixu (CC 18); knoby 3–8 posouvají parametry programu (střed = beze změny) | F1 hlasitost, F2 mod wheel, F3 chorus (CC 93), F4 rychlost LFO (CC 76), F5 glide (CC 5) |
@@ -3614,6 +3616,57 @@ výchozí 0 = pluck), `mix` (0–100, výchozí 50).
 > efekt; samotný efekt 2,2 %) → **odhad Pi 3 16–50 % jádra** (neověřeno).
 > **Neověřeno: skutečné ROM (63 programů), Pi 3, poslech** (viz
 > `TODO_MIDIVERB.md`).
+
+---
+
+## 56 · Prophet-5 (Sequential Circuits Prophet-5 a Six-Trak z MAME)
+
+**Co to je:** Prophet-5 (1980) byl první plně programovatelný polyfonní
+analogový syntezátor: 5 hlasů, v každém dva VCO, filtr, dvě obálky a
+**poly-mod** (obálka filtru a osc B modulují frekvenci a šířku pulzu osc A
+a filtr). Six-Trak (1984) je levnější šestihlasý nástupce s čipem CEM3394
+(VCO, filtr a VCA v jednom). Engine je **port analogových hlasů z MAME**
+(`src/mame/sequential/prophet5.cpp` a `sixtrak.cpp`, m1macrophage, BSD-3;
+zařízení CEM3340, CEM3320, CEM3310, CEM3394, CA3280) – konstanty součástek,
+exponenciální převodníky, filtry a obálky podle schémat. **Firmware Z80 se
+neemuluje**: řídicí napětí počítá engine přímo z MIDI (ladění jako ideální
+autotune), obálky a LFO Six-Traku počítá vlastní kód.
+
+**Potřebuje:** nic (žádné ROM).
+
+**Tlačítka:** varianta = **model** (Prophet-5, Six-Trak), preset = **patch**
+modelu (Prophet-5: Brass, Strings, Sync Lead, Poly-Mod Bell, Bass, Soft Pad,
+Clav, Unison Lead, Filter Sweep, Wind, Lo-Freq Mod; Six-Trak: Trak Bass,
+Lead, Strings, Brass, Pluck, PWM Pad, FM Bell, Stack, Noise Hit). Patche
+jsou vlastní, ne tovární banky.
+
+**Hraní:**
+- Noty na **všech kanálech** (monotimbrální jako originál), 5 / 6 hlasů,
+  krádež nejstaršího, sustain CC 64, pitch bend ±2 půltóny, bez velocity.
+- **Unison** (patch nebo CC 102 ≥ 64): všechny hlasy na jedné notě, legato
+  se zásobníkem not; glide CC 5.
+- **Program change** = preset modelu.
+- CC posouvají knoby patche (střed = patch): 74 cutoff, 71 rezonance,
+  79 obálka filtru, 73 / 75 / 72 náběh / pokles / uvolnění, 77 poly-mod
+  osc B (Six-Trak: modulace filtru VCO), 78 šum, 76 rychlost LFO,
+  94 rozladění osc B (Six-Trak: unisonu), 1 mod wheel (hloubka wheel-mod).
+
+**Displej:** název patche, pod ním model a hrající hlasy.
+
+**MIDI:** note on/off, program change, pitch bend, CC 1, 5, 7, 11, 64, 71–79,
+94, 102, 120, 121, 123.
+
+**Nastavení:** `[prophet5] gain` (1,0), `model` (`prophet5` / `sixtrak`),
+`preset` (1–11, výchozí 1), `oversample` (1 nebo 2, výchozí 1).
+
+**Výběr enginu SysExem:** `F0 7D 03 38 F7`.
+
+> **Stav (2026-12-22):** ověřeno host testem `tests/prophet5` (ladění
+> < 4 centy A1–A7, filtr a samooscilace, obálky, polyfonie, unison, všechny
+> presety) a kontrolou překladu pro Pi. Zátěž na PC: Prophet-5 5 hlasů
+> 2,5–3 % jádra (2× převzorkování 5,5 %), Six-Trak 6 hlasů 1,3 % (3 %) →
+> **odhad Pi 3 18–36 % / 9–15 % jádra** při 1×. **Neověřeno: Pi 3,
+> poslech** (viz `TODO_PROPHET5.md`, podrobnosti `README_PROPHET5.md`).
 
 ---
 

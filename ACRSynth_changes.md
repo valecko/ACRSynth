@@ -63,6 +63,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[pico]` | nová sekce místo `[d50]`, `[m1]` a `[solina]` (ty se už nečtou): `instrument` (`solina`, `d50`, `m1`; nástroj po startu, bez ROM hraje Solina), `d50_gain`, `d50_path`, `d50_channel`, `d50_voices`, `m1_gain`, `m1_path`, `m1_voices`, `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` (dřívější klíče s prefixem nástroje); složky `d50/` a `m1/` na SD beze změny | 2026-12-21 |
 | `[pico]` | nástroj Prophet VS: `instrument` navíc `prophetvs`, nové klíče `prophetvs_gain` (1,0) a `prophetvs_path` (`prophetvs`, složka bank `*.syx` VS na SD) | 2026-12-22 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
+| `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
 
 ## SysEx
 
@@ -80,6 +81,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | GM reset, GS reset, GM master volume | v enginu AWE32 zpracuje přehrávač GM, ostatní SysEx se ignoruje | 2026-12-18 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 | `F0 7D 03 33 F7` | engine **Pico** (D-50, M1, Solina; nástroj = varianta) místo D-50; `F0 7D 03 38 F7` (M1) a `F0 7D 03 39 F7` (Solina) už nic nevyberou, poslední engine je MIDIverb `37` | 2026-12-21 |
+| `F0 7D 03 38 F7` | nový engine **Prophet-5** (56, Prophet-5 a Six-Trak z MAME); poslední engine | 2026-12-22 |
 
 ## Tlačítka
 
@@ -609,6 +611,18 @@ táhla F1 hlasitost (CC 7), F2 expression (CC 11). Varianta = model podle ROM
 v `mks20/`, preset = zvuk. Nová sekce `[mks20]` (`gain`, `path`, `tone`,
 `chorus`, `chorus_rate`, `chorus_depth`, `tremolo`, `tremolo_rate`,
 `tremolo_depth`), SysEx `F0 7D 03 36 F7`; `default_synth = mks20`. `README_ACRSynth.md`, kapitola 54 (2026-12-20).
+
+## MIDI v enginu Prophet-5
+
+Analogové hlasy Prophet-5 rev 3 a Six-Trak z MAME bez firmwaru. Note on/off na
+všech kanálech (monotimbrální, 5 / 6 hlasů, bez velocity), program change =
+patch modelu, pitch bend ±2 půltóny, CC 1 mod wheel, 5 glide, 7, 11, 64,
+71 rezonance, 72 / 73 / 75 uvolnění / náběh / pokles (obě obálky), 74 cutoff,
+76 rychlost LFO, 77 poly-mod osc B (Six-Trak: modulace filtru VCO), 78 šum,
+79 obálka filtru, 94 rozladění osc B (Six-Trak: unisonu), 102 unison (≥ 64),
+120, 121, 123. Knoby K1–K8 → CC 74, 71, 79, 73, 75, 72, 77, 5; táhla F1–F6
+→ CC 7, 11, 1, 78, 76, 94. Varianta = model, preset = patch. SysEx
+`F0 7D 03 38 F7` (číslo 56). `README_ACRSynth.md`, kapitola 56 (2026-12-22).
 
 ## MIDI v enginu MIDIverb
 

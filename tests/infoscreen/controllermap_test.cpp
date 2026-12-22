@@ -22,7 +22,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb", "Prophet-5"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -402,6 +402,16 @@ int main()
 	CHECK(Map.Translate(TSynth::MIDIverb, nMessage) && nMessage == CCMessage(2, 106, 10), "MIDIverb knob 2 -> CC 106 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 71, 100);
 	CHECK(Map.Translate(TSynth::MIDIverb, nMessage) && nMessage == CCMessage(0, 11, 100), "MIDIverb fader 2 -> CC 11 (got %08X)", nMessage);
+
+	// Prophet-5: knob 1 -> CC 74 (cutoff), knob 7 -> CC 77 (poly-mod), táhlo 3 -> CC 1, táhlo 7 nic
+	nMessage = CCMessage(0, 20, 90);
+	CHECK(Map.Translate(TSynth::Prophet5, nMessage) && nMessage == CCMessage(0, 74, 90), "Prophet-5 knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(3, 26, 40);
+	CHECK(Map.Translate(TSynth::Prophet5, nMessage) && nMessage == CCMessage(3, 77, 40), "Prophet-5 knob 7 -> CC 77 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 127);
+	CHECK(Map.Translate(TSynth::Prophet5, nMessage) && nMessage == CCMessage(0, 1, 127), "Prophet-5 fader 3 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 76, 20);
+	CHECK(!Map.Translate(TSynth::Prophet5, nMessage), "Prophet-5 fader 7 must be dropped");
 
 	// Speech: knob 1 -> CC 5 (glide), knob 6 -> CC 102 (zpěv / věta), táhlo 1 -> CC 7, táhlo 3 nic
 	nMessage = CCMessage(0, 20, 30);

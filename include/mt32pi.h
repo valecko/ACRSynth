@@ -108,6 +108,7 @@
 #include "synth/rz1synth.h"
 #include "synth/mks20synth.h"
 #include "synth/midiverbsynth.h"
+#include "synth/prophet5synth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
 #include "synth/dexedsynth.h"
@@ -223,6 +224,7 @@ private:
 	bool InitRZ1Synth();
 	bool InitMKS20Synth();
 	bool InitMidiverbSynth();
+	bool InitProphet5Synth();
 	bool InitSpeechSynth();
 	bool InitSnesSynth();
 #ifdef ACRSYNTH_JV880
@@ -393,6 +395,7 @@ private:
 	CRZ1Synth* m_pRZ1Synth;
 	CMKS20Synth* m_pMKS20Synth;
 	CMidiverbSynth* m_pMidiverbSynth;
+	CProphet5Synth* m_pProphet5Synth;
 	CSpeechSynth* m_pSpeechSynth;
 	CSnesSynth* m_pSnesSynth;
 #ifdef ACRSYNTH_JV880

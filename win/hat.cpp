@@ -79,6 +79,7 @@
 #include "synth/rz1synth.h"
 #include "synth/mks20synth.h"
 #include "synth/midiverbsynth.h"
+#include "synth/prophet5synth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
 #include "synth/dexedsynth.h"
@@ -241,6 +242,7 @@ namespace
 		CRZ1Synth* m_pRZ1Synth = nullptr;
 		CMKS20Synth* m_pMKS20Synth = nullptr;
 		CMidiverbSynth* m_pMidiverbSynth = nullptr;
+		CProphet5Synth* m_pProphet5Synth = nullptr;
 		CSpeechSynth* m_pSpeechSynth = nullptr;
 		CSnesSynth* m_pSnesSynth = nullptr;
 #ifdef ACRSYNTH_JV880
@@ -356,6 +358,7 @@ namespace
 		m_pRZ1Synth = InitEngine(TSynth::RZ1, new CRZ1Synth(nRate), "RZ-1");
 		m_pMKS20Synth = InitEngine(TSynth::MKS20, new CMKS20Synth(nRate), "MKS-20");
 		m_pMidiverbSynth = InitEngine(TSynth::MIDIverb, new CMidiverbSynth(nRate), "MIDIverb");
+		m_pProphet5Synth = InitEngine(TSynth::Prophet5, new CProphet5Synth(nRate), "Prophet-5");
 		m_pSpeechSynth = InitEngine(TSynth::Speech, new CSpeechSynth(nRate), "Speech");
 		m_pSnesSynth = InitEngine(TSynth::SNES, new CSnesSynth(nRate), "SNES");
 #ifdef ACRSYNTH_JV880
@@ -445,6 +448,7 @@ namespace
 		m_Panel.AddEngine(TSynth::RZ1, m_pRZ1Synth, "RZ-1");
 		m_Panel.AddEngine(TSynth::MKS20, m_pMKS20Synth, "MKS-20");
 		m_Panel.AddEngine(TSynth::MIDIverb, m_pMidiverbSynth, "MIDIverb");
+		m_Panel.AddEngine(TSynth::Prophet5, m_pProphet5Synth, "Prophet-5");
 		m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 		m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
 		m_Panel.AddPlannedEngines();
@@ -511,6 +515,7 @@ namespace
 			case TSynth::RZ1: return m_pRZ1Synth;
 			case TSynth::MKS20: return m_pMKS20Synth;
 			case TSynth::MIDIverb: return m_pMidiverbSynth;
+			case TSynth::Prophet5: return m_pProphet5Synth;
 			case TSynth::Speech: return m_pSpeechSynth;
 			case TSynth::SNES: return m_pSnesSynth;
 #ifdef ACRSYNTH_JV880
@@ -576,6 +581,7 @@ namespace
 		if (p == m_pRZ1Synth) return "RZ-1";
 		if (p == m_pMKS20Synth) return "MKS-20";
 		if (p == m_pMidiverbSynth) return "MIDIverb";
+		if (p == m_pProphet5Synth) return "Prophet-5";
 		if (p == m_pSpeechSynth) return "Speech";
 		if (p == m_pSnesSynth) return "SNES";
 #ifdef ACRSYNTH_JV880
@@ -626,7 +632,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pPicoSynth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pSpeechSynth, m_pSnesSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pPicoSynth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pProphet5Synth, m_pSpeechSynth, m_pSnesSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prophet-5 - ACR MultiSynth</title><meta name="description" content="Analogové hlasy Sequential Circuits Prophet-5 a Six-Trak z MAME, hrané přímo z MIDI bez firmwaru.">
+<link rel="alternate" hreflang="en" href="../../en/engines/prophet5.html"><link rel="alternate" hreflang="cs" href="../../cs/engines/prophet5.html">
+<link rel="stylesheet" href="../../style.css"></head><body>
+<header><nav><a class="brand" href="../">ACR MultiSynth</a><a href="../#engines">Všechny enginy</a><a href="../../en/engines/prophet5.html">English</a></nav></header>
+<main><h1>Prophet-5 <small>#56</small></h1><p class="lead2">Analogové hlasy Sequential Circuits Prophet-5 a Six-Trak z MAME, hrané přímo z MIDI bez firmwaru.</p>
+<h2>Co dělá</h2><p>Prophet-5 (1980) byl první plně programovatelný polyfonní analogový syntezátor: 5 hlasů, v každém dva VCO CEM3340, čtyřpólový filtr CEM3320, dvě obálky CEM3310 a poly-mod (obálka filtru a osc B modulují frekvenci a šířku pulzu osc A a filtr). Six-Trak (1984) je šestihlasý nástupce s čipem CEM3394 (VCO, filtr a VCA v jednom).</p><p>ACRSynth přebírá z ovladačů MAME zapojení a konstanty součástek hlasů a sám z MIDI počítá řídicí napětí, která nastavoval firmware Z80 (ladění jako ideální autotune; obálky a LFO Six-Traku jsou vlastní kód). Unison s legatem, glide, sustain, pitch bend ±2 půltóny.</p><p>Ověřeno na PC host testy (ladění &lt; 4 centy, filtr a samooscilace, obálky, polyfonie; Prophet-5 5 hlasů 2,5–3 % jádra PC, Six-Trak 6 hlasů 1,3 %). Poslech a Raspberry Pi 3 zatím neověřeno.</p>
+<h2>Z čeho vznikl</h2><p>Port analogových hlasů z MAME (src/mame/sequential/prophet5.cpp, sixtrak.cpp a zařízení CEM3340, CEM3320, CEM3310, CEM3394, va_vcf, va_ops; m1macrophage, BSD-3-Clause) bez frameworku MAME; řízení z MIDI, obálky Six-Traku a patche jsou vlastní kód.</p>
+
+<h2>Ovládání</h2>
+<h3>ROM a datové soubory</h3><p>Nic – engine nepotřebuje ROM ani firmware.</p>
+<h3>Varianty / subtypy</h3><ul><li>Varianta = model: Prophet-5 (5 hlasů, 11 patchů) nebo Six-Trak (6 hlasů, 9 patchů).</li></ul>
+<h3>Knoby (CC 20-27)</h3><ul><li>K1 (CC 74) cutoff</li><li>K2 (CC 71) rezonance</li><li>K3 (CC 79) obálka filtru</li><li>K4 (CC 73) náběh (obě obálky)</li><li>K5 (CC 75) pokles (obě obálky)</li><li>K6 (CC 72) uvolnění (obě obálky)</li><li>K7 (CC 77) poly-mod osc B (Six-Trak: modulace filtru VCO)</li><li>K8 (CC 5) glide</li></ul>
+<h3>Táhla (CC 70-78)</h3><ul><li>F1 (CC 7) hlasitost</li><li>F2 (CC 11) expression</li><li>F3 (CC 1) mod wheel</li><li>F4 (CC 78) šum</li><li>F5 (CC 76) rychlost LFO</li><li>F6 (CC 94) rozladění osc B (Six-Trak: unisonu)</li></ul>
+<h3>MIDI kontrolery</h3><table><tbody><tr><td><code>Program change</code></td><td>Patch aktuálního modelu (kterýkoli kanál)</td></tr><tr><td><code>71–79</code></td><td>Knoby patche (střed = patch), viz knoby a táhla</td></tr><tr><td><code>102</code></td><td>Unison (≥ 64)</td></tr><tr><td><code>1 / 5</code></td><td>Mod wheel (hloubka wheel-mod) / glide</td></tr><tr><td><code>7 / 11 / 64</code></td><td>Hlasitost / expression / sustain</td></tr><tr><td><code>120 / 121 / 123</code></td><td>Vše ztlumit / reset kontrolerů / všechny noty vypnout</td></tr><tr><td><code>Pitch bend</code></td><td>±2 půltóny</td></tr></tbody></table>
+<h3>Tlačítka a displej</h3><p>Tlačítko 1 vybírá model (varianta) a patch (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název patche.</p>
+<h3>Poznámky</h3><ul><li>Nastavení: [prophet5] gain, model (prophet5 / sixtrak), preset (1–11), oversample (1 / 2).</li><li>SysEx F0 7D 03 38 F7 vybere engine.</li></ul>
+<h2>Credits</h2><table><thead><tr><th>Součást</th><th>Autor</th><th>Licence</th></tr></thead><tbody><tr><td><a href="https://github.com/mamedev/mame">Analogové hlasy Prophet-5 a Six-Trak</a></td><td>m1macrophage (MAME)</td><td>BSD-3-Clause</td></tr><tr><td>Řízení z MIDI, obálky Six-Traku, patche</td><td>vlastní kód</td><td>GPL-3.0-or-later</td></tr><tr><td>Sequential Circuits, Prophet-5, Six-Trak</td><td>Sequential (emulovaný nástroj)</td><td>ochranná známka vlastníka</td></tr></tbody></table><p class="pn"><a href="midiverb.html">&larr; MIDIverb</a> </p></main><footer>Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další). <a href="#" id="cb-open">Nastavení cookies</a></footer><div id="cb" hidden><span>Tento web používá Google Analytics (cookies) k počítání návštěv. Žádná reklama. Souhlasíte?</span> <button id="cb-y">Souhlasím</button> <button id="cb-n">Odmítnout</button></div>
+<script>(function(){var ID="G-PB493WGSWT",K="acr_consent",cb=document.getElementById("cb");
+function load(){if(window.gtag)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id="+ID;document.head.appendChild(s);
+gtag("js",new Date());gtag("config",ID,{anonymize_ip:true});}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}cb.hidden=true;if(v==="y")load();}
+var v=null;try{v=localStorage.getItem(K)}catch(e){}
+if(v==="y")load();else if(v!=="n")cb.hidden=false;
+document.getElementById("cb-y").onclick=function(){set("y")};document.getElementById("cb-n").onclick=function(){set("n")};
+var l=document.getElementById("cb-open");if(l)l.onclick=function(e){e.preventDefault();cb.hidden=false};})();</script></body></html>

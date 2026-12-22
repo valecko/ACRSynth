@@ -80,6 +80,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-48"><span class="n">48</span> DMX</a></li>
 <li><a href="#e-51"><span class="n">51</span> Pico</a></li>
 <li><a href="#e-55"><span class="n">55</span> MIDIverb</a></li>
+<li><a href="#e-56"><span class="n">56</span> Prophet-5</a></li>
 <li><a href="#e-49"><span class="n">49</span> Speech</a></li>
 </ol></nav>
 <section id="e-0">
@@ -493,6 +494,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Alesis MIDIverb (1986) je digitální dozvuk a zpoždění se 63 programy. Jeho DSP je postavené z diskrétní logiky: pro každý vzorek (23,4 kHz) projde 128 instrukcí mikrokódu, které sčítají poloviny hodnot ze 16K slov paměti DRAM. Engine přebírá z MAME emulaci DSP i vstupních a výstupních filtrů, firmware procesoru 80C31 nahrazuje vlastní výběr programu.</p>
 <p>MIDIverb je efekt, a protože enginy ACRSynth neběží souběžně, krmí ho vestavěný zdroj z MIDI not: drnknutí (Karplus-Strong), pad, FM zvon nebo šumová perkuse. Varianta je sada ROM (MIDIverb, MIDIFEX), preset program efektu 1–63 (také program change).</p>
 <p>Knoby ovládají mix dry/wet, program, zdroj, délku tónu, barvu a vstupní úroveň, táhla hlasitost a expression. Ověřeno se syntetickým mikrokódem; se skutečnou ROM a na desce zatím neověřeno.</p>
+</section>
+<section id="e-56">
+<h2><span class="n">56</span> Prophet-5 <code>prophet5</code></h2>
+<p class="meta"><b>Základ:</b> analogové hlasy Prophet-5 rev 3 a Six-Trak z MAME (m1macrophage) a vlastní řízení z MIDI · <b>Licence:</b> BSD-3-Clause (port z MAME) · <b>Hlasy:</b> 5 (Prophet-5), 6 (Six-Trak) · <b>Potřebuje:</b> nic</p>
+<p>Sequential Circuits Prophet-5 (1980) byl první plně programovatelný polyfonní analogový syntezátor: pět hlasů, v každém dva oscilátory CEM3340, čtyřpólový filtr CEM3320, dvě obálky CEM3310 a poly-mod, kterým obálka filtru a oscilátor B modulují frekvenci a šířku pulzu oscilátoru A a filtr. Six-Trak (1984) je šestihlasý nástupce s čipem CEM3394, který má oscilátor, filtr i zesilovač v jednom.</p>
+<p>Engine přebírá z ovladačů MAME zapojení a konstanty součástek hlasů (exponenciální převodníky, filtry, obálky, mixery s OTA CA3280, LFO, wheel-mod a rozptyl součástek). Firmware procesoru Z80 se neemuluje: řídicí napětí počítá engine přímo z MIDI, ladění odpovídá ideálnímu autotune, obálky a LFO Six-Traku počítá vlastní kód.</p>
+<p>Varianta je model (Prophet-5, Six-Trak), preset je patch modelu (11 / 9 vlastních patchů, také program change). Knoby ovládají cutoff, rezonanci, obálku filtru, náběh, pokles, uvolnění, poly-mod a glide, táhla hlasitost, expression, mod wheel, šum, rychlost LFO a rozladění. Ověřeno host testy na PC (ladění, filtr, obálky, polyfonie, zátěž 1,3–3 % jádra PC); poslech a Raspberry Pi 3 zatím neověřeny.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

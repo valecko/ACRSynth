@@ -442,6 +442,15 @@ namespace
 		 {CC(91, "Mix"), CC(106, "Program"), CC(102, "Source"), CC(103, "Length"), CC(104, "Tone"),
 		  CC(105, "Input level"), N, N},
 		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 56 Prophet-5 / Six-Trak (analogové hlasy z MAME): knoby = filtr, obálky (obě
+		// najednou), poly-mod osc B (Six-Trak: modulace filtru VCO) a glide; táhla =
+		// hlasitost, expression, mod wheel (wheel-mod / LFO), šum, LFO, rozladění
+		{TSynth::Prophet5,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(79, "Filter env"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(72, "Release"), CC(77, "Poly-mod"), CC(5, "Glide")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(78, "Noise"), CC(76, "LFO rate"),
+		  CC(94, "Detune"), N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
