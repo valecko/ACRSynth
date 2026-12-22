@@ -2053,3 +2053,34 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   + `PicoInstrument` (makro CFG neumí dvě sekce pro jeden člen).
 - Host test `tests/pico` překládá `picosynth.cpp` s `win/shim` a falešnými
   nástroji; `picoinstruments.cpp` (CConfig, skutečné nástroje) v testu není.
+
+## Prophet VS – jádro nástroje enginu Pico, PicoFaceVS (2026-12-21)
+
+- `CProphetVSCore` (`src/synth/prophetvs/prophetvscore.cpp`, bez Circle a
+  `CSynthBase`: banky, MIDI, knoby, SysEx VS, 16 vlastních programů jako změny init
+  programu, `Render(L, R, n)`) → `provs::Engine` z PicoFaceVS
+  (`src/synth/prophetvs/picofacevs/`, GPL-3.0+). Obal je nástroj „Prophet VS“
+  společného enginu Pico (51); samostatný engine 58 s obalem `CProphetVSSynth` je
+  ve větvi `backup/prophetvs-standalone` (a4552b8).
+- **C++17:** hlavičky PicoFaceVS (`inline constexpr` proměnné) potřebují
+  `-std=gnu++17` – jen `provs_engine.o` a `prophetvscore.o` (v `Kernel.mk` přes
+  `CPPFLAGS`, ve `win/Makefile` přes `XFLAGS`, jako D-50); jádro bere hlavičky přes
+  `-isystem`, aby `-Werror` nehlídalo převzatý kód. Hlavička jádra hlavičky enginu
+  nevkládá (jen dopředná deklarace `provs::Engine`), obal může zůstat C++14.
+- **Data bez ROM:** `provs/gen/*.h` (vlny 32–126 × 4 mip úrovně, tabulky obálek,
+  LFO, velocity, glide, init program) vygeneroval `tools/vs_data/gen_data.py
+  --no-rom` (PicoFaceVS, numpy) z harmonické tabulky `vs_wave_harmonics.txt`;
+  generátor i tabulka jsou v repozitáři kvůli opakovatelnosti. Hlavička generátoru
+  „do not commit“ platí pro výstup z ROM, ne pro režim bez ROM. Generátor na
+  Windows zapisuje CRLF – hlavičky jsou v repozitáři převedené na LF. Behringer
+  část (`PROVS_HAS_PVM` = 0, `pvm_map.h`) se nepřebírá.
+- **Patche (`ACRSynth:`):** `provs_engine.cpp` – `std::exp2` / `std::lround` →
+  globální `exp2f` / `lroundf` (newlib). Nic jiného se neměnilo.
+- Banka programů i uživatelské vlny jsou v enginu **statické** (sdílené všemi
+  instancemi) – jedna instance jádra, banka se při změně přepíše.
+- **Flush-to-zero** v `CProphetVSCore::Render`: doznívající filtry vyráběly
+  denormály (PLUCK na x86 6,7 % místo 3 % reálného času).
+- Poučení: **Python heredoc přes stdin** v Git Bash na Windows čte `sys.stdin`
+  v cp1250 – české texty se rozbijí a skript může soubor zkrátit. Náhrady
+  v dokumentaci psát jako `.py` soubor v UTF-8 (zdroj Pythonu se čte jako UTF-8)
+  a soubory otevírat s `newline=''`, jinak se LF přepíše na CRLF.
