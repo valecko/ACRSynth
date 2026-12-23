@@ -180,6 +180,7 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pProphet5Synth(nullptr),
 	  m_pGeonkickSynth(nullptr),
 	  m_pAdpcmSynth(nullptr),
+	  m_pDemosceneSynth(nullptr),
 	  m_pSpeechSynth(nullptr),
 	  m_pSnesSynth(nullptr)
 #ifdef ACRSYNTH_JV880
@@ -500,6 +501,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitGeonkickSynth();
 	LCDLog(TLCDLogType::Startup, "Init ADPCM");
 	InitAdpcmSynth();
+	LCDLog(TLCDLogType::Startup, "Init Demoscene");
+	InitDemosceneSynth();
 	LCDLog(TLCDLogType::Startup, "Init Speech");
 	InitSpeechSynth();
 	LCDLog(TLCDLogType::Startup, "Init SNES");
@@ -587,6 +590,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::Prophet5, m_pProphet5Synth, "Prophet-5");
 	m_Panel.AddEngine(TSynth::Geonkick, m_pGeonkickSynth, "Geonkick");
 	m_Panel.AddEngine(TSynth::Adpcm, m_pAdpcmSynth, "ADPCM");
+	m_Panel.AddEngine(TSynth::Demoscene, m_pDemosceneSynth, "Demoscene");
 	m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 	m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
 	m_Panel.AddPlannedEngines();
@@ -705,6 +709,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pGeonkickSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Adpcm)
 		m_pCurrentSynth = m_pAdpcmSynth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Demoscene)
+		m_pCurrentSynth = m_pDemosceneSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Speech)
 		m_pCurrentSynth = m_pSpeechSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SNES)
@@ -831,6 +837,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pGeonkickSynth;
 		else if (m_pAdpcmSynth)
 			m_pCurrentSynth = m_pAdpcmSynth;
+		else if (m_pDemosceneSynth)
+			m_pCurrentSynth = m_pDemosceneSynth;
 		else if (m_pSpeechSynth)
 			m_pCurrentSynth = m_pSpeechSynth;
 		else if (m_pSnesSynth)
@@ -1968,6 +1976,25 @@ bool CMT32Pi::InitAdpcmSynth()
 	return true;
 }
 
+bool CMT32Pi::InitDemosceneSynth()
+{
+	assert(m_pDemosceneSynth == nullptr);
+
+	m_pDemosceneSynth = new CDemosceneSynth(m_pConfig->AudioSampleRate);
+	if (!m_pDemosceneSynth->Initialize())
+	{
+		LOGWARN("Demoscene init failed");
+		m_Panel.SetInitError(TSynth::Demoscene, m_pDemosceneSynth->GetInitError());
+		delete m_pDemosceneSynth;
+		m_pDemosceneSynth = nullptr;
+		return false;
+	}
+
+	m_pDemosceneSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSpeechSynth()
 {
 	assert(m_pSpeechSynth == nullptr);
@@ -2253,6 +2280,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pProphet5Synth, TSynth::Prophet5, "Prophet-5"},
 		{m_pGeonkickSynth, TSynth::Geonkick, "Geonkick"},
 		{m_pAdpcmSynth, TSynth::Adpcm, "ADPCM"},
+		{m_pDemosceneSynth, TSynth::Demoscene, "Demoscene"},
 		{m_pSpeechSynth, TSynth::Speech, "Speech"},
 		{m_pSnesSynth, TSynth::SNES, "SNES"},
 #ifdef ACRSYNTH_JV880
@@ -2959,6 +2987,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pGeonkickSynth->AllSoundOff();
 				if (m_pAdpcmSynth)
 					m_pAdpcmSynth->AllSoundOff();
+				if (m_pDemosceneSynth)
+					m_pDemosceneSynth->AllSoundOff();
 				if (m_pSpeechSynth)
 					m_pSpeechSynth->AllSoundOff();
 				if (m_pSnesSynth)
@@ -3118,6 +3148,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pGeonkickSynth;
 	else if (NewSynth == TSynth::Adpcm)
 		pNewSynth = m_pAdpcmSynth;
+	else if (NewSynth == TSynth::Demoscene)
+		pNewSynth = m_pDemosceneSynth;
 	else if (NewSynth == TSynth::Speech)
 		pNewSynth = m_pSpeechSynth;
 	else if (NewSynth == TSynth::SNES)
@@ -3202,6 +3234,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::Prophet5  ? "Prophet-5 mode"
 	                    : NewSynth == TSynth::Geonkick  ? "Geonkick mode"
 	                    : NewSynth == TSynth::Adpcm     ? "ADPCM mode"
+	                    : NewSynth == TSynth::Demoscene ? "Demoscene mode"
 	                    : NewSynth == TSynth::Speech    ? "Speech mode"
 	                    : NewSynth == TSynth::SNES      ? "SNES mode"
 	                                                    : "JV-880 mode";
@@ -3376,6 +3409,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pGeonkickSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pAdpcmSynth)
 		m_pAdpcmSynth->SetMasterVolume(m_nMasterVolume);
+	if (m_pDemosceneSynth)
+		m_pDemosceneSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pSpeechSynth)
 		m_pSpeechSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pSnesSynth)

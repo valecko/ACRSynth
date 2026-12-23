@@ -16,7 +16,7 @@ KIND = {"emulace":"emulation","vzorky":"samples","varhany":"organ","čip":"chip"
  "fyzikální + FM":"physical + FM","vlastní DSP":"custom DSP","granulární":"granular","vektorová":"vector",
  "programovatelný":"programmable","fázové zkreslení":"phase distortion",
  "MAME (68000 + ES5505 + ES5510)":"emulation","LA syntéza":"LA synthesis","efekt":"effect",
- "perkusní syntéza":"percussion synthesis"}
+ "perkusní syntéza":"percussion synthesis","demoscéna":"demoscene"}
 NEEDS = {"nic":"nothing","nic (.syx)":"nothing (.syx)","obrazy":"disk images","banky ECW":"ECW banks",
  "sady WAV":"WAV sets","patche .pat":"GUS patches (.pat)",
  "moduly .mod":"MOD modules (.mod)","PCM ROM":"PCM ROM",

@@ -91,7 +91,7 @@ Už máme: Elements + Rings (Physical), Beads (Granular), Prophet VS (Vector), M
 | Mutable Clouds / Warps / Tides | MIT | Clouds jako efekt | malá práce |
 | Geonkick | GPL-3 | perkusní syntéza bez ROM (kopák, virbl, hi-hat) | střední (oddělit DSP od GUI) – **hotovo 2026-12-23** jako engine 57 Geonkick (DSP 3.9.3 bez GUI, presety → 9 kitů; `docs/README_GEONKICK.md`) |
 | sfizz | BSD-2 | přehrávač SFZ | střední–vysoká (vlákna, streamování) |
-| WaveSabre, Tunefish 4 | MIT / GPL-3 | demoscénové syntezátory | skromná hodnota |
+| WaveSabre, Tunefish 4 | MIT / GPL-3 | demoscénové syntezátory | skromná hodnota – **hotovo 2026-12-23** jako engine 59 Demoscene (WaveSabre Falcon + Slaughter s efekty, Tunefish 4; 286 patchů; `docs/README_DEMOSCENE.md`) |
 | Surge XT, Vital, Odin2, Helm, ZynAddSubFX | GPL | – | na jedno jádro A53 příliš těžké |
 
 V ekosystému Circle kromě MiniDexed, MiniSynth Pi a mt32-pi nic nového.

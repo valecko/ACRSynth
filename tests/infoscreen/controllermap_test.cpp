@@ -13,6 +13,7 @@
 
 #include "controllermap.h"
 #include "synth/picoinstrument.h"
+#include "synth/demoscene/demoscenecore.h"
 
 static int g_nErrors = 0;
 #define CHECK(cond, ...) do { if (!(cond)) { ++g_nErrors; printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
@@ -22,7 +23,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb", "Prophet-5", "Geonkick", "ADPCM"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb", "Prophet-5", "Geonkick", "ADPCM", "Demoscene"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -71,6 +72,30 @@ int main()
 	}
 	CHECK(CControllerMap::GetProfile(TSynth::Pico, 99) == CControllerMap::GetProfile(TSynth::Pico), "Pico fallback profile");
 	CHECK(CControllerMap::GetProfile(TSynth::Pico)->nVariant == -1, "Pico engine profile");
+
+	// Demoscene: profil pro každý syntezátor, knoby = CC 102-109 jádra (názvy porovnává
+	// tests/demoscene, který jádro linkuje)
+	const char* const DemosceneNames[] = {"Falcon", "Slaughter", "Tunefish 4"};
+	static_assert(sizeof(DemosceneNames) / sizeof(DemosceneNames[0]) == CDemosceneCore::VariantCount, "names of Demoscene synths");
+	for (unsigned v = 0; v < CDemosceneCore::VariantCount; ++v)
+	{
+		const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(TSynth::Demoscene, static_cast<int>(v));
+		CHECK(pProfile && pProfile->Engine == TSynth::Demoscene && pProfile->nVariant == static_cast<int>(v), "Demoscene synth %u has no profile", v);
+		if (!pProfile)
+			continue;
+		printf("Demoscene %-10s knobs:", DemosceneNames[v]);
+		for (unsigned k = 0; k < CControllerMap::KnobCount; ++k)
+		{
+			const auto& Target = pProfile->Knobs[k];
+			printf(" %s;", Target.pName ? Target.pName : "-");
+			CHECK(Target.nCC == CDemosceneCore::FirstKnobCC + k && Target.pName, "Demoscene %u knob %u is not CC %u", v, k + 1, CDemosceneCore::FirstKnobCC + k);
+		}
+		printf("\n                     faders:");
+		for (const auto& Target : pProfile->Faders)
+			printf(" %s;", Target.pName ? Target.pName : "-");
+		printf("\n");
+	}
+	CHECK(CControllerMap::GetProfile(TSynth::Demoscene, 99) == CControllerMap::GetProfile(TSynth::Demoscene), "Demoscene fallback profile");
 
 	// Knob 1 na DX7 -> CC 74 se stejným kanálem a hodnotou
 	u32 nMessage = CCMessage(3, 20, 99);
@@ -432,6 +457,16 @@ int main()
 	CHECK(Map.Translate(TSynth::Adpcm, nMessage) && nMessage == CCMessage(0, 11, 100), "ADPCM fader 2 -> CC 11 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 72, 20);
 	CHECK(!Map.Translate(TSynth::Adpcm, nMessage), "ADPCM fader 3 must be dropped");
+
+	// Demoscene (Slaughter): knob 1 -> CC 102 (cutoff), táhlo 4 -> CC 76 (LFO rate), táhlo 5 -> CC 5, táhlo 6 nic
+	nMessage = CCMessage(0, 20, 64);
+	CHECK(Map.Translate(TSynth::Demoscene, nMessage, CDemosceneCore::Slaughter) && nMessage == CCMessage(0, 102, 64), "Demoscene knob 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 73, 30);
+	CHECK(Map.Translate(TSynth::Demoscene, nMessage, CDemosceneCore::Slaughter) && nMessage == CCMessage(0, 76, 30), "Demoscene fader 4 -> CC 76 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 74, 90);
+	CHECK(Map.Translate(TSynth::Demoscene, nMessage, CDemosceneCore::Tunefish) && nMessage == CCMessage(0, 5, 90), "Demoscene fader 5 -> CC 5 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 75, 20);
+	CHECK(!Map.Translate(TSynth::Demoscene, nMessage, CDemosceneCore::Falcon), "Demoscene fader 6 must be dropped");
 
 	// Speech: knob 1 -> CC 5 (glide), knob 6 -> CC 102 (zpěv / věta), táhlo 1 -> CC 7, táhlo 3 nic
 	nMessage = CCMessage(0, 20, 30);

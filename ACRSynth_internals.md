@@ -2015,6 +2015,44 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - Po `StartVoice` vynulovat řídicí čítač (`m_nControlCounter = 0`), jinak nová
   nota hraje až 16 vzorků starou výškou (slyšitelné v unisonu / legatu).
 
+## Demoscene – WaveSabre a Tunefish 4, engine 59 (2026-12-23)
+
+- `CDemosceneSynth` (`src/synth/demoscenesynth.cpp`, vzor ADPCM) obaluje
+  `CDemosceneCore` (`src/synth/demoscene/demoscenecore.cpp`, bez Circle, host
+  test `tests/demoscene`). Stroj = `CDemosceneEngine` (`CWaveSabreEngine` pro
+  Falcon / Slaughter + řetězec efektů, `CTunefishEngine`); výběr patche
+  `Prepare()` alokuje mimo zámek, `Install()` pod zámkem vymění ukazatel,
+  `Free()` smaže starý mimo zámek. Program change vrací jádro jako `TRequest`,
+  alokuje až obal po uvolnění zámku.
+- Profil knobů podle syntezátoru: `DemosceneProfiles` v `controllermap.cpp`
+  (jako Pico), `GetControllerProfile()` vrací variantu; host test ověří, že
+  názvy sedí s `CDemosceneCore::GetKnobName`.
+- **Úpravy WaveSabre (`ACRSynth:`):** `SynthDevice` – `VoiceLimit` a kradení
+  nejstaršího hlasu (originál má 256 hlasů a nekrade), `PitchBend` přičtený
+  v `GetNote()`, `GetActiveVoiceCount()`; `Helpers` – `Exp2` bez `pow`
+  (Taylor + `ldexp`, chyba < 2e-6), `FastSin` přes `memcpy`, `M_PI` / `M_LN2`
+  / `M_LN10` pro newlib; `Falcon` – `Square35` jen pro nenulovou vlnu,
+  vibrato jednou na vzorek; `Slaughter::Oscillator::Next` bez `fmod`
+  (výstup shodný). Globální `Helpers::CurrentTempo` nastaví `Activate()` podle
+  tempa písně patche (Echo).
+- **Úpravy Tunefish (`ACRSynth:`, makro `eACRSYNTH` v `types.hpp`, aby ho
+  viděly všechny TU):** skalární `eF32x2` místo SSE / NEON intrinsik, bez
+  MXCSR, bez `clock()` (pevné semínko) a `sstream`, `abs()` ze `stdlib.h`.
+  Tunefish zpracovává pevné bloky 256 vzorků a efekty alokuje líně při
+  zpracování – jádro proto při výběru patche vykreslí jeden tichý blok
+  s `effectsInactiveTime = 0`, aby se alokace stala mimo audio vlákno.
+- **Denormály:** oba originály zapínají flush-to-zero; `CFlushDenormals`
+  (RAII) v `Render` nastaví FPCR.FZ (aarch64, bit 24) / MXCSR FTZ+DAZ (x86)
+  a vrátí původní stav. Bez toho dozvuky efektů Tunefishe stály na PC až 88 %.
+- **newlib v kernelu (`-std=c++14`):** chybí `M_*` konstanty a `math.h`
+  nevkládá `stdlib.h` (`abs`) – ověří `tests/demoscene/check_aarch64.sh`.
+- Hlasitost patchů: tabulka `demoscenegain.inc` z kalibrace host testu
+  (`--calibrate`); zisk se při instalaci patche nastaví skokem (jinak by
+  vyhlazování přeneslo zisk předchozího patche a špičky přetekly).
+- Poučení: WaveSabre vlastní repozitář se přesunul na `logicomacorp/WaveSabre`
+  (`logicoma/WaveSabre` → 404). Specimen / Adultery / Thunder potřebují
+  Windows ACM nebo `gm.dls` – vynechány.
+
 ## ADPCM – arkádové ADPCM / PCM čipy z MAME, engine 58 (2026-12-23)
 
 - `CAdpcmSynth` (`src/synth/adpcmsynth.cpp`, vzor Tape: sady = podsložky,

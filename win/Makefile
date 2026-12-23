@@ -44,6 +44,9 @@ GUSEMU		:= src/synth/gus/gf1/gf1.c
 # Geonkick: DSP of Geonkick 3.9.3 (C, GPL-3.0+, ACRSynth patches) and its helper
 GEONKICKC	:= $(addprefix src/synth/geonkick/dsp/,envelope.c oscillator.c filter.c distortion.c gkick_buffer.c) \
 		   src/synth/geonkick/gkick_acrsynth.c
+# Demoscene: WaveSabre (MIT) and Tunefish 4 (GPL-3.0+), taken C++ code with ACRSynth patches
+DEMOSCENE_TAKEN	:= src/synth/demoscene/wavesabre/AllPass.cpp src/synth/demoscene/wavesabre/AllPassDelay.cpp src/synth/demoscene/wavesabre/BiquadFilter.cpp src/synth/demoscene/wavesabre/Cathedral.cpp src/synth/demoscene/wavesabre/Chamber.cpp src/synth/demoscene/wavesabre/Comb.cpp src/synth/demoscene/wavesabre/Crusher.cpp src/synth/demoscene/wavesabre/DelayBuffer.cpp src/synth/demoscene/wavesabre/Device.cpp src/synth/demoscene/wavesabre/Echo.cpp src/synth/demoscene/wavesabre/Envelope.cpp src/synth/demoscene/wavesabre/Falcon.cpp src/synth/demoscene/wavesabre/Helpers.cpp src/synth/demoscene/wavesabre/Leveller.cpp src/synth/demoscene/wavesabre/ResampleBuffer.cpp src/synth/demoscene/wavesabre/Scissor.cpp src/synth/demoscene/wavesabre/Slaughter.cpp src/synth/demoscene/wavesabre/Smasher.cpp src/synth/demoscene/wavesabre/StateVariableFilter.cpp src/synth/demoscene/wavesabre/SynthDevice.cpp src/synth/demoscene/wavesabre/Twister.cpp \
+		   src/synth/demoscene/tunefish/runtime/runtime.cpp src/synth/demoscene/tunefish/runtime/random.cpp src/synth/demoscene/tunefish/runtime/simd.cpp src/synth/demoscene/tunefish/synth/tf4.cpp src/synth/demoscene/tunefish/synth/tf4fx.cpp
 # SID: reSIDfp (libresidfp 1.3.0, copy in src/synth/sid/residfp)
 RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)) \
 		   src/synth/sid/residfp/resample/SincResampler.cpp
@@ -121,6 +124,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/prophet5synth.cpp src/synth/prophet5/prophet5core.cpp \
 		   src/synth/geonkicksynth.cpp src/synth/geonkick/geonkickcore.cpp \
 		   src/synth/adpcmsynth.cpp src/synth/adpcm/adpcmchips.cpp src/synth/adpcm/adpcmcore.cpp \
+		   src/synth/demoscenesynth.cpp src/synth/demoscene/demoscenecore.cpp $(DEMOSCENE_TAKEN) \
 		   src/synth/speechsynth.cpp src/synth/speech/chipsp0256.cpp src/synth/speech/chipvotrax.cpp src/synth/speech/chiptms5220.cpp \
 		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp \
 		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp \
@@ -288,6 +292,8 @@ $(OBJ)/core/src/synth/refacecpsynth.o: XFLAGS := $(REFACECP_FLAGS)
 $(OBJ)/core/src/synth/refacecp/picofacecp/src/mdaEPiano.o: XFLAGS := $(REFACECP_FLAGS) -w -idirafter $(EXT)/mda-lv2/src
 # OB-X (Pico): PicoFaceOB (port of OB-Xf) needs C++17, engine without warnings
 $(OBJ)/core/src/synth/obxpicosynth.o: XFLAGS := -std=gnu++17 -I $(SRC)/src/synth/obx/picofaceob/include
+# Demoscene: taken WaveSabre / Tunefish code without warnings (WaveSabre: <WaveSabreCore/...>)
+$(addprefix $(OBJ)/core/,$(DEMOSCENE_TAKEN:.cpp=.o)): XFLAGS := -w -I $(SRC)/src/synth/demoscene/wavesabre
 $(OBJ)/core/src/synth/obx/picofaceob/src/OB_Engine.o: XFLAGS := -std=gnu++17 -w -I $(SRC)/src/synth/obx/picofaceob/include
 # Mellotron (Pico): PicoFaceMT needs C++17, engine without warnings
 MT_INC	:= -I $(SRC)/src/synth/mellotron/picofacemt/include

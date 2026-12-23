@@ -111,6 +111,7 @@
 #include "synth/prophet5synth.h"
 #include "synth/geonkicksynth.h"
 #include "synth/adpcmsynth.h"
+#include "synth/demoscenesynth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
 #include "synth/dexedsynth.h"
@@ -229,6 +230,7 @@ private:
 	bool InitProphet5Synth();
 	bool InitGeonkickSynth();
 	bool InitAdpcmSynth();
+	bool InitDemosceneSynth();
 	bool InitSpeechSynth();
 	bool InitSnesSynth();
 #ifdef ACRSYNTH_JV880
@@ -402,6 +404,7 @@ private:
 	CProphet5Synth* m_pProphet5Synth;
 	CGeonkickSynth* m_pGeonkickSynth;
 	CAdpcmSynth* m_pAdpcmSynth;
+	CDemosceneSynth* m_pDemosceneSynth;
 	CSpeechSynth* m_pSpeechSynth;
 	CSnesSynth* m_pSnesSynth;
 #ifdef ACRSYNTH_JV880

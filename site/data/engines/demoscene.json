@@ -1,0 +1,185 @@
+{
+ "n": 59,
+ "id": "demoscene",
+ "name": "Demoscene",
+ "en": {
+  "summary": "Synthesizers of the demoscene, as heard in 64k intros: WaveSabre Falcon (2-operator FM) and Slaughter (subtractive) with the WaveSabre effect chain, and the additive Tunefish 4, with 286 built-in patches.",
+  "what": [
+   "Demoscene musicians write the music of 64k intros with synthesizers that render the sound at run time from a few hundred bytes of parameters. WaveSabre (logicoma) brings Falcon (two FM operators with feedback and unison) and Slaughter (three oscillators and noise into a state variable filter with an envelope); each patch keeps the effect chain of its track (Scissor, Leveller, Crusher, Echo, Smasher, Chamber, Twister, Cathedral).",
+   "Tunefish 4 (Brain Control) builds the sound additively: a spectrum of harmonics with bandwidth and damping is turned into a wavetable by an inverse FFT, followed by LP / HP / BP / notch filters, two envelopes, two LFOs, a modulation matrix and effects (distortion, delay, chorus, flanger, reverb, formant, EQ).",
+   "Verified on the PC with host tests (all 286 patches: not silent, no NaN, tuning, load; program change, pitch bend, knobs, sustain): 8 voices take 5-11 % of a PC core on average. Listening and the Raspberry Pi 3 are unverified; heavy patches may overload the Pi."
+  ],
+  "origin": [
+   "DSP of WaveSabre (logicoma, MIT) and of Tunefish 4 (Brain Control, GPL-3.0-or-later) without the VST plug-ins, GUI and Win32 code; Specimen, Adultery and Thunder are left out because they need Windows (ACM, gm.dls). The patches come from the WaveSabre test projects and the Tunefish factory patches; voice stealing, the MIDI layer and the level calibration are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) Falcon: FM amount / Slaughter: cutoff / Tunefish: LP cutoff",
+    "K2 (CC 103) Falcon: modulator ratio / Slaughter: resonance / Tunefish: LP resonance",
+    "K3 (CC 104) Falcon: modulator feedback / Slaughter: filter envelope / Tunefish: bandwidth",
+    "K4 (CC 105) Falcon: carrier feedback / Slaughter: filter decay / Tunefish: harmonics",
+    "K5 (CC 106) Falcon: modulator decay / Slaughter: osc 1 wave / Tunefish: damp",
+    "K6 (CC 107) Falcon: attack / Slaughter: osc 2 level / Tunefish: drive",
+    "K7 (CC 108) Falcon: release / Slaughter: attack / Tunefish: env 1 attack",
+    "K8 (CC 109) Falcon: unison detune / Slaughter: release / Tunefish: env 1 release"
+   ],
+   "faders": [
+    "F1 (CC 7) Volume",
+    "F2 (CC 11) Expression",
+    "F3 (CC 1) Mod wheel (WaveSabre vibrato, Tunefish mod matrix)",
+    "F4 (CC 76) Vibrato / LFO 1 rate",
+    "F5 (CC 5) Glide"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Patch of the selected synthesizer"
+    ],
+    [
+     "CC 0",
+     "Synthesizer for the next program change (0 Falcon, 1 Slaughter, 2 Tunefish)"
+    ],
+    [
+     "102-109",
+     "Eight parameters of the synthesizer (knobs)"
+    ],
+    [
+     "1 / 5 / 76",
+     "Mod wheel / glide / vibrato or LFO rate"
+    ],
+    [
+     "7 / 11 / 64",
+     "Volume / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "Pitch bend",
+     "+-2 semitones"
+    ]
+   ],
+   "variants": [
+    "Variant = synthesizer: Falcon, Slaughter, Tunefish 4.",
+    "Presets: 72 Falcon and 123 Slaughter tracks of the WaveSabre test projects (with their effects), 91 Tunefish factory patches; the original names are kept."
+   ],
+   "buttons": "Button 1 selects the synthesizer (variant) and the patch (preset); buttons 3/4 move down/up. The OLED shows the patch, the synthesizer and the playing voices.",
+   "rom": "Nothing: the patches are built in.",
+   "notes": [
+    "Config: [demoscene] gain, synth (1-3), preset, voices (0 = default 8, 1-64), channel.",
+    "SysEx F0 7D 03 3B F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "WaveSabre (Falcon, Slaughter, effects, test project patches)",
+    "logicoma (WaveSabre Team)",
+    "MIT",
+    "https://github.com/logicomacorp/WaveSabre"
+   ],
+   [
+    "Tunefish 4 (synthesizer, factory patches)",
+    "Brain Control (Paynebc, Christian Loos and others)",
+    "GPL-3.0-or-later",
+    "https://github.com/paynebc/tunefish"
+   ],
+   [
+    "MIDI layer, voice stealing, level calibration",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Syntezátory z demoscény, jak zní v 64k intrech: WaveSabre Falcon (FM se dvěma operátory) a Slaughter (subtraktivní) s řetězcem efektů WaveSabre a aditivní Tunefish 4, 286 vestavěných patchů.",
+  "what": [
+   "Hudebníci demoscény skládají hudbu 64k inter syntezátory, které počítají zvuk až při běhu ze stovek bajtů parametrů. WaveSabre (logicoma) přináší Falcon (dva operátory FM se zpětnou vazbou a unisonem) a Slaughter (tři oscilátory a šum do stavového filtru s obálkou); každý patch si nese řetězec efektů své stopy (Scissor, Leveller, Crusher, Echo, Smasher, Chamber, Twister, Cathedral).",
+   "Tunefish 4 (Brain Control) skládá zvuk aditivně: spektrum harmonických se šířkou pásma a tlumením se inverzní FFT převádí na vlnu, následují filtry LP / HP / BP / notch, dvě obálky, dvě LFO, mod matrix a efekty (distorze, delay, chorus, flanger, reverb, formant, EQ).",
+   "Ověřeno na PC host testy (všech 286 patchů: ne-ticho, bez NaN, ladění, zátěž; program change, pitch bend, knoby, sustain): 8 hlasů zabere průměrně 5–11 % jádra PC. Poslech a Raspberry Pi 3 zatím neověřeny; těžké patche mohou Pi přetížit."
+  ],
+  "origin": [
+   "DSP WaveSabre (logicoma, MIT) a Tunefish 4 (Brain Control, GPL-3.0-or-later) bez VST pluginů, GUI a kódu Win32; Specimen, Adultery a Thunder chybí, protože potřebují Windows (ACM, gm.dls). Patche pocházejí z testovacích projektů WaveSabre a továrních patchů Tunefishe; kradení hlasů, MIDI vrstva a kalibrace hlasitosti jsou vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) Falcon: míra FM / Slaughter: cutoff / Tunefish: LP cutoff",
+    "K2 (CC 103) Falcon: poměr modulátoru / Slaughter: rezonance / Tunefish: LP rezonance",
+    "K3 (CC 104) Falcon: zpětná vazba modulátoru / Slaughter: obálka filtru / Tunefish: šířka pásma",
+    "K4 (CC 105) Falcon: zpětná vazba nosné / Slaughter: pokles filtru / Tunefish: harmonické",
+    "K5 (CC 106) Falcon: pokles modulátoru / Slaughter: vlna osc. 1 / Tunefish: tlumení",
+    "K6 (CC 107) Falcon: náběh / Slaughter: úroveň osc. 2 / Tunefish: drive",
+    "K7 (CC 108) Falcon: uvolnění / Slaughter: náběh / Tunefish: náběh obálky 1",
+    "K8 (CC 109) Falcon: rozladění unisona / Slaughter: uvolnění / Tunefish: uvolnění obálky 1"
+   ],
+   "faders": [
+    "F1 (CC 7) hlasitost",
+    "F2 (CC 11) expression",
+    "F3 (CC 1) mod wheel (WaveSabre vibrato, Tunefish mod matrix)",
+    "F4 (CC 76) rychlost vibrata / LFO 1",
+    "F5 (CC 5) glide"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Patch zvoleného syntezátoru"
+    ],
+    [
+     "CC 0",
+     "Syntezátor pro další program change (0 Falcon, 1 Slaughter, 2 Tunefish)"
+    ],
+    [
+     "102–109",
+     "Osm parametrů syntezátoru (knoby)"
+    ],
+    [
+     "1 / 5 / 76",
+     "Mod wheel / glide / rychlost vibrata či LFO"
+    ],
+    [
+     "7 / 11 / 64",
+     "Hlasitost / expression / sustain"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "Pitch bend",
+     "±2 půltóny"
+    ]
+   ],
+   "variants": [
+    "Varianta = syntezátor: Falcon, Slaughter, Tunefish 4.",
+    "Presety: 72 stop Falconu a 123 stop Slaughteru z testovacích projektů WaveSabre (s jejich efekty), 91 továrních patchů Tunefishe; názvy zůstávají původní."
+   ],
+   "buttons": "Tlačítko 1 vybírá syntezátor (varianta) a patch (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje patch, syntezátor a hrající hlasy.",
+   "rom": "Nic: patche jsou vestavěné.",
+   "notes": [
+    "Nastavení: [demoscene] gain, synth (1–3), preset, voices (0 = výchozí 8, 1–64), channel.",
+    "SysEx F0 7D 03 3B F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "WaveSabre (Falcon, Slaughter, efekty, patche testovacích projektů)",
+    "logicoma (WaveSabre Team)",
+    "MIT",
+    "https://github.com/logicomacorp/WaveSabre"
+   ],
+   [
+    "Tunefish 4 (syntezátor, tovární patche)",
+    "Brain Control (Paynebc, Christian Loos a další)",
+    "GPL-3.0-or-later",
+    "https://github.com/paynebc/tunefish"
+   ],
+   [
+    "MIDI vrstva, kradení hlasů, kalibrace hlasitosti",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ }
+}
