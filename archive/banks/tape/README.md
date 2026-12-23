@@ -31,3 +31,21 @@ nesmějí přeprodávat (stránka #3; u #1 a #2 jen komentáře autora „royalt
 **Použití v ACRSynth:** rozbalit každou složku nástroje do `tape/<nástroj>/` na SD
 kartě (Windows `out\win\tape\`); kontrola `tests/tape/build_tape_scan.sh`
 (`TESTS_TAPE.md`).
+
+## Pásky CC BY 4.0 z PicoFaceMT (přibalené, 2026-12-23)
+
+Nic nového se nestahovalo: zdrojem je snapshot
+`archive/src/picovintage/PicoVintageSynthCollection-523cf0d3807b00a039381f55cfd3e8a229b8ca28.zip`
+(staženo 2026-12-20, commit `523cf0d3`, viz `archive/src/picovintage/README.md`),
+složka `instruments/PicoFaceMT/src/data/mello_*.cpp` – 10 pásků jako C pole
+(22 050 Hz mono, 12 nahrávek na pásek, náběh + smyčka ~1 s), 7,9 MB.
+
+**Licence:** nahrávky **Taijiguy** (Mellotron M400S, výrobní č. 500, 1973) pod
+**CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), upravené Michi71
+(ověřeno: `instruments/PicoFaceMT/README.md`, SPDX `CC-BY-4.0` v hlavičkách
+datových souborů, tabulka licencí v `README.md` repozitáře). Šiřitelné s uvedením
+autora → smějí do `out\sdcard\tape\` (s `CREDITS.txt` v každé sadě); kód PicoFaceMT
+je GPL-3.0-or-later.
+
+WAV se neukládají zvlášť (vznikají ze ZIPu): `tests/tape/make_ccby_sets.py`, v buildu
+přes `tools/install_banks.py`.

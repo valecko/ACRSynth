@@ -1,8 +1,10 @@
 # README – Tape (Mellotron / Chamberlin)
 
 Engine 40 `Tape` (`default_synth = tape`, SysEx `F0 7D 03 28 F7`): klávesy s pásky ve
-stylu **Mellotronu** a **Chamberlinu** nad sadami vzorků uživatele. Vlastní kód
-(GPLv3+), bez knihoven a bez přibalených vzorků. Ovládání, CC a nastavení jsou
+stylu **Mellotronu** a **Chamberlinu** nad sadami vzorků (jeden WAV na klávesu).
+Vlastní kód (GPLv3+), bez knihoven. Přibaleno je 10 pásků Mellotronu M400S
+(nahrávky Taijiguy, **CC BY 4.0**, přes PicoFaceMT), takže Tape hraje hned po
+nahrání SD karty; vlastní sady se přidávají vedle. Ovládání, CC a nastavení jsou
 v `README_ACRSynth.md`, kapitola 30; tady jsou sady vzorků a model pásku.
 
 ## Jak fungoval originál
@@ -38,14 +40,54 @@ pásku a stáří pásků (tupé výšky).
 - Paměť: ~96 KB na 1 s vzorku (35 kláves × 8 s ≈ 27 MB). V paměti je jen vybraná
   sada; přepnutí sady ji načte z karty (sekundy, zvuk mezitím stojí).
 
-### Kde vzít vzorky
+### Přibalená sada: pásky PicoFaceMT (CC BY 4.0)
 
-Nahrávky pásků Mellotronu a Chamberlinu jsou chráněné autorským právem – do
-repozitáře, `sdcard\` ani `out\sdcard\` se nedávají. Volně stažitelné sady
-existují (např. sady „Taijiguy“ z M400S / M4000, Sonic Bloom, Tronsonic Expressive
-Tron, DecenTron), ale žádná nemá jasnou volnou licenci k šíření (rešerše
-2026-12-10) – proto nic není v `archive\banks\tape\`. Uživatel si sadu stáhne
-a nakopíruje sám; podle podmínek dané sady jen pro vlastní použití.
+Od 2026-12-23. **PicoFaceMT** (Michi71, PicoVintageSynthCollection, commit
+`523cf0d3`) obsahuje 10 pásků z nahrávek **Taijiguy** (Mellotron M400S, výrobní
+č. 500, 1973) pod **CC BY 4.0** – šiřitelné, smějí do `out\sdcard\` (ověřeno v
+README a hlavičkách datových souborů repozitáře). Michi71 nahrávky upravil: každá
+je zkrácená na náběh + smyčku ~1 s s prolínáním 250 ms a zůstala jedna nahrávka
+na tři klávesy (12 na pásek, 22,05 kHz mono, C pole v `src/data/mello_*.cpp`).
+
+| Sada (složka `tape/`) | Kořenové noty (12 nahrávek, klávesy G2–F5) |
+|---|---|
+| Gc3 Brass | G#2 B2 C#3 F3 G3 B3 D4 F4 G#4 B4 D5 E5 |
+| M300A Violins | G#2 B2 D3 E3 G#3 B3 D4 F#4 G4 C5 D#5 E5 |
+| M300B Violin | A2 A#2 D3 E3 G#3 B3 D4 F4 G#4 A#4 D5 F5 |
+| M400 Cello | G#2 B2 D3 F3 G3 B3 D4 F4 G#4 B4 D#5 F5 |
+| M400 Cmb Choir | G#2 B2 D3 F3 G#3 B3 D4 F4 G#4 B4 D5 E5 |
+| M400 String Section | G#2 B2 D3 E3 G3 C4 D4 F4 G#4 B4 D5 E5 |
+| M400 Woodwind2 | G#2 B2 D3 F3 G#3 B3 D4 F4 G#4 B4 D5 E5 |
+| MKII 3 Violins | G#2 B2 D3 F3 G#3 B3 D4 F4 G#4 B4 D5 E5 |
+| MKII Brass | G#2 B2 D3 F3 G#3 B3 D4 F4 G#4 B4 D5 E5 |
+| **MKII Flute** (výchozí, `[tape] set`) | G#2 C3 D3 F3 G#3 B3 D4 E4 G#4 B4 D#5 E5 |
+
+- Převod: `tests/tape/make_ccby_sets.py` čte přímo ZIP snapshotu
+  (`archive\src\picovintage\`), smyčku **rozvine** do 12 s (engine smyčky nezná;
+  nejdelší pásek presetu Long Tape) a zapíše `<nota>.wav` (16 bit mono 22,05 kHz,
+  blok `smpl` s kořenovou notou a původní smyčkou) + `CREDITS.txt` (autor,
+  licence, změny – CC BY vyžaduje uvedení autora). Bez převzorkování a normalizace.
+- Do `out\sdcard\tape\` a `out\win\tape\` je dá `tools/install_banks.py`
+  (spolu s bankami DX7 a OPL). Na SD 63,5 MB (120 souborů × 0,53 MB), v RAM
+  13 499 KB na sadu.
+- Klávesy mezi kořeny hraje engine nejbližší nahrávkou (při shodě nižší),
+  PicoFaceMT má pevné zóny po třech klávesách – na několika klávesách tedy jiná
+  nahrávka (např. A#2: G#2 + 2 půltóny místo C3 − 2), transpozice stejně nejvýš
+  ±2 půltóny.
+- Výška: f0 v rámci ±40 centů od noty (nahrávky pásků; M300B A#4 +38, sbor B4 +35).
+  **M400 Cello zní o oktávu níž** než klávesa (u nízkých kláves je základní tón
+  slabý) – stejně jako sada Sonic Bloom a originál.
+- Jen 12 nahrávek na pásek a smyčka ~1 s: proti úplným sadám (35 × 8 s) méně
+  „živé“ – kdo má Sonic Bloom nebo jinou úplnou sadu, dá ji vedle.
+
+### Kde vzít další vzorky
+
+Nahrávky pásků Mellotronu a Chamberlinu jsou chráněné autorským právem – kromě
+přibalených pásků CC BY se do repozitáře, `sdcard\` ani `out\sdcard\` nedávají.
+Volně stažitelné sady existují (např. sady „Taijiguy“ z M400S / M4000, Sonic Bloom,
+Tronsonic Expressive Tron, DecenTron), ale bez volné licence k šíření (rešerše
+2026-12-10) – uživatel si sadu stáhne a nakopíruje sám; podle podmínek dané sady
+jen pro vlastní použití.
 
 Zdroje (rešerše 2026-12-15). Skoro všechny volné sady jsou stejné nahrávky
 „Taijiguy“ (B. Kornowicz, M400S #500 a M4000, každá nota zvlášť, WAV 16 bit / 44,1 kHz
@@ -104,4 +146,6 @@ Motor, Long Tape, Lo-Fi, Soft Attack. Velocity mění hlasitost jen v rozsahu 75
   FatFs, varianty = sady, displej, zátěž)
 - `src/synth/granular/granularwav.cpp` – společné čtení WAV (parametr `bNormalize`)
 - `sdcard/tape/README.txt` – návod pro uživatele na SD kartě
+- `tests/tape/make_ccby_sets.py` – přibalené pásky CC BY z PicoFaceMT (volá
+  `tools/install_banks.py`), kontrola `tests/tape/check_ccby_sets.py`
 - testy: `tests/tape/` (deník `TESTS_TAPE.md`), úkoly `TODO_TAPE.md`

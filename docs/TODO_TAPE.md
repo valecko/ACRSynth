@@ -15,6 +15,16 @@
   useknutě; případně delší stažení na konci vzorku.
 - (2026-12-15) M300B a Woodwinds mají brum 50/60 Hz z nahrávek – případně volitelná
   horní propust (např. 80 Hz) v enginu.
+- (2026-12-23) **Přibalené pásky CC BY (PicoFaceMT) – poslech a Pi:** host test OK
+  (`tape_scan`, `check_ccby_sets.py`), neposlechnuto. Ověřit: švy smyček (~1 s,
+  opakují se do 12 s) neznějí jako pulz, transpozice ±2 půltóny mezi 12 nahrávkami
+  nezní skokově, M400 Cello o oktávu níž (záměr nahrávky), start Tape s výchozí sadou
+  `MKII Flute` na Pi (doba načtení 6,3 MB z SD), ukázky `scratchpad`/`out/tape_scan`.
+  Hlavní session musí spustit `tools/install_banks.py`, aby se sady dostaly do `out\`.
+- (2026-12-23) Mapování kláves u přibalených pásků: engine bere nejbližší nahrávku
+  (při shodě nižší), PicoFaceMT pevné zóny po třech klávesách – na některých
+  klávesách jiná nahrávka. Kdyby to bylo slyšet: podpora rozsahu kláves (např. z
+  bloku `smpl`/názvu `G#2 (G2-A2)`) nebo převodník rozkopíruje nahrávky na 35 kláves.
 - (2026-12-10) **Poslech:** host test měří ladění, kolísání, délku pásku, úrovně;
   hloubky wow / flutter, náběh a presety jsou nastavené „od stolu“ – poslechem doladit
   (`out/tape_demo.wav`, `out/tape_synthetic.wav`, `out\win\selftest\*_Tape*.wav`).
@@ -27,6 +37,9 @@
   (2× paměť).
 - (2026-12-10) Návrat pásku: na originálu se pásek po puštění vrací (~0,3 s), krátce
   znovu stisknutá klávesa začne uprostřed. Teď vždy od začátku.
+- (2026-12-23) Smyčky ze `smpl` v enginu (smyčku hrát místo rozvinutí): přibalené pásky
+  by na SD zabraly 7,9 MB místo 63,5 MB a v RAM ~1,7 MB místo 13,5 MB na sadu.
+  Převodník už smyčku do `smpl` zapisuje.
 - (2026-12-10) Smyčky: Chamberlin Rhythmate / „Mellotron rhythms“ – smyčkové pásky
   (bicí, doprovody) by potřebovaly smyčku nebo délku pásku podle souboru.
 - (2026-12-10) Sada jako jeden soubor (např. SFZ z DecenTronu): čtení `.sfz` (regiony
@@ -44,3 +57,7 @@
 
 ## deník
 - (2026-12-10) Engine vytvořen: jádro, wrapper, integrace, host test, selftest Windows.
+- (2026-12-23) **Realizováno:** přibalená výchozí sada – 10 pásků Mellotronu M400S
+  (Taijiguy, CC BY 4.0) z PicoFaceMT, převodník `tests/tape/make_ccby_sets.py`
+  (volá `tools/install_banks.py`), `[tape] set = MKII Flute`, `CREDITS.txt` v sadách,
+  `tape_scan` s odhadem f0 a úrovní, kontrola švů `check_ccby_sets.py`.

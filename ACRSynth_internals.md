@@ -952,6 +952,12 @@
   - Poučení: `newlib` printf bez jistoty `%f` – displej píše čas v desetinách přes
     celá čísla. Selftest Windows prochází varianty → s velkými sadami trvá déle
     (načítání WAV); syntetické sady jsou ~90 MB v `out\win\tape\`.
+  - Přibalené pásky (2026-12-23): `tests/tape/make_ccby_sets.py` převádí C pole PicoFaceMT
+    (`mello_*.cpp`, 22,05 kHz, zóny se smyčkou) přímo ze ZIPu snapshotu na `<nota>.wav`;
+    engine smyčky nezná, proto se smyčka rozvine do 12 s (`CTapeSet::MaxSeconds`) –
+    soubory 4× větší, kód beze změny. Volá ho `tools/install_banks.py`. Švy kontroluje
+    `tests/tape/check_ccby_sets.py`, ladění `tape_scan` (odhad f0 ±6 půltónů – oktávu
+    navíc neodhalí, na to spektrum v `check_ccby_sets.py`).
 - **Bristol** (2026-12-10): `CBristolSynth` (`src/synth/bristolsynth.cpp`) obaluje
   `CBristolCore` (`src/synth/bristol/bristolcore.cpp`, bez Circle, host test
   `tests/bristol`) nad **Bristolem 0.60.11** (Nick Copeland, GPLv3+, tarball ze
