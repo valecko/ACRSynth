@@ -21,6 +21,7 @@ D-50, M1, Solina, Prophet VS a JV-880.
   `RESERSE_DALSI_ENGINY.md`, oddíl 4a.
 
 ## Pico – recommended
+- (2026-12-23) **Nástroj reface DX (PicoFaceDX) – blokováno licencí.** PicoFaceDX je port [copych/RDX-Reface-DX-emu](https://github.com/copych/RDX-Reface-DX-emu) (ESP32, commit c37c7f7, 21. 9. 2026), který **nemá žádnou licenci** (GitHub `license: null`, bez `LICENSE`, soubory `RDX_*.h` / `fx_*.h` bez hlaviček). GPL-3 v PicoFaceDX („copyright is shared with its authors“, v tabulce licencí „see that project“) není autorem originálu podložená; 32 presetů jsou tovární hlasy Yamaha z `.syx`. **Nic se nepřevzalo.** Možnosti: (a) požádat autora o licenci (issue na GitHubu), pak zapojit jako nástroj Pico za Juno-6; (b) vlastní 4op FM jádro podle Yamaha reface DX Data List, vlastní presety; (c) nedělat (máme DX7, TX81Z).
 - (2026-12-21) Sjednotit převzorkování D-50 (Hermite z 32 kHz), M1 (Kaiser
   z 31 250 Hz) a CZ-101 do sdílené třídy (z předávky M1).
 - (2026-12-21) Doplnit do repozitáře `tools/tests_index.py` z ACRComp (CLAUDE.md

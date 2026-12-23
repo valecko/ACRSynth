@@ -36,7 +36,6 @@
 - (2026-12-11) Druhé LFO OPZ a šum (0x0F) nepoužité.
 
 ## recommended
-- (2026-12-23) **Varianta reface DX – blokováno licencí.** PicoFaceDX (PicoVintageSynthCollection, snapshot `archive/src/picovintage/`, commit 523cf0d) je port projektu [copych/RDX-Reface-DX-emu](https://github.com/copych/RDX-Reface-DX-emu) (ESP32, poslední commit c37c7f7 z 21. 9. 2026). Upstream **nemá žádnou licenci** (GitHub API `license: null`, žádný `LICENSE` v kořeni, soubory jádra `RDX_*.h` a `fx_*.h` bez hlaviček; licence mají jen přibalené knihovny USB MIDI). PicoFaceDX ho vydává jako GPL-3 s poznámkou „copyright is shared with its authors“ a v tabulce licencí uvádí „see that project“ – udělení licence autorem originálu tedy chybí. Tovární presety (32 hlasů) jsou navíc převedené z továrních `.syx` Yamaha. **Nic se nepřevzalo.** Možnosti: (a) požádat autora copych o licenci (issue na GitHubu) a pak převzít PicoFaceDX; (b) vlastní 4op FM jádro podle veřejného Yamaha reface DX Data List (12 algoritmů, feedback ±, efekty) bez cizího kódu, s vlastní sadou presetů; (c) nedělat (máme DX7 a TX81Z).
 - (2026-12-11) **Banky:** volně šiřitelné banky TX81Z / FB-01 s jasnou licencí se
   nenašly; tovární ROM banky Yamaha (TX81Z „A–D“, FB-01 ROM) jsou chráněné. Pokud
   uživatel nějaké má, nahrát do `SD:tx81z/` (ne do gitu); případně archivovat do
@@ -53,4 +52,3 @@
 
 ## deník
 - 2026-12-11: engine vytvořen (podsession), host test ALL OK, Windows build OK.
-- 2026-12-23: rešerše varianty reface DX (PicoFaceDX) – zastaveno, upstream bez licence (viz recommended).
