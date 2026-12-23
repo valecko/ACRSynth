@@ -45,7 +45,7 @@ GUSEMU		:= src/synth/gus/gf1/gf1.c
 RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)) \
 		   src/synth/sid/residfp/resample/SincResampler.cpp
 # Chips: sound chip emulations from ACRComp
-CHIPS		:= $(addprefix src/synth/chips/Chip,Ay8910.cpp FamicomExp.cpp GbDmg.cpp Handheld.cpp HuC6280.cpp K051649.cpp NesApu.cpp Pokey.cpp Saa1099.cpp Sn76489.cpp)
+CHIPS		:= $(addprefix src/synth/chips/Chip,Arcade.cpp Ay8910.cpp FamicomExp.cpp GbDmg.cpp Handheld.cpp HuC6280.cpp K051649.cpp Msm5232.cpp NesApu.cpp Pokey.cpp Saa1099.cpp Sn76489.cpp)
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/soundfontmanager.cpp src/synth/soundfontsynth.cpp \
 		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \

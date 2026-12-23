@@ -19,12 +19,14 @@
 #include <cstring>
 #include <new>
 
+#include "synth/chips/ChipArcade.h"
 #include "synth/chips/ChipAy8910.h"
 #include "synth/chips/ChipFamicomExp.h"
 #include "synth/chips/ChipGbDmg.h"
 #include "synth/chips/ChipHandheld.h"
 #include "synth/chips/ChipHuC6280.h"
 #include "synth/chips/ChipK051649.h"
+#include "synth/chips/ChipMsm5232.h"
 #include "synth/chips/ChipNesApu.h"
 #include "synth/chips/ChipPokey.h"
 #include "synth/chips/ChipSaa1099.h"
@@ -55,6 +57,15 @@ namespace
 		TPulse6,  // střída 1/16 (VRC6)
 		TPulse37, // střída 6/16 (VRC6)
 		TFmBell,  // FDS: sinus s modulátorem čipu (FM 1:1, hloubka podle obálky)
+		// MSM5232: registrace stop a obálka čipu (MsmVoices); skupina 4 hlasů má jednu
+		TMsmOrgan,
+		TMsmFlute,
+		TMsmFull,
+		TMsmStrings,
+		TMsmBrass,
+		TMsmHarpsi,
+		TMsmBell,
+		TMsmBass,
 		TNoiseWave = 0xFE // SCC: náhodná vlna místo šumu
 	};
 
@@ -97,6 +108,11 @@ namespace
 		{"WonderSwan", "wonderswan", 3072000, 4, 3, 1.90f},
 		{"Virtual Boy", "virtualboy", 5000000, 6, 5, 2.00f},
 		{"Atari Lynx", "lynx", 1000000, 4, 3, 1.00f},
+		{"MSM5232", "msm5232", 2119040, 8, 7, 0.55f},
+		{"X1-010", "x1010", 16000000, 16, 15, 0.34f},
+		{"ES5503 DOC", "es5503", 7159090, 16, 15, 0.47f},
+		{"RF5C164", "rf5c164", 12500000, 8, 7, 0.25f},
+		{"K005289", "k005289", 1789772, 2, 1, 0.33f},
 	};
 
 	// Sada bicích (GM noty kanálu 10): nejdřív tón (sweep f0 -> f1), pak šum
@@ -222,6 +238,36 @@ namespace
 		return -1;
 	}
 
+	// Pevná sada vln (X1-010, ES5503, RF5C164, K005289): sloty 0–6, slot 7 = šum
+	const uint8_t ArcadeWaves[] = {TSquare, TPulse25, TPulse12, TTriangle, TSaw, TSine, TOrgan};
+	constexpr unsigned ArcadeNoiseSlot = 7;
+
+	// MSM5232: registrace (bity 0–3 = stopy 16′ 8′ 4′ 2′, bit 4 = ARM držení do
+	// uvolnění), náběh 0–7 (2 ms × 1, 2, 4, 8, 16, 32), pokles 0–15 (40 / 250 ms ×
+	// 1, 2, 4, 8 …); nejnižší zapnutá stopa hraje zahranou notu
+	struct TMsmVoice
+	{
+		uint8_t nTimbre, nControl, nAttack, nDecay;
+	};
+	const TMsmVoice MsmVoices[] = {
+		{TMsmOrgan, 0x17, 0, 0},   // 16′ 8′ 4′
+		{TMsmFlute, 0x12, 2, 0},   // 8′
+		{TMsmFull, 0x1F, 0, 1},    // všechny stopy
+		{TMsmStrings, 0x13, 5, 8}, // 16′ 8′, pomalý náběh, dlouhý dozvuk
+		{TMsmBrass, 0x1E, 3, 1},   // 8′ 4′ 2′
+		{TMsmHarpsi, 0x0E, 0, 9},  // ARM 0: sám doznívá (500 ms)
+		{TMsmBell, 0x0C, 0, 10},   // 4′ 2′, ARM 0 (1 s)
+		{TMsmBass, 0x11, 0, 0},    // 16′
+	};
+
+	const TMsmVoice* MsmVoiceFor(uint8_t nTimbre)
+	{
+		for (const TMsmVoice& Voice : MsmVoices)
+			if (Voice.nTimbre == nTimbre)
+				return &Voice;
+		return nullptr;
+	}
+
 	// Tóny pod rozsahem čipu o oktávu (oktávy) výš (jako SN76489)
 	float RaiseIntoRange(float nFreq, float nMin)
 	{
@@ -284,6 +330,15 @@ namespace
 		{"Sine Flute",        TSine,     40, 300, 0.8f, 200, 0.2f, 5.0f, 200, ArpNone,   0, 0.0f, 0, 0},
 		{"Organ",             TOrgan,    5, 0, 1.0f, 80, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
 		{"FM Bell",           TFmBell,   0, 1200, 0.0f, 300, 0.0f, 0.0f, 0, ArpNone,     0, 0.0f, 0, 0},
+		// MSM5232: hlasitost dělá obálka čipu; R = doznění čipu po puštění klávesy
+		{"MSM Organ",         TMsmOrgan, 0, 0, 1.0f, 200, 0.0f, 0.0f, 0, ArpNone,        0, 0.0f, 0, 0},
+		{"MSM Flute",         TMsmFlute, 0, 0, 1.0f, 200, 0.0f, 0.0f, 0, ArpNone,        0, 0.0f, 0, 0},
+		{"MSM Full Organ",    TMsmFull,  0, 0, 1.0f, 350, 0.0f, 0.0f, 0, ArpNone,        0, 0.0f, 0, 0},
+		{"MSM Strings",       TMsmStrings, 0, 0, 1.0f, 1000, 0.0f, 0.0f, 0, ArpNone,     0, 0.0f, 0, 0},
+		{"MSM Brass",         TMsmBrass, 0, 0, 1.0f, 350, 0.0f, 0.0f, 0, ArpNone,        0, 0.0f, 0, 0},
+		{"MSM Harpsichord",   TMsmHarpsi, 0, 2000, 0.0f, 200, 0.0f, 0.0f, 0, ArpNone,    0, 0.0f, 0, 0},
+		{"MSM Bell",          TMsmBell,  0, 3500, 0.0f, 200, 0.0f, 0.0f, 0, ArpNone,     0, 0.0f, 0, 0},
+		{"MSM Bass",          TMsmBass,  0, 0, 1.0f, 200, 0.0f, 0.0f, 0, ArpNone,        0, 0.0f, 0, 0},
 		{"Buzzer Bass",       TBuzzSaw,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
 		{"Buzzer Tri",        TBuzzTri,  0, 0, 1.0f, 50, 0.0f, 0.0f, 0, ArpNone,         0, 0.0f, 0, 0},
 		{"Poly4 Buzz Bass",   TPoly4,    0, 300, 0.7f, 60, 0.0f, 0.0f, 0, ArpNone,       0, 0.0f, 0, 0},
@@ -361,7 +416,12 @@ bool CChipsCore::SetChip(unsigned nChip)
 		case NesMmc5: pChip = new (std::nothrow) ChipMmc5(nClock); break;
 		case WonderSwan: pChip = new (std::nothrow) ChipWonderSwan(nClock); break;
 		case VirtualBoy: pChip = new (std::nothrow) ChipVsu(nClock); break;
-		default: pChip = new (std::nothrow) ChipLynx(nClock); break;
+		case Lynx: pChip = new (std::nothrow) ChipLynx(nClock); break;
+		case Msm5232: pChip = new (std::nothrow) ChipMsm5232(nClock); break;
+		case X1010: pChip = new (std::nothrow) ChipX1010(nClock); break;
+		case Es5503: pChip = new (std::nothrow) ChipEs5503(nClock); break;
+		case Rf5c164: pChip = new (std::nothrow) ChipRf5c164(nClock); break;
+		default: pChip = new (std::nothrow) ChipK005289(nClock); break;
 	}
 	if (pChip && nChip >= NesVrc6 && nChip <= NesMmc5)
 	{
@@ -488,6 +548,24 @@ bool CChipsCore::Supports(unsigned nChannel, uint8_t nTimbre) const
 		case WonderSwan: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 4;
 		case VirtualBoy: return WaveSlot(VsuWaves, sizeof(VsuWaves), nTimbre) >= 0 && nChannel < 5;
 		case Lynx: return (nTimbre == TSquare || nTimbre == TPoly4 || nTimbre == TPoly5) && nChannel < 4;
+		case Msm5232:
+		{
+			if (!MsmVoiceFor(nTimbre) || nChannel >= 8)
+				return false;
+			// registrace a obálka jsou společné skupině 4 hlasů: jiná barva jen do prázdné skupiny
+			const unsigned nGroup = nChannel & ~3u;
+			for (unsigned i = nGroup; i < nGroup + 4; ++i)
+			{
+				const TVoice& Other = m_Voices[i];
+				if (i != nChannel && Other.Stage != Idle && !Other.bDrum && Other.pPreset && Other.pPreset->nTimbre != nTimbre)
+					return false;
+			}
+			return true;
+		}
+		case X1010:
+		case Es5503: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 16;
+		case Rf5c164: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 8;
+		case K005289: return (IsPulseTimbre(nTimbre) || IsWaveTimbre(nTimbre)) && nChannel < 2;
 		case GameBoy:
 			if (IsWaveTimbre(nTimbre))
 				return nChannel == 2;
@@ -521,6 +599,9 @@ void CChipsCore::AllSoundOff()
 		Channel.nHeld = 0;
 		Channel.bSustain = false;
 	}
+	// MSM5232 neumí hlas utlumit (jen pokles obálky kondenzátoru): ticho = reset čipu
+	if (m_nChip == Msm5232)
+		ChipInit();
 }
 
 // ---------------------------------------------------------------------------
@@ -1124,7 +1205,7 @@ void CChipsCore::ChipInit()
 				Write(i * 8, 0);
 			break;
 
-		default: // Lynx
+		case Lynx:
 			Write(0x24, 0xFF); // útlum ATTEN pro všechny kanály a strany
 			Write(0x30, 0x00);
 			for (unsigned i = 0; i < 4; ++i)
@@ -1132,6 +1213,105 @@ void CChipsCore::ChipInit()
 				Write(i * 8, 0);
 				Write(i * 8 + 5, 0x18); // reload + počítání, 1 MHz
 			}
+			break;
+
+		case Msm5232:
+			// obě skupiny jako MSM Organ (bicí na kanálu 7 hrají přes registraci skupiny 2)
+			for (unsigned g = 0; g < 2; ++g)
+			{
+				Write(0x08 + g, MsmVoices[0].nAttack);
+				Write(0x0A + g, MsmVoices[0].nDecay);
+				Write(0x0C + g, MsmVoices[0].nControl);
+			}
+			for (unsigned i = 0; i < 8; ++i)
+				Write(i, 0x00);
+			break;
+
+		case X1010:
+			// vlny 128 B se znaménkem (0x1000 + slot · 128); obálka kanálu = tabulka ch + 1,
+			// krok obálky 0 → platí jen její první bajt (hlasitost L / P z MIDI vrstvy)
+			for (unsigned w = 0; w <= ArcadeNoiseSlot; ++w)
+				for (unsigned i = 0; i < 128; ++i)
+				{
+					float x;
+					if (w == ArcadeNoiseSlot)
+					{
+						m_nNoiseLfsr = m_nNoiseLfsr * 1103515245u + 12345u;
+						x = static_cast<int>((m_nNoiseLfsr >> 16) & 0xFF) / 128.0f - 1.0f;
+					}
+					else
+						x = WaveSample(ArcadeWaves[w], i, 128);
+					Write(0x1000 + w * 128 + i, static_cast<uint8_t>(static_cast<int8_t>(ClampInt(static_cast<int>(x * 127.0f), -128, 127))));
+				}
+			for (unsigned i = 0; i < 16; ++i)
+			{
+				Write(i * 8, 0);
+				Write(i * 8 + 4, 0);
+				Write(i * 8 + 5, static_cast<uint8_t>(i + 1));
+				Write((i + 1) * 128, 0);
+			}
+			break;
+
+		case Es5503:
+			// vlny 256 B (stránky 0–6), šum 8 KB od 0x2000; nula v datech oscilátor zastaví
+			for (unsigned w = 0; w < ArcadeNoiseSlot; ++w)
+				for (unsigned i = 0; i < 256; ++i)
+					Write(0x10000 + w * 256 + i, static_cast<uint8_t>(1 + WaveLevel(ArcadeWaves[w], i, 256, 254)));
+			for (unsigned i = 0; i < 8192; ++i)
+			{
+				m_nNoiseLfsr = m_nNoiseLfsr * 1103515245u + 12345u;
+				Write(0x12000 + i, static_cast<uint8_t>(1 + ((m_nNoiseLfsr >> 16) % 255)));
+			}
+			for (unsigned i = 0; i < 32; ++i)
+			{
+				Write(0xA0 + i, 0x01);
+				Write(0x40 + i, 0);
+			}
+			Write(0xE1, 62); // 32 oscilátorů jako Apple IIGS (26,3 kHz)
+			break;
+
+		case Rf5c164:
+		{
+			// vlny 256 vzorků od 0x200 · slot, za každou 0xFF (konec → smyčka); šum 8 KB od 0x8000
+			auto Sample = [](float x) {
+				const int n = ClampInt(static_cast<int>(x * 126.0f + (x < 0 ? -0.5f : 0.5f)), -126, 126);
+				return static_cast<uint8_t>(n >= 0 ? 0x80 | n : -n);
+			};
+			for (unsigned w = 0; w < ArcadeNoiseSlot; ++w)
+			{
+				for (unsigned i = 0; i < 256; ++i)
+					Write(0x10000 + w * 0x200 + i, Sample(WaveSample(ArcadeWaves[w], i, 256)));
+				Write(0x10000 + w * 0x200 + 256, 0xFF);
+			}
+			for (unsigned i = 0; i < 8192; ++i)
+			{
+				m_nNoiseLfsr = m_nNoiseLfsr * 1103515245u + 12345u;
+				Write(0x18000 + i, Sample(static_cast<int>((m_nNoiseLfsr >> 16) & 0xFF) / 128.0f - 1.0f));
+			}
+			Write(0x18000 + 8192, 0xFF);
+			m_nMixer = 0xFF;
+			Write(0x41, m_nMixer); // všechny kanály vypnuté
+			Write(0x40, 0x80);
+			break;
+		}
+
+		default: // K005289: PROM 2 × 8 vln po 32 vzorcích 4 bity, vlna 7 = šum
+			for (unsigned c = 0; c < 2; ++c)
+				for (unsigned w = 0; w <= ArcadeNoiseSlot; ++w)
+					for (unsigned i = 0; i < 32; ++i)
+					{
+						int n;
+						if (w == ArcadeNoiseSlot)
+						{
+							m_nNoiseLfsr = m_nNoiseLfsr * 1103515245u + 12345u;
+							n = static_cast<int>((m_nNoiseLfsr >> 16) & 15);
+						}
+						else
+							n = WaveLevel(ArcadeWaves[w], i, 32, 15);
+						Write(0x1000 + c * 256 + w * 32 + i, static_cast<uint8_t>(n));
+					}
+			Write(0, 0);
+			Write(1, 0);
 			break;
 	}
 }
@@ -1166,7 +1346,12 @@ void CChipsCore::Apply(unsigned nChannel, const TOut& Out)
 			break;
 		case WonderSwan: ApplyWS(nChannel, Out); break;
 		case VirtualBoy: ApplyVsu(nChannel, Out); break;
-		default: ApplyLynx(nChannel, Out); break;
+		case Lynx: ApplyLynx(nChannel, Out); break;
+		case Msm5232: ApplyMsm(nChannel, Out); break;
+		case X1010: ApplyX1010(nChannel, Out); break;
+		case Es5503: ApplyEs5503(nChannel, Out); break;
+		case Rf5c164: ApplyRf5c(nChannel, Out); break;
+		default: ApplyK005289(nChannel, Out); break;
 	}
 }
 
@@ -1870,4 +2055,189 @@ void CChipsCore::ApplyLynx(unsigned nChannel, const TOut& Out)
 	}
 	WriteIfChanged(nBase, static_cast<uint8_t>(LinSteps(Out.nLevel, 127)));
 	WriteIfChanged(0x20 + nChannel, static_cast<uint8_t>(LinSteps(PanLeft(Out.nPan), 15) << 4 | LinSteps(PanRight(Out.nPan), 15)));
+}
+
+// OKI MSM5232: 8 hlasů ve 2 skupinách; výška jen po půltónech (ROM čipu), hlasitost
+// jen obálkou čipu (bez dynamiky), šum = kód 0xD8+
+void CChipsCore::ApplyMsm(unsigned nChannel, const TOut& Out)
+{
+	const uint16_t nCurrent = m_Shadow[nChannel];
+	const bool bKeyed = nCurrent != 0xFFFF && (nCurrent & 0x80);
+	if (!Out.bOn || (Out.bReleased && !Out.bTrigger))
+	{
+		if (bKeyed)
+			Write(nChannel, static_cast<uint8_t>(nCurrent & 0x7F)); // klíč uvolněn: pokles / uvolnění čipu
+		return;
+	}
+
+	const unsigned nGroup = nChannel >> 2;
+	uint8_t nControl = static_cast<uint8_t>(m_Shadow[0x0C + nGroup]);
+	if (!Out.bNoise && Out.nFreq > 0.0f && Out.nTimbre != TTriangle)
+	{
+		const TMsmVoice* pVoice = MsmVoiceFor(Out.nTimbre);
+		if (pVoice)
+		{
+			WriteIfChanged(0x08 + nGroup, pVoice->nAttack);
+			WriteIfChanged(0x0A + nGroup, pVoice->nDecay);
+			WriteIfChanged(0x0C + nGroup, pVoice->nControl);
+			nControl = pVoice->nControl;
+		}
+	}
+
+	uint8_t nValue;
+	if (Out.bNoise)
+		nValue = 0xD8;
+	else
+	{
+		// kód 0x21 = A4 na stopě 8′; nejnižší zapnutá stopa hraje zahranou notu
+		const int nFoot = (nControl & 1) ? -1 : (nControl & 2) ? 0 : (nControl & 4) ? 1 : 2;
+		int nCode = static_cast<int>(std::floor(17.312340f * std::log(Out.nFreq / 440.0f) + 0.5f)) + 0x21 - 12 * nFoot;
+		while (nCode < 0)
+			nCode += 12;
+		while (nCode > 0x54)
+			nCode -= 12;
+		nValue = static_cast<uint8_t>(0x80 | nCode);
+	}
+	if (Out.bTrigger)
+		Write(nChannel, nValue); // klíč znovu: obálka od náběhu
+	else
+		WriteIfChanged(nChannel, nValue);
+}
+
+// Seta X1-010: 16 kanálů, vlny 128 B (ArcadeWaves), hlasitost a panorama = první bajt
+// obálky kanálu (krok obálky 0)
+void CChipsCore::ApplyX1010(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = nChannel * 8;
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nBase, 0x02);
+		return;
+	}
+	int nSlot = WaveSlot(ArcadeWaves, sizeof(ArcadeWaves), Out.nTimbre);
+	float nFreq = Out.nFreq;
+	if (Out.bNoise)
+	{
+		nSlot = ArcadeNoiseSlot;
+		nFreq = 500.0f + Out.nNoise * 3500.0f;
+	}
+	// krok 6.10 na vzorek čipu (takt / 512): f = krok · rate / (1024 · 128)
+	const float nRate = m_nClock / 512.0f;
+	const int nPitch = ClampInt(static_cast<int>(nFreq * 131072.0f / nRate + 0.5f), 1, 65535);
+	WriteIfChanged(nBase + 1, static_cast<uint8_t>(nSlot < 0 ? 0 : nSlot));
+	WriteIfChanged(nBase + 2, nPitch & 0xFF);
+	WriteIfChanged(nBase + 3, static_cast<uint8_t>(nPitch >> 8));
+	WriteIfChanged((nChannel + 1) * 128, static_cast<uint8_t>(LinSteps(Out.nLevel * PanLeft(Out.nPan), 15) << 4 |
+	                                                         LinSteps(Out.nLevel * PanRight(Out.nPan), 15)));
+	if (Out.bTrigger)
+		Write(nBase, 0x02); // klíč dolů a znovu nahoru: vlna od začátku
+	WriteIfChanged(nBase, 0x03);
+}
+
+// Ensoniq ES5503 DOC: hlas = oscilátor 0–15 ve volném běhu, vlny 256 B, šum 8 KB
+void CChipsCore::ApplyEs5503(unsigned nChannel, const TOut& Out)
+{
+	if (!Out.bOn)
+	{
+		WriteIfChanged(0xA0 + nChannel, 0x01);
+		return;
+	}
+	const float nRate = m_nClock / 8.0f / 34.0f;
+	unsigned nSize = 0, nPage, nRes = 0;
+	float nFreq;
+	if (Out.bNoise)
+	{
+		// šum: 8 KB tabulka, krok indexu = freq / 2^(4 + res)
+		nSize = 5;
+		nPage = 0x20;
+		nFreq = 4000.0f * std::pow(2.0f, Out.nNoise * 4.5f) * 16.0f / nRate;
+	}
+	else
+	{
+		const int nSlot = WaveSlot(ArcadeWaves, sizeof(ArcadeWaves), Out.nTimbre);
+		nPage = static_cast<unsigned>(nSlot < 0 ? 0 : nSlot);
+		// f = rate · freq / 2^(17 + res): co největší rozlišení, freq <= 65535
+		nFreq = Out.nFreq * 131072.0f / nRate;
+		while (nRes < 7 && nFreq * 2.0f <= 65535.0f)
+		{
+			nFreq *= 2.0f;
+			++nRes;
+		}
+	}
+	const int nF = ClampInt(static_cast<int>(nFreq + 0.5f), 1, 65535);
+	WriteIfChanged(0x00 + nChannel, nF & 0xFF);
+	WriteIfChanged(0x20 + nChannel, static_cast<uint8_t>(nF >> 8));
+	WriteIfChanged(0x40 + nChannel, static_cast<uint8_t>(LinSteps(Out.nLevel, 255)));
+	WriteIfChanged(0x80 + nChannel, static_cast<uint8_t>(nPage));
+	WriteIfChanged(0xC0 + nChannel, static_cast<uint8_t>(nSize << 3 | nRes));
+	WriteIfChanged(0xA0 + nChannel, 0x00);
+}
+
+// Ricoh RF5C164: 8 kanálů PCM ze smyčky vlny (256 vzorků) nebo šumu (8 KB)
+void CChipsCore::ApplyRf5c(unsigned nChannel, const TOut& Out)
+{
+	const uint32_t nBase = nChannel * 8;
+	const uint8_t nBit = static_cast<uint8_t>(1u << nChannel);
+	if (!Out.bOn)
+	{
+		m_nMixer |= nBit;
+		WriteIfChanged(0x41, m_nMixer);
+		return;
+	}
+	const float nRate = m_nClock / 384.0f;
+	unsigned nStart;
+	float nStep;
+	if (Out.bNoise)
+	{
+		nStart = 0x8000;
+		nStep = 4000.0f * std::pow(2.0f, Out.nNoise * 4.0f) * 2048.0f / nRate;
+	}
+	else
+	{
+		const int nSlot = WaveSlot(ArcadeWaves, sizeof(ArcadeWaves), Out.nTimbre);
+		nStart = static_cast<unsigned>(nSlot < 0 ? 0 : nSlot) * 0x200;
+		nStep = Out.nFreq * 256.0f * 2048.0f / nRate; // krok 5.11 vzorku na takt výstupu
+	}
+	const int nFd = ClampInt(static_cast<int>(nStep + 0.5f), 1, 65535);
+	WriteIfChanged(nBase + 0, static_cast<uint8_t>(LinSteps(Out.nLevel, 255)));
+	WriteIfChanged(nBase + 1, static_cast<uint8_t>(LinSteps(PanRight(Out.nPan), 15) << 4 | LinSteps(PanLeft(Out.nPan), 15)));
+	WriteIfChanged(nBase + 2, nFd & 0xFF);
+	WriteIfChanged(nBase + 3, static_cast<uint8_t>(nFd >> 8));
+	WriteIfChanged(nBase + 4, nStart & 0xFF);
+	WriteIfChanged(nBase + 5, static_cast<uint8_t>(nStart >> 8));
+	if (Out.bTrigger || m_Shadow[nBase + 6] != (nStart >> 8))
+	{
+		// vypnutí kanálu vrátí adresu na začátek (ST), pak znovu zapnout
+		Write(nBase + 6, static_cast<uint8_t>(nStart >> 8));
+		m_nMixer |= nBit;
+		Write(0x41, m_nMixer);
+	}
+	m_nMixer &= static_cast<uint8_t>(~nBit);
+	WriteIfChanged(0x41, m_nMixer);
+}
+
+// Konami 005289: 2 kanály s vlnou z PROM (ArcadeWaves + šum), hlasitost 4 bity
+void CChipsCore::ApplyK005289(unsigned nChannel, const TOut& Out)
+{
+	if (!Out.bOn)
+	{
+		WriteIfChanged(nChannel, 0);
+		return;
+	}
+	int nSlot = WaveSlot(ArcadeWaves, sizeof(ArcadeWaves), Out.nTimbre);
+	float nFreq = Out.nFreq;
+	if (Out.bNoise)
+	{
+		nSlot = ArcadeNoiseSlot;
+		nFreq = 500.0f + Out.nNoise * 3500.0f;
+	}
+	// krok vlny každých F + 1 taktů: f = takt / (32 · (F + 1))
+	const int nF = ClampInt(static_cast<int>(m_nClock / (32.0f * nFreq) - 0.5f), 0, 4095);
+	// výška platí až zápisem horní části (TG): při změně zapsat obě
+	if (m_Shadow[2 + nChannel * 2] != (nF & 0xFF) || m_Shadow[3 + nChannel * 2] != (nF >> 8))
+	{
+		Write(2 + nChannel * 2, nF & 0xFF);
+		Write(3 + nChannel * 2, static_cast<uint8_t>(nF >> 8));
+	}
+	WriteIfChanged(nChannel, static_cast<uint8_t>((nSlot < 0 ? 0 : nSlot) << 5 | LinSteps(Out.nLevel, 15)));
 }

@@ -7,7 +7,8 @@
 // ACRSynth: Chips engine – sound chips of 8-bit computers and consoles (AY-3-8910,
 // YM2149, SN76489, SAA1099, POKEY, NES APU, Game Boy, Konami SCC, HuC6280;
 // emulations from the ACRComp project; NES+VRC6/N163/FDS/MMC5, WonderSwan,
-// Virtual Boy, Atari Lynx written for ACRSynth) played from MIDI (CChipsCore).
+// Virtual Boy, Atari Lynx written for ACRSynth; MSM5232, X1-010, ES5503, RF5C164,
+// K005289 after MAME) played from MIDI (CChipsCore).
 //
 // This file is part of mt32-pi.
 //

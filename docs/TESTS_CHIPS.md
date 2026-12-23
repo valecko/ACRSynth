@@ -116,3 +116,39 @@ volbu odboček v `ApplyLynx`: odbočka 0 → perioda 2 (obdélník), 0+3 → 15 
 ```powershell
 C:\ProgramData\anaconda3\python.exe -I tests\chips\lynx_taps.py
 ```
+
+## 2026-12-23 11-30-00 chips_wav_test – arkádové čipy (MSM5232, X1-010, ES5503, RF5C164, K005289)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: CHIPS, MAME, MSM5232, ES5503, ZÁTĚŽ
+
+`tests/chips/build_chips_test.sh` (worktree `chips-more-470279`, výstup
+`out\chips-test` ve worktree), beze změny testu. Výsledek ALL OK (0 chyb) pro všech
+21 čipů, staré čipy beze změny počtu presetů a úrovní.
+
+| Čip | Presetů | RMS akordu | Unisono | Pitch bend | CPU na 1 s (48 kHz) |
+|---|---|---|---|---|---|
+| MSM5232 | 9 | 0,075 | 8 kanálů 440,1 Hz | 1,1232 | 14,9 ms |
+| X1-010 | 16 | 0,079 | 15 kanálů 440,0 Hz | 1,1208 | 1,7 ms |
+| ES5503 DOC | 16 | 0,078 | 15 kanálů 439,3 Hz | 1,1234 | 1,8 ms |
+| RF5C164 | 16 | 0,077 | 8 kanálů 439,5 Hz | 1,1169 | 1,7 ms |
+| K005289 | 16 | 0,079 | 2 kanály 440,2 Hz | 1,1214 | 1,4 ms |
+
+První běh odhalil 4 chyby, opravené: hlasitosti (zisky 0,25–0,55 na RMS akordu
+~0,078, X1-010 a RF5C164 přebuzené), MSM5232 po AllSoundOff nebyl tichý (obálka
+kondenzátoru doznívá → AllSoundOff čip resetuje), K005289 nezměnil výšku při pitch
+bendu (výška platí až zápisem horní části, ta se nezměnila → při změně se zapisují
+obě). Všechny presety MSM5232 A4 440,1 Hz (výška po půltónech z ROM čipu).
+Zátěž MSM5232 ~15 ms (132 kHz vnitřní takt jako MAME) → Pi 3 odhad až ~20 % jádra,
+**neověřeno**. Bez Windows / Pi buildu a bez selftestu (zadání).
+
+## 2026-12-23 11-40-00 cc_check_aarch64 – arkádové čipy Chips
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: CHIPS, AARCH64, PŘEKLAD
+
+`tests/soundfont/cc_check_aarch64.sh` (`-fsyntax-only` toolchainem aarch64-none-elf
+podle `Kernel.mk`) pro `src/synth/chips/ChipMsm5232.o`, `ChipArcade.o`,
+`chipscore.o` a `src/synth/chipssynth.o`: bez chyb. Kontroluje jen překlad, ne
+linkování (funkce newlib): kód používá `std::log`, `std::pow`, `std::floor`
+(ne `std::log2`).
+
+```powershell
+docker run --rm -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh -c "sh /src/tests/soundfont/cc_check_aarch64.sh src/synth/chips/ChipMsm5232.o src/synth/chips/ChipArcade.o src/synth/chips/chipscore.o src/synth/chipssynth.o"
+```

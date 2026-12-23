@@ -1850,32 +1850,41 @@ omezení (rozsah, kroky hlasitosti, sdílený šum).
 | WonderSwan | Bandai, 3,072 MHz | 4 vlnové (32 vzorků, 4 bity) | šum na kanálu 4 (krade) | **stereo** podle CC 10, tóny pod 47 Hz o oktávu výš |
 | Virtual Boy | Nintendo VSU, 5 MHz | 5 vlnových (32 vzorků, 6 bitů) | vlastní kanál šumu | **stereo** podle CC 10, tóny pod 77 Hz o oktávu výš |
 | Atari Lynx | Mikey, 1 MHz (posuvné registry s polynomem) | 4 | šum na kanálu 4 (krade) | **stereo** podle CC 10; tón = obdélník z registru, *Poly4 / Poly5* = krátké polynomy (bzučivý / kovový zvuk) |
+| MSM5232 | OKI, 2,12 MHz (arkády Taito) | 8 hlasů ve 2 skupinách po 4, každý obdélníkové stopy 16′ / 8′ / 4′ / 2′ | šum čipu na hlasu 8 (krade) | **varhany**: jen presety *MSM*; výška jen po půltónech (vibrato a pitch bend skáčou), hlasitost jen obálkou čipu (bez dynamiky, CC 7 / 11 nepůsobí); registrace a obálka platí pro celou skupinu – jiný preset jen do skupiny bez znějících not |
+| X1-010 | Seta, 16 MHz (arkády Seta) | 16 vlnových (128 B, 8 bitů) | náhodná vlna na kanálu 16 (krade) | **stereo** podle CC 10; jen režim vlnové tabulky (PCM potřebuje ROM her), výstup 31,25 kHz |
+| ES5503 DOC | Ensoniq, 7,16 MHz (Apple IIGS) | 16 oscilátorů z 32 (vlny 256 B v RAM) | šumová vlna 8 KB na kanálu 16 (krade) | 32 zapnutých oscilátorů jako IIGS → výstup 26,3 kHz; mono |
+| RF5C164 | Ricoh (rodina RF5C68), 12,5 MHz (Mega-CD) | 8 kanálů PCM z 64 KB RAM | šumový vzorek na kanálu 8 (krade) | **stereo** podle CC 10; vzorky = smyčky vln 256 vzorků vygenerované při startu, výstup 32,6 kHz |
+| K005289 | Konami, 1,79 MHz (Bubble System) | 2 vlnové (32 × 4 bity z PROM) | šumová vlna na kanálu 2 (krade) | PROM s vlastními vlnami (obdélníky, trojúhelník, pila, sinus, varhany, šum) |
 
 „Krade“ = čip nemá samostatný kanál šumu, bicí použijí poslední tónový kanál a
 znějící notu na něm ukončí (noty ho dostanou až nakonec).
 
 **Presety (nástroje)** – čip ukáže jen ty, které umí (AY a YM 15, SN76489 10,
 SAA1099 12, POKEY 12, NES 15, Game Boy, SCC a HuC6280 16, NES+VRC6 18,
-NES+N163 18, NES+FDS 19, NES+MMC5 15, WonderSwan 16, Virtual Boy 14, Atari Lynx 12):
+NES+N163 18, NES+FDS 19, NES+MMC5 15, WonderSwan 16, Virtual Boy 14, Atari Lynx 12,
+MSM5232 9, X1-010, ES5503 DOC, RF5C164 a K005289 16):
 
 | Preset | Zvuk | Čipy |
 |---|---|---|
-| Square Lead | obdélník, obálka, zpožděné vibrato | všechny |
-| Square Pluck | krátký obdélník bez sustainu | všechny |
-| Pulse 25% Lead / Pulse 12.5% Lead | užší pulz (tenčí zvuk) | NES a jeho rozšíření, Game Boy, SCC, HuC6280, WonderSwan (25 % i Virtual Boy) |
+| Square Lead | obdélník, obálka, zpožděné vibrato | všechny kromě MSM5232 |
+| Square Pluck | krátký obdélník bez sustainu | všechny kromě MSM5232 |
+| Pulse 25% Lead / Pulse 12.5% Lead | užší pulz (tenčí zvuk) | NES a jeho rozšíření, Game Boy, SCC, HuC6280, WonderSwan, X1-010, ES5503, RF5C164, K005289 (25 % i Virtual Boy) |
 | Pulse 6% Lead / Pulse 37% Lead | nejužší / široký pulz VRC6 | NES+VRC6 (pulzy VRC6) |
-| Square Bass | obdélník s krátkým poklesem | všechny |
-| Echo Lead | nota + zpožděná tišší kopie (180 ms) na volném kanálu | všechny |
-| Chord Arp | držené noty akordu se střídají na **jednom** kanálu (60 Hz) | všechny |
-| Octave Arp / Major Arp / Minor Arp | jedna nota → rychlé arpeggio oktáva / dur / moll | všechny |
-| Laser Zap | sestup o 2 oktávy za 150 ms | všechny |
-| Triangle Bass | trojúhelník | NES a jeho rozšíření, Game Boy, SCC, HuC6280, WonderSwan, Virtual Boy |
-| Saw Lead / Sine Flute / Organ | vlna pila / sinus s vibratem / varhanní vlna | Game Boy (kanál vlny), SCC, HuC6280, NES+N163, NES+FDS, WonderSwan; Virtual Boy bez Organ; NES+VRC6 jen Saw Lead (pila VRC6) |
+| Square Bass | obdélník s krátkým poklesem | všechny kromě MSM5232 |
+| Echo Lead | nota + zpožděná tišší kopie (180 ms) na volném kanálu | všechny kromě MSM5232 |
+| Chord Arp | držené noty akordu se střídají na **jednom** kanálu (60 Hz) | všechny kromě MSM5232 |
+| Octave Arp / Major Arp / Minor Arp | jedna nota → rychlé arpeggio oktáva / dur / moll | všechny kromě MSM5232 |
+| Laser Zap | sestup o 2 oktávy za 150 ms | všechny kromě MSM5232 |
+| Triangle Bass | trojúhelník | NES a jeho rozšíření, Game Boy, SCC, HuC6280, WonderSwan, Virtual Boy, X1-010, ES5503, RF5C164, K005289 |
+| Saw Lead / Sine Flute / Organ | vlna pila / sinus s vibratem / varhanní vlna | Game Boy (kanál vlny), SCC, HuC6280, NES+N163, NES+FDS, WonderSwan, X1-010, ES5503, RF5C164, K005289; Virtual Boy bez Organ; NES+VRC6 jen Saw Lead (pila VRC6) |
 | FM Bell | FM zvon: modulátor čipu FDS, hloubka klesá s obálkou | NES+FDS |
 | Buzzer Bass / Buzzer Tri | obálka AY jako zvukový průběh | AY-3-8910, YM2149 |
 | Poly4 Buzz Bass / Poly5 Metal | zkreslení polynomem čipu | POKEY, Atari Lynx |
 | HW Pluck / HW Stutter | **hardwarová obálka čipu**: jeden pokles 250 ms / pokles opakovaný po 125 ms | AY a YM (jen kanál A, mono), SAA1099 (kanály 3 a 6), NES a jeho rozšíření (2 pulzy APU) |
 | HW Swell | hardwarová obálka AY: náběh 500 ms a držení | AY-3-8910, YM2149 (jen kanál A, mono) |
+| MSM Organ / Flute / Full Organ / Brass / Bass | **registrace stop MSM5232** (16′+8′+4′ / 8′ / všechny / 8′+4′+2′ / 16′), drží do puštění klávesy, pak pokles čipu | MSM5232 |
+| MSM Strings | 16′+8′, pomalý náběh (64 ms) a dlouhý dozvuk obálky čipu | MSM5232 |
+| MSM Harpsichord / MSM Bell | obálka čipu sama doznívá (ARM 0): 8′+4′+2′ za 0,5 s / 4′+2′ za 1 s | MSM5232 |
 | Noise Drums | celá klávesnice = sada bicích (jako kanál 10) | všechny |
 
 Ostatní presety mají softwarovou obálku (hlasitost 240× za sekundu do registru
@@ -1898,21 +1907,27 @@ ostatní krátký šum. Kopák a tomy = tón klesající výšky, malý buben = 
 šum; NES k tomu pustí vzorek kopáku z DMC.
 
 **MIDI:** note on/off (velocity = hlasitost), program change, pitch bend ±2 půltóny,
-CC 1 (vibrato), 7, 10 (jen SAA1099, HuC6280, WonderSwan, Virtual Boy, Atari Lynx), 11, 64, 120, 121, 123, system reset.
+CC 1 (vibrato), 7, 10 (jen SAA1099, HuC6280, WonderSwan, Virtual Boy, Atari Lynx, X1-010, RF5C164), 11, 64, 120, 121, 123, system reset.
+U MSM5232 velocity, CC 7 a CC 11 nepůsobí (čip nemá hlasitost hlasu) a CC 120 čip resetuje.
 SysEx se ignoruje. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10.
 
 **Nastavení:** `[chips] gain` (1,0), `chip` (čip po startu: `ay8910`, `ym2149`,
 `sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`, `vrc6`, `n163`,
-`fds`, `mmc5`, `wonderswan`, `virtualboy`, `lynx`).
+`fds`, `mmc5`, `wonderswan`, `virtualboy`, `lynx`, `msm5232`, `x1010`, `es5503`, `rf5c164`,
+`k005289`).
 
 Rozšiřující čipy Famicomu (VRC6, N163, FDS, MMC5) hrají vždy **spolu s NES APU**:
 noty dostanou nejdřív kanály APU, potom kanály rozšíření; bicí jsou jako u NES
 (šum + DMC). Nové čipy jsou napsané ručně podle dokumentace (nesdev.org,
 ws.nesdev.org), Virtual Boy a Lynx podle známého chování (dokumentaci se nepodařilo
-stáhnout) – viz `docs/TODO_CHIPS.md`.
+stáhnout) – viz `docs/TODO_CHIPS.md`. Arkádové čipy (MSM5232, X1-010, ES5503, RF5C164,
+K005289, 2026-12-23) vycházejí z emulací MAME (MSM5232 port, ostatní přepsané podle
+MAME); paměť vln a vzorků plní engine vlastními vlnami, **žádné ROM**.
 
 > **Výkon:** na PC (Docker) 2–9 ms CPU na 1 s zvuku podle čipu (akord 6 not +
-> bicí, `tests/chips`; NES APU a rozšíření až ~14 ms při zatíženém PC).
+> bicí, `tests/chips`; NES APU a rozšíření až ~14 ms při zatíženém PC). Nejdražší je
+> MSM5232 (~15 ms, obálky a stopy se počítají 132 000× za sekundu), arkádové vlnové
+> čipy ~1,5–2 ms.
 > **Pi 3 zatím neověřeno**; engine každých 10 s zapíše zátěž do logu.
 
 ---
