@@ -56,7 +56,7 @@ Only one engine runs at a time and it gets the whole CPU and all of the RAM. Eng
 | 23 | [Open303](https://synth.acrnet.eu/en/engines/open303.html) | TB-303 style bass synthesizer | - |
 | 24 | [Vector](https://synth.acrnet.eu/en/engines/vector.html) | Prophet VS / Wavestation style wave sequencing | - |
 | 25 | [DX7](https://synth.acrnet.eu/en/engines/dexed.html) | Yamaha DX7, 6 operators (Synth_Dexed) | - (optional .syx) |
-| 26 | [FM Chips](https://synth.acrnet.eu/en/engines/fmchips.html) | Yamaha FM chips: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610, YM3526 | - |
+| 26 | [FM Chips](https://synth.acrnet.eu/en/engines/fmchips.html) | Yamaha FM chips: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610, YM3526, YMF271 | - |
 | 27 | [IMFC](https://synth.acrnet.eu/en/engines/imfc.html) | IBM Music Feature Card / Yamaha FB-01 (Sierra games) | - |
 | 28 | [OPL3](https://synth.acrnet.eu/en/engines/opl3.html) | General MIDI on the Yamaha OPL3 - AdLib / Sound Blaster (ymfm) | - |
 | 29 | [TX81Z](https://synth.acrnet.eu/en/engines/tx81z.html) | Yamaha TX81Z / DX11 (OPZ) and FB-01 (OPP) | - (optional .syx) |

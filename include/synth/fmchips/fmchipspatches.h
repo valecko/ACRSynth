@@ -41,6 +41,27 @@ struct TOPLPatch
 	TOPLOp Op[2];
 };
 
+// Operátor YMF271 (OPX): AR, DR (D1R), SR (D2R) 0-31, RR 0-15, SL (D1L) 0-15, TL 0-127
+// (0,75 dB), KS 0-7 (0 = bez, 4 = plné jako OPM KS 3), MUL 0-15 (0 = 1/2), DT 0-7,
+// WS vlnový tvar 0-6 (0 sinus, 1 ±sin², 2 |sin|, 3 půlsinus, 4 sin 2ωt v 1. půlce,
+// 5 |sin 2ωt| v 1. půlce, 6 lineární / DC), ML hloubka modulace modulovaného slotu
+// 0-7 (0 = 16π jako OPM, 1 = 8π, 2 = 4π, 3 = 2π, 4 = π, 5 = 32π, 6 = 64π, 7 = 128π; u S1
+// se místo ní zapíše FB patche), AM 0/1 (LFO AM podle AMS patche), ACC 0/1 (akumulátor:
+// výstup slotu se sčítá a saturuje do „zkresleného“ obdélníku)
+struct TOPXOp
+{
+	uint8_t AR, DR, SR, RR, SL, TL, KS, MUL, DT, WS, ML, AM, ACC;
+};
+
+// 4op patch YMF271: ALG 0-15 (algoritmy OPX, viz ymf271.cpp alg4), FB 0-7 (S1),
+// LFO kmitočet 0-255 (0xD0 ≈ 5,4 Hz), LFOW 0 vypnuto / 1 pila / 2 obdélník / 3 trojúhelník,
+// PMS 0-7, AMS 0-3; Op v pořadí slotů S1..S4 (banky 0-3)
+struct TOPXPatch
+{
+	uint8_t ALG, FB, LFO, LFOW, PMS, AMS;
+	TOPXOp Op[4];
+};
+
 // Tón SSG (YM2203 / YM2608 / YM2610): softwarová obálka
 struct TSSGPatch
 {
@@ -53,6 +74,7 @@ enum TFMPresetKind : uint8_t
 	KindOPL,   // 2op patch (Y8950, YM3526; jen sinus, OPL nemá výběr vln)
 	KindOPLL,  // ROM nástroj YM2413 (nInstrument 1-15)
 	KindSSG,   // čtverec SSG (OPN, OPNA, OPNB)
+	KindOPX,   // 4op patch YMF271 (nInstrument = index do FMPatchesOPX)
 	KindDrums  // sada bicích na libovolném MIDI kanálu
 };
 
@@ -98,6 +120,9 @@ extern const TFMChipsPreset FMBankOPLL[];
 extern const unsigned FMBankOPLLSize;
 extern const TFMChipsPreset FMBankOPL[];
 extern const unsigned FMBankOPLSize;
+extern const TFMChipsPreset FMBankOPX[];
+extern const unsigned FMBankOPXSize;
+extern const TOPXPatch FMPatchesOPX[];
 extern const TFMChipsPreset FMDrumKit;
 
 extern const TFMPatch4 FMDrumPatches4[];

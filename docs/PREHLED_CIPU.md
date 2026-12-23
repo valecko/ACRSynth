@@ -79,7 +79,7 @@ Sloupec **ACRSynth**: číslo a název enginu, kde čip už je; „návrh“ odk
 | **YM2610 / YM2610B OPNB** (171 / 31) | ~1988 | 4 (B: 6) kanály 4op + SSG + 6 × ADPCM-A + ADPCM-B ze vzorkové ROM | SNK Neo Geo (1990), arkády Taito (B) | 26 FM Chips (ADPCM-A sada bicích) |
 | **YM2612 OPN2** (825) | 1988 | 6 kanálů 4op, stereo, kanál 6 jako 8bit DAC | Sega Mega Drive / Genesis, FM Towns | 26 FM Chips |
 | YM3438 OPN2C (70) | ~1990 | CMOS verze YM2612 (čistší, bez „ladder“ zkreslení) | Mega Drive 2, System C-2 | 26 FM Chips |
-| **YMF271 OPX** (20) | ~1994 | 48 slotů FM (12 skupin 4op) + PCM z ROM | arkády Jaleco, Seta | **návrh** (FM Chips, jen FM) |
+| **YMF271 OPX** (20) | ~1994 | 48 slotů FM (12 skupin 4op) + PCM z ROM | arkády Jaleco, Seta, Seibu SPI | 26 FM Chips (jen FM, bez PCM z ROM; hotovo 2026-12-23) |
 
 ## 4 · PCM / ADPCM – přehrávače vzorků
 

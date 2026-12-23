@@ -1,7 +1,8 @@
 # TESTS – FM Chips (FM čipy Yamaha přes ymfm)
 
 Čipy YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610 a YM3526 z knihovny ymfm
-(`external/ymfm`, `81aec25`), MIDI vrstva `CFMChipsCore`
+(`external/ymfm`, `81aec25`), YMF271 (OPX) jako port z MAME (`src/synth/fmchips/ymf271.cpp`,
+od 2026-12-23), MIDI vrstva `CFMChipsCore`
 (`src/synth/fmchips/fmchipscore.cpp`), nástroje `fmchipspatches.cpp`, obal
 `CFMChipsSynth`. Bez povinných ROM; volitelná ROM rytmu YM2608
 `fmchips/ym2608_adpcm_rom.bin` (od 2026-12-18), volitelná sada bicích YM2610
@@ -178,6 +179,47 @@ přesunu příkazu na pozadí roura přestala číst a test čekal na zápis.
 - Windows build (`win/build_win.sh`, `WIN_WORK=/work/win-fmchips`, `WIN_OUT=/out/win-fmchips`)
   doběhl bez chyb ještě před novým pravidlem (buildy jen z main v hlavní session);
   exe se nearchivovalo, selftest ani GUI se nespouštěly.
+
+## 2026-12-23 14-30-00 fmchips_wav_test – varianta YMF271 (OPX, port z MAME)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: FMCHIPS, YMF271, MAME, ALGORITMY, VLNY, ZÁTĚŽ
+
+Rozšíření `tests/fmchips/fmchips_wav_test.cpp` o variantu 10 YMF271: celý test čipu
+(smyčka do `ChipCount`) a dva nové oddíly. Ve worktree (výstup do `out\fmchips-test`):
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" -v "D:\Sources\CPP\ACRSynth\out\fmchips-test:/out" mt32pi-build sh -c "sh /src/tests/fmchips/build_fmchips_test.sh > /out/log.txt 2>&1"
+docker run --rm -v mt32pi-work:/work:ro -v "D:\Sources\CPP\ACRSynth:/src:ro" mt32pi-build sh /src/tests/fmchips/check_aarch64.sh
+```
+
+- **Celý test čipu** (12 FM hlasů, 14 presetů): všech 13 nástrojů ladí na A
+  (219,9–440,1 Hz; Bell jen „zní“), akordy a uvolnění do ticha, bicí FM (patche OPN
+  převedené na OPX), pitch bend 1,1231, velocity 40 → 0,0071 / 120 → 0,0624, CC 74
+  110 → 2723 průchodů/s, hlasitý akord 8 hlasů + bicí špička 0,863 < 1, bez NaN,
+  AllSoundOff ticho. RMS akordu 0,072 (zisk 1/64000; ostatní čipy 0,04–0,08).
+- **Čip přímo** (`CYmf271`, registry skupiny 0, 44,1 kHz): vlnové tvary 0–6 mají
+  f0 440 Hz (|sin| 880 Hz), stejnosměrnou složku podle tvaru (|sin| +0,635, půlsinus
+  a |sin 2ωt| +0,32, lineární +0,997, ostatní 0), tvar 7 (PCM bez ROM) ticho, tvary
+  0–5 se liší (korelace < 0,99; sinus a ±sin² teoreticky 0,980). Všech **16
+  algoritmů**: maska nosičů (sám zní jen nosič) sedí s `alg4` MAME i s `CarriersOPX`
+  v jádře, modulátory změní zvuk (korelace 0,05–0,75, alg. 15 = 1,000). Zpětná vazba 6
+  (880 → 15 310 průchodů/s), hloubka modulace ML 4 < 0 < 6 (880, 4398, 18 474),
+  akumulátor ACC (TL 20 → 62 % vzorků na ±8191), LFO AM (AMS 3) 22,8 dB, úrovně
+  výstupů (P 13 = ticho, L 2 = 0,500×).
+- **MIDI vrstva:** ladění A2–A6 po velkých tercích (Saw Lead) nejhůř 0,19 %;
+  WAV každého patche `out/fmchips_YMF271_<nn>_<název>.wav` (arpeggio s rostoucí
+  velocity, akord, doznění; špičky 0,10–0,32, bez NaN) a demo `fmchips_YMF271.wav`;
+  knob CC 70 (16 algoritmů, krok 8) alg. 6 → 0 mění barvu (240 → 1127 průchodů/s).
+- **Zátěž** (PC, souběžně běžela jiná session): plná polyfonie 12 hlasů × 4 sloty
+  (Strings s vibratem LFO) **51,9 ms** CPU na 1 s výstupu, + bicí (kradení hlasů)
+  48,6 ms; benchmark 8 hlasů preset 0 28,3 ms (YM2608 25,6 ms, YM2151 21,9 ms).
+  Odhad Pi 3 podle poměru u SID (~0,7 % jádra na 1 ms PC): ~35 % jádra při 12
+  hlasech. Cache fázového inkrementu bez LFO PM (úprava `ACRSynth:` v `ymf271.cpp`)
+  ušetřila ~6 %.
+- Ostatní čipy beze změny ALL OK (kontrola NaN přibyla do hlasitého akordu všech čipů).
+- `check_aarch64.sh`: OK, 116,8 KB (dříve 104,6 KB; přibyl `ymf271.cpp`).
+- Host test `tests/infoscreen` (infoscreen + controllermap, `--tmpfs /work:exec`
+  místo svazku): OK, profil FM Chips beze změny.
+- Výsledek 2026-12-23: **ALL OK (0 failures)**. Poslech WAV a deska neověřeny.
 
 ## 2026-12-20 12-45-00 wav2adpcma.py – sada bicích ADPCM-A pro YM2610 z WAV
 - Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: FMCHIPS, YM2610, ADPCM, BICÍ

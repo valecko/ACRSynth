@@ -59,7 +59,7 @@ Hry a stroje u čipů jsou z paměti, **neověřeno**. Podrobný přehled všech
 | **ES5503 DOC** (11) | Ensoniq, 32 oscilátorů s vlnami z RAM | Apple IIGS, Ensoniq Mirage / ESQ-1 | vlastní vlny bez ROM; dobrý kandidát (vlnové tabulky) |
 | **MSM5232** (1) | OKI, 8 hlasů tónový generátor se stopami 2′/4′/8′/16′ a obálkami | arkády Taito | **bez ROM, varhanní / strunný charakter** – dobrý pro Chips |
 | K005289 (2) | Konami, 2 kanály 32krokových vln z PROM | Bubble System (Gradius) | malý; vlastní vlny jako ve Furnace (vgsound_emu) |
-| YMF271 OPX (20) | 4op FM, 48 slotů + PCM z ROM | arkády Jaleco / Seta | FM část bez ROM → kandidát **FM Chips** (MAME `ymf271`, ymfm ho nemá) |
+| YMF271 OPX (20) | 4op FM, 48 slotů + PCM z ROM | arkády Jaleco / Seta | **hotovo 2026-12-23:** varianta FM Chips, jen FM část (port MAME `ymf271`, ymfm ho nemá; PCM z ROM vyříznuto) |
 | T6W28 (20), NCR8496 (3), YMZ284 (1) | klony SN76489 (T6W28 stereo, Neo Geo Pocket) a AY | – | nic nového; T6W28 nanejvýš stereo varianta SN76489 |
 | PC Speaker (6), DAC (13), PWM 32X (11) | 1bit / přímý DAC | PC, 32X | triviální; PC Speaker už je v plánu Chips |
 
@@ -136,7 +136,7 @@ a AMY), reface DX (TX81Z), reface CP (ePiano), YC (Combo), OB-Xf (OB-Xd), nahrá
 7. **MKS-20 / RD piano** (rdpiano, ROM).
 8. **Alesis MIDIverb** jako společný efekt (ROM), YM2610/YM3526 do FM Chips.
 9. **Čipy z vgmrips** (sekce 3a, 2026-12-21): MSM5232, X1-010 (vlny), ES5503 a RF5C68 do Chips;
-   YMF271 do FM Chips; arkádový ADPCM sampler (OKIM6295, uPD7759, MSM5205…) jako nový engine.
+   YMF271 do FM Chips (*hotovo 2026-12-23, jen FM*); arkádový ADPCM sampler (OKIM6295, uPD7759, MSM5205…) jako nový engine.
 
 Každé stažení zdrojů i ROM jen se svolením uživatele.
 

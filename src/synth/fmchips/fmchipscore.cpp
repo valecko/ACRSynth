@@ -3,13 +3,15 @@
 //
 // ACRSynth: engine FM Chips – MIDI vrstva nad registry FM čipů Yamaha (popis ve
 // fmchipscore.h). Čipy emuluje ymfm (external/ymfm, Aaron Giles, BSD-3); obal
-// TYmfmEmu vychází z FmChip v ACRComp (src/sound/ChipFm.cpp).
+// TYmfmEmu vychází z FmChip v ACRComp (src/sound/ChipFm.cpp). YMF271 (OPX) je port
+// z MAME (ymf271.cpp, superctr, BSD-3) s obalem CYmf271Emu.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
 
 #include "synth/fmchips/fmchipscore.h"
 #include "synth/fmchips/fmchipspatches.h"
+#include "synth/fmchips/ymf271.h"
 
 #include <math.h>
 #include <new>
@@ -169,6 +171,73 @@ namespace
 		float m_nLastL, m_nLastR;
 	};
 
+	// YMF271 (OPX, port z MAME): nativní kmitočet takt/384 = 44,1 kHz. Převod na výstup
+	// stejným fázovým akumulátorem 16.16 jako TYmfmEmu; nativní kmitočet je nižší než
+	// výstupní, proto mezi dvěma nativními vzorky lineární interpolace (místo průměru).
+	// Výstup DO1 (CH0 = L, CH1 = P); CH2/3 a EXT se nepoužívají.
+	class CYmf271Emu : public CFMChipEmu
+	{
+	public:
+		CYmf271Emu(uint32_t nClock, unsigned nRate)
+			: m_nPhase(0),
+			  m_nPrevL(0),
+			  m_nPrevR(0),
+			  m_nCurL(0),
+			  m_nCurR(0)
+		{
+			m_nStep = static_cast<uint32_t>((static_cast<uint64_t>(nClock / 384) << 16) / nRate);
+		}
+
+		// port 0-3 = banka S1-S4, port 6 = utility (sync)
+		virtual void Write(unsigned nPort, uint8_t nAddr, uint8_t nData) override
+		{
+			m_Chip.Write(2 * nPort, nAddr);
+			m_Chip.Write(2 * nPort + 1, nData);
+		}
+
+		virtual void Reset() override { m_Chip.Reset(); }
+
+		virtual void SetAdpcmA(const uint8_t*, size_t) override {}
+
+		virtual void Step() override
+		{
+			for (unsigned i = 0; i < 4; ++i)
+				Next();
+		}
+
+		virtual void Render(float* pOut, size_t nFrames, float nScale) override
+		{
+			for (size_t f = 0; f < nFrames; ++f)
+			{
+				m_nPhase += m_nStep;
+				while (m_nPhase >= 0x10000)
+				{
+					Next();
+					m_nPhase -= 0x10000;
+				}
+				const float t = m_nPhase * (1.0f / 65536.0f);
+				pOut[2 * f] = (m_nPrevL + (m_nCurL - m_nPrevL) * t) * nScale;
+				pOut[2 * f + 1] = (m_nPrevR + (m_nCurR - m_nPrevR) * t) * nScale;
+			}
+		}
+
+	private:
+		void Next()
+		{
+			int32_t Out[CYmf271::Outputs];
+			m_Chip.Generate(Out);
+			m_nPrevL = m_nCurL;
+			m_nPrevR = m_nCurR;
+			m_nCurL = static_cast<float>(Out[0]);
+			m_nCurR = static_cast<float>(Out[1]);
+		}
+
+		CYmf271 m_Chip;
+		uint32_t m_nStep;
+		uint32_t m_nPhase;
+		float m_nPrevL, m_nPrevR, m_nCurL, m_nCurR;
+	};
+
 	struct TChipInfo
 	{
 		const char* pName;
@@ -187,6 +256,7 @@ namespace
 		{"Y8950", "y8950", 3579545, 1.0f / 18000},   // MSX-AUDIO
 		{"YM2610", "ym2610", 8000000, 1.0f / 20000}, // SNK Neo Geo (OPNB)
 		{"YM3526", "ym3526", 3579545, 1.0f / 18000}, // OPL (arkády, C64 Sound Expander)
+		{"YMF271", "ymf271", CYmf271::DefaultClock, 1.0f / 64000}, // OPX (arkády Seibu SPI, Jaleco)
 	};
 
 	// Kanály YM2610 pro FM hlasy 0-3 (čip má jen kanály 1, 2, 4, 5 z šesti OPNA)
@@ -231,6 +301,14 @@ namespace
 
 	// Nosiče podle algoritmu 4op (bit 0 = S1 … bit 3 = S4)
 	constexpr uint8_t Carriers[8] = {0x8, 0x8, 0x8, 0x8, 0xA, 0xE, 0xE, 0xF};
+	// YMF271: nosiče 16 algoritmů 4op (bit 0 = S1 … bit 3 = S4, jako alg4 v ymf271.cpp)
+	constexpr uint8_t CarriersOPX[16] = {0x8, 0x8, 0x8, 0x8, 0x8, 0x8, 0xC, 0xC, 0x9, 0x9, 0xE, 0xE, 0xE, 0xB, 0xD, 0xF};
+	// Algoritmus OPN 0-7 → OPX se stejným zapojením, když se prohodí operátory S2 a S3
+	// (OPX číslují řetězec S1>S3>S2>S4): bicí FMDrumPatches4 na YMF271
+	constexpr uint8_t OPNToOPXAlg[8] = {0, 2, 3, 4, 6, 12, 10, 15};
+	constexpr uint8_t OPNToOPXOp[4] = {0, 2, 1, 3}; // pozice OPX ← operátor OPN
+	// YMF271: nibble adresy registru pro skupinu (kanál) 0-11 (3, 7, B, F jsou neplatné)
+	inline uint8_t OPXGroup(unsigned nVoice) { return static_cast<uint8_t>(nVoice + nVoice / 3); }
 	// Registrový posun operátorů S1..S4
 	constexpr uint8_t OpOffsetOPN[4] = {0, 8, 4, 12};
 	constexpr uint8_t OpOffsetOPM[4] = {0, 16, 8, 24};
@@ -522,6 +600,7 @@ bool CFMChipsCore::SetChip(unsigned nChip)
 		case YM2608: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym2608, MixOPNA>(nClock, nRate); break;
 		case YM2610: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym2610, MixOPNA>(nClock, nRate); break;
 		case YM3526: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::ym3526, MixMono>(nClock, nRate); break;
+		case YMF271: m_pEmu = new (std::nothrow) CYmf271Emu(nClock, nRate); break;
 		default: m_pEmu = new (std::nothrow) TYmfmEmu<ymfm::y8950, MixMono>(nClock, nRate); break;
 	}
 	if (!m_pEmu)
@@ -531,12 +610,12 @@ bool CFMChipsCore::SetChip(unsigned nChip)
 	m_nClock = nClock;
 	m_nGain = Chips[nChip].nGain;
 	static const TFamily Families[ChipCount] = {FamOPN2, FamOPN2, FamOPM,  FamOPLL, FamOPN,
-	                                            FamOPNA, FamOPL,  FamOPNA, FamOPL};
+	                                            FamOPNA, FamOPL,  FamOPNA, FamOPL,  FamOPX};
 	m_Family = Families[nChip];
 	AttachAdpcm();
 
 	// Kanály: OPLL a OPL v rytmickém režimu (kanály 7-9 = bicí)
-	static const uint8_t FMVoices[ChipCount] = {6, 6, 8, 6, 3, 6, 6, 4, 6};
+	static const uint8_t FMVoices[ChipCount] = {6, 6, 8, 6, 3, 6, 6, 4, 6, 12};
 	m_nFMVoices = FMVoices[nChip];
 	m_nSSGVoices = (m_Family == FamOPN || m_Family == FamOPNA) ? 3 : 0;
 	m_bRhythm = m_Family == FamOPLL || m_Family == FamOPL;
@@ -551,6 +630,8 @@ bool CFMChipsCore::SetChip(unsigned nChip)
 		Add(FMBankOPLL, FMBankOPLLSize);
 	else if (m_Family == FamOPL)
 		Add(FMBankOPL, FMBankOPLSize);
+	else if (m_Family == FamOPX)
+		Add(FMBankOPX, FMBankOPXSize);
 	else
 		Add(FMBank4, FMBank4Size);
 	if (m_nSSGVoices)
@@ -561,7 +642,7 @@ bool CFMChipsCore::SetChip(unsigned nChip)
 		m_Program[i] %= m_nPresetCount;
 
 	memset(m_Voices, 0, sizeof(m_Voices));
-	for (unsigned p = 0; p < 2; ++p)
+	for (unsigned p = 0; p < ShadowPorts; ++p)
 		for (unsigned a = 0; a < 256; ++a)
 			m_Shadow[p][a] = 0xFFFF;
 	m_nRhythmKeys = m_nRhythmPending = 0;
@@ -715,6 +796,15 @@ void CFMChipsCore::ChipInit()
 			Write(0, 0xBD, 0xC0 | 0x20); // hloubka AM a vibrata, rytmický režim
 			break;
 		}
+
+		case FamOPX:
+			// všech 12 skupin ve 4op režimu (sync 0), klíče vypnuté
+			for (unsigned v = 0; v < m_nFMVoices; ++v)
+			{
+				Write(6, OPXGroup(v), 0x00);
+				KeyOn(v, false);
+			}
+			break;
 	}
 }
 
@@ -863,7 +953,7 @@ void CFMChipsCore::AllSoundOff()
 	m_pEmu->Reset();
 	for (unsigned v = 0; v < MaxVoices; ++v)
 		m_Voices[v].bUsed = m_Voices[v].bKeyOn = m_Voices[v].bPendingOn = m_Voices[v].bSustained = false;
-	for (unsigned p = 0; p < 2; ++p)
+	for (unsigned p = 0; p < ShadowPorts; ++p)
 		for (unsigned a = 0; a < 256; ++a)
 			m_Shadow[p][a] = 0xFFFF;
 	m_nRhythmKeys = m_nRhythmPending = 0;
@@ -1086,12 +1176,12 @@ void CFMChipsCore::RemoveDC(float* pOut, size_t nFrames)
 void CFMChipsCore::Write(unsigned nPort, uint8_t nAddr, uint8_t nValue)
 {
 	m_pEmu->Write(nPort, nAddr, nValue);
-	m_Shadow[nPort & 1][nAddr] = nValue;
+	m_Shadow[nPort % ShadowPorts][nAddr] = nValue;
 }
 
 void CFMChipsCore::WriteIfChanged(unsigned nPort, uint8_t nAddr, uint8_t nValue)
 {
-	if (m_Shadow[nPort & 1][nAddr] != nValue)
+	if (m_Shadow[nPort % ShadowPorts][nAddr] != nValue)
 		Write(nPort, nAddr, nValue);
 }
 
@@ -1122,6 +1212,11 @@ void CFMChipsCore::KeyOn(unsigned nVoice, bool bOn)
 			Write(0, 0xB0 + nVoice, ((nOld == 0xFFFF ? 0 : nOld) & 0x1F) | (bOn ? 0x20 : 0x00));
 			break;
 		}
+		case FamOPX:
+			// registr 0 klíčového slotu S1 se v režimu 4op kopíruje do všech 4 slotů;
+			// každý zápis KON = 1 spouští obálku znovu
+			Write(0, 0x00 | OPXGroup(nVoice), bOn ? 0x01 : 0x00);
+			break;
 	}
 }
 
@@ -1135,6 +1230,8 @@ void CFMChipsCore::LoadPatch(unsigned nVoice)
 	}
 	else if (m_Family == FamOPL)
 		LoadPatchOPL(nVoice);
+	else if (m_Family == FamOPX)
+		LoadPatchOPX(nVoice);
 	else
 		LoadPatch4(nVoice);
 }
@@ -1239,6 +1336,68 @@ void CFMChipsCore::LoadPatchOPL(unsigned nVoice)
 	WriteIfChanged(0, 0xC0 + nVoice, (nFB << 1) | nCon);
 }
 
+void CFMChipsCore::LoadPatchOPX(unsigned nVoice)
+{
+	const TVoice& Voice = m_Voices[nVoice];
+	const TMidiChannel& Channel = m_Channels[Voice.nMidiChannel & 15];
+
+	// bicí: 4op patch OPN převedený na OPX (S2 ↔ S3, algoritmus podle OPNToOPXAlg, KS + 1)
+	TOPXPatch P;
+	if (Voice.bDrum)
+	{
+		const TFMPatch4& D = FMDrumPatches4[FMChipsDrumFor(Voice.nNote)->nPatch];
+		P = {OPNToOPXAlg[D.ALG & 7], D.FB, 0, 0, 0, 0, {}};
+		for (unsigned k = 0; k < 4; ++k)
+		{
+			const TFMOp4& Op = D.Op[OPNToOPXOp[k]];
+			P.Op[k] = {Op.AR, Op.DR, Op.SR, Op.RR, Op.SL, Op.TL, static_cast<uint8_t>(Op.KS + 1), Op.MUL, Op.DT, 0, 0, 0, 0};
+		}
+	}
+	else
+		P = FMPatchesOPX[Voice.pPreset->nInstrument];
+
+	// Knoby (64 = hodnota patche); bicí bez úprav. Algoritmů je 16 (krok 8).
+	const bool bEdit = !Voice.bDrum;
+	const int nAlg = bEdit ? Clamp(P.ALG + (Channel.nAlgorithm - 64) / 8, 0, 15) : P.ALG;
+	const int nFB = bEdit ? Clamp(P.FB + (Channel.nFeedback - 64) / 16, 0, 7) : P.FB;
+	const int nModOffset = bEdit ? (64 - Channel.nModIndex) / 2 : 0;
+	const int nAttack = bEdit ? (Channel.nAttack - 64) / 4 : 0;
+	const int nDecay = bEdit ? (Channel.nDecay - 64) / 4 : 0;
+	const int nRelease = bEdit ? (Channel.nRelease - 64) / 8 : 0;
+	const int nAtten = Attenuation(Voice);
+
+	const uint8_t g = OPXGroup(nVoice);
+	const uint8_t nCarriers = CarriersOPX[nAlg];
+	for (unsigned k = 0; k < 4; ++k)
+	{
+		const TOPXOp& Op = P.Op[k];
+		const bool bCarrier = (nCarriers >> k) & 1;
+		const int nTL = Clamp(Op.TL + (bCarrier ? nAtten : nModOffset), 0, 127);
+		const int nAR = Clamp(Op.AR - nAttack, 1, 31);
+		const int nDR = Clamp(Op.DR - nDecay, 0, 31);
+		const int nRR = Clamp(Op.RR - nRelease, 1, 15);
+		// FB slotu: u S1 zpětná vazba, u modulovaných slotů hloubka modulace (0 = jako OPM)
+		const uint8_t nFBField = k == 0 ? static_cast<uint8_t>(nFB) : Op.ML & 7;
+		WriteIfChanged(k, 0x10 | g, P.LFO);
+		WriteIfChanged(k, 0x20 | g, (Op.AM ? (P.AMS & 3) << 6 : 0) | ((P.PMS & 7) << 3) | (P.LFOW & 3));
+		WriteIfChanged(k, 0x30 | g, ((Op.DT & 7) << 4) | (Op.MUL & 15));
+		WriteIfChanged(k, 0x40 | g, nTL);
+		WriteIfChanged(k, 0x50 | g, ((Op.KS & 7) << 5) | nAR);
+		WriteIfChanged(k, 0x60 | g, nDR);
+		WriteIfChanged(k, 0x70 | g, Op.SR & 31);
+		WriteIfChanged(k, 0x80 | g, ((Op.SL & 15) << 4) | nRR);
+		WriteIfChanged(k, 0xB0 | g, ((Op.ACC & 1) << 7) | (nFBField << 4) | (Op.WS & 7));
+	}
+
+	// algoritmus a úrovně výstupů (CH0 = L, CH1 = P) se zápisem do S1 kopírují do celé skupiny.
+	// Úroveň L 0-15: liché ×0,75, každé 2 o 6 dB tišší, 13+ = ticho. Pan CC 10 plynule.
+	WriteIfChanged(0, 0xC0 | g, static_cast<uint8_t>(nAlg));
+	const int nPan = Channel.nPan;
+	const uint8_t nLeft = static_cast<uint8_t>(nPan > 64 ? ((nPan - 64) * 13 + 31) / 63 : 0);
+	const uint8_t nRight = static_cast<uint8_t>(nPan < 64 ? ((64 - nPan) * 13 + 32) / 64 : 0);
+	WriteIfChanged(0, 0xD0 | g, static_cast<uint8_t>((nLeft << 4) | nRight));
+}
+
 void CFMChipsCore::UpdatePitch(unsigned nVoice)
 {
 	const float nNote = VoicePitch(m_Voices[nVoice]);
@@ -1300,6 +1459,35 @@ void CFMChipsCore::SetFrequency(unsigned nVoice, float nHz, float nNote)
 			{
 				WriteIfChanged(0, 0xA0 + nVoice, nFnum & 0xFF);
 				WriteIfChanged(0, 0xB0 + nVoice, nKey | (nBlock << 2) | (nFnum >> 8));
+			}
+			break;
+		}
+
+		case FamOPX:
+		{
+			// f = fnum · 2^(blok − 21) · fs, fs = takt/384; fnum 12 bitů v 2048-4095, blok −8..7
+			const float nRate = m_nClock / 384.0f;
+			float nF = nHz * 2097152.0f / nRate;
+			int nBlock = 0;
+			while (nF >= 4095.5f && nBlock < 7)
+			{
+				nF *= 0.5f;
+				++nBlock;
+			}
+			while (nF < 2047.5f && nBlock > -8)
+			{
+				nF *= 2.0f;
+				--nBlock;
+			}
+			const unsigned nFnum = Clamp(static_cast<unsigned>(nF + 0.5f), 1u, 4095u);
+			const uint8_t g = OPXGroup(nVoice);
+			const uint8_t nHi = static_cast<uint8_t>(((nBlock & 15) << 4) | (nFnum >> 8));
+			const uint8_t nLo = nFnum & 0xFF;
+			// blok a horní bity do západky (A), platí až zápisem dolních (9)
+			if (m_Shadow[0][0xA0 | g] != nHi || m_Shadow[0][0x90 | g] != nLo)
+			{
+				Write(0, 0xA0 | g, nHi);
+				Write(0, 0x90 | g, nLo);
 			}
 			break;
 		}

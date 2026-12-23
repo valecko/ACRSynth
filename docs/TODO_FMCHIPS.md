@@ -26,7 +26,21 @@
   převzorkované 2× lineárně – ověřit, že zní jako na YM2608 (`fmchips_YM2610_rhythm.wav`
   proti `fmchips_YM2608_rhythm.wav`).
 
+- (2026-12-23) **YMF271 na desce a poslechem neověřen** (Pi kernel nestavěn, jen
+  `check_aarch64.sh`): zvuk variant (WAV `out/fmchips_YMF271_*.wav` z `tests/fmchips`),
+  zátěž na Pi (odhad ~35 % jádra při 12 hlasech 4op; PC 52 ms na 1 s), přepínání na
+  variantu 10. Patche jsou napsané „od stolu“ – po poslechu doladit (Fuzz Bass, Clav,
+  Choir Pad, vlnové tvary 1–5 jsou v MAME podle odhadu, ne podle nahrávek HW).
+
 ## recommended
+- (2026-12-23) YMF271: PCM část čipu (vlna 7, banka 5, 12 slotů skupin 0/4/8) je
+  vyříznutá – bez wave ROM. Šlo by ji vrátit z MAME (`pcm_step`, `pcm_word`,
+  `pcm_sample`, End flagy) s ROM vzorků ze SD (např. `fmchips/ymf271.bin`), ale ROM
+  her (Seibu SPI, Jaleco) nemají pevné rozložení nástrojů – nenavrhováno bez mapy.
+- (2026-12-23) YMF271: využít režimy 2×2op (sync 1, 24 hlasů 2op) a 3op (sync 2)
+  pro patche s větší polyfonií; nyní všech 12 skupin ve 4op.
+- (2026-12-23) YMF271: výstupy DO2 (CH2/3) a EXT (CH4–7) se nepoužívají, jen DO1
+  stereo; pan CC 10 plynule přes úrovně L/P (0–13).
 - ~~(2026-12-09) YM2608: rytmus ADPCM-A čipu z vnitřní ROM (`ym2608_adpcm_rom.bin`)
   přes `ymfm_external_read` (`ACCESS_ADPCM_A`); bez ROM zůstanou FM + SSG.~~
   **Hotovo 2026-12-18** (ROM ze `SD:fmchips/`, mapování GM → 6 nástrojů v
@@ -64,11 +78,20 @@
   – podpora jen s ručně zadanou mapou adres (nenavrhováno).
 
 ## optimalization
+- (2026-12-23) YMF271 je nejdražší čip enginu (PC 52 ms na 1 s při 12 hlasech, odhad
+  ~35 % jádra Pi 3). Možnosti: přeskočit sloty s útlumem ≥ 0x3FF dřív (před op),
+  LFO počítat jen u slotů s PMS/AMS, `lfo_period` cachovat, nebo omezit polyfonii
+  (cfg). Cache fázového inkrementu bez LFO PM už je (ušetřila ~6 %).
 - (2026-12-09) Na PC 7–28 ms CPU na 1 s (všechny kanály). YM2608 a YM2203 běží
   s `OPN_FIDELITY_MIN` (takt/48 resp. /24 ≈ 166 kHz kvůli SSG) – kdyby bylo
   na Pi těsno, SSG vypnout (presety bez SSG) nebo převzorkovat jinak.
 
 ## deník
+
+- 2026-12-23: varianta 10 YMF271 (OPX) – port FM části z MAME (`ymf271.cpp`, commit
+  148ff819, BSD-3) bez frameworku MAME, PCM / časovače / externí paměť vyříznuty;
+  12 hlasů 4op, 16 algoritmů, 13 vlastních nástrojů s vlnovými tvary OPX, FM bicí;
+  host test rozšířen – větev `claude/fmchips-ymf271-354a10`.
 
 - 2026-12-20: varianty YM2610 (Neo Geo, 4 FM + 3 SSG, bicí ADPCM-A z vlastní sady
   nebo ROM YM2608) a YM3526 (OPL) – větev `claude/fmchips-2610-3526-d45020`,
