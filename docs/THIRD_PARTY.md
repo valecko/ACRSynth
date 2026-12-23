@@ -18,7 +18,7 @@ Original copyright headers are kept in the sources.
 | [ymfm](https://github.com/aaronsgiles/ymfm) | OPL / FM chips | BSD-3-Clause |
 | [MiniSynth Pi](https://github.com/rsta2/minisynth) | MiniSynth | GPL-3.0 |
 | [Open303](https://github.com/RobinSchmidt/Open303) | Open303 | MIT |
-| [eurorack](https://github.com/pichenettes/eurorack) + [stmlib](https://github.com/pichenettes/stmlib) (Mutable Instruments) | Plaits, Physical, Granular | MIT |
+| [eurorack](https://github.com/pichenettes/eurorack) + [stmlib](https://github.com/pichenettes/stmlib) (Mutable Instruments) | Plaits, Physical (Elements, Rings, Warps, Tides 2), Granular | MIT |
 | [AMY](https://github.com/shorepine/amy) | AMY | MIT |
 | [Mini-JV880](https://github.com/giulioz/mini-jv880) | JV-880 | **Nuked-SC55 licence: no commercial use, not GPL-compatible.** Local builds only, see below. |
 

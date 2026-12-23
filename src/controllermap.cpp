@@ -280,7 +280,7 @@ namespace
 		 {CC(7, "Volume"), CC(109, "Tone"), CC(110, "Amp gain"), CC(111, "Body mix"), CC(91, "Reverb"),
 		  CC(112, "Amp mix"), CC(113, "Sustain"), CC(72, "Release"), CC(11, "Expression")}},
 
-		// 34 Physical (Elements + Rings)
+		// 34 Physical (Elements + Rings); Warps a Tides mají profil v PhysicalProfiles níž
 		{TSynth::Physical,
 		 {CC(71, "Geometry"), CC(74, "Brightness"), CC(72, "Damping"), CC(70, "Position"), CC(73, "Exciter colour"),
 		  CC(91, "Space"), CC(1, "Vibrato"), CC(2, "Pressure")},
@@ -617,6 +617,28 @@ namespace
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,
 	              "every Pico instrument (TPicoInstrument) needs a knob/fader profile in controllermap.cpp");
+
+	// 34 Physical: profily modulů Warps a Tides (nVariant = CPhysicalCore::TModule,
+	// CPhysicalSynth ho vrací z GetControllerProfile()); Elements a Rings mají profil enginu
+	const CControllerMap::TProfile PhysicalProfiles[] = {
+		// Warps (meta-modulátor): knoby = algoritmus, timbre, úrovně vstupů, ladění a
+		// vlna modulátoru, náběh / doznění; táhla = nosná, rozladění, pokles, držení
+		{TSynth::Physical,
+		 {CC(102, "Algorithm"), CC(103, "Timbre"), CC(104, "Level 1"), CC(105, "Level 2"), CC(106, "Mod pitch"),
+		  CC(107, "Mod wave"), CC(73, "Attack"), CC(72, "Release")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(108, "Carrier"), CC(109, "Mod detune"), CC(75, "Decay"),
+		  CC(110, "Sustain"), CC(1, "Vibrato"), N, N},
+		 2},
+
+		// Tides (oscilátor + obálka AD/AR): knoby = shape, slope, smoothness, shift,
+		// režim výstupů a obálky, čas a sklon obálky; táhla = tvar obálky, oktáva, šíře
+		{TSynth::Physical,
+		 {CC(102, "Shape"), CC(103, "Slope"), CC(104, "Smoothness"), CC(105, "Shift"), CC(106, "Output mode"),
+		  CC(107, "Envelope mode"), CC(108, "Envelope time"), CC(109, "Envelope slope")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(110, "Envelope shape"), CC(111, "Octave"), CC(112, "Stereo width"),
+		  CC(1, "Vibrato"), N, N, N},
+		 3},
+	};
 }
 
 namespace
@@ -682,6 +704,10 @@ const CControllerMap::TProfile* CControllerMap::GetProfile(TSynth Engine, int nV
 				return &Profile;
 	if (Engine == TSynth::Demoscene)
 		for (const auto& Profile : DemosceneProfiles)
+			if (Profile.nVariant == nVariant)
+				return &Profile;
+	if (Engine == TSynth::Physical)
+		for (const auto& Profile : PhysicalProfiles)
 			if (Profile.nVariant == nVariant)
 				return &Profile;
 	for (const auto& Profile : Profiles)

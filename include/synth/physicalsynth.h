@@ -6,7 +6,8 @@
 //
 // ACRSynth: physical modelling engine (bowed / blown / struck / plucked
 // resonators) based on Elements and Rings by Mutable Instruments
-// (https://github.com/pichenettes/eurorack, MIT licence).
+// (https://github.com/pichenettes/eurorack, MIT licence), with the Warps
+// meta-modulator and the Tides 2 slope generator as playable modules.
 //
 // This file is part of mt32-pi.
 //
@@ -51,11 +52,19 @@ public:
 	virtual void ReportStatus() const override;
 	virtual void UpdateLCD(CLCD& LCD, unsigned int nTicks) override;
 
-	// ACRSynth: výběr varianty / presetu tlačítky hatu (viz CSynthBase)
+	// ACRSynth: výběr varianty / presetu tlačítky hatu (viz CSynthBase);
+	// varianta = modul (Elements, Rings, Warps, Tides), preset = model modulu
+	virtual size_t GetVariantCount() const override;
+	virtual size_t GetVariantIndex() const override;
+	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
+	virtual bool SetVariant(size_t nIndex) override;
 	virtual size_t GetPresetCount() const override;
 	virtual size_t GetPresetIndex() const override;
 	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;
 	virtual bool SetPreset(size_t nIndex) override;
+
+	// ACRSynth: profil knobů a táhel podle modulu (CControllerMap, CPhysicalCore::TModule)
+	virtual int GetControllerProfile() const override;
 
 	// Select next model (front panel button)
 	void NextModel();

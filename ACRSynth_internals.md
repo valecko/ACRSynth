@@ -107,6 +107,39 @@
     zapne FZ (AArch64 `FPCR` bit 24, x86 `MXCSR` FTZ|DAZ) na vlákně / jádru renderu.
   - Zátěž: `CPhysicalSynth::Render` měří čas `CTimer::GetClockTicks()` a každých
     10 s hry ji zapíše do logu (z `UpdateLCD`, ne z audio jádra).
+  - **Warps a Tides** (2026-12-23): moduly 3 a 4 = varianty (`TModule`), modely
+    13–24 / 25–36. Vlastní překladové jednotky `warpsvoice.cpp` (`CWarpsVoice`) a
+    `tidesvoice.cpp` (`CTidesVoice`) kvůli kolizi maker `LUT_*` v `resources.h`.
+    Ze zdrojů navíc `warps/dsp/*.cc`, `warps/resources.cc`,
+    `tides2/poly_slope_generator.cc`, `tides2/resources.cc` (beze změny).
+  - Warps: jeden `warps::Modulator` na hlas, běží na 48 kHz (modul 96 kHz).
+    Tabulky `lut_midi_to_f_*` jsou spočtené pro 96 kHz → nota vnitřního
+    oscilátoru +12 půltónů (jinak hraje o oktávu níž); pásma vocoderu (filtry z tabulky) jsou o oktávu níž
+    (přijato). Blok 48 vzorků (vocoder decimuje 3× a 4× → násobek 12).
+    `Modulator::Init` nenuluje stav vstupních zesilovačů → objekt se staví v
+    paměti vynulované `memset` (placement new). Vstupy jsou `ShortFrame` (int16),
+    vlastní oscilátory (polyBLEP pila / obdélník, sinus z `lut_sin`, šum) na
+    polovině plného rozsahu; obálka ADSR po blocích jako VCA.
+    Warps má pro všechny tvary jeden `warps::Oscillator` (sdílený `lp_state_`,
+    `next_sample_`, `high_`): přepnutí nosné pila → trojúhelník na znějícím hlase
+    rozjede integrátor trojúhelníku až na ±700 a `Xmod<FOLD>` čte daleko mimo
+    `lut_bipolar_fold` (segfault; na modulu by četl cizí flash). Proto
+    `CWarpsVoice::ResetModulator()` při každé změně tvaru nosné (cvak přijat).
+  - Tides: dva `tides::PolySlopeGenerator` na hlas – oscilátor (LOOPING,
+    RANGE_AUDIO, frekvence f/48000, 4 výstupy ±5 V → ×0,2 a mix do sterea podle
+    režimu výstupů) a obálka (AD / AR / LOOPING, RANGE_CONTROL, výstup 0 v režimu
+    GATES ÷ 8) na 1/8 vzorkovací frekvence (4 vzorky na blok 32) s lineární
+    interpolací a vyhlazením ~1,5 ms. V AR Tides při pádu gate během náběhu
+    skočí fáze na 0,5 (vrchol) → note-off se odloží, dokud obálka nedosáhne
+    0,98. Výstup gates a unipolární tvary → DC blokátor ~15 Hz na mixu.
+  - **Oprava Elements (2026-12-23):** `elements::Voice::Init()` nevolá
+    `tube_.Init()` → neinicializovaný `delay_ptr_` trubice, pád v `Tube::Process`
+    (ASan v host testu; na Pi skrytý, paměť po startu bývá nulová). Hlasy
+    Elements se staví ve vynulované paměti (`memset` + placement new).
+  - `std::min(x, MaxWarpsVoices)` s `static constexpr` členem je při -O1 ODR-use
+    (chybí definice při linkování) → `unsigned{MaxWarpsVoices}`; stejný problém
+    mají starší `MaxElementsVoices` a `CRingsPart::MaxPolyphony` (projeví se jen
+    bez optimalizace, při -O2 ne).
 - **ePiano** (2026-12-08): `CEPianoSynth` (`src/synth/epianosynth.cpp`) obaluje
   `CEPianoCore` (`src/synth/epiano/epianocore.cpp`) – port DSP z `mdaEPiano.cpp`
   (mda-lv2 `fb85abe`, GPLv3+) bez vrstvy LV2/VST: skupiny kláves, 3 vrstvy

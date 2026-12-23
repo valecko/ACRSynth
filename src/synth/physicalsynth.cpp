@@ -100,7 +100,9 @@ bool CPhysicalSynth::Initialize()
 
 	const unsigned nVoices = Utility::Clamp(pConfig->PhysicalPolyphony, 1, static_cast<int>(CPhysicalCore::MaxElementsVoices));
 	const unsigned nStrings = Utility::Clamp(pConfig->PhysicalRingsPolyphony, 1, static_cast<int>(CPhysicalCore::MaxRingsPolyphony));
-	if (!m_pCore->Initialize(nVoices, nStrings))
+	const unsigned nWarps = Utility::Clamp(pConfig->PhysicalWarpsPolyphony, 1, static_cast<int>(CPhysicalCore::MaxWarpsVoices));
+	const unsigned nTides = Utility::Clamp(pConfig->PhysicalTidesPolyphony, 1, static_cast<int>(CPhysicalCore::MaxTidesVoices));
+	if (!m_pCore->Initialize(nVoices, nStrings, nWarps, nTides))
 	{
 		LOGERR("Out of memory");
 		return false;
@@ -110,8 +112,8 @@ bool CPhysicalSynth::Initialize()
 	// mt32-pi.cfg counts models from 1, like the LCD
 	m_pCore->SetModel(Utility::Clamp(pConfig->PhysicalModel, 1, static_cast<int>(CPhysicalCore::Models)) - 1);
 
-	LOGNOTE("Physical initialized: %d voices, %d strings, model %d (%s)", nVoices, nStrings, m_pCore->GetModel() + 1,
-	        CPhysicalCore::GetModelName(m_pCore->GetModel()));
+	LOGNOTE("Physical initialized: %d voices, %d strings, %d Warps / %d Tides voices, model %d (%s)", nVoices, nStrings, nWarps,
+	        nTides, m_pCore->GetModel() + 1, CPhysicalCore::GetModelName(m_pCore->GetModel()));
 	return true;
 }
 
@@ -278,7 +280,7 @@ void CPhysicalSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 	{
 		snprintf(Text, sizeof(Text), "%02d %.16s", nModel + 1, CPhysicalCore::GetModelName(nModel));
 		LCD.Print(Text, 0, 0, true, false);
-		snprintf(Text, sizeof(Text), "%s  %d voices", nModel >= CPhysicalCore::FirstRingsModel ? "Rings" : "Elements",
+		snprintf(Text, sizeof(Text), "%s  %d voices", CPhysicalCore::GetModuleName(CPhysicalCore::GetModule(nModel)),
 		         m_pCore->GetActiveVoices());
 		LCD.Print(Text, 0, 1, true, false);
 
@@ -324,17 +326,44 @@ namespace
 	}
 }
 
-// ACRSynth: preset = model (Elements a Rings, 12 modelů), bez variant
+// ACRSynth: varianta = modul (Elements, Rings, Warps, Tides), preset = model ve
+// zvoleném modulu; program change a [physical] model číslují modely 1-36 napříč moduly
+size_t CPhysicalSynth::GetVariantCount() const
+{
+	return m_pCore ? CPhysicalCore::Modules : 0;
+}
+
+size_t CPhysicalSynth::GetVariantIndex() const
+{
+	return m_pCore ? m_pCore->GetModule() : 0;
+}
+
+void CPhysicalSynth::GetVariantName(char* pBuffer, size_t nSize) const
+{
+	CopyDisplayName(pBuffer, nSize, m_pCore ? CPhysicalCore::GetModuleName(m_pCore->GetModule()) : "");
+}
+
+bool CPhysicalSynth::SetVariant(size_t nIndex)
+{
+	if (nIndex >= GetVariantCount())
+		return false;
+
+	m_Lock.Acquire();
+	m_pCore->SetModel(CPhysicalCore::GetModuleFirstModel(static_cast<CPhysicalCore::TModule>(nIndex)));
+	m_Lock.Release();
+	return true;
+}
+
 size_t CPhysicalSynth::GetPresetCount() const
 {
 	if (!m_pCore)
 		return 0;
-	return CPhysicalCore::Models;
+	return CPhysicalCore::GetModuleModelCount(m_pCore->GetModule());
 }
 
 size_t CPhysicalSynth::GetPresetIndex() const
 {
-	return m_pCore ? m_pCore->GetModel() : 0;
+	return m_pCore ? m_pCore->GetModel() - CPhysicalCore::GetModuleFirstModel(m_pCore->GetModule()) : 0;
 }
 
 void CPhysicalSynth::GetPresetName(char* pBuffer, size_t nSize) const
@@ -348,7 +377,12 @@ bool CPhysicalSynth::SetPreset(size_t nIndex)
 		return false;
 
 	m_Lock.Acquire();
-	m_pCore->SetModel(static_cast<unsigned>(nIndex));
+	m_pCore->SetModel(CPhysicalCore::GetModuleFirstModel(m_pCore->GetModule()) + static_cast<unsigned>(nIndex));
 	m_Lock.Release();
 	return true;
+}
+
+int CPhysicalSynth::GetControllerProfile() const
+{
+	return m_pCore ? static_cast<int>(m_pCore->GetModule()) : -1;
 }

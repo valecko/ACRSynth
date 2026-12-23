@@ -40,7 +40,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[aeolus]` | nová sekce: `gain` (1,0), `channel` (manuál, 0 = omni), `pedal_channel` (0 = žádný), `split_pedals` (0 = vypnuto), `program` (1–11), `temperament` (0–10, výchozí 5 = rovnoměrná) | 2026-12-08 |
 | `[stk]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (8, max 16), `program` (1–20), `pitch_bend_range` (2) | 2026-12-08 |
 | `[epiano]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (16, max 32), `program` (1–8), `pitch_bend_range` (2) | 2026-12-08 |
-| `[physical]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (hlasy Elements, 4), `rings_polyphony` (1–4, 4), `model` (1–12, výchozí 1), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-07 |
+| `[physical]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (hlasy Elements, 4), `rings_polyphony` (1–4, 4), `model` (1–12, výchozí 1), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000`. Od 2026-12-23 navíc `warps_polyphony` (1–8, 4), `tides_polyphony` (1–12, 6), `model` 1–36 (13–24 Warps, 25–36 Tides) | 2026-12-07 / 2026-12-23 |
 | `[plaits]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `polyphony` (4), `model` (1–24, výchozí 9), `pitch_bend_range` (2); vyžaduje `sample_rate = 48000` | 2026-12-06 |
 | `[amy]` | nová sekce: `gain` (1,0), `juno_voices` (6), `dx7_voices` (6) | 2026-12-06 |
 | `[fmchips]` | nová sekce: `gain` (1,0), `chip` (`ym2612`, `ym3438`, `ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`; od 2026-12-20 i `ym2610`, `ym3526`) | 2026-12-09 |
@@ -123,6 +123,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1, 3/4 | Pico: nástroj **Mellotron** (bez variant, preset = pásek na stopě A, 10); knoby K1–K8 CC 3, 74, 71, 12, 13, 73, 72, 75; táhla F1–F7 CC 14, 15, 16, 76, 77, 79, 78, F9 CC 7 | 2026-12-23 |
 | 1, 3/4 | Pico: nástroj **RD** (bez variant, preset = patch MKS-20 / MK-80, 8 nebo 16); knoby K1–K8 CC 106, 107, 93, 102, 103, 92, 104, 105; táhla F1–F5 CC 95, 110, 111, 109, 94, F9 CC 7 | 2026-12-23 |
 | 1, 3/4 | Pico: nástroj **Minimoog** (bez variant, preset = panel, 25); knoby K1–K8 CC 74, 71, 87, 88, 89, 90, 5, 70; táhla F1–F9 CC 29, 30, 31, 85, 73, 75, 76, 9, 7 | 2026-12-23 |
+| 1, 3/4 | Physical: varianty = moduly Elements, Rings, Warps, Tides, preset = model modulu (dřív 12 presetů bez variant); program change a `[physical] model` dál číslují modely napříč moduly (1–36) | 2026-12-23 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
@@ -574,6 +575,15 @@ reset. Knoby K1–K8 → CC 102–109, táhla F1–F8 → CC 110–117, F9 → C
 Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
+
+## MIDI v enginu Physical: Warps a Tides
+
+| Zpráva | Funkce | Od |
+|---|---|---|
+| program change 12–23 / 24–35 | modely Warps / Tides (12 + 12) | 2026-12-23 |
+| CC 102–110, 72 / 73 / 75 (Warps) | algoritmus, timbre, level 1, level 2, ladění modulátoru, vlna modulátoru, nosná, rozladění, sustain; release / attack / decay | 2026-12-23 |
+| CC 102–112 (Tides) | shape, slope, smoothness, shift, režim výstupů, režim obálky, čas / sklon / tvar obálky, oktáva, stereo šíře | 2026-12-23 |
+| knoby / táhla | vlastní profil modulů Warps a Tides (`GetControllerProfile()` = modul) | 2026-12-23 |
 
 ## Engine Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog)
 

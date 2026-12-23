@@ -148,6 +148,8 @@ CFG(gain,			float,				PhysicalGain,				1.0f						)
 CFG(channel,			int,				PhysicalChannel,			0						)
 CFG(polyphony,		int,				PhysicalPolyphony,			4						)
 CFG(rings_polyphony,		int,				PhysicalRingsPolyphony,			4						)
+CFG(warps_polyphony,		int,				PhysicalWarpsPolyphony,			4						)
+CFG(tides_polyphony,		int,				PhysicalTidesPolyphony,			6						)
 CFG(model,			int,				PhysicalModel,				1						)
 CFG(pitch_bend_range,		int,				PhysicalPitchBendRange,			2						)
 END_SECTION

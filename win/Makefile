@@ -63,6 +63,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/plaitssynth.cpp src/synth/plaits/plaitscore.cpp \
 		   src/synth/amysynth.cpp src/synth/amy/amycore.cpp \
 		   src/synth/physicalsynth.cpp src/synth/physical/physicalcore.cpp src/synth/physical/ringspart.cpp \
+		   src/synth/physical/warpsvoice.cpp src/synth/physical/tidesvoice.cpp \
 		   src/synth/epianosynth.cpp src/synth/epiano/epianocore.cpp \
 		   src/synth/stksynth.cpp src/synth/stk/stkcore.cpp src/synth/stk/stkbase.cpp \
 		   src/synth/stk/stkfileread.cpp src/synth/stk/stkrawwaves.cpp \
@@ -163,8 +164,10 @@ MS_SRCS		:= amplifier envelopegenerator filter mixer oscillator parameter patch 
 O3_SRCS		:= $(notdir $(wildcard $(EXT)/open303/Source/DSPCode/rosic_*.cpp)) GlobalFunctions.cpp
 PL_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/plaits/dsp/*.cc $(EXT)/eurorack/plaits/dsp/*/*.cc)) \
 		   eurorack/plaits/resources.cc stmlib/dsp/units.cc stmlib/utils/random.cc
-PH_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/elements/dsp/*.cc $(EXT)/eurorack/rings/dsp/*.cc)) \
-		   eurorack/elements/resources.cc eurorack/rings/resources.cc
+PH_SRCS		:= $(patsubst $(EXT)/%,%,$(wildcard $(EXT)/eurorack/elements/dsp/*.cc $(EXT)/eurorack/rings/dsp/*.cc \
+		   $(EXT)/eurorack/warps/dsp/*.cc)) \
+		   eurorack/elements/resources.cc eurorack/rings/resources.cc eurorack/warps/resources.cc \
+		   eurorack/tides2/poly_slope_generator.cc eurorack/tides2/resources.cc
 BE_SRCS		:= eurorack/beads/dsp/trigger_generator.cc eurorack/beads/dsp/mu_law.cc eurorack/beads/resources.cc
 AMY_SRCS	:= algorithms amy envelope examples parse filters oscillators pcm interp_partials custom delay \
 		   log2_exp2 patches transfer sequencer instrument amy_midi api midi_mappings cv_trigger note_output
@@ -242,7 +245,8 @@ $(OBJ)/core/src/synth/dexedsynth.o: XFLAGS := $(DX_FLAGS)
 $(OBJ)/core/src/synth/opl3/oplmidi.o $(OBJ)/core/src/synth/opl3synth.o: XFLAGS := $(YM_FLAGS)
 $(OBJ)/core/src/synth/minisynth/minisynthcore.o: XFLAGS := $(MS_FLAGS)
 $(OBJ)/core/src/synth/open303/open303core.o: XFLAGS := $(O3_FLAGS)
-$(OBJ)/core/src/synth/plaits/plaitscore.o $(OBJ)/core/src/synth/physical/physicalcore.o $(OBJ)/core/src/synth/physical/ringspart.o: XFLAGS := $(PL_FLAGS)
+$(OBJ)/core/src/synth/plaits/plaitscore.o $(OBJ)/core/src/synth/physical/physicalcore.o $(OBJ)/core/src/synth/physical/ringspart.o \
+$(OBJ)/core/src/synth/physical/warpsvoice.o $(OBJ)/core/src/synth/physical/tidesvoice.o: XFLAGS := $(PL_FLAGS)
 $(OBJ)/core/src/synth/jv880/jv880core.o: XFLAGS := $(JV_FLAGS)
 $(OBJ)/core/src/synth/m1synth.o $(OBJ)/core/src/synth/m1/m1rom.o $(OBJ)/core/src/synth/m1/m1core.o \
 $(OBJ)/core/src/synth/m1/picofacem1/m1_engine/m1_engine.o $(OBJ)/core/src/synth/m1/picofacem1/m1_engine/m1_fx.o: XFLAGS := -I $(SRC)/src/synth/m1/picofacem1
