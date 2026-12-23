@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -467,6 +467,24 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, VS) && nMessage == CCMessage(0, 5, 90), "VS fader 5 -> CC 5 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 75, 90);
 	CHECK(!Map.Translate(TSynth::Pico, nMessage, VS), "VS fader 6 is free");
+
+	// Pico JV-880: knob 1 -> CC 74 (cutoff), knob 4 -> CC 75 (pokles TVA), knob 6 -> CC 91
+	// (dozvuk), knob 8 -> CC 5 (portamento), táhlo 2 -> CC 11, táhlo 3 -> CC 1, táhlo 4 volné
+	const int JV = static_cast<int>(TPicoInstrument::JV880);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 74, 30), "JV knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 40);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 75, 40), "JV knob 4 -> CC 75 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 25, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 91, 100), "JV knob 6 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 5, 64), "JV knob 8 -> CC 5 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 71, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 11, 90), "JV fader 2 -> CC 11 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 1, 90), "JV fader 3 -> CC 1 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 73, 90);
+	CHECK(!Map.Translate(TSynth::Pico, nMessage, JV), "JV fader 4 is free");
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

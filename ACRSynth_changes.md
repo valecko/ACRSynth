@@ -62,6 +62,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[jv880]` | nová sekce: `gain` (1,0); ROM ve složce `jv880/` | 2026-12-07 |
 | `[pico]` | nová sekce místo `[d50]`, `[m1]` a `[solina]` (ty se už nečtou): `instrument` (`solina`, `d50`, `m1`; nástroj po startu, bez ROM hraje Solina), `d50_gain`, `d50_path`, `d50_channel`, `d50_voices`, `m1_gain`, `m1_path`, `m1_voices`, `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` (dřívější klíče s prefixem nástroje); složky `d50/` a `m1/` na SD beze změny | 2026-12-21 |
 | `[pico]` | nástroj Prophet VS: `instrument` navíc `prophetvs`, nové klíče `prophetvs_gain` (1,0) a `prophetvs_path` (`prophetvs`, složka bank `*.syx` VS na SD) | 2026-12-22 |
+| `[pico]` | nástroj JV-880 (PicoFaceJV): `instrument` navíc `jv880`, nové klíče `jv880_gain` (1,0), `jv880_path` (`jv880`, složka ROM JV-880 na SD, sdílená s enginem JV-880) a `jv880_voices` (1–28, 28) | 2026-12-22 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 | `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
 
@@ -99,6 +100,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 3/4 | MT-32: preset = patch části 1 (program change na její kanál); dřív MT-32 presety neměl a 3/4 přepínaly engine | 2026-12-11 |
 | 1, 3/4 | engine **Pico** (51) místo D-50 (51), M1 (56) a Solina (57): varianta = nástroj, vybraný nástroj rozvinutý do svých variant (banky D-50 / M1, charakter Soliny), preset = program nástroje; nástroj bez ROM je ve variantách jako „D-50 N/A“ / „M1 N/A“ s textem, co nahrát; v paměti jen vybraný nástroj. Knoby a táhla podle nástroje (profily jako dřív) | 2026-12-21 |
 | 1, 3/4 | Pico: nástroj **Prophet VS** (varianty „Prophet VS ACRSynth“ a „Prophet VS <soubor .syx>“, preset = program VS); knoby K1/K2 joystick X / Y (CC 16 / 17), K3–K8 CC 74, 71, 79, 73, 72, 18; táhla F1–F5 CC 7, 1, 93, 76, 5 | 2026-12-22 |
+| 1, 3/4 | Pico: nástroj **JV-880** (varianty „JV-880 Preset A / Preset B / Internal“, preset = patch „A11 …“); knoby K1–K8 CC 74, 71, 73, 75, 72, 91, 93, 5; táhla F1–F3 CC 7, 11, 1 | 2026-12-22 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
@@ -549,7 +551,7 @@ Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
 
-## Engine Pico (D-50, M1, Solina, Prophet VS)
+## Engine Pico (D-50, M1, Solina, Prophet VS, JV-880)
 
 Od 2026-12-21 jsou D-50, M1 a Solina **nástroje enginu Pico** (51, SysEx
 `F0 7D 03 33 F7`, `default_synth = pico`): varianta = nástroj, MIDI, SysEx
@@ -564,6 +566,14 @@ doznění a času obálky mixu (64 = program), 93 chorus, 76 rychlost LFO, 5 gli
 7 hlasitost, 64 / 66 hold, 69 alternativní doznění VS, 120 / 121 / 123;
 SysEx VS `F0 01 0A nn` (program do aktuální banky). Varianta = banka
 („ACRSynth“ + `*.syx` v `[pico] prophetvs_path`), preset = program.
+
+Od 2026-12-22 pátý nástroj **JV-880** (PicoFaceJV, ROM JV-880 v `jv880/`): omni,
+note on/off, pitch bend (rozsah z patche, RPN 0), RPN 1 / 2 ladění, aftertouch,
+program change 0–63 Preset A / 64–127 Preset B, po CC 0 = 80 Internal; CC 1,
+5 / 65 portamento, 7, 10, 11, 64 sustain, **CC 74 / 71 / 73 / 75 / 72 posun
+cutoffu, rezonance, náběhu, poklesu a doznění TVA všech tónů** (64 = patch, od
+další noty), 91 / 93 podíl dozvuku / chorusu patche, 120 / 121 / 123–127.
+SysEx JV-880 ne. Varianta = banka (Preset A, Preset B, Internal), preset = patch.
 
 ## MIDI v enginu D-50
 
