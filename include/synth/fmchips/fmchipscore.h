@@ -2,12 +2,13 @@
 // fmchipscore.h
 //
 // ACRSynth: engine FM Chips – FM čipy Yamaha (YM2612 / YM3438, YM2151, YM2413,
-// YM2203, YM2608, Y8950, YM2610, YM3526) emulované knihovnou ymfm (external/ymfm, BSD-3) s MIDI
+// YM2203, YM2608, Y8950, YM2610, YM3526) emulované knihovnou ymfm (external/ymfm, BSD-3) a YMF271
+// (OPX, port z MAME, ymf271.cpp, BSD-3) s MIDI
 // vrstvou nad registry: alokace not na FM kanály, nástroj na každém MIDI kanálu,
 // velocity a hlasitost → total level nosičů, pitch bend, softwarové vibrato,
 // sustain, pan a bicí z kanálu 10 (rytmus YM2413 / Y8950 / YM3526, u YM2608 s ROM
 // rytmu a u YM2610 se sadou vzorků ADPCM-A čipu, jinak FM bicí a u OPN / OPNA /
-// OPNB šum SSG).
+// OPNB šum SSG; YMF271 jen FM bicí).
 //
 // Obal čipu vychází z FmChip v ACRComp (src/sound/ChipFm.cpp, vlastní kód
 // uživatele). Jádro nezávisí na Circle (host test tests/fmchips); zámky, zátěž
@@ -40,10 +41,11 @@ public:
 		Y8950,
 		YM2610,
 		YM3526,
+		YMF271,
 		ChipCount
 	};
 
-	static constexpr unsigned MaxFMVoices = 8;
+	static constexpr unsigned MaxFMVoices = 12; // YMF271: 12 skupin po 4 slotech
 	static constexpr unsigned MaxSSGVoices = 3;
 	static constexpr unsigned MaxVoices = MaxFMVoices + MaxSSGVoices;
 	static constexpr unsigned MaxPresets = 16;
@@ -111,7 +113,8 @@ private:
 		FamOPLL, // YM2413: 6 FM + rytmus
 		FamOPN,  // YM2203: 3 FM + 3 SSG
 		FamOPNA, // YM2608: 6 FM + 3 SSG; YM2610: 4 FM + 3 SSG (ChipChannel)
-		FamOPL   // Y8950, YM3526: 6 FM + rytmus
+		FamOPL,  // Y8950, YM3526: 6 FM + rytmus
+		FamOPX   // YMF271: 12 FM 4op (skupiny), banky S1-S4 = porty 0-3, sync = port 6
 	};
 
 	struct TVoice
@@ -170,6 +173,7 @@ private:
 	void KeyOn(unsigned nVoice, bool bOn);
 	void LoadPatch4(unsigned nVoice);
 	void LoadPatchOPL(unsigned nVoice);
+	void LoadPatchOPX(unsigned nVoice);
 	void SetFrequency(unsigned nVoice, float nHz, float nNote);
 	void SSGUpdate(unsigned nVoice);
 	void RhythmHit(uint8_t nBit, uint8_t nAtten, uint8_t nNote);
@@ -217,7 +221,9 @@ private:
 	bool m_bAdpcmDrums;
 	uint8_t m_nAdpcmPort, m_nAdpcmBase;
 
-	uint16_t m_Shadow[2][256]; // poslední zapsané hodnoty (0xFFFF = neznámá)
+	// poslední zapsané hodnoty (0xFFFF = neznámá); porty 0-1, YMF271 banky 0-3 a 6
+	static constexpr unsigned ShadowPorts = 8;
+	uint16_t m_Shadow[ShadowPorts][256];
 
 	// odstranění stejnosměrné složky
 	float m_nDcX[2], m_nDcY[2], m_nDcR;

@@ -5,7 +5,8 @@
 // Copyright (C) 2020-2023 Dale Whinham <daleyo@gmail.com>
 //
 // ACRSynth: FM Chips engine – Yamaha FM chips (YM2612 / YM3438, YM2151, YM2413,
-// YM2203, YM2608, Y8950, YM2610, YM3526; ymfm emulation) played from MIDI (CFMChipsCore).
+// YM2203, YM2608, Y8950, YM2610, YM3526; ymfm emulation; YMF271 ported from MAME) played
+// from MIDI (CFMChipsCore).
 //
 // This file is part of mt32-pi.
 //

@@ -283,7 +283,8 @@ zatím bez účinku. Knoby: CC 1, 10, 11, 64; táhla = hlasitost kanálů 1–8 
 ## MIDI v enginu FM Chips
 
 FM čipy Yamaha (YM2612 / YM3438, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610,
-YM3526; ymfm) s MIDI vrstvou: každý kanál vlastní nástroj (program change modulo
+YM3526; ymfm; YMF271 OPX port z MAME, od 2026-12-23 varianta 10, `[fmchips] chip = ymf271`,
+16 algoritmů na CC 70, pan CC 10 plynule) s MIDI vrstvou: každý kanál vlastní nástroj (program change modulo
 počet presetů čipu), kanál 10 bicí (rytmus YM2413 / Y8950 / YM3526, YM2608 s ROM
 `fmchips/ym2608_adpcm_rom.bin` rytmus ADPCM-A čipu, YM2610 ADPCM-A ze sady
 `fmchips/ym2610_adpcma.bin` nebo ROM YM2608, jinak FM, u YM2203 / YM2608 / YM2610

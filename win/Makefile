@@ -79,6 +79,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/sampler/samplerakai.cpp src/synth/sampler/sampleremu.cpp \
 		   src/synth/audiopcisynth.cpp src/synth/audiopci/audiopcicore.cpp src/synth/audiopci/ecwbank.cpp	\
 		   src/synth/fmchipssynth.cpp src/synth/fmchips/fmchipscore.cpp src/synth/fmchips/fmchipspatches.cpp	\
+		   src/synth/fmchips/ymf271.cpp	\
 		   src/synth/granularsynth.cpp src/synth/granular/granularcore.cpp src/synth/granular/granularwav.cpp	\
 		   src/synth/vectorsynth.cpp src/synth/vector/vectorcore.cpp src/synth/vector/vectordata.cpp	\
 		   src/synth/faustsynth.cpp src/synth/faust/faustcore.cpp src/synth/faust/faustpresets.cpp $(FAUSTGEN)	\

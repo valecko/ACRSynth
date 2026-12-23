@@ -785,6 +785,29 @@
     (`EncodeAdpcmA`, greedy obraz dekodéru ymfm; na dekódovaných datech vrátí
     původní nibbly), TOM a RIM lineárně převzorkované 2× (YM2608 je hraje
     poloviční rychlostí, YM2610 všechny kanály stejně), ~9,5 KB. ADPCM-B nepoužito.
+  - **YMF271 (2026-12-23):** varianta 10, rodina `FamOPX`. ymfm YMF271 nemá →
+    `src/synth/fmchips/ymf271.cpp` / `include/synth/fmchips/ymf271.h` (`CYmf271`) je
+    port FM části MAME `ymf271.cpp` (superctr, BSD-3, commit 148ff819) bez frameworku
+    MAME; úpravy anotované `ACRSynth:` (vyříznuta PCM část, banka 5, časovače, IRQ,
+    status, externí paměť a save state; vlna 7 = ticho; tabulky algoritmů z C++17
+    `static inline` do anonymního namespace; cache fázového inkrementu bez LFO PM).
+    Obal `CYmf271Emu`: port 0–3 = banka S1–S4, port 6 = utility (sync); nativně
+    takt/384 = 44,1 kHz, na 48 kHz stejný fázový akumulátor 16.16 jako `TYmfmEmu`,
+    ale s lineární interpolací (nativní kmitočet je nižší než výstupní). Výstup DO1
+    (CH0/CH1), CH2/3 a EXT se zahazují. MIDI vrstva: 12 hlasů = 12 skupin ve 4op
+    (`MaxFMVoices` 8 → 12), skupina g = nibble adresy `g + g/3`; registry 0 (KON),
+    9/A (F-number přes západku), C (algoritmus) a D (úrovně L/P) se zapisují jen do
+    S1 – čip je ve 4op kopíruje do celé skupiny. `m_Shadow` má 8 portů (dříve 2).
+    Ladění: f = fnum · 2^(blok − 21) · fs, fnum normalizovaný do 2048–4095, blok −8..7.
+    Patche `TOPXPatch` / `TOPXOp` (vlna WS, hloubka modulace ML, AM, akumulátor ACC;
+    `TFMChipsPreset::nInstrument` = index do `FMPatchesOPX`). Bicí: `FMDrumPatches4`
+    (OPN) převedené – algoritmus OPN → OPX `{0, 2, 3, 4, 6, 12, 10, 15}` při
+    prohození S2 ↔ S3 (OPX čísluje řetězec S1>S3>S2>S4), KS + 1 (OPX KS 0–7).
+  - Poučení (YMF271): pole FB slotu má dva významy – u S1 zpětná vazba (zákon OPM),
+    u modulovaných slotů hloubka modulace (0 = 16π = jako OPM); akumulátor (Acc On)
+    saturuje nezávisle na TL, na nosiči proto nejde řídit hlasitost – v patchi jen na
+    modulátoru s hloubkou π (Fuzz Bass). `tests/infoscreen` ve worktree jde spustit
+    s `--tmpfs /work:exec` (skript zapisuje binárky do `/work`, sdílený svazek netřeba).
   - Číslování: `TSynth::FMChips` = 26 (`F0 7D 03 1A F7`), za AudioPCI (25).
   - Pi kernel nestavěn: překlad s přepínači kernelu ověřuje
     `tests/fmchips/check_aarch64.sh` (~93 KB kódu včetně ymfm OPN/SSG).

@@ -15,7 +15,7 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   Mellotronu M400S pod CC BY 4.0 jako výchozí sada Tape. D-50 a RD/MKS-20 už běží v podsessions.
 - **Čipy z vgmrips.net** (navrženo 2026-12-21): `docs\RESERSE_DALSI_ENGINY.md`, oddíl 3a.
   Do Chips bez ROM: **MSM5232**, **X1-010** (vlnová tabulka), **ES5503** a **RF5C68/RF5C164** (vzorky
-  do RAM z SF2/WAV); do FM Chips FM část **YMF271**. Nový engine „arkádový ADPCM sampler“: vlastní
+  do RAM z SF2/WAV); do FM Chips FM část **YMF271** (*realizováno 2026-12-23: varianta 10 FM Chips, port z MAME bez PCM*). Nový engine „arkádový ADPCM sampler“: vlastní
   vzorky zakódované kodekem čipu, varianty **OKIM6295**, **uPD7759**, MSM5205/OKIM6258, K053260,
   C140, SegaPCM, YMZ280B.
 - **Kandidáti z 86Box** (navrženo 2026-12-18): podrobnosti v `docs\NAVRH_MT32PI_SETBFREE.md`,

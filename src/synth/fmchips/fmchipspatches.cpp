@@ -238,6 +238,112 @@ const TFMChipsPreset FMBankOPL[] = {
 };
 const unsigned FMBankOPLSize = sizeof(FMBankOPL) / sizeof(FMBankOPL[0]);
 
+// ---- 4op YMF271 (OPX) ---------------------------------------------------------------
+// Sloty S1..S4 (banky 0-3). Nejčastější algoritmus 6 = dvě dvojice S1>S3 a S2>S4 (nosiče
+// S3, S4; jako OPN alg. 4 s prohozeným S2/S3), 10 = S1>S3 + S2 + S4, 15 = 4 nosiče.
+// Specialita OPX: vlnové tvary WS (půlsinus, |sin|, sin², „velbloud“), hloubka modulace
+// ML a akumulátor ACC (Fuzz Bass), LFO s vlastním tvarem na každém patchi.
+// Index = TFMChipsPreset::nInstrument v FMBankOPX.
+//                 AR  DR  SR  RR  SL  TL  KS MUL DT  WS ML AM ACC
+const TOPXPatch FMPatchesOPX[] = {
+	// 0 OPX Bass: druhý modulátor půlsinus (tvrdší útok)
+	{6, 5, 0, 0, 0, 0,
+	 {{31, 14,  0, 15,  6, 28,  2,  1, 0,  0, 0, 0, 0},
+	  {31, 12,  2, 15,  5, 30,  2,  2, 0,  3, 0, 0, 0},
+	  {31,  8,  3, 10,  2,  2,  2,  1, 3,  0, 0, 0, 0},
+	  {31,  6,  4, 10,  2,  4,  2,  1, 7,  0, 0, 0, 0}}},
+	// 1 Fuzz Bass: S1 s akumulátorem = obdélník, moduluje S3 hloubkou π (±90° = kruhová
+	// modulace znaménkem), S2>S4 dodá sinusové tělo
+	{6, 0, 0, 0, 0, 0,
+	 {{31,  0,  0, 15,  0,  0,  2,  1, 0,  0, 0, 0, 1},
+	  {31, 10,  0, 15,  4, 32,  2,  1, 0,  0, 0, 0, 0},
+	  {31,  4,  2, 10,  1,  8,  2,  1, 0,  0, 4, 0, 0},
+	  {31,  6,  3, 10,  2,  8,  2,  1, 3,  0, 0, 0, 0}}},
+	// 2 Synth Bass: modulátory sin²
+	{6, 6, 0, 0, 0, 0,
+	 {{31,  8,  0, 15,  4, 22,  0,  1, 0,  1, 0, 0, 0},
+	  {31, 10,  0, 15,  6, 30,  0,  2, 0,  1, 0, 0, 0},
+	  {31,  4,  0, 12,  1,  6,  0,  1, 3,  0, 0, 0, 0},
+	  {31,  4,  0, 12,  1,  6,  0,  1, 7,  0, 0, 0, 0}}},
+	// 3 Brass: modulátor |sin|, jemné vibrato LFO (trojúhelník ~5,4 Hz)
+	{6, 5, 0xD0, 3, 2, 0,
+	 {{18,  6,  0, 15,  3, 26,  2,  1, 0,  0, 0, 0, 0},
+	  {18,  6,  0, 15,  3, 30,  2,  1, 0,  2, 0, 0, 0},
+	  {22,  4,  0,  8,  1,  8,  2,  1, 3,  0, 0, 0, 0},
+	  {22,  4,  0,  8,  1,  8,  2,  1, 7,  0, 0, 0, 0}}},
+	// 4 E.Piano: kovový „tine“ (MUL 14) a |sin| pro štěkavý útok
+	{6, 3, 0, 0, 0, 0,
+	 {{31, 14,  4, 15, 10, 42,  3, 14, 0,  0, 0, 0, 0},
+	  {31, 10,  2, 15,  6, 34,  2,  1, 0,  2, 0, 0, 0},
+	  {31,  8,  3,  8,  4,  8,  3,  1, 3,  0, 0, 0, 0},
+	  {31,  6,  2,  8,  3,  8,  2,  1, 7,  0, 0, 0, 0}}},
+	// 5 Strings: rozladěné dvojice, modulátory sin², vibrato
+	{6, 4, 0xD0, 3, 3, 0,
+	 {{16,  4,  0,  8,  2, 30,  0,  1, 3,  1, 0, 0, 0},
+	  {16,  4,  0,  8,  2, 32,  0,  1, 7,  1, 0, 0, 0},
+	  {14,  2,  0,  6,  1, 10,  0,  1, 3,  0, 0, 0, 0},
+	  {14,  2,  0,  6,  1, 10,  0,  1, 7,  0, 0, 0, 0}}},
+	// 6 Saw Lead: zpětná vazba 6
+	{6, 6, 0, 0, 0, 0,
+	 {{31,  0,  0, 15,  0, 20,  0,  1, 0,  0, 0, 0, 0},
+	  {31,  0,  0, 15,  0, 28,  0,  1, 0,  0, 0, 0, 0},
+	  {31,  2,  0, 10,  1,  6,  0,  1, 3,  0, 0, 0, 0},
+	  {31,  2,  0, 10,  1,  8,  0,  1, 7,  0, 0, 0, 0}}},
+	// 7 Pulse Lead: nosič půlsinus, modulátor sin 2ωt v první půlce
+	{6, 2, 0, 0, 0, 0,
+	 {{31,  0,  0, 15,  0, 24,  0,  2, 0,  4, 0, 0, 0},
+	  {31,  0,  0, 15,  0, 34,  0,  3, 0,  0, 0, 0, 0},
+	  {31,  2,  0, 10,  1,  6,  0,  1, 0,  3, 0, 0, 0},
+	  {31,  2,  0, 10,  1, 10,  0,  1, 3,  0, 0, 0, 0}}},
+	// 8 Organ: 4 nosiče (16', 8', 4' půlsinus, 2' |sin|)
+	{15, 2, 0, 0, 0, 0,
+	 {{31,  0,  0, 10,  0, 18,  0,  1, 0,  0, 0, 0, 0},
+	  {31,  0,  0, 10,  0, 22,  0,  2, 0,  3, 0, 0, 0},
+	  {31,  0,  0, 10,  0, 26,  0,  4, 0,  2, 0, 0, 0},
+	  {31,  0,  0, 10,  0, 20,  0,  0, 0,  0, 0, 0, 0}}},
+	// 9 Bell
+	{6, 0, 0, 0, 0, 0,
+	 {{31,  6,  3,  6,  6, 30,  2,  7, 3,  0, 0, 0, 0},
+	  {31,  5,  2,  5,  6, 34,  2, 13, 0,  1, 0, 0, 0},
+	  {31,  6,  3,  5,  8,  8,  2,  2, 0,  0, 0, 0, 0},
+	  {31,  5,  2,  5,  8,  8,  2,  4, 0,  0, 0, 0, 0}}},
+	// 10 Marimba
+	{6, 0, 0, 0, 0, 0,
+	 {{31, 18,  0, 15, 15, 36,  2,  4, 0,  0, 0, 0, 0},
+	  {31, 20,  0, 15, 15, 40,  2, 10, 0,  0, 0, 0, 0},
+	  {31, 10,  0, 10, 15,  6,  2,  1, 0,  0, 0, 0, 0},
+	  {31, 13,  0, 10, 15, 10,  2,  1, 0,  0, 0, 0, 0}}},
+	// 11 Clav: nosiče sin 2ωt a |sin 2ωt| v první půlce periody
+	{6, 4, 0, 0, 0, 0,
+	 {{31, 16,  0, 15, 15, 30,  3,  3, 0,  0, 0, 0, 0},
+	  {31, 14,  0, 15, 15, 34,  3,  1, 0,  0, 0, 0, 0},
+	  {31, 10,  6, 12,  6,  8,  3,  1, 0,  4, 0, 0, 0},
+	  {31, 10,  6, 12,  6, 10,  3,  1, 3,  5, 0, 0, 0}}},
+	// 12 Choir Pad: alg. 10 (S1>S3, S2, S4), nosiče sin², tremolo a vibrato ~3,6 Hz
+	{10, 0, 0xC8, 3, 2, 1,
+	 {{10,  2,  0,  7,  1, 34,  0,  1, 0,  0, 0, 0, 0},
+	  {10,  2,  0,  7,  1, 14,  0,  1, 3,  1, 0, 1, 0},
+	  {10,  2,  0,  7,  1, 14,  0,  2, 7,  1, 0, 0, 0},
+	  {10,  2,  0,  7,  1, 14,  0,  1, 7,  1, 0, 1, 0}}},
+};
+
+const TFMChipsPreset FMBankOPX[] = {
+	{"OPX Bass", KindOPX, -12, 0, nullptr, nullptr, nullptr},
+	{"Fuzz Bass", KindOPX, -12, 1, nullptr, nullptr, nullptr},
+	{"Synth Bass", KindOPX, -12, 2, nullptr, nullptr, nullptr},
+	{"Brass", KindOPX, 0, 3, nullptr, nullptr, nullptr},
+	{"E.Piano", KindOPX, 0, 4, nullptr, nullptr, nullptr},
+	{"Strings", KindOPX, 0, 5, nullptr, nullptr, nullptr},
+	{"Saw Lead", KindOPX, 0, 6, nullptr, nullptr, nullptr},
+	{"Pulse Lead", KindOPX, 0, 7, nullptr, nullptr, nullptr},
+	{"Organ", KindOPX, 0, 8, nullptr, nullptr, nullptr},
+	{"Bell", KindOPX, 12, 9, nullptr, nullptr, nullptr},
+	{"Marimba", KindOPX, 0, 10, nullptr, nullptr, nullptr},
+	{"Clav", KindOPX, 0, 11, nullptr, nullptr, nullptr},
+	{"Choir Pad", KindOPX, 0, 12, nullptr, nullptr, nullptr},
+};
+const unsigned FMBankOPXSize = sizeof(FMBankOPX) / sizeof(FMBankOPX[0]);
+
 const TFMChipsPreset FMDrumKit = {"FM Drums", KindDrums, 0, 0, nullptr, nullptr, nullptr};
 
 // Bicí 4op (pořadí podle Patch… výše)

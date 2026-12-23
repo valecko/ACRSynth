@@ -136,6 +136,7 @@ OBJS		:=	src/config.o \
 			src/synth/audiopcisynth.o \
 			src/synth/fmchips/fmchipscore.o \
 			src/synth/fmchips/fmchipspatches.o \
+			src/synth/fmchips/ymf271.o \
 			src/synth/fmchipssynth.o \
 			src/synth/granular/granularcore.o \
 			src/synth/granular/granularwav.o \

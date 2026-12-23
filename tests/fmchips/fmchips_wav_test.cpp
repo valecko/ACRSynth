@@ -40,10 +40,20 @@
 //   pro tests/fmchips/wav2adpcma.py, jehož výstup podaný jako 3. argument se ověří stejně
 // - skutečná ROM: 6 nástrojů zní, WAV fmchips_YM2610_rhythm.wav, celý test čipu znovu
 //
+// YMF271 (OPX, port z MAME src/synth/fmchips/ymf271.cpp):
+// - přímo čip (CYmf271, 44,1 kHz): vlnové tvary 0-6 (f0, stejnosměrná složka, tvary se
+//   liší), tvar 7 (PCM bez ROM) = ticho; 16 algoritmů – který slot je nosič (jen jeden
+//   slot zní) a že modulátory zjasní zvuk (kromě alg. 15); zpětná vazba, hloubka
+//   modulace ML, akumulátor ACC (saturace ±8191), LFO AM, úrovně výstupů L/P
+// - přes jádro: ladění f0 od A2 do A6 (preset Saw Lead, ±1 %), WAV každého patche
+//   <out dir>/fmchips_YMF271_<nn>_<název>.wav, NaN, knob CC 70 (16 algoritmů), zátěž
+//   CPU na 1 s při plné polyfonii (12 hlasů 4op, pak + bicí)
+//
 // Návratový kód 0 = vše OK, 1 = některá kontrola selhala.
 //
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdarg>
 #include <cmath>
@@ -54,6 +64,7 @@
 #include <vector>
 
 #include "synth/fmchips/fmchipscore.h"
+#include "synth/fmchips/ymf271.h"
 
 namespace
 {
@@ -324,7 +335,8 @@ namespace
 		Core.ShortMessage(Msg(0x99, 38, 127));
 		double nMicros = 0;
 		std::vector<float> Loud = Render(Core, 1.0f, &nMicros);
-		Check(Peak(Loud) < 1.0f, "loud chord + drums peak %.3f < 1, %u active channels", Peak(Loud), Core.GetActiveChannels());
+		Check(Peak(Loud) < 1.0f && AllFinite(Loud), "loud chord + drums peak %.3f < 1, no NaN, %u active channels", Peak(Loud),
+		      Core.GetActiveChannels());
 		printf("  load: %.2f ms CPU per 1 s of 48 kHz output\n", nMicros / 1000.0);
 
 		Core.AllSoundOff();
@@ -748,6 +760,372 @@ namespace
 		WriteWav(OutDir + "/fmchips_YM2610_rhythm.wav", Demo);
 		TestChip(Core, CFMChipsCore::YM2610, OutDir, "_rom");
 	}
+
+	// ---- YMF271 (OPX) ----------------------------------------------------------------
+
+	constexpr unsigned OPXRate = CYmf271::DefaultClock / 384; // 44100 Hz
+
+	// Jeden hlas ve skupině 0 zapsaný přímo do registrů čipu
+	struct TRaw
+	{
+		int nAlg = 15, nFB = 0;
+		int TL[4] = {127, 127, 127, 127};
+		int WS[4] = {0, 0, 0, 0};
+		int ML[4] = {0, 0, 0, 0};
+		int ACC[4] = {0, 0, 0, 0};
+		int MUL[4] = {1, 1, 1, 1};
+		int nLfo = 0, nLfoWave = 0, nAms = 0;
+		int nLevels = 0x00; // CH0 (L) << 4 | CH1 (P), 0 = plná úroveň
+		float nHz = 440.0f;
+	};
+
+	void RawReg(CYmf271& Chip, unsigned nBank, unsigned nReg, unsigned nData)
+	{
+		Chip.Write(2 * nBank, static_cast<uint8_t>(nReg << 4)); // skupina 0 = nibble 0
+		Chip.Write(2 * nBank + 1, static_cast<uint8_t>(nData));
+	}
+
+	// Mono výstup L (±1 = ±8192 = jeden nosič v plné úrovni), pR = výstup P; prvních 50 ms se zahodí
+	std::vector<float> RawRender(const TRaw& R, unsigned nSamples, std::vector<float>* pR = nullptr)
+	{
+		CYmf271 Chip;
+		RawReg(Chip, 0, 0xC, R.nAlg);
+		for (unsigned k = 0; k < 4; ++k)
+		{
+			RawReg(Chip, k, 0x1, R.nLfo);
+			RawReg(Chip, k, 0x2, (R.nAms << 6) | R.nLfoWave);
+			RawReg(Chip, k, 0x3, R.MUL[k]);
+			RawReg(Chip, k, 0x4, R.TL[k]);
+			RawReg(Chip, k, 0x5, 31);   // AR
+			RawReg(Chip, k, 0x8, 0x0F); // SL 0, RR 15
+			RawReg(Chip, k, 0xB, (R.ACC[k] << 7) | ((k == 0 ? R.nFB : R.ML[k]) << 4) | R.WS[k]);
+		}
+		RawReg(Chip, 0, 0xD, R.nLevels);
+		float nF = R.nHz * 2097152.0f / OPXRate;
+		int nBlock = 0;
+		while (nF >= 4095.5f && nBlock < 7)
+		{
+			nF *= 0.5f;
+			++nBlock;
+		}
+		while (nF < 2047.5f && nBlock > -8)
+		{
+			nF *= 2.0f;
+			--nBlock;
+		}
+		const unsigned nFnum = static_cast<unsigned>(nF + 0.5f);
+		RawReg(Chip, 0, 0xA, ((nBlock & 15) << 4) | (nFnum >> 8));
+		RawReg(Chip, 0, 0x9, nFnum & 0xFF);
+		RawReg(Chip, 0, 0x0, 1); // KON
+
+		std::vector<float> L;
+		int32_t Out[CYmf271::Outputs];
+		for (unsigned i = 0; i < OPXRate / 20 + nSamples; ++i)
+		{
+			Chip.Generate(Out);
+			if (i < OPXRate / 20)
+				continue;
+			L.push_back(Out[0] / 8192.0f);
+			if (pR)
+				pR->push_back(Out[1] / 8192.0f);
+		}
+		return L;
+	}
+
+	// mono (44,1 kHz) → prokládané stereo pro Pitch / ZeroCrossings; kmitočty se přepočtou
+	std::vector<float> Stereo(const std::vector<float>& M)
+	{
+		std::vector<float> S(M.size() * 2);
+		for (size_t i = 0; i < M.size(); ++i)
+			S[2 * i] = S[2 * i + 1] = M[i];
+		return S;
+	}
+	float RawPitch(const std::vector<float>& M) { return Pitch(Stereo(M), 0) * OPXRate / SampleRate; }
+	float Mean(const std::vector<float>& M)
+	{
+		double n = 0;
+		for (float x : M)
+			n += x;
+		return static_cast<float>(n / M.size());
+	}
+	float RawCrossings(const std::vector<float>& M)
+	{
+		std::vector<float> D(M);
+		const float nMean = Mean(D);
+		for (float& x : D)
+			x -= nMean;
+		return ZeroCrossings(Stereo(D)) * OPXRate / SampleRate;
+	}
+	float MonoRms(const std::vector<float>& M)
+	{
+		double n = 0;
+		for (float x : M)
+			n += x * x;
+		return static_cast<float>(std::sqrt(n / M.size()));
+	}
+
+	void TestYmf271Chip()
+	{
+		printf("== YMF271 chip (direct register writes, 44.1 kHz)\n");
+		const unsigned N = OPXRate / 2;
+
+		// vlnové tvary jednoho nosiče (S1, alg. 15)
+		std::vector<float> Waves[8];
+		for (int w = 0; w < 8; ++w)
+		{
+			TRaw R;
+			R.TL[0] = 0;
+			R.WS[0] = w;
+			Waves[w] = RawRender(R, N);
+		}
+		// očekávané f0 (|sin| má poloviční periodu) a stejnosměrná složka (ano / ne)
+		const float ExpectHz[7] = {440, 440, 880, 440, 440, 440, 0};
+		const bool ExpectDC[7] = {false, false, true, true, false, true, true};
+		const char* const WaveNames[8] = {"sine", "+-sin^2", "|sin|", "half sine", "sin 2wt half", "|sin 2wt| half", "linear/DC", "PCM"};
+		for (int w = 0; w < 7; ++w)
+		{
+			const float nHz = ExpectHz[w] > 0 ? RawPitch(Waves[w]) : 0.0f;
+			const float nDC = Mean(Waves[w]);
+			const bool bPitch = ExpectHz[w] == 0 || std::fabs(nHz / ExpectHz[w] - 1.0f) < 0.01f;
+			const bool bDC = ExpectDC[w] ? std::fabs(nDC) > 0.05f : std::fabs(nDC) < 0.01f;
+			Check(bPitch && bDC && Peak(Waves[w]) > 0.2f && Peak(Waves[w]) <= 1.01f,
+			      "wave %d %-14s f0 %.1f Hz (expected %.0f), DC %+.3f, peak %.3f", w, WaveNames[w], nHz, ExpectHz[w], nDC,
+			      Peak(Waves[w]));
+		}
+		Check(Peak(Waves[7]) == 0.0f, "wave 7 (external PCM, no ROM) is silent");
+		// tvary 0-5 se navzájem liší (normovaná korelace < 0,99; sinus a ±sin² mají teoreticky 0,980)
+		bool bDistinct = true;
+		for (int a = 0; a < 6; ++a)
+			for (int b = a + 1; b < 6; ++b)
+			{
+				double nAB = 0, nAA = 0, nBB = 0;
+				for (size_t i = 0; i < N; ++i)
+				{
+					nAB += Waves[a][i] * Waves[b][i];
+					nAA += Waves[a][i] * Waves[a][i];
+					nBB += Waves[b][i] * Waves[b][i];
+				}
+				if (nAB / std::sqrt(nAA * nBB) > 0.99)
+				{
+					bDistinct = false;
+					printf("    waves %d and %d correlate %.3f\n", a, b, nAB / std::sqrt(nAA * nBB));
+				}
+			}
+		Check(bDistinct, "waves 0-5 differ from each other (correlation < 0.99)");
+
+		// algoritmy: nosič = slot, který sám zní; modulátory změní zvuk (korelace s výstupem
+		// samotných nosičů < 0,9), u alg. 15 (jen nosiče) se nic nezmění
+		const uint8_t Carriers[16] = {0x8, 0x8, 0x8, 0x8, 0x8, 0x8, 0xC, 0xC, 0x9, 0x9, 0xE, 0xE, 0xE, 0xB, 0xD, 0xF};
+		for (int a = 0; a < 16; ++a)
+		{
+			unsigned nMask = 0;
+			for (int k = 0; k < 4; ++k)
+			{
+				TRaw R;
+				R.nAlg = a;
+				R.TL[k] = 0;
+				if (MonoRms(RawRender(R, OPXRate / 10)) > 0.1f)
+					nMask |= 1u << k;
+			}
+			TRaw Car, All;
+			Car.nAlg = All.nAlg = a;
+			for (int k = 0; k < 4; ++k)
+			{
+				Car.TL[k] = (Carriers[a] >> k) & 1 ? 0 : 127;
+				All.TL[k] = (Carriers[a] >> k) & 1 ? 0 : 8;
+				Car.MUL[k] = All.MUL[k] = 1 + k; // různé násobky: modulace je slyšet
+			}
+			const std::vector<float> C = RawRender(Car, N), A = RawRender(All, N);
+			double nCA = 0, nCC = 0, nAA = 0;
+			for (size_t i = 0; i < N; ++i)
+			{
+				nCA += C[i] * A[i];
+				nCC += C[i] * C[i];
+				nAA += A[i] * A[i];
+			}
+			const double nCorr = nCA / std::sqrt(nCC * nAA);
+			const bool bModulated = a == 15 ? nCorr > 0.9999 : nCorr < 0.9;
+			Check(nMask == Carriers[a] && bModulated, "algorithm %2d: carriers 0x%X (expected 0x%X), with modulators correlation %.3f",
+			      a, nMask, Carriers[a], nCorr);
+		}
+
+		// zpětná vazba S1 a hloubka modulace ML (alg. 6: S1 > S3)
+		{
+			TRaw R;
+			R.TL[0] = 0;
+			const float nFB0 = RawCrossings(RawRender(R, N));
+			R.nFB = 6;
+			const float nFB6 = RawCrossings(RawRender(R, N));
+			Check(nFB6 > nFB0 * 1.3f, "feedback 6 brighter than 0 (zero crossings %.0f -> %.0f)", nFB0, nFB6);
+
+			TRaw M;
+			M.nAlg = 6;
+			M.TL[0] = 20;
+			M.TL[2] = 0;
+			M.MUL[0] = 2;
+			float Zc[3];
+			const int Levels[3] = {4, 0, 6}; // π, 16π, 64π
+			for (int i = 0; i < 3; ++i)
+			{
+				M.ML[2] = Levels[i];
+				Zc[i] = RawCrossings(RawRender(M, N));
+			}
+			Check(Zc[0] < Zc[1] && Zc[1] < Zc[2],
+			      "modulation level ML 4 (pi) < 0 (16 pi) < 6 (64 pi): zero crossings %.0f, %.0f, %.0f", Zc[0], Zc[1], Zc[2]);
+		}
+
+		// akumulátor: tišší nosič (TL 20 = -15 dB) saturuje do plného obdélníku
+		{
+			TRaw R;
+			R.TL[0] = 20;
+			const float nPlain = Peak(RawRender(R, N));
+			R.ACC[0] = 1;
+			const std::vector<float> A = RawRender(R, N);
+			size_t nRail = 0;
+			for (float x : A)
+				if (std::fabs(x) > 0.99f)
+					++nRail;
+			Check(nPlain < 0.2f && nRail > A.size() / 2 && Peak(A) <= 1.0f,
+			      "AccOn: TL 20 peak %.3f -> accumulated, %.0f %% of samples at +-8191", nPlain, 100.0 * nRail / A.size());
+		}
+
+		// LFO AM (trojúhelník ~5,4 Hz, AMS 3): obálka RMS v oknech 10 ms kolísá
+		{
+			TRaw R;
+			R.TL[0] = 0;
+			R.nLfo = 0xD0;
+			R.nLfoWave = 3;
+			R.nAms = 3;
+			const std::vector<float> S = RawRender(R, OPXRate);
+			float nMin = 1e9f, nMax = 0;
+			for (size_t i = 0; i + OPXRate / 100 <= S.size(); i += OPXRate / 100)
+			{
+				const float r = MonoRms(std::vector<float>(S.begin() + i, S.begin() + i + OPXRate / 100));
+				nMin = std::min(nMin, r);
+				nMax = std::max(nMax, r);
+			}
+			const float nDb = 20.0f * std::log10(nMax / std::max(nMin, 1e-6f));
+			Check(nDb > 6.0f, "LFO AM (AMS 3): envelope swing %.1f dB", nDb);
+		}
+
+		// úrovně výstupů: L plná, P 13 = ticho; L 2 = -6 dB
+		{
+			TRaw R;
+			R.TL[0] = 0;
+			R.nLevels = 0x0D;
+			std::vector<float> Right;
+			const std::vector<float> Left = RawRender(R, N, &Right);
+			R.nLevels = 0x20;
+			const float nHalf = MonoRms(RawRender(R, N));
+			Check(MonoRms(Left) > 0.5f && Peak(Right) == 0.0f && std::fabs(nHalf / MonoRms(Left) - 0.5f) < 0.02f,
+			      "output levels: L 0 rms %.3f, R 13 silent, L 2 = %.3f x", MonoRms(Left), nHalf / MonoRms(Left));
+		}
+	}
+
+	void TestYmf271Core(const std::string& OutDir)
+	{
+		printf("== YMF271 MIDI layer\n");
+		CFMChipsCore Core(SampleRate);
+		const bool bSet = Core.SetChip(CFMChipsCore::YMF271);
+		Check(bSet && Core.GetChannelCount() == 12, "YMF271: %u FM voices", Core.GetChannelCount());
+
+		// ladění A2 … A6 po velkých tercích (preset Saw Lead = 6), ±1 %
+		Core.ShortMessage(Msg(0xC0, 6));
+		Check(std::strcmp(Core.GetPresetName(6), "Saw Lead") == 0, "preset 6 = %s", Core.GetPresetName(6));
+		float nWorst = 0;
+		for (unsigned n = 45; n <= 93; n += 4)
+		{
+			Core.ShortMessage(Msg(0x90, static_cast<uint8_t>(n), 110));
+			const float nHz = Pitch(Render(Core, 0.4f), SampleRate / 10);
+			Core.ShortMessage(Msg(0x80, static_cast<uint8_t>(n)));
+			Render(Core, 0.3f);
+			const float nExpect = 440.0f * std::exp2((static_cast<float>(n) - 69.0f) / 12.0f);
+			const float nOct = nHz > 0 ? std::log2(nHz / nExpect) : 0.0f;
+			const float nErr = nHz > 0 ? std::fabs(std::exp2(nOct - std::round(nOct)) - 1.0f) : 1.0f;
+			nWorst = std::max(nWorst, nErr);
+			if (nErr > 0.01f)
+				printf("    note %u: %.2f Hz, expected %.2f Hz\n", n, nHz, nExpect);
+		}
+		Check(nWorst < 0.01f, "tuning A2..A6 in major thirds: worst error %.3f %%", nWorst * 100);
+		Core.ShortMessage(Msg(0xC0, 0));
+
+		// WAV každého patche: arpeggio se stoupající velocity, akord, doznění
+		for (unsigned p = 0; p < Core.GetPresetCount(); ++p)
+		{
+			const char* pName = Core.GetPresetName(p);
+			Core.AllSoundOff();
+			Core.ShortMessage(Msg(0xC0, static_cast<uint8_t>(p)));
+			std::vector<float> S;
+			const bool bDrums = HasWord(pName, "Drums");
+			const uint8_t Arp[] = {60, 64, 67, 72, 76, 79, 84, 79};
+			const uint8_t Kit[] = {36, 42, 38, 42, 36, 36, 38, 46};
+			for (unsigned i = 0; i < 8; ++i)
+			{
+				const uint8_t n = bDrums ? Kit[i] : Arp[i];
+				Core.ShortMessage(Msg(0x90, n, static_cast<uint8_t>(70 + 7 * i)));
+				Render(Core, 0.15f, S);
+				Core.ShortMessage(Msg(0x80, n));
+				Render(Core, 0.05f, S);
+			}
+			const uint8_t Chord[] = {48, 60, 64, 67, 71};
+			const uint8_t Hits[] = {36, 38, 42, 49, 45};
+			for (unsigned i = 0; i < 5; ++i)
+				Core.ShortMessage(Msg(0x90, bDrums ? Hits[i] : Chord[i], 100));
+			Render(Core, 1.2f, S);
+			for (unsigned i = 0; i < 5; ++i)
+				Core.ShortMessage(Msg(0x80, bDrums ? Hits[i] : Chord[i]));
+			Render(Core, 0.8f, S);
+			Check(AllFinite(S) && Peak(S) > 0.02f && Peak(S) < 1.0f, "patch %2u %-11s WAV, peak %.3f, no NaN", p, pName, Peak(S));
+			std::string File = pName;
+			for (char& c : File)
+				if (!std::isalnum(static_cast<unsigned char>(c)))
+					c = '_';
+			char Prefix[8];
+			snprintf(Prefix, sizeof(Prefix), "%02u_", p);
+			WriteWav(OutDir + "/fmchips_YMF271_" + Prefix + File + ".wav", S);
+		}
+
+		// knob CC 70 (algoritmus, 16 hodnot, krok 8): OPX Bass alg. 6 → 0 (řetězec S1>S3>S2>S4)
+		Core.AllSoundOff();
+		Core.ShortMessage(Msg(0xC0, 0));
+		auto Play = [&](uint8_t nValue) {
+			Core.ShortMessage(Msg(0xB0, 70, nValue));
+			Core.ShortMessage(Msg(0x90, 57, 110));
+			std::vector<float> S = Render(Core, 0.3f);
+			Core.ShortMessage(Msg(0x80, 57));
+			Render(Core, 1.0f);
+			return S;
+		};
+		const std::vector<float> Alg6 = Play(64), Alg0 = Play(0);
+		Core.ShortMessage(Msg(0xB0, 70, 64));
+		const float nZc6 = ZeroCrossings(Alg6), nZc0 = ZeroCrossings(Alg0), nRms6 = Rms(Alg6), nRms0 = Rms(Alg0);
+		Check(std::fabs(nZc0 / nZc6 - 1.0f) > 0.1f || std::fabs(nRms0 / nRms6 - 1.0f) > 0.2f,
+		      "CC 70 algorithm 6 -> 0: zero crossings %.0f -> %.0f /s, rms %.3f -> %.3f", nZc6, nZc0, nRms6, nRms0);
+
+		// plná polyfonie: 12 hlasů (Strings s vibratem LFO), pak + bicí (kradou hlasy) – zátěž
+		Core.ShortMessage(Msg(0xC0, 5));
+		const uint8_t Notes[12] = {36, 43, 48, 52, 55, 60, 64, 67, 72, 76, 79, 84};
+		for (uint8_t n : Notes)
+			Core.ShortMessage(Msg(0x90, n, 100));
+		Check(Core.GetActiveChannels() == 12, "12 voices sounding (%u)", Core.GetActiveChannels());
+		double nBest = 1e9;
+		std::vector<float> Full;
+		for (unsigned r = 0; r < 3; ++r)
+		{
+			double nMicros = 0;
+			Full = Render(Core, 1.0f, &nMicros);
+			nBest = std::min(nBest, nMicros / 1000.0);
+		}
+		Check(AllFinite(Full) && Peak(Full) < 1.0f, "12-voice chord: peak %.3f, no NaN", Peak(Full));
+		printf("  load: %.2f ms CPU per 1 s of 48 kHz output, 12 voices x 4 slots (best of 3)\n", nBest);
+		Core.ShortMessage(Msg(0x99, 36, 127));
+		Core.ShortMessage(Msg(0x99, 42, 127));
+		double nMicros = 0;
+		Full = Render(Core, 1.0f, &nMicros);
+		Check(AllFinite(Full) && Peak(Full) < 1.0f, "12 voices + drums (voice stealing): peak %.3f, %.2f ms CPU", Peak(Full),
+		      nMicros / 1000.0);
+		Core.AllSoundOff();
+	}
 }
 
 int main(int argc, char** argv)
@@ -756,7 +1134,8 @@ int main(int argc, char** argv)
 
 	CFMChipsCore Core(SampleRate);
 	Check(CFMChipsCore::FindChip("ym2413") == CFMChipsCore::YM2413 && CFMChipsCore::FindChip("ym2610") == CFMChipsCore::YM2610 &&
-	          CFMChipsCore::FindChip("ym3526") == CFMChipsCore::YM3526 && CFMChipsCore::FindChip("xyz") < 0,
+	          CFMChipsCore::FindChip("ym3526") == CFMChipsCore::YM3526 && CFMChipsCore::FindChip("xyz") < 0 &&
+		          CFMChipsCore::FindChip("ymf271") == CFMChipsCore::YMF271,
 	      "FindChip");
 
 	double nWorstMs = 0;
@@ -769,6 +1148,8 @@ int main(int argc, char** argv)
 		TestRhythmRom(RhythmCore, OutDir, argc > 2 ? argv[2] : "/src/archive/roms/fmchips/ym2608_adpcm_rom.bin");
 	}
 	TestYM2610Adpcm(OutDir, argc > 2 ? argv[2] : "/src/archive/roms/fmchips/ym2608_adpcm_rom.bin", argc > 3 ? argv[3] : "");
+	TestYmf271Chip();
+	TestYmf271Core(OutDir);
 
 	// Zátěž: všechny kanály drží akord (preset 0), nejlepší ze 3 běhů po 1 s
 	printf("== load benchmark (all channels sounding, best of 3 x 1 s)\n");

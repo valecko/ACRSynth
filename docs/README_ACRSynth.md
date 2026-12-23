@@ -34,7 +34,7 @@ se přepíná tlačítkem nebo SysExem.
 | 23 | **Theremin** (`theremin`) | monofonní theremin z klávesnice (vlastní DSP): výška z MIDI not s plynulým glissandem (délka knobem K1), vibrato s náběhem, anténa hlasitosti na táhle, modely RCA / Etherwave / Sci-Fi, formant, echo | 1 | nic |
 | 24 | **Sampler** (`sampler`) | přehrávač obrazů CD / disků samplerů **Akai S1000/S3000** a **E-mu EIII / EIV (EOS)**: keygroupy / zóny, velocity vrstvy, smyčky, obálky, filtr, LFO; interpolace jako čip Akai L7A1045 (MAME) | 32 | obrazy CD / disků na SD |
 | 25 | **AudioPCI** (`audiopci`) | softwarový GM wavetable syntezátor ovladače **Ensoniq AudioPCI / Creative SB PCI64 / SB128** – hraje přímo banky ECW ovladače (2 / 4 / 8 MB, banka = varianta), vlastní přehrávač | 32 | banky `eapci*.ecw` na SD |
-| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO), YM2610 (Neo Geo), YM3526 (OPL) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–9 podle čipu | nic (volitelně ROM rytmu YM2608, sada ADPCM-A YM2610) |
+| 26 | **FM Chips** (`fmchips`) | FM čipy Yamaha konzolí, automatů a počítačů (ymfm, BSD-3): YM2612 / YM3438 (Mega Drive), YM2151 (arkády, X68000), YM2413 (MSX, Master System), YM2203 (PC-88), YM2608 (PC-98), Y8950 (MSX-AUDIO), YM2610 (Neo Geo), YM3526 (OPL), YMF271 (OPX, arkády; port z MAME, jen FM) – čip = varianta, vlastní FM nástroje (YM2413 jeho 15 vestavěných), bicí z rytmu čipu / FM / šumu SSG | 3–12 podle čipu | nic (volitelně ROM rytmu YM2608, sada ADPCM-A YM2610) |
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
@@ -1546,7 +1546,9 @@ kopie `external/ymfm` jako u OPL3, IMFC a OPL4), obal čipu vychází z `ChipFm`
 z projektu ACRComp. Nad registry je MIDI vrstva (`src/synth/fmchips/`): noty se
 rozdělují na FM kanály čipu, každý MIDI kanál má vlastní nástroj, velocity a
 hlasitost řídí úroveň nosičů (total level), knoby mění parametry FM nástroje.
-Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
+Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu. Výjimka: **YMF271**
+ymfm nemá, je to port FM části z **MAME** (`src/synth/fmchips/ymf271.cpp`, superctr,
+BSD-3) bez frameworku MAME.
 
 **Varianty (tlačítko 1 → varianta) = čip:**
 
@@ -1561,6 +1563,7 @@ Obálky, LFO a modulace počítá čip – zvuk je tedy zvuk čipu.
 | Y8950 | MSX-AUDIO (OPL + ADPCM) | 3,58 MHz | 6 FM (2op) | **rytmus čipu** (5 bicích) |
 | YM2610 | SNK Neo Geo (OPNB) | 8 MHz | 4 FM + 3 SSG, stereo | s vlastní sadou nebo ROM rytmu YM2608 **ADPCM-A** (6 bicích), jinak jako YM2203 |
 | YM3526 | první OPL: arkády (Bubble Bobble, Terra Cresta), C64 Sound Expander | 3,58 MHz | 6 FM (2op, jen sinus) | **rytmus čipu** (5 bicích) |
+| YMF271 | OPX: arkády Seibu SPI (Raiden Fighters), Jaleco, Seta (1994–) | 16,93 MHz (44,1 kHz) | 12 FM (4op, 8 vln), stereo | FM bicí |
 
 OPL2 / OPL3 hraje engine OPL3, YMF278B (OPL4) engine OPL4. Y8950 nemá vzorky
 ADPCM (bez RAM s daty).
@@ -1572,6 +1575,17 @@ Chips nepoužívá – YM3526 hraje stejné vlastní 2op nástroje jako Y8950 (n
 se sinusem) a stejný rytmus čipu (5 bicích, kanály 7–9). Od Y8950 se liší jen
 tím, že nemá ADPCM a vstupy/výstupy (v enginu se nepoužívají), zvuk je tedy
 stejný; varianta je pro úplnost řady OPL.
+
+**YMF271 (OPX):** 48 slotů ve 12 skupinách po 4; skupina hraje 4op, 2× 2op, 3op + PCM
+nebo 4× PCM. Engine používá všech 12 skupin ve **4op** (12 hlasů). 16 algoritmů 4op
+(z toho 4 se smyčkou zpětné vazby S3 → S1), každý operátor má vlastní **vlnový tvar**
+(sinus, ±sin², |sin|, půlsinus, sin 2ωt a |sin 2ωt| v první půlce periody, lineární /
+DC), vlastní **hloubku modulace** (π … 128π), LFO (pila / obdélník / trojúhelník, PMS,
+AMS) a **akumulátor** (výstup slotu se sčítá a saturuje – „zkreslený“ obdélník). Čip
+počítá 44,1 kHz, výstup se lineárně interpoluje na 48 kHz. Osmý tvar (externí PCM
+z wave ROM) a celá PCM část, časovače a externí paměť jsou z portu vyříznuté – bez
+ROM, vlna 7 mlčí. Výstup DO1 (L/P); úrovně L/P mají 14 kroků, panorama CC 10 je
+proto plynulá. Bicí kanálu 10 jsou FM (4op bicí ostatních čipů převedené na OPX).
 
 **YM2610 (Neo Geo):** čip OPNB má jen 4 FM kanály ze šesti OPNA (kanály 1, 2, 4,
 5), 3 SSG a vzorky ADPCM-A (6 kanálů) a ADPCM-B (1 kanál) z ROM na desce hry.
@@ -1612,6 +1626,7 @@ nástroje (32 kroků po 0,75 dB), CC 10 panorama (vlevo / oba / vpravo).
 | YM2203, YM2608, YM2610 navíc | SSG Square (obdélník SSG s obálkou), SSG Blip (krátký obdélník o oktávu výš) – hrají na 3 kanálech SSG |
 | YM2413 | 15 vestavěných nástrojů čipu: Violin, Guitar, Piano, Flute, Clarinet, Oboe, Trumpet, Organ, Horn, Synthesizer, Harpsichord, Vibraphone, Synth Bass, Acoustic Bass, E.Guitar + FM Drums |
 | Y8950, YM3526 (2op) | Piano, E.Piano, Organ, Bass, Synth Bass, Brass, Strings, Flute, Clarinet, Square Lead, Bell, Vibraphone, Guitar, FM Drums |
+| YMF271 (4op OPX) | OPX Bass, Fuzz Bass (akumulátor), Synth Bass (sin²), Brass (|sin|, vibrato LFO), E.Piano, Strings (sin², vibrato), Saw Lead, Pulse Lead (půlsinus), Organ (4 nosiče, různé vlny), Bell, Marimba, Clav (sin 2ωt), Choir Pad (sin², tremolo), FM Drums |
 
 Nástroje jsou napsané pro tento engine (žádná převzatá banka), basy hrají o oktávu
 níž, zvony výš. *FM Drums* = celá klávesnice jako sada bicích (jako kanál 10).
@@ -1630,14 +1645,14 @@ podle noty), YM2608 s ROM a YM2610 se sadou (nebo ROM YM2608) 6 bicích ADPCM-A
 
 **MIDI:** note on/off (velocity → úroveň nosičů), program change, pitch bend ±2
 půltóny, CC 1 (vibrato, softwarové ±0,5 půltónu), 7, 10 (panorama vlevo / oba /
-vpravo; YM2612, YM3438, YM2151, YM2608, YM2610), 11, 64, 120, 121, 123, system reset a
+vpravo; YM2612, YM3438, YM2151, YM2608, YM2610; YMF271 plynule), 11, 64, 120, 121, 123, system reset a
 knoby relativně k nástroji (64 = beze změny): **CC 74** modulační index (TL
-modulátorů), **71** feedback, **70** algoritmus (Y8950, YM3526: FM / aditivní), **73** náběh,
+modulátorů), **71** feedback, **70** algoritmus (Y8950, YM3526: FM / aditivní; YMF271: 16 algoritmů, krok 8), **73** náběh,
 **75** pokles, **72** uvolnění, **76** rychlost vibrata (2,75–11 Hz). YM2413 má jen
 ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
 
 **Nastavení:** `[fmchips] gain` (1,0), `chip` (čip po startu: `ym2612`, `ym3438`,
-`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`, `ym2610`, `ym3526`).
+`ym2151`, `ym2413`, `ym2203`, `ym2608`, `y8950`, `ym2610`, `ym3526`, `ymf271`).
 
 > **Stav (2026-12-09):** host test `tests/fmchips` (ladění, bicí, pitch bend,
 > velocity, knob CC 74, polyfonie, AllSoundOff) a selftest Windows verze. Zátěž
@@ -1651,6 +1666,10 @@ ROM nástroje: knoby nepůsobí. SysEx se ignoruje.
 > s vlastní sadou, se syntetickou i skutečnou ROM YM2608 (převedenou) a bez nich;
 > skutečná ROM YM2608 prošla i na YM2608 (CRC32 `23C9E0D8`), překlad pro aarch64
 > (`check_aarch64.sh`); **na desce a poslechem neověřeno** (build dělá hlavní session).
+> **YMF271 (2026-12-23):** host test (vlnové tvary, 16 algoritmů, zpětná vazba,
+> hloubka modulace, akumulátor, LFO, ladění A2–A6 ±0,19 %, WAV každého patche, bez
+> NaN), překlad pro aarch64. Zátěž na PC 52 ms na 1 s při 12 hlasech (nejdražší čip,
+> odhad ~35 % jádra Pi 3); **na desce a poslechem neověřeno**.
 
 ## 27 · IMFC (IBM Music Feature Card)
 
