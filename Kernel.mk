@@ -305,6 +305,19 @@ OBJS		:=	src/config.o \
 			src/synth/obx/picofaceob/src/OB_Engine.o \
 			src/synth/obxpicosynth.o \
 			src/synth/refaceycsynth.o \
+			src/synth/mellotron/picofacemt/src/engine.o \
+			src/synth/mellotron/picofacemt/src/mello_click.o \
+			src/synth/mellotronsynth.o \
+			src/synth/rd/picofacerd/src/rd_new_engine.o \
+			src/synth/rd/picofacerd/src/rd_effects.o \
+			src/synth/rdpicodata.o \
+			src/synth/rdpicosynth.o \
+			src/synth/minimoog/picofacemd/src/moog.o \
+			src/synth/minimoog/picofacemd/src/moog_fx.o \
+			src/synth/minimoog/picofacemd/src/moog_params.o \
+			src/synth/minimoog/picofacemd/src/moog_presets.o \
+			src/synth/minimoog/picofacemd/src/moog_voice.o \
+			src/synth/minimoogsynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -397,6 +410,9 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/refacedx/picofacedx/*.d src/synth/refacedx/picofacedx/*.o \
 			src/synth/refacecp/picofacecp/src/*.d src/synth/refacecp/picofacecp/src/*.o \
 			src/synth/obx/picofaceob/src/*.d src/synth/obx/picofaceob/src/*.o \
+			src/synth/mellotron/picofacemt/src/*.d src/synth/mellotron/picofacemt/src/*.o \
+			src/synth/rd/picofacerd/src/*.d src/synth/rd/picofacerd/src/*.o \
+			src/synth/minimoog/picofacemd/src/*.d src/synth/minimoog/picofacemd/src/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -674,6 +690,22 @@ src/synth/refacecpsynth.o src/synth/refacecpsynth.d: CPPFLAGS += -std=gnu++17 $(
 # OB-X (Pico): engine PicoFaceOB (port of OB-Xf, third-party code, C++17, namespace picofaceob)
 src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d: CFLAGS += -w
 src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d src/synth/obxpicosynth.o src/synth/obxpicosynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/obx/picofaceob/include
+# Mellotron (Pico): engine PicoFaceMT (third-party code, C++17); tapes read from tape/ at run time
+MELLOTRON_OBJS	:=	src/synth/mellotron/picofacemt/src/engine.o src/synth/mellotron/picofacemt/src/mello_click.o
+$(MELLOTRON_OBJS) $(MELLOTRON_OBJS:.o=.d): CFLAGS += -w
+$(MELLOTRON_OBJS) $(MELLOTRON_OBJS:.o=.d) src/synth/mellotronsynth.o src/synth/mellotronsynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/mellotron/picofacemt/include
+# RD (Pico): engine PicoFaceRD (third-party code, C++17); data built at run time from the MKS-20 ROMs
+RDPICO_DIR	:=	src/synth/rd/picofacerd
+RDPICO_OBJS	:=	$(RDPICO_DIR)/src/rd_new_engine.o $(RDPICO_DIR)/src/rd_effects.o
+$(RDPICO_OBJS) $(RDPICO_OBJS:.o=.d): CFLAGS += -w
+$(RDPICO_OBJS) $(RDPICO_OBJS:.o=.d): CPPFLAGS += -std=gnu++17 -I $(RDPICO_DIR)/include -I $(RDPICO_DIR)/include/rd_engine -I $(RDPICO_DIR)/effects
+src/synth/rdpicosynth.o src/synth/rdpicosynth.d: CPPFLAGS += -std=gnu++17 -isystem $(RDPICO_DIR)/include -isystem $(RDPICO_DIR)/include/rd_engine
+# Minimoog (Pico): engine PicoFaceMD (third-party code, C++17), host build switch with 64-frame blocks
+MOOG_DIR	:=	src/synth/minimoog/picofacemd
+MOOG_OBJS	:=	$(addprefix $(MOOG_DIR)/src/,moog.o moog_fx.o moog_params.o moog_presets.o moog_voice.o)
+MOOG_FLAGS	:=	-std=gnu++17 -I $(MOOG_DIR)/include -DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64
+$(MOOG_OBJS) $(MOOG_OBJS:.o=.d): CFLAGS += -w
+$(MOOG_OBJS) $(MOOG_OBJS:.o=.d) src/synth/minimoogsynth.o src/synth/minimoogsynth.d: CPPFLAGS += $(MOOG_FLAGS)
 # reface YC (Pico): header-only engine PicoFaceYC (third-party code, C++17 inline variables)
 src/synth/refaceycsynth.o src/synth/refaceycsynth.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/refaceyc/picofaceyc/include -isystem src/synth/refaceyc/picofaceyc/include/yc_engine -isystem src/synth/refaceyc/picofaceyc/effects
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build

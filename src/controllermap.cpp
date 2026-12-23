@@ -574,6 +574,37 @@ namespace
 		 {CC(102, "16'"), CC(103, "5 1/3'"), CC(104, "8'"), CC(105, "4'"), CC(106, "2 2/3'"), CC(107, "2'"),
 		  CC(108, "1 3/5'"), CC(109, "1 1/3'"), CC(110, "1'")},
 		 static_cast<int>(TPicoInstrument::RefaceYC)},
+
+		// Mellotron (PicoFaceMT): CC podle PicoFaceMT (3 volič stop, 74 tón, 71 sytost pásku,
+		// 12 / 13 wow / flutter, 73 / 72 náběh / doznění, 7 hlasitost) a navíc ACRSynth
+		// (75 cvaknutí, 14-16 pásek na stopě A / B / C, 76 tah, 77 velocity, 79 návrat, 78 doběh)
+		{TSynth::Pico,
+		 {CC(3, "Track"), CC(74, "Tone"), CC(71, "Drive"), CC(12, "Wow"), CC(13, "Flutter"), CC(73, "Attack"),
+		  CC(72, "Release"), CC(75, "Click")},
+		 {CC(14, "Tape A"), CC(15, "Tape B"), CC(16, "Tape C"), CC(76, "Key drag"), CC(77, "Velocity"),
+		  CC(79, "Rewind"), CC(78, "Tape limit"), N, CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::Mellotron)},
+
+		// RD (PicoFaceRD, MKS-20 / MK-80): CC podle rd_cc_map.h PicoFaceRD – knoby
+		// bass / treble a chorus a tremolo (zap., rychlost, hloubka), táhla phaser
+		// (zap., rychlost, hloubka), filtr DAC, ladění (94) a hlasitost
+		{TSynth::Pico,
+		 {CC(106, "Bass"), CC(107, "Treble"), CC(93, "Chorus"), CC(102, "Chorus rate"), CC(103, "Chorus depth"),
+		  CC(92, "Tremolo"), CC(104, "Trem rate"), CC(105, "Trem depth")},
+		 {CC(95, "Phaser"), CC(110, "Phaser rate"), CC(111, "Phaser depth"), CC(109, "DAC filter"), CC(94, "Tune"), N,
+		  N, N, CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::RD)},
+
+		// Minimoog (PicoFaceMD, Model D): CC podle tabulky panelu moog_params.cpp – knoby
+		// filtr (cutoff, emphasis, contour, kontura filtru A / D / S), glide a drive,
+		// táhla hlasitosti mixéru (osc 1-3, šum), kontura hlasitosti A / D / S,
+		// modulation mix a hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Emphasis"), CC(87, "Contour"), CC(88, "Filt attack"), CC(89, "Filt decay"),
+		  CC(90, "Filt sustain"), CC(5, "Glide"), CC(70, "Drive")},
+		 {CC(29, "Osc 1"), CC(30, "Osc 2"), CC(31, "Osc 3"), CC(85, "Noise"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(76, "Sustain"), CC(9, "Mod mix"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::Minimoog)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

@@ -134,7 +134,10 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/refacedxsynth.cpp src/synth/refacedx/refacedxcore.cpp src/synth/refacedx/picofacedx/presets.cpp \
 		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp \
 		   src/synth/obxpicosynth.cpp src/synth/obx/picofaceob/src/OB_Engine.cpp \
-		   src/synth/refaceycsynth.cpp
+		   src/synth/refaceycsynth.cpp \
+		   src/synth/mellotronsynth.cpp $(addprefix src/synth/mellotron/picofacemt/src/,engine.cpp mello_click.cpp) \
+		   src/synth/rdpicodata.cpp src/synth/rdpicosynth.cpp $(addprefix src/synth/rd/picofacerd/src/,rd_new_engine.cpp rd_effects.cpp) \
+		   src/synth/minimoogsynth.cpp $(addprefix src/synth/minimoog/picofacemd/src/,moog.cpp moog_fx.cpp moog_params.cpp moog_presets.cpp moog_voice.cpp)
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -286,6 +289,18 @@ $(OBJ)/core/src/synth/refacecp/picofacecp/src/mdaEPiano.o: XFLAGS := $(REFACECP_
 # OB-X (Pico): PicoFaceOB (port of OB-Xf) needs C++17, engine without warnings
 $(OBJ)/core/src/synth/obxpicosynth.o: XFLAGS := -std=gnu++17 -I $(SRC)/src/synth/obx/picofaceob/include
 $(OBJ)/core/src/synth/obx/picofaceob/src/OB_Engine.o: XFLAGS := -std=gnu++17 -w -I $(SRC)/src/synth/obx/picofaceob/include
+# Mellotron (Pico): PicoFaceMT needs C++17, engine without warnings
+MT_INC	:= -I $(SRC)/src/synth/mellotron/picofacemt/include
+$(OBJ)/core/src/synth/mellotronsynth.o: XFLAGS := -std=gnu++17 $(MT_INC)
+$(addprefix $(OBJ)/core/src/synth/mellotron/picofacemt/src/,engine.o mello_click.o): XFLAGS := -std=gnu++17 -w $(MT_INC)
+# Minimoog (Pico): PicoFaceMD needs C++17 and the host build switch, engine without warnings
+MOOG_FLAGS	:= -std=gnu++17 -I $(SRC)/src/synth/minimoog/picofacemd/include -DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64
+$(OBJ)/core/src/synth/minimoogsynth.o: XFLAGS := $(MOOG_FLAGS)
+$(addprefix $(OBJ)/core/src/synth/minimoog/picofacemd/src/,moog.o moog_fx.o moog_params.o moog_presets.o moog_voice.o): XFLAGS := $(MOOG_FLAGS) -w
+# RD (Pico): PicoFaceRD needs C++17, engine without warnings
+RD_DIR	:= $(SRC)/src/synth/rd/picofacerd
+$(OBJ)/core/src/synth/rdpicosynth.o: XFLAGS := -std=gnu++17 -isystem $(RD_DIR)/include -isystem $(RD_DIR)/include/rd_engine
+$(addprefix $(OBJ)/core/src/synth/rd/picofacerd/src/,rd_new_engine.o rd_effects.o): XFLAGS := -std=gnu++17 -w -I $(RD_DIR)/include -I $(RD_DIR)/include/rd_engine -I $(RD_DIR)/effects
 # reface YC (Pico): header-only PicoFaceYC needs C++17
 YC_DIR	:= $(SRC)/src/synth/refaceyc/picofaceyc
 $(OBJ)/core/src/synth/refaceycsynth.o: XFLAGS := -std=gnu++17 -isystem $(YC_DIR)/include -isystem $(YC_DIR)/include/yc_engine -isystem $(YC_DIR)/effects

@@ -2347,6 +2347,61 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - `YC_MAX_VOICES` z makra `PICOFACEYC_MAX_VOICES` (výchozí 16); host test měří
   32 / 64 překladem s jinou hodnotou.
 
+## Mellotron – nástroj enginu Pico, PicoFaceMT (2026-12-23)
+
+- Jedenáctý nástroj Pico: `CMellotronSynth` (`src/synth/mellotronsynth.cpp`) nad
+  enginem PicoFaceMT (`src/synth/mellotron/picofacemt/`, `mello::Engine`, C++17,
+  překlad s `-w`). Adaptér `MT_Instrument.cpp` (MIDI, GUI) přepsaný v obalu.
+- **Data za běhu místo generovaného kódu:** PicoFaceMT má pásky jako 22 MB zdrojáku
+  (`mello_*.cpp`, CC BY). Patch `bank.h` (`ACRSynth:`) mění `kBank` / `kBankSize`
+  na ukazatel a počet; obal je nastaví po načtení sad WAV enginu Tape z `tape/`
+  (`make_ccby_sets.py` píše kořen a původní smyčku do `smpl`, takže se čte jen
+  začátek souboru do konce smyčky + 1 vzorek). Host test s `MELLO_REFERENCE`
+  překládá původní data a porovná vzorky, kořeny i smyčky (shodné). Rozsahy kláves
+  se skládají po třech od G2 – v jedné zóně PicoFaceMT jde horní mez až na G5
+  (79), obal končí na F5. Stejný postup (sdílet sady s jiným enginem místo
+  přibalení dat) se hodí i pro další nástroje s velkými daty.
+- `kBank` je globální – v paměti je jen jeden nástroj Pico, takže nevadí;
+  destruktor ho nuluje.
+- Cvaknutí klávesy (`mello_click.cpp`, 3,5 kB, CC BY) je přeložené v kernelu.
+
+## RD – nástroj enginu Pico, PicoFaceRD (2026-12-23)
+
+- Dvanáctý nástroj Pico: `CRDPicoSynth` (`src/synth/rdpicosynth.cpp`) nad přehrávačem
+  PicoFaceRD (`src/synth/rd/picofacerd/`, `RdNewEngine` + `RD_VintageFX`, C++17, `-w`).
+  Most `RD_Synth_Bridge_v2.cpp` a `RD_Midi.cpp` přepsané v obalu (kmitočty a limit hlasů
+  patchů, trim 0,5, odložené note-off pod pedálem, CC přes `rd_cc_map.h`).
+- **Převod ROM za běhu místo blobu ve firmwaru:** PicoFaceRD čte banky a tabulky z blobu
+  vyrobeného offline (`tools/rd_extract`) a balíčky `.rdp` z flash. Patch `rom_tables.h`
+  (`ACRSynth:`) mění pět polí na ukazatele; `CRDPicoData` (`src/synth/rdpicodata.cpp`,
+  bez Circle) je naplní z ROM uživatele ve složce `mks20/` (načtení přes `CMKS20RomSet`
+  enginu 54): descramble programu a IC18 (tabulky z `rd_descramble.py`), banky po 4 B
+  z dekódování vln **`SoundChip` enginu 54** (nové čtecí gettery `ACRSynth:` v
+  `sound_chip.h`) a jeho tabulky phase_exp / samples_exp, balíček patche při výběru
+  (port `rd_make_packs.py` + části `rd_parse.py`, včetně kontrol, kde skript končí chybou).
+- **Ověření bez ROM:** `tests/pico/make_rd_fake_roms.py` vyrobí syntetickou sadu (náhodné
+  vlny, IC18 se strukturou zón / bloků / řetězců rohů, ukazatele křivek), zapíše ji
+  rozházeně (inverzní permutace) a pustí na ni **originální skripty beze změny**; host
+  test porovná C++ bajt po bajtu (16 balíčků, 3 banky, obě tabulky – shodné). Pozor:
+  řetězce rohů se generují před tabulkami patchu, jinak je náhodná pozice přepíše.
+  Postup (fake ROM + upstream skript jako orákulum) se hodí pro další převody ROM.
+- Globální ukazatele `rd_*` a statika enginu (`s_rdn_exp_base`) – v paměti je jen jeden
+  nástroj Pico; destruktor ukazatele nuluje.
+
+## Minimoog – nástroj enginu Pico, PicoFaceMD (2026-12-23)
+
+- Třináctý nástroj Pico: `CMinimoogSynth` (`src/synth/minimoogsynth.cpp`) nad `Moog`
+  z PicoFaceMD (`src/synth/minimoog/picofacemd/`, C++17, `-w`, beze změny). Most
+  `MD_Synth_Bridge.cpp` / `MD_Midi.cpp` přepsaný v obalu (CC přes
+  `Moog::processMidiController`, který zná tabulku panelu i 64 / 120 / 121 / 123).
+- `-DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64`: bez hlavičky `audio_subsystem.h` z Pico SDK.
+- **Pevný kmitočet 44,1 kHz:** `setSampleRate` by šel, ale zpožďovací linky efektů mají
+  délku `kLen` z konstanty `SAMPLING_RATE`; obal proto drží engine na 44,1 kHz
+  a převzorkuje Hermitem (jako reface YC).
+- `Moog::resetVoices` (all sound off) nuluje i pitch bend – host test proto posílá bend
+  až po notě.
+- Jména tříd `Moog*` se nekříží: STK má `stk::Moog` v namespace, Bristol je C.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

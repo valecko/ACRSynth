@@ -41,6 +41,20 @@ aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror $CI -c /src/src/synth/refacecpsy
 O=/src/src/synth/obx/picofaceob
 aarch64-none-elf-g++ $F -std=gnu++17 -w -I $O/include -c $O/src/OB_Engine.cpp -o $B/OB_Engine.o
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $O/include -c /src/src/synth/obxpicosynth.cpp -o $B/obxpicosynth.o
+# Mellotron jako v Kernel.mk (C++17, engine PicoFaceMT s -w)
+M=/src/src/synth/mellotron/picofacemt
+for f in engine mello_click; do aarch64-none-elf-g++ $F -std=gnu++17 -w -I $M/include -c $M/src/$f.cpp -o $B/$f.o; done
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $M/include -c /src/src/synth/mellotronsynth.cpp -o $B/mellotronsynth.o
+# RD jako v Kernel.mk (C++17, engine PicoFaceRD s -w; převod ROM přes SoundChip enginu MKS-20)
+RDD=/src/src/synth/rd/picofacerd
+for f in rd_new_engine rd_effects; do aarch64-none-elf-g++ $F -std=gnu++17 -w -I $RDD/include -I $RDD/include/rd_engine -I $RDD/effects -c $RDD/src/$f.cpp -o $B/$f.o; done
+aarch64-none-elf-g++ $F $W -Werror -c /src/src/synth/rdpicodata.cpp -o $B/rdpicodata.o
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $RDD/include -isystem $RDD/include/rd_engine -c /src/src/synth/rdpicosynth.cpp -o $B/rdpicosynth.o
+# Minimoog jako v Kernel.mk (C++17, engine PicoFaceMD s -w, MOOG_HOST_BUILD a bloky 64)
+MD=/src/src/synth/minimoog/picofacemd
+MDF="-std=gnu++17 -I $MD/include -DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64"
+for f in moog moog_fx moog_params moog_presets moog_voice; do aarch64-none-elf-g++ $F $MDF -w -c $MD/src/$f.cpp -o $B/$f.o; done
+aarch64-none-elf-g++ $F $MDF $W -Werror -c /src/src/synth/minimoogsynth.cpp -o $B/minimoogsynth.o
 # reface YC jako v Kernel.mk (header-only PicoFaceYC přes -isystem)
 Y=/src/src/synth/refaceyc/picofaceyc
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $Y/include -isystem $Y/include/yc_engine -isystem $Y/effects -c /src/src/synth/refaceycsynth.cpp -o $B/refaceycsynth.o

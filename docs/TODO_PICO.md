@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X a reface YC.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD a Minimoog.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,18 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X a refa
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: Minimoog (PicoFaceMD) přidán jako třináctý nástroj (`CMinimoogSynth`, Model D mono
+  podle manuálu, 25 presetů, engine na 44,1 kHz s převzorkováním, CC pro každý ovladač panelu,
+  klíč `[pico] minimoog_gain`, profil knobů, host test `pico_minimoog_test`). Bristol beze změny.
+- 2026-12-23: RD (PicoFaceRD) přidán jako dvanáctý nástroj (`CRDPicoSynth`, ROM MKS-20 / MK-80
+  ze složky `mks20/` enginu MKS-20 (54), převod za běhu v C++ `CRDPicoData` místo skriptů
+  `tools/rd_extract` – ověřen bajt po bajtu na syntetické sadě ROM; patch = preset, 20 / 32 kHz
+  s převzorkováním, klíče `[pico] rd_gain / rd_path`, profil knobů, host test `pico_rd_test`).
+  Engine MKS-20 (54) beze změny (jen čtecí gettery `SoundChip`).
+- 2026-12-23: Mellotron (PicoFaceMT) přidán jako jedenáctý nástroj (`CMellotronSynth`, pásky M400S
+  CC BY 4.0 za běhu ze sad WAV enginu Tape v `tape/` – smyčky ze `smpl`, nic v gitu ani v kernelu;
+  16 hlasů, tři stopy s voličem, preset = pásek na stopě A, klíče `[pico] mellotron_gain /
+  mellotron_path`, profil knobů, host test `pico_mellotron_test`). Engine Tape beze změny.
 - 2026-12-23: reface YC (PicoFaceYC) přidán jako devátý nástroj (`CRefaceYCSynth`, engine na
   44,1 kHz s převzorkováním, 16 hlasů, 14 registrací ACRSynth, táhla = stopy CC 102–110,
   klíč `[pico] refaceyc_gain`, profil knobů, host test `pico_refaceyc_test`).
@@ -416,3 +428,59 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X a refa
 - (2026-12-23) Engine na výstupním kmitočtu místo převzorkování (konstanty
   `YC_SAMPLE_RATE` jsou `constexpr`, patch převzatého kódu).
 - (2026-12-23) Vlastní registrace (uložit na SD), víc hlasů na Pi 3, pokud zátěž dovolí.
+
+## Mellotron (PicoFaceMT)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17), OLED a menu ve Windows.
+- (2026-12-23) **Pi 3:** doba načtení 7,8 MB pásek ze SD při výběru nástroje (čte se
+  jen začátek každého WAV do konce smyčky), RAM, zátěž (PC 16 hlasů 0,0033 s na 1 s
+  zvuku → odhad ~3–4 % jádra).
+- (2026-12-23) **Poslech:** porovnat s enginem **Tape** se stejnými pásky (smyčky proti
+  rozvinutým 12 s, volič stop, cvaknutí, tah pásku), výchozí hodnoty wow / flutter.
+
+### new features
+- (2026-12-23) Načíst i jiné sady z `tape/` než 10 pásků M400S (dnes se hledají
+  jen názvy PicoFaceMT; obecná sada by potřebovala smyčky v `smpl` a zóny podle kořenů).
+- (2026-12-23) Stereo (PicoFaceMT je mono), uložení rámečku stop A / B / C přes restart.
+
+## RD (PicoFaceRD)
+
+### bugs / neověřeno
+- (2026-12-23) **Se skutečnými ROM MKS-20 / MK-80** (uživatel je zatím nemá, ani pro engine 54):
+  zvuk všech 16 patchů, ladění A4, velocity, sustain, přechody zón. Převod je ověřený jen na
+  syntetické sadě (bajtová shoda se skripty `tools/rd_extract`, ne zvuk).
+- (2026-12-23) **Úrovně:** `OutputGain` 1,0 a trim 0,5 mostu PicoFaceRD neověřené – změřit
+  akordy 16 patchů s ROM a nastavit jako u ostatních nástrojů (medián špiček ~0,4).
+- (2026-12-23) **Windows a Pi build** (engine C++17), OLED a menu ve Windows.
+- (2026-12-23) **Pi 3:** doba převodu při výběru nástroje (descramble 2× 128 kB, dekódování
+  vln přes SoundChip ~1,1 MB dočasně, balíček patche 30–55 kB při změně presetu – ten běží
+  pod zámkem zvuku, může cvaknout), RAM 2,3 MB, zátěž (PC 0,025 s na 1 s zvuku → ~25 % jádra).
+- (2026-12-23) **Poslech:** porovnat s enginem **MKS-20 (54)** se stejnými ROM (firmware proti
+  přehrávači popisů not: přidělování hlasů, obálky, velocity, chorus SpaceD proti BBD).
+
+### new features
+- (2026-12-23) SysEx MK-80 (editace patchů) PicoFaceRD nemá – balíčky jsou pevné.
+- (2026-12-23) Uložení nastavení efektů (chorus, tremolo, phaser) do `[pico]` – dnes výchozí
+  hodnoty `RD_VintageFX` po každém startu.
+
+### optimalization
+- (2026-12-23) Balíček patche stavět mimo zámek zvuku (jako načítání bank M1), případně všech
+  16 předem (~0,6 MB).
+
+## Minimoog (PicoFaceMD)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17), OLED a menu ve Windows.
+- (2026-12-23) **Pi 3:** zátěž (PC 0,011–0,015 s na 1 s zvuku, s efekty 0,016 → odhad ~10–15 % jádra;
+  engine počítá i v klidu – jeden hlas s 2× převzorkováním a šumem výstupního stupně).
+- (2026-12-23) **Poslech:** porovnat s Minimoogem v **Bristolu (18)** (priorita nejnižší / vyšší
+  noty, single trigger / retrigger, přebuzení mixéru, ladder), úrovně presetů (Sixth Source 0,14).
+
+### new features
+- (2026-12-23) Velocity (originál nemá; Bristol ano) – volitelně na konturu hlasitosti.
+- (2026-12-23) Uložení upraveného panelu (PicoFaceMD ukládá „settings record“ do flash).
+
+### optimalization
+- (2026-12-23) Engine na kmitočtu výstupu bez převzorkování by šel jen s většími linkami efektů
+  (`kLen` podle `SAMPLING_RATE`, patch převzatého kódu) – dnes Hermite 44,1 → 48 kHz.
