@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface DX", "Pico reface CP", "Pico OB-X", "Pico reface YC"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface DX", "Pico reface CP", "Pico OB-X", "Pico reface YC", "Pico Mellotron"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -583,6 +583,18 @@ int main()
 		nMessage = CCMessage(0, 70 + i, 64);
 		CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 102 + i, 64), "reface YC fader %u -> CC %u (got %08X)", i + 1, 102 + i, nMessage);
 	}
+
+	// Pico Mellotron: knob 1 -> CC 3 (volič stop), knob 8 -> CC 75 (cvaknutí), táhlo 1 -> CC 14
+	// (pásek A), táhlo 9 -> CC 7
+	const int MT = static_cast<int>(TPicoInstrument::Mellotron);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MT) && nMessage == CCMessage(0, 3, 30), "Mellotron knob 1 -> CC 3 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MT) && nMessage == CCMessage(0, 75, 100), "Mellotron knob 8 -> CC 75 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MT) && nMessage == CCMessage(0, 14, 64), "Mellotron fader 1 -> CC 14 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MT) && nMessage == CCMessage(0, 7, 90), "Mellotron fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

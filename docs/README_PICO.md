@@ -1,4 +1,4 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
@@ -8,7 +8,8 @@ Jeden engine s nástroji kolekce
 a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
 (PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880) a od 2026-12-23
 **Roland Juno-60** (PicoFaceJ6), **Yamaha reface DX** (PicoFaceDX), **Yamaha reface CP** (PicoFaceCP), **Oberheim OB-X**
-(PicoFaceOB, port OB-Xf) a **Yamaha reface YC** (PicoFaceYC); přidány postupem z oddílu „Přidání nástroje“.
+(PicoFaceOB, port OB-Xf), **Yamaha reface YC** (PicoFaceYC) a **Mellotron M400S** (PicoFaceMT, pásky
+ze stejných sad WAV jako engine Tape); přidány postupem z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -32,13 +33,13 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
   a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
-  „JV-880 Internal“; Juno-60, reface CP a reface YC nemají podvarianty (reface DX: banky „reface DX Factory“ a „reface DX <soubor .syx>“) (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“); po výběru OB-X
+  „JV-880 Internal“; Juno-60, reface CP, reface YC a Mellotron nemají podvarianty (reface DX: banky „reface DX Factory“ a „reface DX <soubor .syx>“) (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“ / „Mellotron“); po výběru OB-X
   „OB-X Atmospheres“ … „OB-X Winds“ (18 kategorií továrních patchů OB-Xf). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
@@ -50,7 +51,7 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 - **Preset = program vybraného nástroje** (patch D-50 1–64, program / kombinace
   M1 P00–P99 / C00–C99, registrace Soliny 1–10, program VS „NN NAME“, patch
   JV-880 „A11 A.Piano 1“, patch Juno-60 „11 Strings 1“, typ piana nebo kombinace efektů
-  reface CP „Rd I“ / „Wurli Trem“, patch OB-X „Brass Stabs“, registrace reface YC „H Jazz 888“).
+  reface CP „Rd I“ / „Wurli Trem“, patch OB-X „Brass Stabs“, registrace reface YC „H Jazz 888“, pásek Mellotronu na stopě A „MKII Flute“).
 - Návrat k dříve hranému nástroji obnoví jeho **poslední variantu a preset**
   (jen do dalšího startu).
 - **Nedostupný nástroj** (chybí ROM) zůstává ve variantách: po výběru hraje
@@ -72,7 +73,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface DX / reface CP / OB-X / reface YC).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface DX / reface CP / OB-X / reface YC / Mellotron).
 
 ## Rozhraní nástroje
 
@@ -155,6 +156,7 @@ uvolnění paměti).
 | `refacecp_gain`, `refacecp_path`, `refacecp_voices` | 1,0 / `refacecp` / 64 | reface CP (omni, sady vzorků Rd II–CP ve složce, bez nich jen Rd I) |
 | `obx_gain` | 1,0 | OB-X (omni, 8 hlasů, bez dat na SD) |
 | `refaceyc_gain` | 1,0 | reface YC (omni, 16 hlasů, bez dat na SD) |
+| `mellotron_gain`, `mellotron_path` | 1,0 / `tape` | Mellotron (omni, 16 hlasů, pásky = sady WAV enginu Tape ve stejné složce) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -163,7 +165,8 @@ uvedený v souboru později má přednost). Data na SD kartě zůstala kvůli
 zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 (`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
 (ROM JV-880, sdílené s enginem JV-880), `refacecp/` (sady vzorků reface CP, ze
-snapshotu kolekce je tam dá `tools/install_banks.py`); Solina, Juno-60, OB-X a reface YC žádná nepotřebují.
+snapshotu kolekce je tam dá `tools/install_banks.py`), `tape/` (pásky Mellotronu, tytéž sady
+jako engine Tape, `tools/install_banks.py`); Solina, Juno-60, OB-X a reface YC žádná nepotřebují.
 
 ## Soubory
 
@@ -181,11 +184,19 @@ snapshotu kolekce je tam dá `tools/install_banks.py`); Solina, Juno-60, OB-X a 
   `src/synth/refacecpsynth.cpp`
   + `src/synth/refacecp/picofacecp/` (engine a efekty), `src/synth/obxpicosynth.cpp`
   + `src/synth/obx/picofaceob/` (engine), `src/synth/refaceycsynth.cpp`
-  + `src/synth/refaceyc/picofaceyc/` (engine, header-only).
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X a reface YC), `tests/d50/`, `tests/refacedx/`, `tests/m1/`,
+  + `src/synth/refaceyc/picofaceyc/` (engine, header-only), `src/synth/mellotronsynth.cpp`
+  + `src/synth/mellotron/picofacemt/` (engine, cvaknutí klávesy; pásky ze SD).
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC a Mellotron), `tests/d50/`, `tests/refacedx/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
 ## Stav (2026-12-23)
+
+2026-12-23 přidán Mellotron: host test `tests/pico/pico_mellotron_test.cpp` (skutečný
+`CMellotronSynth` v Pico bez pásek i se sadami z `tests/tape/make_ccby_sets.py`:
+načtení, shoda s bankou PicoFaceMT, ladění, volič stop, CC, hlasy, sustain, úrovně,
+WAV, zátěž), aarch64, `controllermap_test` s profilem Mellotronu.
+**Neověřeno:** Windows a Pi build, poslech (proti enginu Tape), doba načtení 7,8 MB
+pásek ze SD a zátěž na Pi 3.
 
 2026-12-23 přidán reface YC: host test `tests/pico/pico_refaceyc_test.cpp` (skutečný
 `CRefaceYCSynth` v Pico: přepnutí, registrace, uvolnění paměti; nástroj přímo:
@@ -1254,3 +1265,78 @@ K6 rotary (19), K7 zkreslení (18), K8 dozvuk (91).
   presety, převzorkování 44,1 → 48 kHz.
 - **Při poslechu porovnat** s enginy **Hammond** (17, setBfree: tónová kola,
   Leslie, perkuse) a **Combo** (16, Vox / Farfisa) – viz `TODO_PICO.md`.
+
+## Mellotron – Mellotron M400S (PicoFaceMT)
+
+Nástroj `mellotron` (2026-12-23). **Mellotron** (od 1963, M400 od 1970) jsou
+klávesy, kde každá klávesa pouští vlastní pásek s nahrávkou (asi 8 s); M400S má
+tři stopy vedle sebe (A / B / C) a volič mezi nimi. PicoFaceMT je vlastní engine
+autora kolekce: smyčkované pásky, společný capstan (wow a flutter), tah pásku při
+stisku, omezená délka pásku s návratem pružinou, cvaknutí klávesy, saturace pásku
+a tónový filtr; mono.
+
+### Soubory a původ
+
+- Engine: `src/synth/mellotron/picofacemt/` – PicoFaceMT z PicoVintageSynthCollection
+  (Michi71, GPL-3.0-or-later, commit 523cf0d): `include/mello/engine.h`, `bank.h`,
+  `src/engine.cpp`, `src/mello_click.cpp` (nahrávka cvaknutí klávesy, 3,5 kB,
+  CC BY 4.0 jako pásky), `LICENSE`. Adaptér `MT_Instrument.cpp` (MIDI, GUI)
+  je přepsaný v obalu.
+- **Pásky nejsou v gitu ani v kernelu:** 10 pásků Mellotronu M400S (nahrávky
+  **Taijiguy**, **CC BY 4.0**) se čte za běhu z **týchž sad WAV jako engine Tape**
+  (`tape/<pásek>/<nota>.wav`, 16 bitů mono 22 050 Hz, kořenová nota a smyčka
+  v bloku `smpl`, `CREDITS.txt` s atribucí), které na kartu dává
+  `tools/install_banks.py` (`tests/tape/make_ccby_sets.py` ze snapshotu kolekce).
+  Engine Tape se nemění; obě složky jsou jedna (`[pico] mellotron_path` =
+  `[tape] path` = `tape`).
+- Úprava (označená `ACRSynth:`): `kBank` / `kBankSize` v `bank.h` jsou
+  ukazatel a počet, které obal nastaví po načtení pásek (místo generované tabulky
+  `mello_bank.cpp` a dat `mello_*.cpp` 22 MB zdrojáku).
+- Obal: `include/synth/mellotronsynth.h`, `src/synth/mellotronsynth.cpp`
+  (`CMellotronSynth`). Načítání: pro každý pásek (pořadí a názvy jako PicoFaceMT)
+  nahrávky G2 … G5 podle kořene, ze souboru jen data do konce smyčky + 1 vzorek
+  (rozvinutá smyčka sady Tape se dál nečte), rozsahy kláves po třech od G2 jako
+  PicoFaceMT (horní mez F5). Chybí-li sady, je nástroj „Mellotron N/A“ s textem
+  „Tapes WAV -> tape/“. Engine běží na kmitočtu výstupu (bez převzorkování),
+  ×0,6 a měkký limiter, mono na oba kanály.
+
+### Varianty, presety a hraní
+
+- Bez variant. **Preset = pásek na stopě A** (10: Gc3 Brass, M300A Violins,
+  M300B Violin, M400 Cello, M400 Cmb Choir, M400 String Section, M400 Woodwind2,
+  MKII 3 Violins, MKII Brass, MKII Flute); výběr presetu dá volič na A. Po startu
+  rámeček M400: A MKII Flute, B MKII 3 Violins, C M400 Cello.
+- **Omni**, 16 hlasů (volič mezi dvěma stopami = 2 hlasy na klávesu), klávesy
+  G2–F5 (43–77), pitch bend ±2, program change 0–9 = pásek na stopě A.
+- CC jako PicoFaceMT: 3 volič stop (A, A+B, B, B+C, C), 7 hlasitost, 12 / 13 wow /
+  flutter, 71 saturace, 72 / 73 doznění / náběh, 74 tón, 64 sustain, 120 / 123.
+  Navíc ACRSynth (v PicoFaceMT jen v GUI): 14 / 15 / 16 pásek na stopě A / B / C
+  (0–127 rozdělené na 10 pásek), 75 cvaknutí, 76 tah pásku, 77 citlivost na
+  velocity, 78 omezení délky pásku (≥ 64 = 8 s), 79 návrat pásku, 121 bend a sustain.
+
+### Knoby a táhla
+
+Knoby: K1 volič stop (3), K2 tón (74), K3 saturace (71), K4 wow (12), K5 flutter
+(13), K6 náběh (73), K7 doznění (72), K8 cvaknutí (75). Táhla: F1–F3 pásek na
+stopě A / B / C (14–16), F4 tah pásku (76), F5 velocity (77), F6 návrat (79),
+F7 délka pásku (78), F9 hlasitost (7).
+
+### Úrovně, zátěž a RAM
+
+- Akord C-E-G-C (velocity 100, 2 s) 10 pásek: bez zeslabení medián špiček 0,65
+  → obal ×0,6: min 0,36, medián 0,39, max 0,43.
+- RAM: **7,8 MB** (10 pásek po 0,72–0,78 MB) + engine několik kB; načítá se při
+  výběru nástroje (jako sady reface CP).
+- CPU na PC (s na 1 s zvuku, 48 kHz, volič A+B): 1 klávesa (2 hlasy) 0,0013,
+  **8 kláves (16 hlasů) 0,0033**; odhad Pi 3 (×10) **~3–4 % jádra**.
+
+### Porovnání s enginem Tape
+
+- **Tape** (vlastní engine ACRSynth) hraje celé sady (každá klávesa vlastní
+  vzorek, max. 12 s, i jiné sady než Mellotron), s šumem pásku a rozladěním kláves;
+  smyčky nezná (proto `make_ccby_sets.py` smyčku rozvine do 12 s).
+- **Mellotron (PicoFaceMT)** čte tytéž soubory, ale hraje **smyčky** ze `smpl`
+  (nekonečně dlouhý tón, nebo 8 s s CC 78), má **tři stopy a volič** (prolínání
+  dvou pásek), tah pásku, návrat pružinou, cvaknutí klávesy a nahrávky jen
+  po třech klávesách (transpozice nejvýš ±2 půltóny).
+- **Při poslechu porovnat** oba enginy se stejnými pásky – viz `TODO_PICO.md`.

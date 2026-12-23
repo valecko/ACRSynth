@@ -15,6 +15,7 @@
 #include "synth/juno60synth.h"
 #include "synth/obxpicosynth.h"
 #include "synth/refaceycsynth.h"
+#include "synth/mellotronsynth.h"
 #include "synth/refacecpsynth.h"
 #include "synth/jvpicosynth.h"
 #include "synth/m1synth.h"
@@ -40,6 +41,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"reface CP", "refacecp", nullptr, Create<CRefaceCPSynth>},
 	{"OB-X", "obx", nullptr, Create<CObxPicoSynth>},
 	{"reface YC", "refaceyc", nullptr, Create<CRefaceYCSynth>},
+	{"Mellotron", "mellotron", "Tapes WAV -> tape/", Create<CMellotronSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)

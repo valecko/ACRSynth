@@ -1,4 +1,4 @@
-# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
+# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
 nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`,
@@ -11,7 +11,7 @@ JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž)
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 42 záznamů: OK 30, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
+Celkem 44 záznamů: OK 32, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -57,8 +57,57 @@ Celkem 42 záznamů: OK 30, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 
 | 2026-12-23 18-00-00 pico_refaceyc_test – reface YC v enginu Pico, stopy, CC, rotary, hlasy, zátěž | OK | ano | Docker | PICO, REFACEYC, VARHANY, ZÁTĚŽ, POLYFONIE |
 | 2026-12-23 18-05-00 regrese aarch64, newlib a controllermap po přidání reface YC do Pico | OK | ano | Docker | PICO, REFACEYC, AARCH64, CONTROLLERMAP |
 | 2026-12-23 18-30-00 regrese po sloučení reface DX do větve Pico (DX za Juno-60) | OK | ano | Docker | PICO, REFACEDX, AARCH64, CONTROLLERMAP |
+| 2026-12-23 20-00-00 pico_mellotron_test – Mellotron v enginu Pico, pásky ze sad Tape, shoda s PicoFaceMT, zátěž | OK | ano | Docker | PICO, MELLOTRON, TAPE, VZORKY, ZÁTĚŽ |
+| 2026-12-23 20-05-00 regrese aarch64, newlib a controllermap po přidání Mellotronu do Pico | OK | ano | Docker | PICO, MELLOTRON, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-23 20-00-00 pico_mellotron_test – Mellotron v enginu Pico, pásky ze sad Tape, shoda s PicoFaceMT, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, MELLOTRON, TAPE, VZORKY, ZÁTĚŽ
+
+`tests/pico/pico_mellotron_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_refaceyc_test`: vždy bez pásek, se složkou `/tapes` znovu s páskami, s `/mtdata`
+(= `instruments/PicoFaceMT/src/data` rozbaleného snapshotu) navíc přeloží původní
+banku PicoFaceMT (`MELLO_REFERENCE`) a porovná ji s načtenými WAV; WAV jen s `/out`.
+Pásky: `tests/tape/make_ccby_sets.py <ZIP snapshotu> out/mt_tapes` (63,5 MB, mimo git).
+
+```
+docker run --rm -v "<wt>:/src:ro" -v mt32pi-work:/work -v "<wt>\out\pico_wav:/out" -v "<wt>\out\mt_tapes:/tapes:ro" -v "<archive>\src\picovintage\extracted\PicoVintageSynthCollection-523cf0d…\instruments\PicoFaceMT\src\data:/mtdata:ro" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK** (bez pásek i s nimi).
+- Bez pásek: „Mellotron N/A“, init error „No tapes in tape/“, halda zpět.
+- V Pico s páskami: 10 presetů (start MKII Flute), nota přes Pico, na haldě
+  **7,8 MB** (pásky 723–781 kB), po přepnutí zpět halda na výchozí hodnotě, preset
+  obnoven (M400 Cello).
+- Shoda s PicoFaceMT: všech 10 pásek × 12 zón, **vzorky od začátku zóny do konce
+  smyčky shodné**, kořeny a smyčky shodné; rozsah kláves se liší v 1 zóně
+  (M300B Violin, PicoFaceMT horní mez G5, obal F5).
+- MKII Flute A4: první běh přes nulové průchody 883,9 Hz (flétna má silnou
+  2. harmonickou) → autokorelace v okolí ±půl oktávy: **444,4 Hz** (korelace 0,999;
+  rozlišení po celých vzorcích 48000/108), bend +2 poměr 1,125.
+- Klávesa 30 mimo pásky bez hlasu; volič A+B = 2 hlasy na klávesu; CC 14 = 127 →
+  pásek 9 na A, CC 16 = 0 → pásek 0 na C; program 3 = M400 Cello, program 50 se
+  ignoruje; 18 kláves → **16 hlasů**; sustain drží (0,166), po uvolnění ticho.
+- Akord C-E-G-C 2 s všech 10 pásek: první běh s výstupem ×1 medián 0,65 → ×0,6:
+  min 0,36, **medián 0,39**, max 0,43.
+- WAV (`out\pico_wav\mellotron\`): MKII Flute, MKII 3 Violins, M400 Cello,
+  M400 Cmb Choir, Gc3 Brass (fráze 6 not).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, volič A+B): klid 0,0008, 1 klávesa (2 hlasy)
+  0,0013, **8 kláves (16 hlasů) 0,0033** → odhad Pi 3 (×10) ~3–4 % jádra.
+- Stejný běh: ostatní testy Pico ALL OK (10 binárek).
+
+## 2026-12-23 20-05-00 regrese aarch64, newlib a controllermap po přidání Mellotronu do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, MELLOTRON, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově engine PicoFaceMT s `-w`, `mellotronsynth.cpp`
+  s `-Werror`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh engine mello_click mellotronsynth`: `cosf`, `expf`,
+  `powf`, `sinf`, `tanhf`, `snprintf`, `memcmp`, `strchr` v newlib; „MISSING“ jen FatFs
+  `f_open` / `f_read` / `f_lseek` / `f_close` (Circle), `memset` a `_Unwind_Resume` –
+  v pořádku.
+- `controllermap_test`: **OK**, profil „Pico Mellotron“, K1 → CC 3, K8 → CC 75,
+  F1 → CC 14, F9 → CC 7.
 
 
 ## 2026-12-23 18-30-00 regrese po sloučení reface DX do větve Pico (DX za Juno-60)

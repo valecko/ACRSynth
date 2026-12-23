@@ -26,6 +26,7 @@ enum class TPicoInstrument : unsigned
 	RefaceCP, // Yamaha reface CP (PicoFaceCP)
 	ObX,      // Oberheim OB-X (PicoFaceOB, OB-Xf)
 	RefaceYC, // Yamaha reface YC (PicoFaceYC)
+	Mellotron, // Mellotron M400S tapes (PicoFaceMT)
 	Count
 };
 

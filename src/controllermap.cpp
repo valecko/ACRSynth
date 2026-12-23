@@ -574,6 +574,16 @@ namespace
 		 {CC(102, "16'"), CC(103, "5 1/3'"), CC(104, "8'"), CC(105, "4'"), CC(106, "2 2/3'"), CC(107, "2'"),
 		  CC(108, "1 3/5'"), CC(109, "1 1/3'"), CC(110, "1'")},
 		 static_cast<int>(TPicoInstrument::RefaceYC)},
+
+		// Mellotron (PicoFaceMT): CC podle PicoFaceMT (3 volič stop, 74 tón, 71 sytost pásku,
+		// 12 / 13 wow / flutter, 73 / 72 náběh / doznění, 7 hlasitost) a navíc ACRSynth
+		// (75 cvaknutí, 14-16 pásek na stopě A / B / C, 76 tah, 77 velocity, 79 návrat, 78 doběh)
+		{TSynth::Pico,
+		 {CC(3, "Track"), CC(74, "Tone"), CC(71, "Drive"), CC(12, "Wow"), CC(13, "Flutter"), CC(73, "Attack"),
+		  CC(72, "Release"), CC(75, "Click")},
+		 {CC(14, "Tape A"), CC(15, "Tape B"), CC(16, "Tape C"), CC(76, "Key drag"), CC(77, "Velocity"),
+		  CC(79, "Rewind"), CC(78, "Tape limit"), N, CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::Mellotron)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

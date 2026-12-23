@@ -41,6 +41,10 @@ aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror $CI -c /src/src/synth/refacecpsy
 O=/src/src/synth/obx/picofaceob
 aarch64-none-elf-g++ $F -std=gnu++17 -w -I $O/include -c $O/src/OB_Engine.cpp -o $B/OB_Engine.o
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $O/include -c /src/src/synth/obxpicosynth.cpp -o $B/obxpicosynth.o
+# Mellotron jako v Kernel.mk (C++17, engine PicoFaceMT s -w)
+M=/src/src/synth/mellotron/picofacemt
+for f in engine mello_click; do aarch64-none-elf-g++ $F -std=gnu++17 -w -I $M/include -c $M/src/$f.cpp -o $B/$f.o; done
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $M/include -c /src/src/synth/mellotronsynth.cpp -o $B/mellotronsynth.o
 # reface YC jako v Kernel.mk (header-only PicoFaceYC přes -isystem)
 Y=/src/src/synth/refaceyc/picofaceyc
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $Y/include -isystem $Y/include/yc_engine -isystem $Y/effects -c /src/src/synth/refaceycsynth.cpp -o $B/refaceycsynth.o

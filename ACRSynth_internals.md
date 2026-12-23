@@ -2324,6 +2324,24 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - `YC_MAX_VOICES` z makra `PICOFACEYC_MAX_VOICES` (výchozí 16); host test měří
   32 / 64 překladem s jinou hodnotou.
 
+## Mellotron – nástroj enginu Pico, PicoFaceMT (2026-12-23)
+
+- Jedenáctý nástroj Pico: `CMellotronSynth` (`src/synth/mellotronsynth.cpp`) nad
+  enginem PicoFaceMT (`src/synth/mellotron/picofacemt/`, `mello::Engine`, C++17,
+  překlad s `-w`). Adaptér `MT_Instrument.cpp` (MIDI, GUI) přepsaný v obalu.
+- **Data za běhu místo generovaného kódu:** PicoFaceMT má pásky jako 22 MB zdrojáku
+  (`mello_*.cpp`, CC BY). Patch `bank.h` (`ACRSynth:`) mění `kBank` / `kBankSize`
+  na ukazatel a počet; obal je nastaví po načtení sad WAV enginu Tape z `tape/`
+  (`make_ccby_sets.py` píše kořen a původní smyčku do `smpl`, takže se čte jen
+  začátek souboru do konce smyčky + 1 vzorek). Host test s `MELLO_REFERENCE`
+  překládá původní data a porovná vzorky, kořeny i smyčky (shodné). Rozsahy kláves
+  se skládají po třech od G2 – v jedné zóně PicoFaceMT jde horní mez až na G5
+  (79), obal končí na F5. Stejný postup (sdílet sady s jiným enginem místo
+  přibalení dat) se hodí i pro další nástroje s velkými daty.
+- `kBank` je globální – v paměti je jen jeden nástroj Pico, takže nevadí;
+  destruktor ho nuluje.
+- Cvaknutí klávesy (`mello_click.cpp`, 3,5 kB, CC BY) je přeložené v kernelu.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

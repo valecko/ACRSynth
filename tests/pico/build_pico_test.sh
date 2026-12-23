@@ -14,12 +14,15 @@
 #     351 patchů, ladění, hlasy, knoby, úrovně, zátěž; WAV do /out/obx; pak zátěž s 8/12/16 hlasy
 #  8) pico_refaceyc_test: CPicoSynth se skutečným reface YC (obal, PicoFaceYC) a nástroj přímo:
 #     ladění, stopy, CC, hlasy, registrace, převzorkování, zátěž; WAV do /out/refaceyc
+#  9) pico_mellotron_test: CPicoSynth se skutečným Mellotronem (obal, PicoFaceMT); bez pásek jen
+#     chybějící data, s páskami (/tapes = složka tape z tests/tape/make_ccby_sets.py) načtení,
+#     shoda s původní bankou PicoFaceMT (/mtdata = její src/data), ladění, volič, CC, zátěž; WAV do /out/mellotron
 # Ostatní skutečné nástroje mají vlastní testy: tests/d50, tests/m1, tests/solina, tests/prophetvs.
 #   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] [-v "<složka refacecp>:/sets:ro"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
 # (svazek mt32pi-work je potřeba jen pro pico_vs_test: hlavičky munt a inih kvůli config.h)
 set -e
 B=/tmp/picotest
-mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc
+mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc $B/mt
 F="-O2 -std=gnu++14 -I /src/win/shim -I /src/include -Wall -Wextra -Wno-unused-parameter"
 g++ $F -Werror -c /src/src/synth/picosynth.cpp -o $B/picosynth.o
 g++ $F -c /src/src/midimonitor.cpp -o $B/midimonitor.o
@@ -106,6 +109,24 @@ if [ -d /work/hammond/build-munt/include ]; then
         g++ $B/picosynth.o $B/midimonitor.o $B/yc$V/*.o $B/yc/pico_refaceyc_test.o -lm -o $B/pico_refaceyc_test$V
         $B/pico_refaceyc_test$V --cpu
     done
+
+    M=/src/src/synth/mellotron/picofacemt
+    for f in engine mello_click; do g++ -O2 -std=gnu++17 -w -I $M/include -c $M/src/$f.cpp -o $B/mt/$f.o; done
+    g++ $FV -std=gnu++17 -Werror -I $M/include -c /src/src/synth/mellotronsynth.cpp -o $B/mt/mellotronsynth.o
+    MTREF=
+    if [ -d /mtdata ]; then
+        # původní banka PicoFaceMT (jen pole pásek, bez mello_bank.cpp) pro porovnání s načtenými WAV
+        mkdir -p $B/mtref
+        for f in /mtdata/mello_*_*.cpp; do g++ -O1 -std=gnu++17 -w -I $M/include -I /mtdata -c $f -o $B/mtref/$(basename $f .cpp).o; done
+        MTREF="-DMELLO_REFERENCE -I /mtdata"
+    fi
+    g++ $FV -std=gnu++17 -Wno-mismatched-new-delete -I $M/include $MTREF -c /src/tests/pico/pico_mellotron_test.cpp -o $B/mt/pico_mellotron_test.o
+    g++ $B/picosynth.o $B/midimonitor.o $B/mt/*.o $( [ -n "$MTREF" ] && echo $B/mtref/*.o ) -lm -o $B/pico_mellotron_test
+    $B/pico_mellotron_test
+    if [ -d /tapes ]; then
+        OUT=; if [ -d /out ]; then mkdir -p /out/mellotron; OUT=/out/mellotron; fi
+        $B/pico_mellotron_test /tapes $OUT
+    fi
 else
     echo "pico_vs_test SKIPPED: mount the mt32pi-work volume (-v mt32pi-work:/work)"
     exit 1

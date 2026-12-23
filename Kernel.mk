@@ -304,6 +304,9 @@ OBJS		:=	src/config.o \
 			src/synth/obx/picofaceob/src/OB_Engine.o \
 			src/synth/obxpicosynth.o \
 			src/synth/refaceycsynth.o \
+			src/synth/mellotron/picofacemt/src/engine.o \
+			src/synth/mellotron/picofacemt/src/mello_click.o \
+			src/synth/mellotronsynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -396,6 +399,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/refacedx/picofacedx/*.d src/synth/refacedx/picofacedx/*.o \
 			src/synth/refacecp/picofacecp/src/*.d src/synth/refacecp/picofacecp/src/*.o \
 			src/synth/obx/picofaceob/src/*.d src/synth/obx/picofaceob/src/*.o \
+			src/synth/mellotron/picofacemt/src/*.d src/synth/mellotron/picofacemt/src/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -673,6 +677,10 @@ src/synth/refacecpsynth.o src/synth/refacecpsynth.d: CPPFLAGS += -std=gnu++17 $(
 # OB-X (Pico): engine PicoFaceOB (port of OB-Xf, third-party code, C++17, namespace picofaceob)
 src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d: CFLAGS += -w
 src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d src/synth/obxpicosynth.o src/synth/obxpicosynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/obx/picofaceob/include
+# Mellotron (Pico): engine PicoFaceMT (third-party code, C++17); tapes read from tape/ at run time
+MELLOTRON_OBJS	:=	src/synth/mellotron/picofacemt/src/engine.o src/synth/mellotron/picofacemt/src/mello_click.o
+$(MELLOTRON_OBJS) $(MELLOTRON_OBJS:.o=.d): CFLAGS += -w
+$(MELLOTRON_OBJS) $(MELLOTRON_OBJS:.o=.d) src/synth/mellotronsynth.o src/synth/mellotronsynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/mellotron/picofacemt/include
 # reface YC (Pico): header-only engine PicoFaceYC (third-party code, C++17 inline variables)
 src/synth/refaceycsynth.o src/synth/refaceycsynth.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/refaceyc/picofaceyc/include -isystem src/synth/refaceyc/picofaceyc/include/yc_engine -isystem src/synth/refaceyc/picofaceyc/effects
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
