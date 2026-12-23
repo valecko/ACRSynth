@@ -55,5 +55,6 @@
 "53":"The Casio RZ-1 sampling drum machine (1986): two uPD934G PCM chips from MAME, played from MIDI, with own samples from WAV files",
 "54":"The Roland MKS-20 / RD-1000 SA piano (and the Rhodes MK-80) emulated from the original ROMs: original firmware on an emulated CPU driving the SA sound chip",
 "55":"Alesis MIDIverb reverb / delay (DSP from MAME) fed by a built-in synth",
-"56":"Sequential Circuits Prophet-5 and Six-Trak analog voices from MAME (CEM3340, CEM3320, CEM3310, CEM3394) played from MIDI without firmware"
+"56":"Sequential Circuits Prophet-5 and Six-Trak analog voices from MAME (CEM3340, CEM3320, CEM3310, CEM3394) played from MIDI without firmware",
+"58":"Arcade lo-fi sampler: ADPCM / PCM sample chips of arcade boards from MAME (OKI MSM6295, NEC uPD7759, MSM5205, YMZ280B, K053260, Sega PCM) playing your own sample ROMs"
 }

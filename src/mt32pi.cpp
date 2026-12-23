@@ -178,6 +178,7 @@ CMT32Pi::CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSyste
 	  m_pMKS20Synth(nullptr),
 	  m_pMidiverbSynth(nullptr),
 	  m_pProphet5Synth(nullptr),
+	  m_pAdpcmSynth(nullptr),
 	  m_pSpeechSynth(nullptr),
 	  m_pSnesSynth(nullptr)
 #ifdef ACRSYNTH_JV880
@@ -494,6 +495,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	InitMidiverbSynth();
 	LCDLog(TLCDLogType::Startup, "Init Prophet-5");
 	InitProphet5Synth();
+	LCDLog(TLCDLogType::Startup, "Init ADPCM");
+	InitAdpcmSynth();
 	LCDLog(TLCDLogType::Startup, "Init Speech");
 	InitSpeechSynth();
 	LCDLog(TLCDLogType::Startup, "Init SNES");
@@ -579,6 +582,7 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 	m_Panel.AddEngine(TSynth::MKS20, m_pMKS20Synth, "MKS-20");
 	m_Panel.AddEngine(TSynth::MIDIverb, m_pMidiverbSynth, "MIDIverb");
 	m_Panel.AddEngine(TSynth::Prophet5, m_pProphet5Synth, "Prophet-5");
+	m_Panel.AddEngine(TSynth::Adpcm, m_pAdpcmSynth, "ADPCM");
 	m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 	m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
 	m_Panel.AddPlannedEngines();
@@ -693,6 +697,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 		m_pCurrentSynth = m_pMidiverbSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Prophet5)
 		m_pCurrentSynth = m_pProphet5Synth;
+	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Adpcm)
+		m_pCurrentSynth = m_pAdpcmSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::Speech)
 		m_pCurrentSynth = m_pSpeechSynth;
 	else if (m_pConfig->SystemDefaultSynth == CConfig::TSystemDefaultSynth::SNES)
@@ -815,6 +821,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 			m_pCurrentSynth = m_pMidiverbSynth;
 		else if (m_pProphet5Synth)
 			m_pCurrentSynth = m_pProphet5Synth;
+		else if (m_pAdpcmSynth)
+			m_pCurrentSynth = m_pAdpcmSynth;
 		else if (m_pSpeechSynth)
 			m_pCurrentSynth = m_pSpeechSynth;
 		else if (m_pSnesSynth)
@@ -1914,6 +1922,25 @@ bool CMT32Pi::InitProphet5Synth()
 	return true;
 }
 
+bool CMT32Pi::InitAdpcmSynth()
+{
+	assert(m_pAdpcmSynth == nullptr);
+
+	m_pAdpcmSynth = new CAdpcmSynth(m_pConfig->AudioSampleRate);
+	if (!m_pAdpcmSynth->Initialize())
+	{
+		LOGWARN("ADPCM init failed");
+		m_Panel.SetInitError(TSynth::Adpcm, m_pAdpcmSynth->GetInitError());
+		delete m_pAdpcmSynth;
+		m_pAdpcmSynth = nullptr;
+		return false;
+	}
+
+	m_pAdpcmSynth->SetUserInterface(&m_UserInterface);
+
+	return true;
+}
+
 bool CMT32Pi::InitSpeechSynth()
 {
 	assert(m_pSpeechSynth == nullptr);
@@ -2197,6 +2224,7 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 		{m_pMKS20Synth, TSynth::MKS20, "MKS-20"},
 		{m_pMidiverbSynth, TSynth::MIDIverb, "MIDIverb"},
 		{m_pProphet5Synth, TSynth::Prophet5, "Prophet-5"},
+		{m_pAdpcmSynth, TSynth::Adpcm, "ADPCM"},
 		{m_pSpeechSynth, TSynth::Speech, "Speech"},
 		{m_pSnesSynth, TSynth::SNES, "SNES"},
 #ifdef ACRSYNTH_JV880
@@ -2899,6 +2927,8 @@ void CMT32Pi::ProcessEventQueue()
 					m_pMidiverbSynth->AllSoundOff();
 				if (m_pProphet5Synth)
 					m_pProphet5Synth->AllSoundOff();
+				if (m_pAdpcmSynth)
+					m_pAdpcmSynth->AllSoundOff();
 				if (m_pSpeechSynth)
 					m_pSpeechSynth->AllSoundOff();
 				if (m_pSnesSynth)
@@ -3054,6 +3084,8 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 		pNewSynth = m_pMidiverbSynth;
 	else if (NewSynth == TSynth::Prophet5)
 		pNewSynth = m_pProphet5Synth;
+	else if (NewSynth == TSynth::Adpcm)
+		pNewSynth = m_pAdpcmSynth;
 	else if (NewSynth == TSynth::Speech)
 		pNewSynth = m_pSpeechSynth;
 	else if (NewSynth == TSynth::SNES)
@@ -3136,6 +3168,7 @@ void CMT32Pi::SwitchSynth(TSynth NewSynth, CSynthBase* pPlaceholder)
 	                    : NewSynth == TSynth::MKS20     ? "MKS-20 mode"
 	                    : NewSynth == TSynth::MIDIverb  ? "MIDIverb mode"
 	                    : NewSynth == TSynth::Prophet5  ? "Prophet-5 mode"
+	                    : NewSynth == TSynth::Adpcm     ? "ADPCM mode"
 	                    : NewSynth == TSynth::Speech    ? "Speech mode"
 	                    : NewSynth == TSynth::SNES      ? "SNES mode"
 	                                                    : "JV-880 mode";
@@ -3306,6 +3339,8 @@ void CMT32Pi::SetMasterVolume(s32 nVolume)
 		m_pMidiverbSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pProphet5Synth)
 		m_pProphet5Synth->SetMasterVolume(m_nMasterVolume);
+	if (m_pAdpcmSynth)
+		m_pAdpcmSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pSpeechSynth)
 		m_pSpeechSynth->SetMasterVolume(m_nMasterVolume);
 	if (m_pSnesSynth)

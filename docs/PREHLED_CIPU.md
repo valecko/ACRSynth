@@ -85,24 +85,26 @@ Sloupec **ACRSynth**: číslo a název enginu, kde čip už je; „návrh“ odk
 
 Bez vzorků nehrají. Vzorky z ROM her nejsou volně šiřitelné. Návrh pro ACRSynth: engine
 „arkádový lo-fi sampler“, který zakóduje vlastní vzorky uživatele formátem čipu (viz rešerše 3a).
+Hotovo 2026-12-23: engine **58 ADPCM** hraje vzorkové ROM her uživatele na čipech OKIM6295,
+uPD7759, MSM5205, MSM6258, YMZ280B, K053260 a SegaPCM (`docs/README_ADPCM.md`).
 RAM čipy (RF5C68, SNES S-DSP) jdou krmit vlastními vzorky přímo.
 
 | Čip | Výrobce, rok | Kanály a formát | Kde | ACRSynth |
 |---|---|---|---|---|
-| **OKIM6295 / MSM6295** (191 + 4) | OKI, ~1988 | 4 kanály 4bit ADPCM, 256 KB ROM s tabulkou frází, ~7–16 kHz | Capcom CPS1, stovky arkád 90. let | **návrh** (sampler) |
-| **MSM5205** (11) | OKI, ~1983 | 1 kanál 4bit ADPCM, data posílá CPU | arkády 80. let (Double Dragon) | **návrh** (sampler) |
-| **OKIM6258 / MSM6258** (152 + 15) | OKI, ~1987 | 1 kanál 4bit ADPCM | Sharp X68000, arkády | **návrh** (sampler) |
-| **uPD7759** (19) | NEC, ~1987 | 1 kanál ADPCM, vlastní řazení vzorků z ROM nebo proud dat | Sega System 16 (hlasy), Sega Pico | **návrh** (sampler) |
+| **OKIM6295 / MSM6295** (191 + 4) | OKI, ~1988 | 4 kanály 4bit ADPCM, 256 KB ROM s tabulkou frází, ~7–16 kHz | Capcom CPS1, stovky arkád 90. let | **hotovo 2026-12-23** (58 ADPCM) |
+| **MSM5205** (11) | OKI, ~1983 | 1 kanál 4bit ADPCM, data posílá CPU | arkády 80. let (Double Dragon) | **hotovo 2026-12-23** (58 ADPCM) |
+| **OKIM6258 / MSM6258** (152 + 15) | OKI, ~1987 | 1 kanál 4bit ADPCM | Sharp X68000, arkády | **hotovo 2026-12-23** (58 ADPCM) |
+| **uPD7759** (19) | NEC, ~1987 | 1 kanál ADPCM, vlastní řazení vzorků z ROM nebo proud dat | Sega System 16 (hlasy), Sega Pico | **hotovo 2026-12-23** (58 ADPCM) |
 | **RF5C68 / RF5C164** (43 / 17) | Ricoh, ~1989 / 1991 | 8 kanálů 8bit PCM z 64 KB RAM, smyčky, stereo | FM Towns, Sega System 18, Mega-CD (RF5C164) | **návrh** (Chips nebo sampler, vzorky do RAM) |
-| **SegaPCM** (21) | Sega, ~1985 | 16 kanálů 8bit PCM z ROM | Out Run, Space Harrier, After Burner | **návrh** (sampler) |
+| **SegaPCM** (21) | Sega, ~1985 | 16 kanálů 8bit PCM z ROM | Out Run, Space Harrier, After Burner | **hotovo 2026-12-23** (58 ADPCM) |
 | YMW258 MultiPCM (10) | Yamaha / Sega, ~1992 | 28 kanálů PCM z ROM | Sega Model 1 (Virtua Racing) | ne (velká ROM nástrojů) |
 | **C140 / C219** (29 / 11) | Namco, 1987 / ~1992 | 24 / 16 kanálů 8bit PCM (C219 s kompandingem) | Namco System 2, NA-1/NA-2 | **návrh** (sampler) |
 | C352 (56) | Namco, ~1993 | 32 kanálů PCM / μ-law, 4 výstupy | Namco System 11/12/22 | později |
 | K007232 (12) | Konami, ~1987 | 2 kanály 7bit PCM | arkády Konami 80. let | **návrh** (sampler) |
-| **K053260** (14) | Konami, ~1989 | 4 kanály 8bit PCM / 4bit ADPCM, stereo | TMNT, The Simpsons, Sunset Riders | **návrh** (sampler) |
+| **K053260** (14) | Konami, ~1989 | 4 kanály 8bit PCM / 4bit ADPCM, stereo | TMNT, The Simpsons, Sunset Riders | **hotovo 2026-12-23** (58 ADPCM) |
 | K054539 (32) | Konami, ~1993 | 8 kanálů PCM / ADPCM, dozvuk v RAM | Xexex, Lethal Enforcers | později |
 | **QSound** (47) | Capcom, ~1991 | DSP16A: 16 kanálů PCM + 3D prostorový efekt | Capcom CPS1.5, CPS2 (Street Fighter Alpha) | později (velká práce) |
-| **YMZ280B** (23) | Yamaha, ~1993 | 8 kanálů 4bit ADPCM / 8/16bit PCM, až 16 MB ROM | arkády Cave, Psikyo | **návrh** (sampler) |
+| **YMZ280B** (23) | Yamaha, ~1993 | 8 kanálů 4bit ADPCM / 8/16bit PCM, až 16 MB ROM | arkády Cave, Psikyo | **hotovo 2026-12-23** (58 ADPCM) |
 | GA20 (11) | Irem, ~1991 | 4 kanály 8bit PCM | Irem M92 / M107 | **návrh** (sampler) |
 | PWM (11) | Sega, 1994 | 2 kanály PWM DAC (vzorky z CPU) | Sega 32X | ne (triviální DAC) |
 | DAC (13) | – | přímý zápis vzorků procesorem | různé | ne |

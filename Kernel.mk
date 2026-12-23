@@ -255,6 +255,9 @@ OBJS		:=	src/config.o \
 			src/synth/midiverbsynth.o \
 			src/synth/prophet5/prophet5core.o \
 			src/synth/prophet5synth.o \
+			src/synth/adpcm/adpcmchips.o \
+			src/synth/adpcm/adpcmcore.o \
+			src/synth/adpcmsynth.o \
 			src/synth/speech/chipsp0256.o \
 			src/synth/speech/chipvotrax.o \
 			src/synth/speech/chiptms5220.o \
@@ -354,6 +357,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/mks20/*.d src/synth/mks20/*.o \
 			src/synth/midiverb/*.d src/synth/midiverb/*.o \
 			src/synth/prophet5/*.d src/synth/prophet5/*.o \
+			src/synth/adpcm/*.d src/synth/adpcm/*.o \
 			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/snes/*.d src/synth/snes/*.o \
 			src/synth/m1/*.d src/synth/m1/*.o \

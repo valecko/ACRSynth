@@ -451,6 +451,14 @@ namespace
 		  CC(72, "Release"), CC(77, "Poly-mod"), CC(5, "Glide")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(78, "Noise"), CC(76, "LFO rate"),
 		  CC(94, "Detune"), N, N, N}},
+
+		// 58 ADPCM (arkádový lo-fi sampler, čipy z MAME): knoby = filtr, takt čipu
+		// (výška a rychlost), bit crush, release (0 = one-shot), attack, posun
+		// frází, banka ROM, fráze pro preset Pitched; táhla = hlasitost, expression
+		{TSynth::Adpcm,
+		 {CC(74, "Filter"), CC(76, "Chip rate"), CC(77, "Bit crush"), CC(72, "Release"), CC(73, "Attack"),
+		  CC(102, "Phrase shift"), CC(103, "ROM bank"), CC(104, "Pitched phrase")},
+		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS

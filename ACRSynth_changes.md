@@ -65,6 +65,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[pico]` | nástroj JV-880 (PicoFaceJV): `instrument` navíc `jv880`, nové klíče `jv880_gain` (1,0), `jv880_path` (`jv880`, složka ROM JV-880 na SD, sdílená s enginem JV-880) a `jv880_voices` (1–28, 28) | 2026-12-22 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 | `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
+| `[adpcm]` | nová sekce: `gain` (1,0), `path` (`adpcm`, složka sad ROM na SD), `set` (podsložka po startu), `preset` (1–4, mapa not), `voices` (1–32, 8), `channel` (0), `interpolate` (0 / 1), `filter` (Hz, 0 = vypnutý), `release` (0–127, 0 = one-shot); `default_synth = adpcm`; složka `adpcm/<sada>/` se `set.txt` a `samples.txt` (viz `sdcard/adpcm/README.txt`) | 2026-12-23 |
 
 ## SysEx
 
@@ -83,6 +84,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 | `F0 7D 03 33 F7` | engine **Pico** (D-50, M1, Solina; nástroj = varianta) místo D-50; `F0 7D 03 38 F7` (M1) a `F0 7D 03 39 F7` (Solina) už nic nevyberou, poslední engine je MIDIverb `37` | 2026-12-21 |
 | `F0 7D 03 38 F7` | nový engine **Prophet-5** (56, Prophet-5 a Six-Trak z MAME); poslední engine | 2026-12-22 |
+| `F0 7D 03 3A F7` | nový engine **ADPCM** (58, arkádové ADPCM / PCM čipy z MAME; 57 = Geonkick); poslední engine. MIDI: noty = fráze podle presetu, CC 72–74, 76, 77, 102–104 (viz `README_ADPCM.md`) | 2026-12-23 |
 
 ## Tlačítka
 

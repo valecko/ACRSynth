@@ -65,6 +65,7 @@ se přepíná tlačítkem nebo SysExem.
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 | 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
 | 56 | **Prophet-5** (`prophet5`) | **Sequential Circuits Prophet-5 rev 3** (1980) a **Six-Trak** (1984) – analogové hlasy **z MAME** (BSD-3) buzené přímo z MIDI bez firmwaru: Prophet-5 se 2 VCO CEM3340, filtrem CEM3320, obálkami CEM3310, poly-mod, LFO a wheel-mod; Six-Trak s čipem CEM3394; unison, glide; model = varianta, patch = preset (11 / 9) | 5 / 6 | nic |
+| 58 | **ADPCM** (`adpcm`) | **arkádový lo-fi sampler** – ADPCM / PCM čipy automatů **z MAME** (BSD-3): **OKI MSM6295** (tabulka frází, 4 hlasy na čip), **NEC uPD7759** (tabulka v hlavičce), **MSM5205 / MSM6258, YMZ280B, K053260, Sega PCM** (vzorky ze `samples.txt`); polyfonie = víc instancí čipu, sada ROM = varianta, mapa not = preset; takt čipu, bit crush, filtr | 1–32 (8) | ROM her |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -144,7 +145,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5.
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5 → ADPCM (58; 57 = Geonkick).
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -173,7 +174,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`, ADPCM = `3A`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -233,6 +234,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
 | MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
 | Prophet-5 | **cutoff** (CC 74), **rezonance** (CC 71), **obálka filtru** (CC 79), náběh / pokles / uvolnění obou obálek (CC 73 / 75 / 72), **poly-mod** osc B (CC 77; Six-Trak modulace filtru VCO), glide (CC 5) – střed = patch | F1 hlasitost, F2 expression, F3 mod wheel (CC 1), F4 šum (CC 78), F5 rychlost LFO (CC 76), F6 rozladění osc B (CC 94; Six-Trak rozladění unisonu) |
+| ADPCM | **filtr** (CC 74, 127 = vypnutý), **takt čipu** (CC 76, výška a rychlost ±1 oktáva), **bit crush** (CC 77), uvolnění (CC 72, 0 = one-shot), náběh (CC 73), posun frází (CC 102), banka ROM (CC 103), fráze presetu Pitched (CC 104) | F1 hlasitost, F2 expression |
 | Pico: M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Pico: Solina | **crescendo** (CC 73), **sustain** (CC 72), **hloubka ensemble** (CC 93, 0 = ensemble vypnutý), rychlost ensemble (CC 76), hloubka tremola (CC 92), **tón** (CC 74, střed = originál), šíře sterea (CC 94), phaser (CC 95, 0 = vypnutý) | **úrovně registrů** Contrabass, Cello, Viola, Violin, Trumpet, Horn (CC 102–107), F7 Bass Volume (CC 108), F8 expression, F9 hlasitost |
 | Pico: Prophet VS | **vektor X / Y** (joystick, CC 16 / 17, střed = 64), **cutoff** (CC 74), **rezonance** (CC 71), hloubka obálky filtru (CC 79), náběh (CC 73), doznění (CC 72), čas obálky mixu (CC 18); knoby 3–8 posouvají parametry programu (střed = beze změny) | F1 hlasitost, F2 mod wheel, F3 chorus (CC 93), F4 rychlost LFO (CC 76), F5 glide (CC 5) |
@@ -3711,6 +3713,68 @@ jsou vlastní, ne tovární banky.
 > 2,5–3 % jádra (2× převzorkování 5,5 %), Six-Trak 6 hlasů 1,3 % (3 %) →
 > **odhad Pi 3 18–36 % / 9–15 % jádra** při 1×. **Neověřeno: Pi 3,
 > poslech** (viz `TODO_PROPHET5.md`, podrobnosti `README_PROPHET5.md`).
+
+---
+
+## 58 · ADPCM (arkádový lo-fi sampler, čipy z MAME)
+
+**Co to je:** automaty 80. a 90. let hrály řeč, bicí a efekty ze 4bitových
+ADPCM ROM. Engine hraje tyto ROM **dekodéry a logikou čipů z MAME**
+(`src/devices/sound`, BSD-3): **OKI MSM6295** (4 hlasy, tabulka frází po 8 B
+na začátku ROM, takt 1 MHz / 132 nebo / 165), **NEC uPD7759** (tabulka
+v hlavičce `nn 5A A5 69 55`, rychlost v hlavičkách bloků, takt 640 kHz),
+**OKI MSM5205 / MSM6585** a **MSM6258** (proud bez tabulky), **Yamaha
+YMZ280B**, **Konami K053260** (KADPCM i PCM) a **Sega PCM**. Lo-fi charakter
+zůstává: 12bit ADPCM, původní kmitočty vzorků a převzorkování na 48 kHz
+**držením vzorku** (aliasing jako DAC bez filtru; `interpolate = 1` lineárně).
+
+**Potřebuje:** vzorkové ROM vlastních automatů ve složce
+`adpcm/<sada>/` (každá podsložka = jedna sada), viz `adpcm/README.txt`.
+ROM se spojí podle abecedy (nebo podle `rom=` v `set.txt`). `set.txt`
+(volitelně): `chip`, `clock`, `pin7`, `rate`, `bits`, `nibble`, `rom`,
+`name`. Bez něj se čip pozná z ROM (hlavička uPD7759, platná tabulka MSM6295,
+jinak MSM5205). Čipy bez tabulky hrají vzorky ze `samples.txt` (`offset
+délka [nota] [kmitočet] [název]`), jinak úseky mezi výplní (≥ 256 stejných
+bajtů). Chybí-li sady: „No ADPCM ROM sets“, menu „ROM -> adpcm/<set>/“.
+
+**Tlačítka:** varianta = **sada ROM**, preset = **mapa not**:
+1 *Phrases from C1* (C1 = první fráze: MSM6295 fráze 1, uPD7759 vzorek 0),
+2 *Phrase = note*, 3 *Pitched phrase* (jedna fráze z CC 104 chromaticky,
+C4 = originál), 4 *Sample map* (noty ze `samples.txt`, jen když je mají).
+
+**Hraní:**
+- Polyfonie = **víc instancí čipu**: MSM6295 4 hlasy na čip (příkazy jako od
+  CPU hry), uPD7759 a čipy bez tabulky jeden hlas na instanci; `voices`
+  1–32 (výchozí 8). Stejná nota znovu = stejný hlas, jinak volný nebo nejstarší.
+- **Velocity** = hlasitost: MSM6295 útlum čipu po 3 dB (40 log10 v),
+  ostatní zesílení v².
+- Fráze dohrají do konce (**one-shot** jako na automatu); s release (CC 72)
+  > 0 je Note Off ztlumí, v presetu Pitched vždy.
+- **Banky ROM** (CC 103): MSM6295 okna 256 KB, uPD7759 128 KB (každé okno
+  s vlastní tabulkou, jako přepínání bank ve hrách).
+- Takt čipu CC 76 (±1 oktáva, i rychlost), pitch bend ±2 půltóny, bit crush
+  CC 77 (12 → 4 bity), filtr CC 74 (SVF 2 póly, 127 = vypnutý), náběh CC 73,
+  posun frází CC 102 (64 = 0).
+
+**Displej:** mapa not, pod ní čip, poslední fráze a hrající hlasy
+(`OKIM6295 # 12  3/8`).
+
+**MIDI:** note on/off, program change, pitch bend, CC 7, 11, 72–74, 76, 77,
+102–104, 120, 121, 123; kanál `channel` (0 = všechny).
+
+**Nastavení:** `[adpcm] gain` (1,0), `path` (`adpcm`), `set` (podsložka),
+`preset` (1–4), `voices` (1–32, 8), `channel` (0), `interpolate` (0 / 1),
+`filter` (Hz, 0 = vypnutý), `release` (0–127, 0 = one-shot).
+
+**Výběr enginu SysExem:** `F0 7D 03 3A F7` (číslo 58; 57 je Geonkick).
+
+> **Stav (2026-12-23):** ověřeno host testem `tests/adpcm` na syntetických
+> ROM z vlastních enkodérů (sinus a šum ve všech 8 formátech: SNR dekódování
+> 28–37 dB, výška, délka frází, autodetekce, presety, banky, filtr, bit
+> crush) a kontrolou překladu pro Pi. Zátěž na PC: 32 hlasů ~2 % jádra →
+> **odhad Pi 3 ~5 % při 8 hlasech, ~20 % při 32**. **Neověřeno: skutečné ROM
+> her, poslech, Windows exe, Pi 3** (viz `TODO_ADPCM.md`, podrobnosti
+> `README_ADPCM.md`).
 
 ---
 

@@ -1973,6 +1973,35 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - Po `StartVoice` vynulovat řídicí čítač (`m_nControlCounter = 0`), jinak nová
   nota hraje až 16 vzorků starou výškou (slyšitelné v unisonu / legatu).
 
+## ADPCM – arkádové ADPCM / PCM čipy z MAME, engine 58 (2026-12-23)
+
+- `CAdpcmSynth` (`src/synth/adpcmsynth.cpp`, vzor Tape: sady = podsložky,
+  načtení mimo zámek audia) obaluje `CAdpcmCore` + `CAdpcmRomSet`
+  (`src/synth/adpcm/adpcmcore.cpp`, bez Circle, host test `tests/adpcm`).
+  Porty čipů jsou v `src/synth/adpcm/adpcmchips.cpp` (`COkiAdpcmState`,
+  `COkim6295`, `CUpd7759` jen stand-alone režim, `CAdpcmStream` pro MSM5205,
+  MSM6258, YMZ280B, K053260, SegaPCM), dekódování beze změny, úpravy `ACRSynth:`.
+- **Číslo 58, ne 57:** souběžně vznikal Geonkick (57). Ve větvi ADPCM je
+  `TSynth::Adpcm` hned za `Prophet5` (tedy dočasně 57); po sloučení s Geonkickem
+  (řádek `Geonkick` před `Adpcm`) vychází 58 = SysEx `3A`. Konflikty jsou jen
+  v sousedních řádcích společných souborů.
+- **Polyfonie = instance čipu:** MSM6295 4 hlasy na čip (příkazy stop / fráze /
+  hlas+útlum jako od CPU), uPD7759 a proudy po jednom hlasu. Každý hlas má
+  vlastní fázi převzorkování (výška fráze v presetu Pitched, takt CC 76) –
+  odchylka od čipu, kde 4 hlasy MSM6295 sdílí takt.
+- **uPD7759:** `start_w` ve stavu IDLE nastaví `m_clocks_left = 0`, jinak by
+  start čekal na další takt; v `render()` podmínka `clocks_left <= 0` (stavy po
+  DRQ mohou mít záporný zbytek, MAME to řeší stejně přes `clocks_this_time`).
+  Hlavička každého bloku trvá 36 taktů navíc („just a guess“ v MAME), takže
+  dlouhé vzorky jsou o ~0,2 % delší a fáze vůči originálu ujíždí – test SNR
+  proto měří jen první blok.
+- **MSM6295:** konec fráze je včetně bajtu `stop` (`2 * (stop - start + 1)`
+  půlbajtů); fráze se nespustí na hrajícím hlasu („fixes Got-cha“), proto před
+  startem vždy příkaz stop.
+- **newlib v kernelu (C++14) nemá `std::exp2` / `std::log2`** – `std::pow(2, x)`.
+- Poučení k úpravám skriptem: `str.index()` hledej od místa nahrazení, jinak
+  se při shodě dřív v souboru zdvojí blok (stalo se v testu, opraveno).
+
 ## Úpravy upstream kódu
 
 - `include/midiparser.h`: `SysExBufferSize` 1000 → 4104 (banka DX7) → 6400 (banka FB-01, TX81Z).
