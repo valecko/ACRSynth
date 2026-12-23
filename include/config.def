@@ -494,6 +494,12 @@ CFG(preset,			int,				Prophet5Preset,				1						)
 CFG(oversample,			int,				Prophet5Oversample,			1						)
 END_SECTION
 
+BEGIN_SECTION(geonkick)
+CFG(gain,			float,				GeonkickGain,				1.0f						)
+CFG(kit,			int,				GeonkickKit,				1						)
+CFG(channel,			int,				GeonkickChannel,			10						)
+END_SECTION
+
 BEGIN_SECTION(speech)
 CFG(gain,			float,				SpeechGain,				1.0f						)
 CFG(channel,			int,				SpeechChannel,				0						)

@@ -33,5 +33,6 @@ Originály beze změn. Vlastní úpravy patří do kořene repozitáře (fork mt
 | `snes_spc/` | https://github.com/blarggs-audio-libraries/snes_spc – ZIP snapshotu commitu (originál slack.net/~ant už není dostupný), zip + rozbaleno v `extracted/`; engine SNES (kopie `SPC_DSP` v `src/synth/snes/spc_dsp`), viz `snes_spc/README.md` | 0.9.0, `ec8ee2b` (SHA-256 zipu `7003df97…68c2`) | 2026-12-20 | LGPL-2.1+ |
 | `setbfree/setBfree/` | git https://github.com/pantherb/setBfree.git | `39a2106` (2026-11-19) | 2026-12-05 | GPLv2+ |
 | `picovintage/` | https://github.com/Michi71/PicoVintageSynthCollection – ZIP snapshotu (codeload, SHA-256 `c48cad26…a9c0`) + rozbaleno v `extracted/`; engine D-50 (PicoFaceD5: hlavičky DSP, presety, tabulka vzorků), viz `picovintage/README.md` | `523cf0d` (2026-12-07) | 2026-12-20 | GPL-3.0-or-later |
+| `geonkick/` | https://github.com/quamplex/geonkick/archive/refs/tags/v3.9.3.tar.gz – tarball tagu (2 926 386 B, SHA-256 `be80a2b0…e5b2`; repozitář přesunut z Geonkick-Synthesizer); presety zkopírované do `archive/banks/geonkick/`; engine Geonkick (DSP v `src/synth/geonkick/dsp`) | 3.9.3, `50a98b9` | 2026-12-23 | GPL-3.0-or-later (presety CC0 / CC-BY / CC-BY-SA, viz banks) |
 
 Podrobnosti ke srovnání Beatrix × setBfree: `SROVNANI_BEATRIX_SETBFREE.md`.

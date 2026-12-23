@@ -22,7 +22,7 @@ static u32 CCMessage(u8 nChannel, u8 nCC, u8 nValue) { return 0xB0 | nChannel | 
 int main()
 {
 	CControllerMap Map;
-	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb", "Prophet-5"};
+	const char* const Engines[] = {"MT-32", "SoundFont", "AudioPCI", "GZ-70SP", "OPL4", "SC-55", "SC-88", "SoundScape", "TG100", "XG", "Ensoniq", "Home Keys", "JV-880", "ePiano", "Piano", "Aeolus", "Combo", "Hammond", "Bristol", "CZ-101", "JX10", "MiniSynth", "OB-Xd", "Open303", "Vector", "DX7", "FM Chips", "IMFC", "OPL3", "TX81Z", "Chips", "SID", "Faust", "Guitar", "Physical", "STK", "AMY", "Plaits", "Granular", "Sampler", "Tape", "Theremin", "Csound", "Pd", "AWE32", "GUS", "Paula", "LinnDrum", "DMX", "Speech", "SNES", "Pico", "TR-707", "RZ-1", "MKS-20", "MIDIverb", "Prophet-5", "Geonkick"};
 
 	for (unsigned e = 0; e <= static_cast<unsigned>(LastSynth); ++e)
 	{
@@ -412,6 +412,16 @@ int main()
 	CHECK(Map.Translate(TSynth::Prophet5, nMessage) && nMessage == CCMessage(0, 1, 127), "Prophet-5 fader 3 -> CC 1 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 76, 20);
 	CHECK(!Map.Translate(TSynth::Prophet5, nMessage), "Prophet-5 fader 7 must be dropped");
+
+	// Geonkick: knob 1 -> CC 102 (ladění), knob 8 -> CC 109 (výběr), táhlo 1 -> CC 110, táhlo 9 -> CC 118
+	nMessage = CCMessage(0, 20, 70);
+	CHECK(Map.Translate(TSynth::Geonkick, nMessage) && nMessage == CCMessage(0, 102, 70), "Geonkick knob 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(9, 27, 5);
+	CHECK(Map.Translate(TSynth::Geonkick, nMessage) && nMessage == CCMessage(9, 109, 5), "Geonkick knob 8 -> CC 109 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 100);
+	CHECK(Map.Translate(TSynth::Geonkick, nMessage) && nMessage == CCMessage(0, 110, 100), "Geonkick fader 1 -> CC 110 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 127);
+	CHECK(Map.Translate(TSynth::Geonkick, nMessage) && nMessage == CCMessage(0, 118, 127), "Geonkick fader 9 -> CC 118 (got %08X)", nMessage);
 
 	// Speech: knob 1 -> CC 5 (glide), knob 6 -> CC 102 (zpěv / věta), táhlo 1 -> CC 7, táhlo 3 nic
 	nMessage = CCMessage(0, 20, 30);

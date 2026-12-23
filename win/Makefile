@@ -41,6 +41,9 @@ OPL3CLONES	:= src/synth/opl3/cqm/snd_cqm_nuked.c src/synth/opl3/esfmu/esfm.c src
 AWE32EMU	:= src/synth/awe32/emu8k/snd_emu8k.c
 # GUS: GF1 of 86Box (from snd_gus.c, GPL-2.0+)
 GUSEMU		:= src/synth/gus/gf1/gf1.c
+# Geonkick: DSP of Geonkick 3.9.3 (C, GPL-3.0+, ACRSynth patches) and its helper
+GEONKICKC	:= $(addprefix src/synth/geonkick/dsp/,envelope.c oscillator.c filter.c distortion.c gkick_buffer.c) \
+		   src/synth/geonkick/gkick_acrsynth.c
 # SID: reSIDfp (libresidfp 1.3.0, copy in src/synth/sid/residfp)
 RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)) \
 		   src/synth/sid/residfp/resample/SincResampler.cpp
@@ -115,6 +118,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/mks20synth.cpp src/synth/mks20/mks20core.cpp src/synth/mks20/mcu.cpp src/synth/mks20/sound_chip.cpp src/synth/mks20/spaced.cpp \
 		   src/synth/midiverbsynth.cpp src/synth/midiverb/midiverbdsp.cpp src/synth/midiverb/midiverbcore.cpp \
 		   src/synth/prophet5synth.cpp src/synth/prophet5/prophet5core.cpp \
+		   src/synth/geonkicksynth.cpp src/synth/geonkick/geonkickcore.cpp \
 		   src/synth/speechsynth.cpp src/synth/speech/chipsp0256.cpp src/synth/speech/chipvotrax.cpp src/synth/speech/chiptms5220.cpp \
 		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp \
 		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp \
@@ -133,7 +137,7 @@ endif
 CORE_OBJS	:= $(addprefix $(OBJ)/core/,$(CORE:.cpp=.o)) $(OBJ)/core/src/synth/amy/amyglue.o $(OBJ)/inih/ini.o \
 		   $(addprefix $(OBJ)/core/,$(SSCAPEEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(ENSEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(OPL4EMU:.c=.o)) \
 		   $(addprefix $(OBJ)/core/,$(OPL3CLONES:.c=.o)) $(addprefix $(OBJ)/core/,$(AWE32EMU:.c=.o)) \
-		   $(addprefix $(OBJ)/core/,$(GUSEMU:.c=.o)) \
+		   $(addprefix $(OBJ)/core/,$(GUSEMU:.c=.o)) $(addprefix $(OBJ)/core/,$(GEONKICKC:.c=.o)) \
 		   $(addprefix $(OBJ)/core/,$(BRISTOLC:.c=.o))
 
 # --- engine libraries (unchanged sources) -------------------------------------
@@ -296,6 +300,11 @@ $(OBJ)/core/src/synth/awe32/%.o: $(SRC)/src/synth/awe32/%.c
 $(OBJ)/core/src/synth/gus/%.o: $(SRC)/src/synth/gus/%.c
 	@mkdir -p $(dir $@)
 	@echo "  CC    gus/$*"
+	@$(CC) $(CFLAGS) -w -c -o $@ $<
+
+$(OBJ)/core/src/synth/geonkick/%.o: $(SRC)/src/synth/geonkick/%.c
+	@mkdir -p $(dir $@)
+	@echo "  CC    geonkick/$*"
 	@$(CC) $(CFLAGS) -w -c -o $@ $<
 
 # Bristol: -fcommon for the tentative definitions in the bristol headers (as Kernel.mk)

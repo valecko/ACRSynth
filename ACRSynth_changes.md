@@ -65,6 +65,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[pico]` | nástroj JV-880 (PicoFaceJV): `instrument` navíc `jv880`, nové klíče `jv880_gain` (1,0), `jv880_path` (`jv880`, složka ROM JV-880 na SD, sdílená s enginem JV-880) a `jv880_voices` (1–28, 28) | 2026-12-22 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 | `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
+| `[geonkick]` | nová sekce: `gain` (1,0), `kit` (1–9, výchozí 1), `channel` (0–16, výchozí 10); `default_synth = geonkick` | 2026-12-23 |
 
 ## SysEx
 
@@ -82,7 +83,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | GM reset, GS reset, GM master volume | v enginu AWE32 zpracuje přehrávač GM, ostatní SysEx se ignoruje | 2026-12-18 |
 | obecně | SysEx buffer zvětšen z 1000 na 4104 B (kvůli bance DX7) | 2026-12-06 |
 | `F0 7D 03 33 F7` | engine **Pico** (D-50, M1, Solina; nástroj = varianta) místo D-50; `F0 7D 03 38 F7` (M1) a `F0 7D 03 39 F7` (Solina) už nic nevyberou, poslední engine je MIDIverb `37` | 2026-12-21 |
-| `F0 7D 03 38 F7` | nový engine **Prophet-5** (56, Prophet-5 a Six-Trak z MAME); poslední engine | 2026-12-22 |
+| `F0 7D 03 38 F7` | nový engine **Prophet-5** (56, Prophet-5 a Six-Trak z MAME) | 2026-12-22 |
+| `F0 7D 03 39 F7` | nový engine **Geonkick** (57, perkusní syntéza); poslední engine | 2026-12-23 |
 
 ## Tlačítka
 
@@ -622,6 +624,19 @@ táhla F1 hlasitost (CC 7), F2 expression (CC 11). Varianta = model podle ROM
 v `mks20/`, preset = zvuk. Nová sekce `[mks20]` (`gain`, `path`, `tone`,
 `chorus`, `chorus_rate`, `chorus_depth`, `tremolo`, `tremolo_rate`,
 `tremolo_depth`), SysEx `F0 7D 03 36 F7`; `default_synth = mks20`. `README_ACRSynth.md`, kapitola 54 (2026-12-20).
+
+## MIDI v enginu Geonkick
+
+Perkusní syntéza (DSP Geonkicku). Note on na kanálu bicích (`[geonkick]
+channel`, výchozí 10, 0 = všechny) podle GM mapy kitu, velocity = úroveň,
+note off se ignoruje; program change na kanálu bicích = kit; CC 7, 11, 120,
+121, 123 na kanálu bicích; CC 102–118 na kterémkoli kanálu: 102 ladění,
+103 délka, 104 tón, 105 drive, 106 úroveň, 107 panorama vybrané perkuse,
+108 ladění kitu, 109 výběr perkuse, 110–117 hlasitost skupin (kopák, virbl,
+tleskání / rim, hi-hat, tomy, činely, perkuse, ostatní), 118 master; GM / GS
+reset. Knoby K1–K8 → CC 102–109, táhla F1–F9 → CC 110–118. Varianta = kit,
+preset = perkuse. SysEx `F0 7D 03 39 F7` (číslo 57).
+`README_ACRSynth.md`, kapitola 57 (2026-12-23).
 
 ## MIDI v enginu Prophet-5
 

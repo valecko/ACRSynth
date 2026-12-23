@@ -85,9 +85,10 @@ enum class TSynth
 	MKS20,     // 54
 	MIDIverb,  // 55
 	Prophet5,  // 56 // Prophet-5 a Six-Trak (MAME)
+	Geonkick,  // 57 // perkusní syntéza Geonkick
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Prophet5;
+constexpr TSynth LastSynth = TSynth::Geonkick;
 
 #endif

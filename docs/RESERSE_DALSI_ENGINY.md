@@ -85,7 +85,7 @@ Už máme: Elements + Rings (Physical), Beads (Granular), Prophet VS (Vector), M
 | **PicoVintageSynthCollection** (Michi71, 2026, C++17 pro RP2350) | GPL-3 | **D-50** (PicoFaceD5, vlastní LA, ROM uživatele), **Korg M1** (ROM), MKS-20/RD piano, Solina, reface YC/CP | **vysoká hodnota**, nový projekt – věrnost ověřit poslechem |
 | giulioz/rdpiano | GPL-3 | Roland MKS-20 / RD (SA piano), ROM | dobrý, střední práce |
 | Mutable Clouds / Warps / Tides | MIT | Clouds jako efekt | malá práce |
-| Geonkick | GPL-3 | perkusní syntéza bez ROM (kopák, virbl, hi-hat) | střední (oddělit DSP od GUI) |
+| Geonkick | GPL-3 | perkusní syntéza bez ROM (kopák, virbl, hi-hat) | střední (oddělit DSP od GUI) – **hotovo 2026-12-23** jako engine 57 Geonkick (DSP 3.9.3 bez GUI, presety → 9 kitů; `docs/README_GEONKICK.md`) |
 | sfizz | BSD-2 | přehrávač SFZ | střední–vysoká (vlákna, streamování) |
 | WaveSabre, Tunefish 4 | MIT / GPL-3 | demoscénové syntezátory | skromná hodnota |
 | Surge XT, Vital, Odin2, Helm, ZynAddSubFX | GPL | – | na jedno jádro A53 příliš těžké |

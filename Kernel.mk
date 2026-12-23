@@ -257,6 +257,14 @@ OBJS		:=	src/config.o \
 			src/synth/midiverbsynth.o \
 			src/synth/prophet5/prophet5core.o \
 			src/synth/prophet5synth.o \
+			src/synth/geonkick/dsp/envelope.o \
+			src/synth/geonkick/dsp/oscillator.o \
+			src/synth/geonkick/dsp/filter.o \
+			src/synth/geonkick/dsp/distortion.o \
+			src/synth/geonkick/dsp/gkick_buffer.o \
+			src/synth/geonkick/gkick_acrsynth.o \
+			src/synth/geonkick/geonkickcore.o \
+			src/synth/geonkicksynth.o \
 			src/synth/speech/chipsp0256.o \
 			src/synth/speech/chipvotrax.o \
 			src/synth/speech/chiptms5220.o \
@@ -356,6 +364,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/mks20/*.d src/synth/mks20/*.o \
 			src/synth/midiverb/*.d src/synth/midiverb/*.o \
 			src/synth/prophet5/*.d src/synth/prophet5/*.o \
+			src/synth/geonkick/*.d src/synth/geonkick/*.o \
+			src/synth/geonkick/dsp/*.d src/synth/geonkick/dsp/*.o \
 			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/snes/*.d src/synth/snes/*.o \
 			src/synth/m1/*.d src/synth/m1/*.o \
@@ -749,6 +759,10 @@ src/synth/opl4/opl4core.o src/synth/opl4/opl4core.d: CFLAGS += $(OPL4_FLAGS)
 src/synth/awe32/emu8k/snd_emu8k.o src/synth/awe32/emu8k/snd_emu8k.d: CFLAGS += -w
 # GUS: GF1 of 86Box (gf1.c extracted from snd_gus.c, taken code with ACRSynth patches) -w
 src/synth/gus/gf1/gf1.o src/synth/gus/gf1/gf1.d: CFLAGS += -w
+# Geonkick: DSP of Geonkick 3.9.3 (src/synth/geonkick/dsp, taken C code with
+# ACRSynth patches: no threads, glibc rand_r range, bezier without pow) -w
+GEONKICK_DSP_OBJS :=	$(filter src/synth/geonkick/dsp/%,$(OBJS))
+$(GEONKICK_DSP_OBJS) $(GEONKICK_DSP_OBJS:.o=.d): CFLAGS += -w
 # SNES: S-DSP of blargg snes_spc 0.9.0 (SPC_DSP.cpp, taken code without changes) -w
 src/synth/snes/snesdsp.o src/synth/snes/snesdsp.d: CFLAGS += -w
 # SID: reSIDfp (libresidfp 1.3.0) copied into src/synth/sid/residfp (headers in

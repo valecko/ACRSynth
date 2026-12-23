@@ -65,6 +65,7 @@ se přepíná tlačítkem nebo SysExem.
 | 54 | **MKS-20** (`mks20`) | **Roland MKS-20 / RD-1000** (a Rhodes MK-80) – pianový modul se syntézou **SA** (1986) emulovaný z **originálních ROM** (librdpiano, GPL-3.0: procesor HD63701 s firmwarem a zvukový čip SA podle křemíku), chorus a tremolo jednotky; model = varianta (podle ROM na SD), 8 zvuků = presety (Piano 1–3, Harpsichord, Clavi, Vibraphone, E-Piano 1–2) | 16 | vlastní ROM v `mks20/` na SD |
 | 55 | **MIDIverb** (`midiverb`) | **Alesis MIDIverb** (1986) – digitální dozvuk / zpoždění, **efekt**: DSP z diskrétní logiky (128 kroků mikrokódu na vzorek při 23,4 kHz, 16K × 16 bit RAM, 12bitové převodníky) a analogová cesta **z MAME** (BSD-3); protože enginy neběží souběžně, efekt krmí **vestavěný zdroj** hraný z MIDI (drnknutí, pad, zvon, perkuse); program efektu 1–63 = preset, sada ROM (MIDIverb / MIDIFEX) = varianta | 8 (zdroj) | ROM mikrokódu DSP v `midiverb/` na SD |
 | 56 | **Prophet-5** (`prophet5`) | **Sequential Circuits Prophet-5 rev 3** (1980) a **Six-Trak** (1984) – analogové hlasy **z MAME** (BSD-3) buzené přímo z MIDI bez firmwaru: Prophet-5 se 2 VCO CEM3340, filtrem CEM3320, obálkami CEM3310, poly-mod, LFO a wheel-mod; Six-Trak s čipem CEM3394; unison, glide; model = varianta, patch = preset (11 / 9) | 5 / 6 | nic |
+| 57 | **Geonkick** (`geonkick`) | **perkusní syntéza Geonkick** (Iurie Nistor, GPL-3): DSP Geonkicku 3.9.3 bez GUI – až 9 oscilátorů ve 3 vrstvách s obálkami, FM, filtry a distorzí; perkuse se jednou syntetizují do tabulek a hrají z MIDI (GM mapa, kanál 10, velocity, dusení hi-hatu); 9 kitů ze 102 presetů Geonkicku (CC0 / CC-BY / CC-BY-SA), kit = varianta, perkuse = preset | 32 | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -144,7 +145,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5.
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5 → Geonkick.
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -173,7 +174,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`, Geonkick = `39`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -233,6 +234,7 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | MKS-20 | **zvuk** (CC 102, 8 zvuků), hloubka a rychlost chorusu (CC 93 / 76, hloubka 0 = vypnuto), hloubka a rychlost tremola (CC 92 / 77), jas (CC 74), sustain | F1 hlasitost, F2 expression |
 | MIDIverb | **mix dry/wet** (CC 91), **program 1–63** (CC 106), zdroj (CC 102), délka tónu (CC 103), barva (CC 104), vstupní úroveň (CC 105) | F1 hlasitost, F2 expression (zdroj před efektem) |
 | Prophet-5 | **cutoff** (CC 74), **rezonance** (CC 71), **obálka filtru** (CC 79), náběh / pokles / uvolnění obou obálek (CC 73 / 75 / 72), **poly-mod** osc B (CC 77; Six-Trak modulace filtru VCO), glide (CC 5) – střed = patch | F1 hlasitost, F2 expression, F3 mod wheel (CC 1), F4 šum (CC 78), F5 rychlost LFO (CC 76), F6 rozladění osc B (CC 94; Six-Trak rozladění unisonu) |
+| Geonkick | vybraná perkuse: **ladění** (CC 102, ±12 půltónů), **délka** (CC 103), **tón** (CC 104, střed = vypnuto, níž LP, výš HP), **drive** (CC 105), úroveň (CC 106), panorama (CC 107); ladění kitu (CC 108), **výběr perkuse** (CC 109) | **hlasitost skupin** (CC 110–117): kopák, virbl, tleskání / rim, hi-hat, tomy, činely, perkuse, ostatní; F9 master (CC 118) |
 | Pico: M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Pico: Solina | **crescendo** (CC 73), **sustain** (CC 72), **hloubka ensemble** (CC 93, 0 = ensemble vypnutý), rychlost ensemble (CC 76), hloubka tremola (CC 92), **tón** (CC 74, střed = originál), šíře sterea (CC 94), phaser (CC 95, 0 = vypnutý) | **úrovně registrů** Contrabass, Cello, Viola, Violin, Trumpet, Horn (CC 102–107), F7 Bass Volume (CC 108), F8 expression, F9 hlasitost |
 | Pico: Prophet VS | **vektor X / Y** (joystick, CC 16 / 17, střed = 64), **cutoff** (CC 74), **rezonance** (CC 71), hloubka obálky filtru (CC 79), náběh (CC 73), doznění (CC 72), čas obálky mixu (CC 18); knoby 3–8 posouvají parametry programu (střed = beze změny) | F1 hlasitost, F2 mod wheel, F3 chorus (CC 93), F4 rychlost LFO (CC 76), F5 glide (CC 5) |
@@ -3729,6 +3731,58 @@ jsou vlastní, ne tovární banky.
 > 2,5–3 % jádra (2× převzorkování 5,5 %), Six-Trak 6 hlasů 1,3 % (3 %) →
 > **odhad Pi 3 18–36 % / 9–15 % jádra** při 1×. **Neověřeno: Pi 3,
 > poslech** (viz `TODO_PROPHET5.md`, podrobnosti `README_PROPHET5.md`).
+
+---
+
+## 57 · Geonkick (perkusní syntéza)
+
+**Co to je:** Geonkick (Iurie Nistor, GPL-3) je syntezátor perkusí: každý
+zvuk vzniká z až 9 oscilátorů ve 3 vrstvách (sinus, pila, obdélník,
+trojúhelník, šum, vzorek), každý s obálkami amplitudy, frekvence a výšky,
+s FM mezi vrstvami, filtrem (LP / HP / BP) a distorzí; celá perkuse má ještě
+vlastní obálku, filtr a distorzi. Engine přebírá **jen DSP** Geonkicku 3.9.3
+(bez GUI, LV2, JACK, vláken a souborů) a presety z jeho distribuce převedené
+do kódu (`tools/geonkick_kits.py`). Perkuse se **jednou syntetizují do
+tabulky** (mimo audio vlákno) a přehrávají z MIDI not.
+
+**Potřebuje:** nic (žádné ROM ani soubory).
+
+**Kity (varianta):** GM Kit (26 zvuků složených z presetů na GM mapě, tomy =
+jeden tom v šesti laděních), Time Kit (8), Unfa Tutorial (13), Digital Samba
+(16), DSoS (5), Geonkick Bells (16 zvonů od klávesy 36), Harald Kicks (7),
+SP Kicks (17), Techno Kicks (20) – 9 kitů, 102 různých perkusí.
+**Preset** = perkuse kitu (`36 Acoustic Kick`), kterou ovládají knoby.
+
+**Hraní:**
+- Noty na kanálu bicích (`channel`, výchozí 10; 0 = všechny) podle GM mapy,
+  velocity lineárně = úroveň, note off se ignoruje (zvuk dozní celý).
+- 32 hlasů, max. 4 na zvuk, hi-hat (zavřený, pedál, otevřený) se navzájem
+  dusí (5 ms).
+- **Program change** na kanálu bicích = kit.
+- Kit se vyrenderuje při prvním použití (na PC 10–400 ms, na Pi odhadem
+  1–5 s, na displeji `Rendering kit...`) a zůstává v paměti (všechny kity
+  dohromady asi 18 MB), další přepnutí je okamžité.
+
+**Displej:** název perkuse (`36 Acoustic Kick`), pod ním kit a hrající hlasy.
+
+**MIDI:** note on, program change, CC 7, 11, 120, 121, 123 na kanálu bicích;
+CC 102–118 na kterémkoli kanálu: 102 ladění (±12 půltónů), 103 délka
+(127 = celá), 104 tón (pod 64 dolní propust, nad 64 horní), 105 drive,
+106 úroveň, 107 panorama vybrané perkuse, 108 ladění kitu, 109 výběr
+perkuse; 110–117 hlasitost skupin (kopák, virbl, tleskání / rim, hi-hat,
+tomy, činely, perkuse, ostatní), 118 master. GM / GS reset.
+
+**Nastavení:** `[geonkick] gain` (1,0), `kit` (1–9, výchozí 1), `channel`
+(0–16, výchozí 10).
+
+**Výběr enginu SysExem:** `F0 7D 03 39 F7`.
+
+> **Stav (2026-12-23):** ověřeno host testem `tests/geonkick` (všech 102
+> perkusí platných a deterministických, 9 kitů, přehrávání, dusení hi-hatu,
+> knoby a táhla, WAV každého kitu) a kontrolou překladu pro Pi. Zátěž na PC:
+> render 15 ms na 1 s zvuku, přehrávání 30 hlasů 1 % jádra → **odhad Pi 3
+> přehrávání 10–15 % jádra, render kitu 1–5 s**. **Neověřeno: Pi 3,
+> poslech** (viz `TODO_GEONKICK.md`, podrobnosti `README_GEONKICK.md`).
 
 ---
 
