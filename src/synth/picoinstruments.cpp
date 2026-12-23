@@ -14,6 +14,7 @@
 #include "synth/d50synth.h"
 #include "synth/juno60synth.h"
 #include "synth/obxpicosynth.h"
+#include "synth/refaceycsynth.h"
 #include "synth/refacecpsynth.h"
 #include "synth/jvpicosynth.h"
 #include "synth/m1synth.h"
@@ -36,6 +37,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Juno-60", "juno60", nullptr, Create<CJuno60Synth>},
 	{"reface CP", "refacecp", nullptr, Create<CRefaceCPSynth>},
 	{"OB-X", "obx", nullptr, Create<CObxPicoSynth>},
+	{"reface YC", "refaceyc", nullptr, Create<CRefaceYCSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)

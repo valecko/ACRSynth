@@ -2274,6 +2274,25 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `PICOFACEOB_MAX_VOICES` (výchozí 8); host test měří 6 / 12 / 16 překladem s jinou
   hodnotou. 8 hlasů na PC 0,048 s/s (Pi 3 odhad ~50 %).
 
+## reface YC – nástroj enginu Pico, PicoFaceYC (2026-12-23)
+
+- Devátý nástroj Pico: `CRefaceYCSynth` (`src/synth/refaceycsynth.cpp`) nad
+  header-only enginem PicoFaceYC (`src/synth/refaceyc/picofaceyc/include/yc_engine/`);
+  stav enginu (`yc_engine_state_t`, rotary, vibrato, perkuse, dozvuk) v jedné
+  struktuře `TEngine` na haldě (27 kB). MIDI vrstvu (`midi_reface.cpp`,
+  `YC_Synth_Bridge`) obal přepisuje sám (stejné kvantování CC).
+- **Pevných 44,1 kHz:** `YC_SAMPLE_RATE` je `constexpr` a z něj jsou spočítané
+  další `constexpr` (rampa rotary, crossover předpočítaný pro 44,1 kHz, délky
+  linek vibrata a dozvuku ve vzorcích). Místo patchování obal nechá engine na
+  44,1 kHz a převzorkuje na výstup Hermitem (4 body, bloky 64 vzorků). Stejný
+  postup se hodí pro další převzatý kód s pevným kmitočtem.
+- Engine se vkládá přes `-isystem` (Kernel.mk, win/Makefile, testy), aby obal mohl
+  mít `-Werror` a převzaté hlavičky nehlásily varování. Globální `inline`
+  tabulka aktivní vlny (`yc_wavetable_ram`) je jedna na program – v paměti je
+  jen jeden nástroj Pico, takže nevadí.
+- `YC_MAX_VOICES` z makra `PICOFACEYC_MAX_VOICES` (výchozí 16); host test měří
+  32 / 64 překladem s jinou hodnotou.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

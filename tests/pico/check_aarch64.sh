@@ -41,6 +41,9 @@ aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror $CI -c /src/src/synth/refacecpsy
 O=/src/src/synth/obx/picofaceob
 aarch64-none-elf-g++ $F -std=gnu++17 -w -I $O/include -c $O/src/OB_Engine.cpp -o $B/OB_Engine.o
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $O/include -c /src/src/synth/obxpicosynth.cpp -o $B/obxpicosynth.o
+# reface YC jako v Kernel.mk (header-only PicoFaceYC přes -isystem)
+Y=/src/src/synth/refaceyc/picofaceyc
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $Y/include -isystem $Y/include/yc_engine -isystem $Y/effects -c /src/src/synth/refaceycsynth.cpp -o $B/refaceycsynth.o
 # M1 jako v Kernel.mk (include root PicoFaceM1)
 aarch64-none-elf-g++ $F $W -Werror -I /src/src/synth/m1/picofacem1 -c /src/src/synth/m1synth.cpp -o $B/m1synth.o
 for f in controllermap panel config; do

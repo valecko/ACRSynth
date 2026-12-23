@@ -1,4 +1,4 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X, reface YC)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
@@ -7,8 +7,8 @@ Jeden engine s nástroji kolekce
 **Korg M1** (PicoFaceM1), **ARP / Eminent Solina String Ensemble** (PicoFaceSM)
 a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
 (PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880) a od 2026-12-23
-**Roland Juno-60** (PicoFaceJ6), **Yamaha reface CP** (PicoFaceCP) a **Oberheim OB-X**
-(PicoFaceOB, port OB-Xf); přidány postupem z oddílu „Přidání nástroje“.
+**Roland Juno-60** (PicoFaceJ6), **Yamaha reface CP** (PicoFaceCP), **Oberheim OB-X**
+(PicoFaceOB, port OB-Xf) a **Yamaha reface YC** (PicoFaceYC); přidány postupem z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -32,13 +32,13 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X, reface YC). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
   a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
-  „JV-880 Internal“; Juno-60 a reface CP nemají podvarianty (jediná varianta „Juno-60“ / „reface CP“); po výběru OB-X
+  „JV-880 Internal“; Juno-60, reface CP a reface YC nemají podvarianty (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“); po výběru OB-X
   „OB-X Atmospheres“ … „OB-X Winds“ (18 kategorií továrních patchů OB-Xf). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
@@ -50,7 +50,7 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 - **Preset = program vybraného nástroje** (patch D-50 1–64, program / kombinace
   M1 P00–P99 / C00–C99, registrace Soliny 1–10, program VS „NN NAME“, patch
   JV-880 „A11 A.Piano 1“, patch Juno-60 „11 Strings 1“, typ piana nebo kombinace efektů
-  reface CP „Rd I“ / „Wurli Trem“, patch OB-X „Brass Stabs“).
+  reface CP „Rd I“ / „Wurli Trem“, patch OB-X „Brass Stabs“, registrace reface YC „H Jazz 888“).
 - Návrat k dříve hranému nástroji obnoví jeho **poslední variantu a preset**
   (jen do dalšího startu).
 - **Nedostupný nástroj** (chybí ROM) zůstává ve variantách: po výběru hraje
@@ -72,7 +72,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface CP / OB-X).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface CP / OB-X / reface YC).
 
 ## Rozhraní nástroje
 
@@ -143,7 +143,7 @@ uvolnění paměti).
 
 | Klíč | Výchozí | Význam |
 |---|---|---|
-| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880`, `juno60`, `refacecp`, `obx` |
+| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880`, `juno60`, `refacecp`, `obx`, `refaceyc` |
 | `d50_gain`, `d50_path`, `d50_channel`, `d50_voices` | 1,0 / `d50` / 0 / 16 | D-50 (dříve `[d50]`) |
 | `m1_gain`, `m1_path`, `m1_voices` | 1,0 / `m1` / 16 | M1 (dříve `[m1]`) |
 | `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` | 1,0 / 0 / 1 / 3 | Solina (dříve `[solina]`) |
@@ -152,6 +152,7 @@ uvolnění paměti).
 | `juno60_gain` | 1,0 | Juno-60 (omni, 6 hlasů, bez dat na SD) |
 | `refacecp_gain`, `refacecp_path`, `refacecp_voices` | 1,0 / `refacecp` / 64 | reface CP (omni, sady vzorků Rd II–CP ve složce, bez nich jen Rd I) |
 | `obx_gain` | 1,0 | OB-X (omni, 8 hlasů, bez dat na SD) |
+| `refaceyc_gain` | 1,0 | reface YC (omni, 16 hlasů, bez dat na SD) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -160,7 +161,7 @@ uvedený v souboru později má přednost). Data na SD kartě zůstala kvůli
 zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 (`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
 (ROM JV-880, sdílené s enginem JV-880), `refacecp/` (sady vzorků reface CP, ze
-snapshotu kolekce je tam dá `tools/install_banks.py`); Solina, Juno-60 a OB-X žádná nepotřebují.
+snapshotu kolekce je tam dá `tools/install_banks.py`); Solina, Juno-60, OB-X a reface YC žádná nepotřebují.
 
 ## Soubory
 
@@ -176,11 +177,20 @@ snapshotu kolekce je tam dá `tools/install_banks.py`); Solina, Juno-60 a OB-X �
   `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`, `src/synth/juno60synth.cpp`
   + `src/synth/juno60/picofacej6/` (engine), `src/synth/refacecpsynth.cpp`
   + `src/synth/refacecp/picofacecp/` (engine a efekty), `src/synth/obxpicosynth.cpp`
-  + `src/synth/obx/picofaceob/` (engine).
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface CP a OB-X), `tests/d50/`, `tests/m1/`,
+  + `src/synth/obx/picofaceob/` (engine), `src/synth/refaceycsynth.cpp`
+  + `src/synth/refaceyc/picofaceyc/` (engine, header-only).
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface CP, OB-X a reface YC), `tests/d50/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
 ## Stav (2026-12-23)
+
+2026-12-23 přidán reface YC: host test `tests/pico/pico_refaceyc_test.cpp` (skutečný
+`CRefaceYCSynth` v Pico: přepnutí, registrace, uvolnění paměti; nástroj přímo:
+ladění po převzorkování 44,1 → 48 kHz, pitch bend, kvantování CC jako reface YC,
+stopy a vlna mění spektrum, rotary dává stereo, 16 hlasů, sustain, expression,
+program change, úrovně registrací, WAV, zátěž 16/32/64 hlasů), aarch64,
+`controllermap_test` s profilem reface YC.
+**Neověřeno:** Windows a Pi build, poslech (proti Hammondu a Combu), zátěž na Pi 3.
 
 2026-12-23 přidán OB-X: host test `tests/pico/pico_obx_test.cpp` (skutečný
 `CObxPicoSynth` v Pico: přepnutí, 18 kategorií = varianty, 351 patchů, uvolnění
@@ -1061,3 +1071,77 @@ F4 šířka pulzu (70), F5 multimode (117), F6 LFO → výška (94), F7 LFO → 
   převzorkování a ladicích tabulek (viz README PicoFaceOB).
 - **Při poslechu porovnat** s enginem **OB-Xd** (22; předchůdce OB-Xf, 6–8 hlasů,
   vlastní programy) – viz `TODO_PICO.md`.
+
+## reface YC – Yamaha reface YC (PicoFaceYC)
+
+Nástroj `refaceyc` (2026-12-23). Yamaha **reface YC** (2015) jsou malé „combo“
+varhany: devět stop (páček) 16' … 1' v 7 polohách (0–6) a pět typů varhan –
+**H** (tónová kola, Hammond), **V** (Vox Continental), **F** (Farfisa), **A** (Ace
+Tone) a **Y** (Yamaha YC) – k tomu perkuse (2. / 3. harmonická, délka), vibrato /
+chorus, zkreslení, rotační reproduktor (vyp., stop, pomalu, rychle) a dozvuk.
+PicoFaceYC je vlastní engine autora kolekce napsaný podle konceptů setBfree /
+OpenB3, bez převzatého kódu.
+
+### Soubory a původ
+
+- Engine: `src/synth/refaceyc/picofaceyc/` – PicoFaceYC z PicoVintageSynthCollection
+  (Michi71, GPL-3.0-or-later, commit 523cf0d), header-only: `include/yc_engine/`
+  (`yc_core` stav a parametry, `yc_tonegen` hlasy se 9 stopami nad jednou
+  wavetable, `yc_wavetable` + `yc_lut_data` 5 tvarů vln a tabulky, `yc_percussion`,
+  `yc_vibrato`, `yc_fx` zkreslení, `yc_rotary`, `yc_reverb` Freeverb-like,
+  `yc_engine` API), `effects/ram_hot.h`, `LICENSE`. Bez UI, MIDI a USB vrstvy
+  (`midi_reface.cpp` a `YC_Synth_Bridge` jsou přepsané v obalu).
+- Úprava (označená `ACRSynth:`): `YC_MAX_VOICES` z makra `PICOFACEYC_MAX_VOICES`
+  (výchozí 16 jako PicoFaceYC; host test měří 32 / 64).
+- Engine potřebuje **C++17** (inline proměnné tabulek), v obalu se vkládá přes
+  `-isystem` (převzatý kód bez varování). Jména `yc_*` v projektu nekolidují.
+- Obal: `include/synth/refaceycsynth.h`, `src/synth/refaceycsynth.cpp`
+  (`CRefaceYCSynth`). Engine počítá **pevně na 44,1 kHz** (`YC_SAMPLE_RATE`
+  v konstantách rotary, perkuse, délkách linek) → obal ho nechává na 44,1 kHz
+  a převzorkuje na výstup Hermitem (4 body); bloky po 64 vzorcích, stereo
+  z rotary, ×0,5 a měkký limiter.
+
+### Varianty, presety a hraní
+
+- Bez variant. reface YC **nemá paměti** – presety jsou **registrace ACRSynth**
+  (vlna, stopy, perkuse, vibrato / chorus, rotary, zkreslení, dozvuk; 14):
+  H Jazz 888, H Full Organ, H Gospel, H Ballad, H Rock Drive, H Perc 2nd,
+  H Mellow Flute, V Combo, V Bright Combo, F Lead, F Full, A Transistor, Y Combo,
+  Y Spacey. Program change 0–13 = registrace (originál program change nemá).
+- **Omni**, 16 hlasů (nejstarší se krade), pitch bend ±2. Velocity mění hlasitost
+  hlasu (vlastnost PicoFaceYC; skutečný reface YC je bez dynamiky, viz TODO).
+- CC jako Data List reface YC (`midi_reface.cpp`): 80 vlna (5 rozsahů), 102–110
+  stopy 16' … 1' (7 rozsahů), 111 perkuse zap., 112 typ, 113 délka, 79 vibrato /
+  chorus, 77 hloubka, 18 zkreslení, 19 rotary (≤ 32 vyp., ≤ 64 stop, ≤ 95 pomalu,
+  jinak rychle), 91 dozvuk; CC 1 ≥ 64 rotary rychle, jinak pomalu (jako modulační
+  kolo reface YC); 7, 11, 64; 120 / 123 / 126 / 127 noty vyp.; 121 bend na střed,
+  expression naplno, sustain vyp. SysEx (blok TG reface YC) zatím ne.
+
+### Knoby a táhla
+
+Táhla **F1–F9 = stopy 16', 5 1/3', 8', 4', 2 2/3', 2', 1 3/5', 1 1/3', 1'** (CC
+102–110, jako u Hammondu: nahoře naplno). Knoby: K1 vlna (80), K2 vibrato /
+chorus (79), K3 jeho hloubka (77), K4 perkuse zap. (111), K5 typ perkuse (112),
+K6 rotary (19), K7 zkreslení (18), K8 dozvuk (91).
+
+### Úrovně, zátěž a RAM
+
+- Akord C-E-G-C (velocity 100, 2 s) 14 registrací: bez zeslabení medián špiček
+  0,89 (plné registrace v limiteru) → obal ×0,5: min 0,15, medián 0,46, max 0,55.
+- RAM: objekt engine **27 kB** (16 hlasů; vibrato 2 kB, dozvuk 23 kB), tabulky
+  vln a LUT 188 kB v kernelu, aktivní vlna 8 kB.
+- CPU na PC (s na 1 s zvuku, 48 kHz, H Full Organ = 9 stop, rotary, zkreslení,
+  dozvuk, včetně převzorkování): 1 hlas 0,005–0,007, **16 hlasů 0,030**, 32 hlasů
+  0,058, 64 hlasů 0,11; odhad Pi 3 (×10) **~30 % jádra** při 16 hlasech.
+  Proto zůstává 16 hlasů (reface YC má 128); víc jen překladem s
+  `PICOFACEYC_MAX_VOICES`.
+
+### Rozdíly proti reface YC / PicoFaceYC
+
+- Proti reface YC: 16 hlasů místo 128, bez looperu / efektů paměti (YC nemá),
+  velocity mění hlasitost, bez SysEx a bez přepínače octave na panelu (parametr
+  `YC_PARAM_OCTAVE` je v enginu, CC nemá).
+- Proti PicoFaceYC: ovládání MIDI a knoby místo enkodérů a GUI, registrace jako
+  presety, převzorkování 44,1 → 48 kHz.
+- **Při poslechu porovnat** s enginy **Hammond** (17, setBfree: tónová kola,
+  Leslie, perkuse) a **Combo** (16, Vox / Farfisa) – viz `TODO_PICO.md`.

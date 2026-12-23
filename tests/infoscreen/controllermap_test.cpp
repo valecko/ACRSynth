@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface CP", "Pico OB-X"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface CP", "Pico OB-X", "Pico reface YC"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -549,6 +549,21 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 102, 64), "OB-X fader 1 -> CC 102 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 7, 90), "OB-X fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico reface YC: knob 1 -> CC 80 (vlna), knob 6 -> CC 19 (rotary), knob 8 -> CC 91,
+	// táhla 1-9 -> CC 102-110 (stopy 16' ... 1')
+	const int YC = static_cast<int>(TPicoInstrument::RefaceYC);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 80, 30), "reface YC knob 1 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 25, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 19, 100), "reface YC knob 6 -> CC 19 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 91, 100), "reface YC knob 8 -> CC 91 (got %08X)", nMessage);
+	for (u8 i = 0; i < 9; ++i)
+	{
+		nMessage = CCMessage(0, 70 + i, 64);
+		CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 102 + i, 64), "reface YC fader %u -> CC %u (got %08X)", i + 1, 102 + i, nMessage);
+	}
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

@@ -554,6 +554,15 @@ namespace
 		 {CC(102, "Osc 1"), CC(103, "Osc 2"), CC(111, "Noise"), CC(70, "Pulse width"), CC(117, "Multimode"),
 		  CC(94, "LFO pitch"), CC(119, "LFO cutoff"), CC(5, "Portamento"), CC(7, "Volume")},
 		 static_cast<int>(TPicoInstrument::ObX)},
+
+		// reface YC (PicoFaceYC): táhla = stopy 16' ... 1' (CC 102-110, jako Hammond);
+		// knoby = vlna, vibrato/chorus, perkuse a efekty (rotary, zkreslení, dozvuk)
+		{TSynth::Pico,
+		 {CC(80, "Wave"), CC(79, "Vib/chorus"), CC(77, "Vib/cho depth"), CC(111, "Percussion"), CC(112, "Perc type"),
+		  CC(19, "Rotary"), CC(18, "Distortion"), CC(91, "Reverb")},
+		 {CC(102, "16'"), CC(103, "5 1/3'"), CC(104, "8'"), CC(105, "4'"), CC(106, "2 2/3'"), CC(107, "2'"),
+		  CC(108, "1 3/5'"), CC(109, "1 1/3'"), CC(110, "1'")},
+		 static_cast<int>(TPicoInstrument::RefaceYC)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

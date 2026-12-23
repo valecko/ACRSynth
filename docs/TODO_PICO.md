@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP a OB-X.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X a reface YC.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,9 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP a OB-X.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: reface YC (PicoFaceYC) přidán jako devátý nástroj (`CRefaceYCSynth`, engine na
+  44,1 kHz s převzorkováním, 16 hlasů, 14 registrací ACRSynth, táhla = stopy CC 102–110,
+  klíč `[pico] refaceyc_gain`, profil knobů, host test `pico_refaceyc_test`).
 - 2026-12-23: OB-X (PicoFaceOB, port OB-Xf) přidán jako osmý nástroj (`CObxPicoSynth`,
   namespace `picofaceob` kvůli OB-Xd, 8 hlasů, varianty = 18 kategorií, 351 patchů OB-Xf,
   klíč `[pico] obx_gain`, profil knobů, host test `pico_obx_test`). Engine OB-Xd beze změny.
@@ -345,3 +348,23 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP a OB-X.
 - (2026-12-23) Druhé LFO a modulační matice OB-Xf (PicoFaceOB je vynechal kvůli CPU
   RP2350; Pi 3 by je zvládl) – 137 patchů OB-Xf, které autor vyřadil.
 - (2026-12-23) Uložení vlastního zvuku (49 parametrů) jako patch na SD kartu.
+
+## reface YC (PicoFaceYC)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (header-only engine C++17 přes `-isystem`),
+  OLED a menu ve Windows.
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~30 % jádra při 16 hlasech (PC 0,030 s na
+  1 s zvuku včetně převzorkování); změřit, případně víc hlasů (`PICOFACEYC_MAX_VOICES`).
+- (2026-12-23) **Poslech:** porovnat s enginy **Hammond** (setBfree; vlna H, perkuse,
+  Leslie) a **Combo** (vlny V a F); kliky při změně stop za hry (engine stopy
+  nevyhlazuje), rotary STOP.
+- (2026-12-23) Velocity mění hlasitost (PicoFaceYC); reface YC je bez dynamiky –
+  případně přepínač v `mt32-pi.cfg`.
+
+### new features
+- (2026-12-23) SysEx reface YC (Data List, blok TG) a octave (CC chybí, parametr
+  v enginu je).
+- (2026-12-23) Engine na výstupním kmitočtu místo převzorkování (konstanty
+  `YC_SAMPLE_RATE` jsou `constexpr`, patch převzatého kódu).
+- (2026-12-23) Vlastní registrace (uložit na SD), víc hlasů na Pi 3, pokud zátěž dovolí.

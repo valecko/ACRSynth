@@ -11,12 +11,14 @@
 #     z tests/pico/make_refacecp_sets.py) všech 6 typů, presety, efekty, úrovně, zátěž; WAV do /out/refacecp
 #  6) pico_obx_test: CPicoSynth se skutečným OB-X (obal, PicoFaceOB) a nástroj přímo: kategorie,
 #     351 patchů, ladění, hlasy, knoby, úrovně, zátěž; WAV do /out/obx; pak zátěž s 8/12/16 hlasy
+#  7) pico_refaceyc_test: CPicoSynth se skutečným reface YC (obal, PicoFaceYC) a nástroj přímo:
+#     ladění, stopy, CC, hlasy, registrace, převzorkování, zátěž; WAV do /out/refaceyc
 # Ostatní skutečné nástroje mají vlastní testy: tests/d50, tests/m1, tests/solina, tests/prophetvs.
 #   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] [-v "<složka refacecp>:/sets:ro"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
 # (svazek mt32pi-work je potřeba jen pro pico_vs_test: hlavičky munt a inih kvůli config.h)
 set -e
 B=/tmp/picotest
-mkdir -p $B/vs $B/jv $B/juno $B/cp $B/obx
+mkdir -p $B/vs $B/jv $B/juno $B/cp $B/obx $B/yc
 F="-O2 -std=gnu++14 -I /src/win/shim -I /src/include -Wall -Wextra -Wno-unused-parameter"
 g++ $F -Werror -c /src/src/synth/picosynth.cpp -o $B/picosynth.o
 g++ $F -c /src/src/midimonitor.cpp -o $B/midimonitor.o
@@ -79,6 +81,21 @@ if [ -d /work/hammond/build-munt/include ]; then
         g++ $FV -std=gnu++17 $OI -DPICOFACEOB_MAX_VOICES=$V -c /src/src/synth/obxpicosynth.cpp -o $B/obx$V/obxpicosynth.o
         g++ $B/picosynth.o $B/midimonitor.o $B/obx$V/*.o $B/obx/pico_obx_test.o -lm -o $B/pico_obx_test$V
         $B/pico_obx_test$V --cpu
+    done
+
+    Y=/src/src/synth/refaceyc/picofaceyc
+    YI="-isystem $Y/include -isystem $Y/include/yc_engine -isystem $Y/effects"
+    g++ $FV -std=gnu++17 -Werror $YI -c /src/src/synth/refaceycsynth.cpp -o $B/yc/refaceycsynth.o
+    g++ $FV -std=gnu++17 -Wno-mismatched-new-delete -c /src/tests/pico/pico_refaceyc_test.cpp -o $B/yc/pico_refaceyc_test.o
+    g++ $B/picosynth.o $B/midimonitor.o $B/yc/*.o -lm -o $B/pico_refaceyc_test
+    OUT=; if [ -d /out ]; then mkdir -p /out/refaceyc; OUT=/out/refaceyc; fi
+    $B/pico_refaceyc_test $OUT
+    # polyfonie: stejný test s víc hlasy (reface YC má 128), jen zátěž CPU
+    for V in 32 64; do
+        mkdir -p $B/yc$V
+        g++ $FV -std=gnu++17 $YI -DPICOFACEYC_MAX_VOICES=$V -c /src/src/synth/refaceycsynth.cpp -o $B/yc$V/refaceycsynth.o
+        g++ $B/picosynth.o $B/midimonitor.o $B/yc$V/*.o $B/yc/pico_refaceyc_test.o -lm -o $B/pico_refaceyc_test$V
+        $B/pico_refaceyc_test$V --cpu
     done
 else
     echo "pico_vs_test SKIPPED: mount the mt32pi-work volume (-v mt32pi-work:/work)"

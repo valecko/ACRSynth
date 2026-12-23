@@ -300,6 +300,7 @@ OBJS		:=	src/config.o \
 			src/synth/refacecpsynth.o \
 			src/synth/obx/picofaceob/src/OB_Engine.o \
 			src/synth/obxpicosynth.o \
+			src/synth/refaceycsynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -661,6 +662,8 @@ src/synth/refacecpsynth.o src/synth/refacecpsynth.d: CPPFLAGS += -std=gnu++17 $(
 # OB-X (Pico): engine PicoFaceOB (port of OB-Xf, third-party code, C++17, namespace picofaceob)
 src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d: CFLAGS += -w
 src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d src/synth/obxpicosynth.o src/synth/obxpicosynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/obx/picofaceob/include
+# reface YC (Pico): header-only engine PicoFaceYC (third-party code, C++17 inline variables)
+src/synth/refaceycsynth.o src/synth/refaceycsynth.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/refaceyc/picofaceyc/include -isystem src/synth/refaceyc/picofaceyc/include/yc_engine -isystem src/synth/refaceyc/picofaceyc/effects
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)

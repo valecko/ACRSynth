@@ -131,7 +131,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/jvpicosynth.cpp src/synth/jvpico/jvpicocore.cpp src/synth/jvpico/picofacejv/jv_engine/jv_engine.cpp \
 		   src/synth/juno60synth.cpp $(addprefix src/synth/juno60/picofacej6/juno/,juno.cpp juno_fx.cpp juno_params.cpp juno_presets.cpp) \
 		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp \
-		   src/synth/obxpicosynth.cpp src/synth/obx/picofaceob/src/OB_Engine.cpp
+		   src/synth/obxpicosynth.cpp src/synth/obx/picofaceob/src/OB_Engine.cpp \
+		   src/synth/refaceycsynth.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -280,6 +281,9 @@ $(OBJ)/core/src/synth/refacecp/picofacecp/src/mdaEPiano.o: XFLAGS := $(REFACECP_
 # OB-X (Pico): PicoFaceOB (port of OB-Xf) needs C++17, engine without warnings
 $(OBJ)/core/src/synth/obxpicosynth.o: XFLAGS := -std=gnu++17 -I $(SRC)/src/synth/obx/picofaceob/include
 $(OBJ)/core/src/synth/obx/picofaceob/src/OB_Engine.o: XFLAGS := -std=gnu++17 -w -I $(SRC)/src/synth/obx/picofaceob/include
+# reface YC (Pico): header-only PicoFaceYC needs C++17
+YC_DIR	:= $(SRC)/src/synth/refaceyc/picofaceyc
+$(OBJ)/core/src/synth/refaceycsynth.o: XFLAGS := -std=gnu++17 -isystem $(YC_DIR)/include -isystem $(YC_DIR)/include/yc_engine -isystem $(YC_DIR)/effects
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)

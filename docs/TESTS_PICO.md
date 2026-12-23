@@ -53,6 +53,44 @@ Celkem 35 záznamů: OK 23, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 
 
 <!-- INDEX:END -->
 
+## 2026-12-23 18-00-00 pico_refaceyc_test – reface YC v enginu Pico, stopy, CC, rotary, hlasy, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEYC, VARHANY, ZÁTĚŽ, POLYFONIE
+
+`tests/pico/pico_refaceyc_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_obx_test`; WAV jen s připojenou složkou `/out` (do `/out/refaceyc`), potom
+stejný test přeložený s `PICOFACEYC_MAX_VOICES` 32 / 64 jen se zátěží (`--cpu`).
+
+Výsledek 2026-12-23: **ALL OK**.
+- V Pico (falešný nástroj + skutečný `CRefaceYCSynth`): přepnutí, jediná varianta
+  „reface YC“, 14 registrací s názvy (≤ 16 znaků), profil knobů = index, nota přes
+  Pico, na haldě **27 kB**, po návratu i po zrušení enginu halda na výchozí
+  hodnotě, preset obnoven.
+- Nástroj přímo (engine 44,1 kHz → výstup 48 kHz, Hermite): A4 = **440,00 Hz**
+  (jen 8'), pitch bend 493,88 Hz; kvantování CC jako reface YC (CC 102 = 18 → 0,
+  19 → 1; CC 110 = 110 → 6; CC 80 = 103 → Y; CC 19 = 33 → stop; CC 1 = 100 / 0 →
+  rychle / pomalu); všechny stopy proti 8': energie VF 0,0008 → 0,011, vlna F
+  0,019; korelace L/R rotary vyp. 1,000, rychle 0,966; CC 11 = 32: 0,296 → 0,075,
+  CC 121 vrátí; 18 not → **16 hlasů**; sustain drží (0,044), po uvolnění ticho;
+  program 7 = V Combo, program 100 se ignoruje.
+- Akord C-E-G-C 2 s 14 registrací: bez NaN; první běh s výstupem ×1 medián 0,89
+  (plné registrace v limiteru) → ×0,5: min 0,15 (H Ballad), medián 0,46, max 0,55.
+- WAV (`out\pico_wav\refaceyc\`): registrace 0, 1, 4, 7, 10, 13 (fráze 6 not).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, H Full Organ: 9 stop, rotary, zkreslení,
+  dozvuk, včetně převzorkování): 1 hlas 0,005, **16 hlasů 0,030**, 32 hlasů 0,058,
+  64 hlasů 0,11 → výchozí 16 hlasů, odhad Pi 3 (×10) ~30 % jádra.
+- Stejný běh: ostatní testy Pico ALL OK.
+
+## 2026-12-23 18-05-00 regrese aarch64, newlib a controllermap po přidání reface YC do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEYC, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově `refaceycsynth.cpp` s `-Werror`, engine přes
+  `-isystem`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh refaceycsynth`: `exp2f`, `expf`, `fabsf`, `powf`,
+  `snprintf`, `tanhf` v newlib; „MISSING“ jen `memcpy`, `memset` (Circle)
+  a `_Unwind_Resume` – v pořádku.
+- `controllermap_test`: **OK**, profil „Pico reface YC“, K1 → 80, K6 → 19, K8 → 91,
+  F1–F9 → CC 102–110.
+
 ## 2026-12-23 16-00-00 pico_obx_test – OB-X v enginu Pico, kategorie, patche, hlasy, zátěž
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, OBX, PRESETY, ZÁTĚŽ, POLYFONIE
 

@@ -3,7 +3,7 @@
  "id": "pico",
  "name": "Pico",
  "en": {
-  "summary": "Instruments from the PicoVintageSynthCollection in one engine: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface CP and Oberheim OB-X. The variant selects the instrument; only the selected one is in memory.",
+  "summary": "Instruments from the PicoVintageSynthCollection in one engine: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface CP, Oberheim OB-X and Yamaha reface YC. The variant selects the instrument; only the selected one is in memory.",
   "what": [
    "Pico groups the instruments ported from Michael Fischer's PicoVintageSynthCollection. Button 1 lists the instruments as variants; the selected instrument is expanded into its own variants (Solina ensemble modes, D-50, M1 and VS banks) and presets. Only one instrument core is loaded, so it gets the whole CPU and RAM. An instrument whose ROMs are missing stays in the list as \"<name> N/A\" with a note on what to copy where. Solina needs no ROM and is the default instrument.",
    "Solina: The ARP / Eminent Solina String Ensemble (1974) played from MIDI: a divide-down string machine with six registers, crescendo / sustain and the famous three-line ensemble chorus.",
@@ -34,7 +34,9 @@
    "There are no variants; the 16 presets are the six piano types without effects, the seven PicoFaceCP presets (Rd II Chorus, Phaser Rd, Wurli Trem, Funky Clv, Piano Hall, CP Delay, Space Rd) and three more effect combinations. Rd I uses the mda-EPiano samples (the same as the ePiano engine); the other five sample sets (3 MB) are read from the SD card and play Rd I when missing.",
    "Verified on the PC (tuning of all types, 64-voice limit, velocity, sustain, every effect, levels of all presets; 64 voices with chorus, delay and reverb take about 3.3 % of real time). On the Raspberry Pi 3 it is unverified (estimate about 35 % of a core at 64 voices). Compare by ear with the ePiano engine.",
    "OB-X: The Oberheim OB-X (1979) played from MIDI: the PicoFaceOB engine, a port of the OB-Xf voice (the successor of OB-Xd) with eight voices and no ROM. Each voice has two oscillators (saw, pulse with PWM, sync, cross modulation), the 2-pole filter (plus the 4-pole and Xpander modes of OB-Xf), filter and amp envelopes and voice-to-voice slop; the LFO is shared.",
-   "The variants are the 18 categories of the OB-Xf factory patches (Basses, Brass, Pads, Leads...), a preset is one of the 351 patches. The OB-Xd engine stays a separate engine. Verified on the PC (tuning, pitch bend, eight-voice limit, knobs, levels of all 351 patches; eight voices take about 5 % of real time). On the Raspberry Pi 3 it is unverified (estimate about 50 % of a core). Compare by ear with the OB-Xd engine."
+   "The variants are the 18 categories of the OB-Xf factory patches (Basses, Brass, Pads, Leads...), a preset is one of the 351 patches. The OB-Xd engine stays a separate engine. Verified on the PC (tuning, pitch bend, eight-voice limit, knobs, levels of all 351 patches; eight voices take about 5 % of real time). On the Raspberry Pi 3 it is unverified (estimate about 50 % of a core). Compare by ear with the OB-Xd engine.",
+   "reface YC: The Yamaha reface YC (2015) combo organ played by the PicoFaceYC engine, 16 voices, no ROM: nine footages (16' to 1', seven steps each), five organ types (H tonewheel, V, F, A and Y transistor organs), percussion, vibrato / chorus, distortion, a rotary speaker and reverb.",
+   "The reface YC has no memories, so the presets are registrations made for ACRSynth (14). The keyboard faders are the footages, as with the Hammond engine. The engine runs at 44.1 kHz and is resampled to the output. Verified on the PC (tuning, footages, waves, rotary stereo, 16 voices, levels); unverified on the Raspberry Pi 3. Compare by ear with the Hammond and Combo engines."
   ],
   "origin": [
    "Solina: PicoFaceSM from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), built after the ARP schematics; its filter, waveshaper and ensemble models are adapted from string-machine by Jean Pierre Cimalando (Boost Software License 1.0). Only the DSP is used; ACRSynth patches the registers to levels for the faders and adds variants, presets and the MIDI layer.",
@@ -44,7 +46,8 @@
    "JV-880: PicoFaceJV from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the engine jv_engine and its calibration and tone map headers, with one change (28 voices instead of 24). ACRSynth adds loading and descrambling of the ROMs, MIDI, knobs and resampling.",
    "Juno-60: PicoFaceJ6 from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the juno engine files with two small changes (host build, chorus lines for 96 kHz). Its factory patch table and parts of the parameter scaling come from junox (GPL-3.0), the envelope, chorus and high-pass values from the Juno60 measurements (MIT). ACRSynth adds the MIDI layer and knobs.",
    "reface CP: PicoFaceCP from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the mda-EPiano port (Paul Kellett, David Robillard) and the effect chain, with small changes (host build, buffers for 96 kHz, effects in their own namespace). The Rd I samples come from mda-lv2. The recordings behind the other five sample sets are of unknown origin, so they are not distributed: tools/install_banks.py copies them from the downloaded collection to your own SD card. ACRSynth adds the MIDI layer, presets and knobs.",
-   "OB-X: PicoFaceOB from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the OB-Xf voice files (Surge Synth Team, GPL-3.0-or-later, original headers kept), its own voice allocation and the 351 factory patches converted from OB-Xf. ACRSynth puts the engine in its own namespace (the OB-Xd engine uses the same names), raises the voices from 6 to 8 and adds the MIDI layer and knobs."
+   "OB-X: PicoFaceOB from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the OB-Xf voice files (Surge Synth Team, GPL-3.0-or-later, original headers kept), its own voice allocation and the 351 factory patches converted from OB-Xf. ACRSynth puts the engine in its own namespace (the OB-Xd engine uses the same names), raises the voices from 6 to 8 and adds the MIDI layer and knobs.",
+   "reface YC: PicoFaceYC from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), a header-only organ engine written after setBfree / OpenB3 concepts without their code. ACRSynth adds the MIDI layer (the reface YC CC map), registrations, resampling to the output rate and knobs."
   ],
   "controls": {
    "knobs": [
@@ -110,7 +113,15 @@
     "OB-X: K5 (CC 73) Attack",
     "OB-X: K6 (CC 72) Release",
     "OB-X: K7 (CC 104) Osc 2 detune",
-    "OB-X: K8 (CC 92) LFO rate"
+    "OB-X: K8 (CC 92) LFO rate",
+    "reface YC: K1 (CC 80) Wave H / V / F / A / Y",
+    "reface YC: K2 (CC 79) Vibrato / chorus",
+    "reface YC: K3 (CC 77) Vibrato / chorus depth",
+    "reface YC: K4 (CC 111) Percussion on",
+    "reface YC: K5 (CC 112) Percussion 2nd / 3rd",
+    "reface YC: K6 (CC 19) Rotary off / stop / slow / fast",
+    "reface YC: K7 (CC 18) Distortion",
+    "reface YC: K8 (CC 91) Reverb"
    ],
    "faders": [
     "Solina: F1-F6 (CC 102-107) levels of the registers Contrabass, Cello, Viola, Violin, Trumpet, Horn",
@@ -155,7 +166,16 @@
     "OB-X: F6 (CC 94) LFO to pitch",
     "OB-X: F7 (CC 119) LFO to cutoff",
     "OB-X: F8 (CC 5) Portamento",
-    "OB-X: F9 (CC 7) Volume"
+    "OB-X: F9 (CC 7) Volume",
+    "reface YC: F1 (CC 102) footage 16'",
+    "reface YC: F2 (CC 103) footage 5 1/3'",
+    "reface YC: F3 (CC 104) footage 8'",
+    "reface YC: F4 (CC 105) footage 4'",
+    "reface YC: F5 (CC 106) footage 2 2/3'",
+    "reface YC: F6 (CC 107) footage 2'",
+    "reface YC: F7 (CC 108) footage 1 3/5'",
+    "reface YC: F8 (CC 109) footage 1 1/3'",
+    "reface YC: F9 (CC 110) footage 1'"
    ],
    "cc": [
     [
@@ -345,10 +365,22 @@
     [
      "OB-X CC 32 + program change",
      "Patch = bank * 128 + program over all 351 patches"
+    ],
+    [
+     "reface YC 1",
+     "Rotary slow (< 64) / fast"
+    ],
+    [
+     "reface YC 102-110, 80, 111-113, 77, 79, 18, 19, 91",
+     "reface YC Data List: footages, wave, percussion, vibrato / chorus, distortion, rotary, reverb"
+    ],
+    [
+     "reface YC program change 0-13",
+     "ACRSynth registrations"
     ]
    ],
    "variants": [
-    "Variant = instrument, then the instrument's own variant: Solina <mode>, D-50 <bank>, M1 <bank>, Prophet VS <bank>, JV-880 <bank>, Juno-60, reface CP, OB-X <category>. Leaving an instrument remembers its variant and preset. The start instrument is [pico] instrument in mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx).",
+    "Variant = instrument, then the instrument's own variant: Solina <mode>, D-50 <bank>, M1 <bank>, Prophet VS <bank>, JV-880 <bank>, Juno-60, reface CP, OB-X <category>, reface YC. Leaving an instrument remembers its variant and preset. The start instrument is [pico] instrument in mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx, refaceyc).",
     "Solina: Variant = ensemble character: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registration: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn.",
     "D-50: Variant = patch bank: *.syx bulk dumps of 64 patches from the d50 folder, sorted by name (up to 32); without banks one variant with 8 presets.",
     "M1: Variant = bank: 'Factory' (the preload of the ROM set) and the *.syx dumps of the M1 in m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00-P99 or combination C00-C99.",
@@ -356,7 +388,8 @@
     "JV-880: Variant = bank: Preset A, Preset B, Internal (the factory contents of the internal memory). Preset = patch A11-A88 etc. Performances are not supported.",
     "Juno-60: No variants. Preset = factory patch 11-78 (bank 1-7, number 1-8).",
     "reface CP: No variants. Preset = piano type (Rd I ... CP) or an effect combination (16).",
-    "OB-X: Variant = one of the 18 categories of the OB-Xf factory patches, preset = patch (351)."
+    "OB-X: Variant = one of the 18 categories of the OB-Xf factory patches, preset = patch (351).",
+    "reface YC: No variants; preset = ACRSynth registration (14), the reface YC has no memories."
    ],
    "notes": [
     "Solina: Config: [pico] solina_gain, solina_channel (0 = all), solina_variant (1-4), solina_preset (1-10, 3 Full Strings).",
@@ -371,9 +404,10 @@
     "JV-880: Config: [pico] jv880_gain, jv880_path (jv880), jv880_voices (28). All MIDI channels play the patch (omni). The JV-880 engine (12) stays unchanged next to it.",
     "Juno-60: Config: [pico] juno60_gain. 6 voices as on the original, omni, velocity ignored. Compare with the Juno in the Bristol and AMY engines.",
     "reface CP: Config: [pico] refacecp_gain, refacecp_path, refacecp_voices (64). Omni, velocity, soft pedal. Compare with the ePiano engine (same Rd I samples).",
-    "OB-X: Config: [pico] obx_gain. 8 voices, mono, omni, velocity. Compare with the OB-Xd engine."
+    "OB-X: Config: [pico] obx_gain. 8 voices, mono, omni, velocity. Compare with the OB-Xd engine.",
+    "reface YC: Config: [pico] refaceyc_gain. 16 voices, stereo (rotary), omni. Compare with the Hammond and Combo engines."
    ],
-   "rom": "Solina: Nothing is needed. D-50: Nothing is included. Copy the PCM ROMs of your own D-50 (IC30 PCM A and IC29 PCM B, 256 KB each, or one 512 KB image) into d50/ on the SD card ([pico] d50_path), on Windows into out\\win\\d50\\. They are recognised by content; the program EPROM is not needed. Without them the engine stays in the menu as 'Missing D-50 PCM ROMs'. M1: Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([pico] m1_path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'. Prophet VS: Nothing needed. Optionally SysEx banks of your own VS in prophetvs/ on the SD card ([pico] prophetvs_path), on Windows in out\\win\\prophetvs\\. The factory banks of the VS are not included. JV-880: Nothing is included. Copy jv880_rom2.bin (1.0.0 or 1.0.1) and jv880_waverom1.bin + jv880_waverom2.bin of your own JV-880 into jv880/ on the SD card - the same folder and files as for the JV-880 engine ([pico] jv880_path), on Windows into out\\win\\jv880\\. Without them the instrument stays in the menu as 'JV-880 N/A'. Juno-60: Nothing needed. reface CP: Rd I needs nothing. The sample sets Rd_II.bin, Wr.bin, Clv.bin, Pno.bin and CP.bin go into refacecp/ on the SD card ([pico] refacecp_path), on Windows into out\\win\\refacecp\\; tools/install_banks.py builds them from the downloaded PicoVintageSynthCollection. Missing sets play Rd I. OB-X: Nothing needed.",
+   "rom": "Solina: Nothing is needed. D-50: Nothing is included. Copy the PCM ROMs of your own D-50 (IC30 PCM A and IC29 PCM B, 256 KB each, or one 512 KB image) into d50/ on the SD card ([pico] d50_path), on Windows into out\\win\\d50\\. They are recognised by content; the program EPROM is not needed. Without them the engine stays in the menu as 'Missing D-50 PCM ROMs'. M1: Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([pico] m1_path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'. Prophet VS: Nothing needed. Optionally SysEx banks of your own VS in prophetvs/ on the SD card ([pico] prophetvs_path), on Windows in out\\win\\prophetvs\\. The factory banks of the VS are not included. JV-880: Nothing is included. Copy jv880_rom2.bin (1.0.0 or 1.0.1) and jv880_waverom1.bin + jv880_waverom2.bin of your own JV-880 into jv880/ on the SD card - the same folder and files as for the JV-880 engine ([pico] jv880_path), on Windows into out\\win\\jv880\\. Without them the instrument stays in the menu as 'JV-880 N/A'. Juno-60: Nothing needed. reface CP: Rd I needs nothing. The sample sets Rd_II.bin, Wr.bin, Clv.bin, Pno.bin and CP.bin go into refacecp/ on the SD card ([pico] refacecp_path), on Windows into out\\win\\refacecp\\; tools/install_banks.py builds them from the downloaded PicoVintageSynthCollection. Missing sets play Rd I. OB-X: Nothing needed. reface YC: Nothing needed.",
    "buttons": "Button 1 selects the variant (instrument, then its mode or bank) and the preset; buttons 3/4 move down/up. The OLED shows the preset name."
   },
   "credits": [
@@ -514,11 +548,23 @@
     "Oberheim (the original instrument)",
     "trademark of its owner",
     ""
+   ],
+   [
+    "PicoFaceYC engine",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Yamaha reface YC",
+    "Yamaha (the original instrument)",
+    "trademark of its owner",
+    ""
    ]
   ]
  },
  "cs": {
-  "summary": "Nástroje z PicoVintageSynthCollection v jednom enginu: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface CP a Oberheim OB-X. Varianta vybírá nástroj, v paměti je jen vybraný.",
+  "summary": "Nástroje z PicoVintageSynthCollection v jednom enginu: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface CP, Oberheim OB-X a Yamaha reface YC. Varianta vybírá nástroj, v paměti je jen vybraný.",
   "what": [
    "Pico sdružuje nástroje převzaté z PicoVintageSynthCollection Michaela Fischera. Tlačítko 1 nabízí nástroje jako varianty; vybraný nástroj je rozvinutý do svých variant (režimy ensemble Solina, banky D-50, M1 a VS) a presetů. V paměti je jen jedno jádro, má tedy celý výkon i RAM. Nástroj bez ROM zůstává v seznamu jako „<název> N/A“ s poznámkou, co kam nahrát. Solina ROM nepotřebuje a je výchozí nástroj.",
    "Solina: ARP / Eminent Solina String Ensemble (1974) hraný z MIDI: smyčcový „string machine“ s děličkou kmitočtu, šesti registry, crescendem / sustainem a slavným ensemble se třemi zpožďovacími linkami.",
@@ -549,7 +595,9 @@
    "Varianty nejsou; 16 presetů tvoří šest typů piana bez efektů, sedm presetů PicoFaceCP (Rd II Chorus, Phaser Rd, Wurli Trem, Funky Clv, Piano Hall, CP Delay, Space Rd) a tři další kombinace efektů. Rd I používá vzorky mda-EPiano (stejné jako engine ePiano); ostatních pět sad vzorků (3 MB) se čte ze SD karty a bez nich hrají Rd I.",
    "Ověřeno na PC (ladění všech typů, limit 64 hlasů, velocity, sustain, všechny efekty, úrovně všech presetů; 64 hlasů s chorusem, delayem a dozvukem zabere asi 3,3 % reálného času). Na Raspberry Pi 3 neověřeno (odhad asi 35 % jádra při 64 hlasech). Porovnat poslechem s enginem ePiano.",
    "OB-X: Oberheim OB-X (1979) hraný z MIDI: engine PicoFaceOB, port hlasu OB-Xf (nástupce OB-Xd) s osmi hlasy, bez ROM. Každý hlas má dva oscilátory (pila, obdélník s PWM, sync, křížová modulace), 2pólový filtr (navíc 4pólový a Xpander z OB-Xf), obálky filtru a zesilovače a rozptyl mezi hlasy (slop); LFO je společné.",
-   "Varianty jsou 18 kategorií továrních patchů OB-Xf (Basses, Brass, Pads, Leads…), preset je jeden z 351 patchů. Engine OB-Xd zůstává samostatný. Ověřeno na PC (ladění, pitch bend, limit osmi hlasů, knoby, úrovně všech 351 patchů; 8 hlasů zabere asi 5 % reálného času). Na Raspberry Pi 3 neověřeno (odhad asi 50 % jádra). Porovnat poslechem s enginem OB-Xd."
+   "Varianty jsou 18 kategorií továrních patchů OB-Xf (Basses, Brass, Pads, Leads…), preset je jeden z 351 patchů. Engine OB-Xd zůstává samostatný. Ověřeno na PC (ladění, pitch bend, limit osmi hlasů, knoby, úrovně všech 351 patchů; 8 hlasů zabere asi 5 % reálného času). Na Raspberry Pi 3 neověřeno (odhad asi 50 % jádra). Porovnat poslechem s enginem OB-Xd.",
+   "reface YC: Combo varhany Yamaha reface YC (2015) hrané enginem PicoFaceYC, 16 hlasů, bez ROM: devět stop (16' až 1', každá v sedmi polohách), pět typů varhan (H tónová kola, V, F, A a Y tranzistorové varhany), perkuse, vibrato / chorus, zkreslení, rotační reproduktor a dozvuk.",
+   "reface YC nemá paměti, presety jsou proto registrace připravené pro ACRSynth (14). Táhla klávesnice jsou stopy jako u enginu Hammond. Engine počítá na 44,1 kHz a převzorkuje se na výstup. Ověřeno na PC (ladění, stopy, vlny, stereo rotary, 16 hlasů, úrovně); na Raspberry Pi 3 neověřeno. Porovnat poslechem s enginy Hammond a Combo."
   ],
   "origin": [
    "Solina: PicoFaceSM z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), postavený podle schémat ARP; modely filtrů, tvarovače a ensemble převzal ze string-machine (Jean Pierre Cimalando, Boost Software License 1.0). Použito jen DSP; ACRSynth mění registry na úrovně pro táhla a přidává varianty, presety a MIDI vrstvu.",
@@ -559,7 +607,8 @@
    "JV-880: PicoFaceJV z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): engine jv_engine a hlavičky kalibrace a mapy tónu s jedinou změnou (28 hlasů místo 24). ACRSynth přidává načtení a rozšifrování ROM, MIDI, knoby a převzorkování.",
    "Juno-60: PicoFaceJ6 z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): soubory enginu juno se dvěma drobnými změnami (host build, linky chorusu pro 96 kHz). Tabulka továrních patchů a část škálování parametrů pochází z junox (GPL-3.0), hodnoty obálek, chorusu a horní propusti z měření Juno60 (MIT). ACRSynth přidává MIDI a knoby.",
    "reface CP: PicoFaceCP z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): port mda-EPiano (Paul Kellett, David Robillard) a řetězec efektů s drobnými změnami (host build, buffery pro 96 kHz, efekty ve vlastním jmenném prostoru). Vzorky Rd I jsou z mda-lv2. Nahrávky ostatních pěti sad mají neznámý původ, proto se nešíří: tools/install_banks.py je zkopíruje ze stažené kolekce na vlastní SD kartu. ACRSynth přidává MIDI, presety a knoby.",
-   "OB-X: PicoFaceOB z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): soubory hlasu OB-Xf (Surge Synth Team, GPL-3.0-or-later, s původními hlavičkami), vlastní přidělování hlasů a 351 továrních patchů převedených z OB-Xf. ACRSynth dává engine do vlastního jmenného prostoru (engine OB-Xd používá stejná jména), zvyšuje hlasy z 6 na 8 a přidává MIDI a knoby."
+   "OB-X: PicoFaceOB z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): soubory hlasu OB-Xf (Surge Synth Team, GPL-3.0-or-later, s původními hlavičkami), vlastní přidělování hlasů a 351 továrních patchů převedených z OB-Xf. ACRSynth dává engine do vlastního jmenného prostoru (engine OB-Xd používá stejná jména), zvyšuje hlasy z 6 na 8 a přidává MIDI a knoby.",
+   "reface YC: PicoFaceYC z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), header-only engine varhan napsaný podle principů setBfree / OpenB3 bez jejich kódu. ACRSynth přidává MIDI (mapu CC reface YC), registrace, převzorkování na výstupní kmitočet a knoby."
   ],
   "controls": {
    "knobs": [
@@ -625,7 +674,15 @@
     "OB-X: K5 (CC 73) náběh",
     "OB-X: K6 (CC 72) doznění",
     "OB-X: K7 (CC 104) rozladění osc 2",
-    "OB-X: K8 (CC 92) rychlost LFO"
+    "OB-X: K8 (CC 92) rychlost LFO",
+    "reface YC: K1 (CC 80) vlna H / V / F / A / Y",
+    "reface YC: K2 (CC 79) vibrato / chorus",
+    "reface YC: K3 (CC 77) hloubka vibrata / chorusu",
+    "reface YC: K4 (CC 111) perkuse zap.",
+    "reface YC: K5 (CC 112) perkuse 2. / 3.",
+    "reface YC: K6 (CC 19) rotary vyp. / stop / pomalu / rychle",
+    "reface YC: K7 (CC 18) zkreslení",
+    "reface YC: K8 (CC 91) dozvuk"
    ],
    "faders": [
     "Solina: F1–F6 (CC 102–107) úrovně registrů Contrabass, Cello, Viola, Violin, Trumpet, Horn",
@@ -670,7 +727,16 @@
     "OB-X: F6 (CC 94) LFO → výška",
     "OB-X: F7 (CC 119) LFO → cutoff",
     "OB-X: F8 (CC 5) portamento",
-    "OB-X: F9 (CC 7) hlasitost"
+    "OB-X: F9 (CC 7) hlasitost",
+    "reface YC: F1 (CC 102) stopa 16'",
+    "reface YC: F2 (CC 103) stopa 5 1/3'",
+    "reface YC: F3 (CC 104) stopa 8'",
+    "reface YC: F4 (CC 105) stopa 4'",
+    "reface YC: F5 (CC 106) stopa 2 2/3'",
+    "reface YC: F6 (CC 107) stopa 2'",
+    "reface YC: F7 (CC 108) stopa 1 3/5'",
+    "reface YC: F8 (CC 109) stopa 1 1/3'",
+    "reface YC: F9 (CC 110) stopa 1'"
    ],
    "cc": [
     [
@@ -860,10 +926,22 @@
     [
      "OB-X CC 32 + program change",
      "patch = banka × 128 + program přes všech 351 patchů"
+    ],
+    [
+     "reface YC 1",
+     "rotary pomalu (< 64) / rychle"
+    ],
+    [
+     "reface YC 102–110, 80, 111–113, 77, 79, 18, 19, 91",
+     "Data List reface YC: stopy, vlna, perkuse, vibrato / chorus, zkreslení, rotary, dozvuk"
+    ],
+    [
+     "reface YC program change 0–13",
+     "registrace ACRSynth"
     ]
    ],
    "variants": [
-    "Varianta = nástroj a jeho vlastní varianta: Solina <režim>, D-50 <banka>, M1 <banka>, Prophet VS <banka>, JV-880 <banka>, Juno-60, reface CP, OB-X <kategorie>. Při opuštění si nástroj pamatuje variantu a preset. Startovní nástroj je [pico] instrument v mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx).",
+    "Varianta = nástroj a jeho vlastní varianta: Solina <režim>, D-50 <banka>, M1 <banka>, Prophet VS <banka>, JV-880 <banka>, Juno-60, reface CP, OB-X <kategorie>, reface YC. Při opuštění si nástroj pamatuje variantu a preset. Startovní nástroj je [pico] instrument v mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx, refaceyc).",
     "Solina: Varianta = charakter ensemble: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registrace: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn.",
     "D-50: Varianta = banka patchů: SysEx bulk dumpy *.syx (64 patchů) ze složky d50 řazené podle názvu (nejvýš 32); bez bank jedna varianta s 8 presety.",
     "M1: Varianta = banka: „Factory“ (preload ze sady ROM) a dumpy M1 *.syx v m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00–P99 nebo kombinace C00–C99.",
@@ -871,7 +949,8 @@
     "JV-880: Varianta = banka: Preset A, Preset B, Internal (tovární obsah vnitřní paměti). Preset = patch A11–A88 atd. Performance nejsou.",
     "Juno-60: Varianty nemá. Preset = tovární patch 11–78 (banka 1–7, číslo 1–8).",
     "reface CP: Bez variant. Preset = typ piana (Rd I … CP) nebo kombinace efektů (16).",
-    "OB-X: Varianta = jedna z 18 kategorií továrních patchů OB-Xf, preset = patch (351)."
+    "OB-X: Varianta = jedna z 18 kategorií továrních patchů OB-Xf, preset = patch (351).",
+    "reface YC: Bez variant; preset = registrace ACRSynth (14), reface YC paměti nemá."
    ],
    "notes": [
     "Solina: Nastavení: [pico] solina_gain, solina_channel (0 = všechny), solina_variant (1–4), solina_preset (1–10, 3 Full Strings).",
@@ -886,9 +965,10 @@
     "JV-880: Nastavení: [pico] jv880_gain, jv880_path (jv880), jv880_voices (28). Všechny MIDI kanály hrají patch (omni). Engine JV-880 (12) zůstává beze změny vedle něj.",
     "Juno-60: Nastavení: [pico] juno60_gain. 6 hlasů jako originál, omni, velocity se ignoruje. Při poslechu porovnat s Junem v enginech Bristol a AMY.",
     "reface CP: Nastavení: [pico] refacecp_gain, refacecp_path, refacecp_voices (64). Omni, velocity, soft pedál. Porovnat s enginem ePiano (stejné vzorky Rd I).",
-    "OB-X: Nastavení: [pico] obx_gain. 8 hlasů, mono, omni, velocity. Porovnat s enginem OB-Xd."
+    "OB-X: Nastavení: [pico] obx_gain. 8 hlasů, mono, omni, velocity. Porovnat s enginem OB-Xd.",
+    "reface YC: Nastavení: [pico] refaceyc_gain. 16 hlasů, stereo (rotary), omni. Porovnat s enginy Hammond a Combo."
    ],
-   "rom": "Solina: Nic není potřeba. D-50: Nic není přiloženo. PCM ROM vlastního D-50 (IC30 PCM A a IC29 PCM B po 256 kB, nebo jeden obraz 512 kB) patří do d50/ na SD kartě ([pico] d50_path), ve Windows do out\\win\\d50\\. Poznají se podle obsahu; programová EPROM není potřeba. Bez nich zůstane engine v menu jako „Missing D-50 PCM ROMs“. M1: Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([pico] m1_path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“. Prophet VS: Nic není potřeba. Volitelně banky SysEx vlastního VS v prophetvs/ na SD kartě ([pico] prophetvs_path), ve Windows v out\\win\\prophetvs\\. Tovární banky VS nejsou přiloženy. JV-880: Nic není přiloženo. Zkopírujte jv880_rom2.bin (1.0.0 nebo 1.0.1) a jv880_waverom1.bin + jv880_waverom2.bin vlastního JV-880 do jv880/ na SD kartě – stejná složka a soubory jako pro engine JV-880 ([pico] jv880_path), ve Windows do out\\win\\jv880\\. Bez nich zůstane nástroj v menu jako „JV-880 N/A“. Juno-60: Nic není potřeba. reface CP: Rd I nepotřebuje nic. Sady vzorků Rd_II.bin, Wr.bin, Clv.bin, Pno.bin a CP.bin patří do refacecp/ na SD kartě ([pico] refacecp_path), ve Windows do out\\win\\refacecp\\; vyrobí je tools/install_banks.py ze stažené PicoVintageSynthCollection. Chybějící sady hrají Rd I. OB-X: Nic není potřeba.",
+   "rom": "Solina: Nic není potřeba. D-50: Nic není přiloženo. PCM ROM vlastního D-50 (IC30 PCM A a IC29 PCM B po 256 kB, nebo jeden obraz 512 kB) patří do d50/ na SD kartě ([pico] d50_path), ve Windows do out\\win\\d50\\. Poznají se podle obsahu; programová EPROM není potřeba. Bez nich zůstane engine v menu jako „Missing D-50 PCM ROMs“. M1: Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([pico] m1_path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“. Prophet VS: Nic není potřeba. Volitelně banky SysEx vlastního VS v prophetvs/ na SD kartě ([pico] prophetvs_path), ve Windows v out\\win\\prophetvs\\. Tovární banky VS nejsou přiloženy. JV-880: Nic není přiloženo. Zkopírujte jv880_rom2.bin (1.0.0 nebo 1.0.1) a jv880_waverom1.bin + jv880_waverom2.bin vlastního JV-880 do jv880/ na SD kartě – stejná složka a soubory jako pro engine JV-880 ([pico] jv880_path), ve Windows do out\\win\\jv880\\. Bez nich zůstane nástroj v menu jako „JV-880 N/A“. Juno-60: Nic není potřeba. reface CP: Rd I nepotřebuje nic. Sady vzorků Rd_II.bin, Wr.bin, Clv.bin, Pno.bin a CP.bin patří do refacecp/ na SD kartě ([pico] refacecp_path), ve Windows do out\\win\\refacecp\\; vyrobí je tools/install_banks.py ze stažené PicoVintageSynthCollection. Chybějící sady hrají Rd I. OB-X: Nic není potřeba. reface YC: Nic není potřeba.",
    "buttons": "Tlačítko 1 vybírá variantu (nástroj a jeho režim nebo banku) a preset; tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název presetu."
   },
   "credits": [
@@ -1027,6 +1107,18 @@
    [
     "Oberheim OB-X",
     "Oberheim (původní nástroj)",
+    "ochranná známka vlastníka",
+    ""
+   ],
+   [
+    "Engine PicoFaceYC",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Yamaha reface YC",
+    "Yamaha (původní nástroj)",
     "ochranná známka vlastníka",
     ""
    ]

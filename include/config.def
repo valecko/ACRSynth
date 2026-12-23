@@ -455,6 +455,7 @@ CFG(refacecp_gain,		float,				PicoRefaceCPGain,			1.0f						)
 CFG(refacecp_path,		CString,			PicoRefaceCPPath,			"refacecp"					)
 CFG(refacecp_voices,	int,				PicoRefaceCPVoices,			64						)
 CFG(obx_gain,			float,				PicoObxGain,				1.0f						)
+CFG(refaceyc_gain,		float,				PicoRefaceYCGain,			1.0f						)
 END_SECTION
 
 BEGIN_SECTION(tr707)
