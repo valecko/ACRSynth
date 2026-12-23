@@ -110,6 +110,7 @@
 #include "synth/midiverbsynth.h"
 #include "synth/prophet5synth.h"
 #include "synth/geonkicksynth.h"
+#include "synth/adpcmsynth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
 #include "synth/dexedsynth.h"
@@ -227,6 +228,7 @@ private:
 	bool InitMidiverbSynth();
 	bool InitProphet5Synth();
 	bool InitGeonkickSynth();
+	bool InitAdpcmSynth();
 	bool InitSpeechSynth();
 	bool InitSnesSynth();
 #ifdef ACRSYNTH_JV880
@@ -399,6 +401,7 @@ private:
 	CMidiverbSynth* m_pMidiverbSynth;
 	CProphet5Synth* m_pProphet5Synth;
 	CGeonkickSynth* m_pGeonkickSynth;
+	CAdpcmSynth* m_pAdpcmSynth;
 	CSpeechSynth* m_pSpeechSynth;
 	CSnesSynth* m_pSnesSynth;
 #ifdef ACRSYNTH_JV880

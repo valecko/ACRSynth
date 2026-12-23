@@ -1,0 +1,187 @@
+{
+ "n": 58,
+ "id": "adpcm",
+ "name": "ADPCM",
+ "en": {
+  "summary": "Arcade lo-fi sampler: the ADPCM and PCM sample chips of arcade boards (OKI MSM6295, NEC uPD7759, MSM5205 and others) from MAME, playing the phrases of your own sample ROMs from MIDI.",
+  "what": [
+   "Arcade boards of the 1980s and 1990s played speech, drums and effects from 4-bit ADPCM sample ROMs: the OKI MSM6295 (4 voices, a phrase table at the start of the ROM, e.g. CPS1 Street Fighter II, Final Fight), the NEC uPD7759 (Sega System 16, TMNT) and the OKI MSM5205 streamed by the CPU (Double Dragon). The engine plays these ROMs with the decoders and chip logic from MAME: 12-bit ADPCM, the original sample rates (MSM6295 1 MHz / 132 = 7.6 kHz) and the aliasing of a DAC without a filter.",
+   "Chips with a table in the ROM (MSM6295, uPD7759) get the commands a game CPU would send; polyphony = more chip instances (MSM6295 4 voices per chip). Chips without a table (MSM5205 / MSM6585, MSM6258, YMZ280B, K053260 KADPCM / PCM, Sega PCM) play the samples listed in samples.txt or found between the padding of the ROM. Notes map to phrase numbers (C1 = first phrase), a phrase can be played chromatically, velocity uses the 3 dB attenuation of the MSM6295. Knobs for the chip clock, bit crush, filter and envelope.",
+   "Verified on the PC with host tests on synthetic ROMs made by own encoders (sine and noise in all 8 formats: decoding SNR 28-37 dB, pitch, length, presets, banks; 32 voices about 2 % of a PC core). Real game ROMs, listening and the Raspberry Pi 3 are unverified."
+  ],
+  "origin": [
+   "Port of the OKI ADPCM decoder and the MSM6295 and uPD7759 chips, and of the sample decoders of the MSM5205, MSM6258, YMZ280B, K053260 and Sega PCM from MAME (src/devices/sound, Mirko Buffoni, Aaron Giles, Andrew Gardner, Juergen Buchmueller, Mike Balfour, Howie Cohen, Olivier Galibert, Barry Rodewald, Alex Jackson; BSD-3-Clause) without the MAME framework; the ROM sets, the MIDI layer, resampling, filter and bit crush are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) Filter (127 = off)",
+    "K2 (CC 76) Chip clock (pitch and speed, +-1 octave)",
+    "K3 (CC 77) Bit crush (12 to 4 bits)",
+    "K4 (CC 72) Release (0 = one-shot)",
+    "K5 (CC 73) Attack",
+    "K6 (CC 102) Phrase shift",
+    "K7 (CC 103) ROM bank",
+    "K8 (CC 104) Phrase of the Pitched preset"
+   ],
+   "faders": [
+    "F1 (CC 7) Volume",
+    "F2 (CC 11) Expression"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Note map (preset)"
+    ],
+    [
+     "Note on",
+     "Phrase by the preset, velocity = volume"
+    ],
+    [
+     "72 / 73",
+     "Release / attack"
+    ],
+    [
+     "74 / 76 / 77",
+     "Filter / chip clock / bit crush"
+    ],
+    [
+     "102 / 103 / 104",
+     "Phrase shift / ROM bank / Pitched phrase"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ],
+    [
+     "Pitch bend",
+     "+-2 semitones (chip clock)"
+    ]
+   ],
+   "variants": [
+    "Variant = ROM set: a subfolder of adpcm/ with the sample ROM(s), optionally set.txt (chip, clock) and samples.txt (sample list).",
+    "Presets: Phrases from C1, Phrase = note, Pitched phrase, Sample map (sets with notes in samples.txt)."
+   ],
+   "buttons": "Button 1 selects the ROM set (variant) and the note map (preset); buttons 3/4 move down/up. The OLED shows the note map, the chip, the last phrase and the playing voices.",
+   "rom": "Sample ROMs of your own arcade boards in adpcm/<set>/ (see adpcm/README.txt); none are included.",
+   "notes": [
+    "Config: [adpcm] gain, path, set, preset (1-4), voices (1-32), channel, interpolate (0 / 1), filter (Hz), release.",
+    "SysEx F0 7D 03 3A F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "OKI ADPCM, MSM6295, uPD7759, MSM5205, MSM6258, YMZ280B, K053260, Sega PCM",
+    "MAME (Mirko Buffoni, Aaron Giles, Andrew Gardner, Juergen Buchmueller, Olivier Galibert, Barry Rodewald, Alex Jackson and others)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "ROM sets, MIDI layer, resampling, filter, bit crush",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "OKI, NEC, Yamaha, Konami, Sega",
+    "the emulated chips",
+    "trademarks of their owners",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Arkádový lo-fi sampler: ADPCM a PCM čipy automatů (OKI MSM6295, NEC uPD7759, MSM5205 a další) z MAME hrají z MIDI fráze vašich vlastních vzorkových ROM.",
+  "what": [
+   "Automaty 80. a 90. let hrály řeč, bicí a efekty ze 4bitových ADPCM ROM: OKI MSM6295 (4 hlasy, tabulka frází na začátku ROM, např. CPS1 Street Fighter II, Final Fight), NEC uPD7759 (Sega System 16, TMNT) a OKI MSM5205 krmený procesorem (Double Dragon). Engine hraje tyto ROM dekodéry a logikou čipů z MAME: 12bit ADPCM, původní kmitočty vzorků (MSM6295 1 MHz / 132 = 7,6 kHz) a aliasing DAC bez filtru.",
+   "Čipy s tabulkou v ROM (MSM6295, uPD7759) dostávají příkazy jako od procesoru hry; polyfonie = víc instancí čipu (MSM6295 4 hlasy na čip). Čipy bez tabulky (MSM5205 / MSM6585, MSM6258, YMZ280B, K053260 KADPCM / PCM, Sega PCM) hrají vzorky ze samples.txt nebo úseky mezi výplní ROM. Noty se mapují na čísla frází (C1 = první fráze), frázi lze hrát chromaticky, velocity využívá útlum MSM6295 po 3 dB. Knoby pro takt čipu, bit crush, filtr a obálku.",
+   "Ověřeno na PC host testy na syntetických ROM z vlastních enkodérů (sinus a šum ve všech 8 formátech: SNR dekódování 28–37 dB, výška, délka, presety, banky; 32 hlasů asi 2 % jádra PC). Skutečné ROM her, poslech a Raspberry Pi 3 zatím neověřeno."
+  ],
+  "origin": [
+   "Port dekodéru OKI ADPCM, čipů MSM6295 a uPD7759 a dekodérů vzorků MSM5205, MSM6258, YMZ280B, K053260 a Sega PCM z MAME (src/devices/sound, Mirko Buffoni, Aaron Giles, Andrew Gardner, Juergen Buchmueller, Mike Balfour, Howie Cohen, Olivier Galibert, Barry Rodewald, Alex Jackson; BSD-3-Clause) bez frameworku MAME; sady ROM, MIDI vrstva, převzorkování, filtr a bit crush jsou vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 74) filtr (127 = vypnutý)",
+    "K2 (CC 76) takt čipu (výška a rychlost, ±1 oktáva)",
+    "K3 (CC 77) bit crush (12 až 4 bity)",
+    "K4 (CC 72) uvolnění (0 = one-shot)",
+    "K5 (CC 73) náběh",
+    "K6 (CC 102) posun frází",
+    "K7 (CC 103) banka ROM",
+    "K8 (CC 104) fráze presetu Pitched"
+   ],
+   "faders": [
+    "F1 (CC 7) hlasitost",
+    "F2 (CC 11) expression"
+   ],
+   "cc": [
+    [
+     "Program change",
+     "Mapa not (preset)"
+    ],
+    [
+     "Note on",
+     "Fráze podle presetu, velocity = hlasitost"
+    ],
+    [
+     "72 / 73",
+     "Uvolnění / náběh"
+    ],
+    [
+     "74 / 76 / 77",
+     "Filtr / takt čipu / bit crush"
+    ],
+    [
+     "102 / 103 / 104",
+     "Posun frází / banka ROM / fráze Pitched"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ],
+    [
+     "Pitch bend",
+     "±2 půltóny (takt čipu)"
+    ]
+   ],
+   "variants": [
+    "Varianta = sada ROM: podsložka adpcm/ se vzorkovou ROM, volitelně set.txt (čip, takt) a samples.txt (seznam vzorků).",
+    "Presety: Phrases from C1, Phrase = note, Pitched phrase, Sample map (sady s notami v samples.txt)."
+   ],
+   "buttons": "Tlačítko 1 vybírá sadu ROM (varianta) a mapu not (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje mapu not, čip, poslední frázi a hrající hlasy.",
+   "rom": "Vzorkové ROM vlastních automatů do adpcm/<sada>/ (viz adpcm/README.txt); žádné nejsou přiložené.",
+   "notes": [
+    "Nastavení: [adpcm] gain, path, set, preset (1–4), voices (1–32), channel, interpolate (0 / 1), filter (Hz), release.",
+    "SysEx F0 7D 03 3A F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "OKI ADPCM, MSM6295, uPD7759, MSM5205, MSM6258, YMZ280B, K053260, Sega PCM",
+    "MAME (Mirko Buffoni, Aaron Giles, Andrew Gardner, Juergen Buchmueller, Olivier Galibert, Barry Rodewald, Alex Jackson a další)",
+    "BSD-3-Clause",
+    "https://github.com/mamedev/mame"
+   ],
+   [
+    "Sady ROM, MIDI vrstva, převzorkování, filtr, bit crush",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ],
+   [
+    "OKI, NEC, Yamaha, Konami, Sega",
+    "emulované čipy",
+    "ochranné známky vlastníků",
+    ""
+   ]
+  ]
+ }
+}

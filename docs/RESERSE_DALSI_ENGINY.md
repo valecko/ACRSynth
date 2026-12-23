@@ -74,6 +74,10 @@ MSM5205 (11), GA20 (11), YMW258 MultiPCM (10), YMF278B OPL4 (21, FM = OPL3, vlno
   (1 kanál), **uPD7759** (1 kanál, hlasy Sega System 16), K053260 / K007232 (Konami), C140 / C352
   (Namco), SegaPCM, YMZ280B (8 kanálů). Vzorky z ROM her nejsou volně šiřitelné, jen data uživatele.
 - QSound (DSP16, HLE v MAME) a OPL4 / MultiPCM (ROM nástrojů) jsou samostatné větší práce.
+- **Hotovo 2026-12-23: engine 58 ADPCM** (`docs/README_ADPCM.md`) – OKIM6295, uPD7759, MSM5205 / MSM6585,
+  MSM6258, YMZ280B, K053260 (KADPCM i PCM) a SegaPCM z MAME. Hraje ROM her uživatele (sada = podsložka
+  `adpcm/`), ne zakódované vlastní vzorky; kódování WAV do formátu čipu je v `TODO_ADPCM.md`. Zbývá
+  K007232, C140 / C219, GA20 (stejný engine, jednoduché PCM).
 
 ## 4 · Softsyntezátory
 

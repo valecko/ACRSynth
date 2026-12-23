@@ -265,6 +265,9 @@ OBJS		:=	src/config.o \
 			src/synth/geonkick/gkick_acrsynth.o \
 			src/synth/geonkick/geonkickcore.o \
 			src/synth/geonkicksynth.o \
+			src/synth/adpcm/adpcmchips.o \
+			src/synth/adpcm/adpcmcore.o \
+			src/synth/adpcmsynth.o \
 			src/synth/speech/chipsp0256.o \
 			src/synth/speech/chipvotrax.o \
 			src/synth/speech/chiptms5220.o \
@@ -366,6 +369,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/prophet5/*.d src/synth/prophet5/*.o \
 			src/synth/geonkick/*.d src/synth/geonkick/*.o \
 			src/synth/geonkick/dsp/*.d src/synth/geonkick/dsp/*.o \
+			src/synth/adpcm/*.d src/synth/adpcm/*.o \
 			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/snes/*.d src/synth/snes/*.o \
 			src/synth/m1/*.d src/synth/m1/*.o \

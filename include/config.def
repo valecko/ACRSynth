@@ -500,6 +500,18 @@ CFG(kit,			int,				GeonkickKit,				1						)
 CFG(channel,			int,				GeonkickChannel,			10						)
 END_SECTION
 
+BEGIN_SECTION(adpcm)
+CFG(gain,			float,				AdpcmGain,				1.0f						)
+CFG(path,			CString,			AdpcmPath,				"adpcm"						)
+CFG(set,			CString,			AdpcmSet,				""						)
+CFG(preset,			int,				AdpcmPreset,				1						)
+CFG(voices,			int,				AdpcmVoices,				8						)
+CFG(channel,			int,				AdpcmChannel,				0						)
+CFG(interpolate,		int,				AdpcmInterpolate,			0						)
+CFG(filter,			int,				AdpcmFilter,				0						)
+CFG(release,			int,				AdpcmRelease,				0						)
+END_SECTION
+
 BEGIN_SECTION(speech)
 CFG(gain,			float,				SpeechGain,				1.0f						)
 CFG(channel,			int,				SpeechChannel,				0						)

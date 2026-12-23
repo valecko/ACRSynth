@@ -178,6 +178,11 @@ if [ -d /src/sdcard/midiverb ]; then
     mkdir -p $OUT/midiverb
     cp -rn /src/sdcard/midiverb/. $OUT/midiverb/
 fi
+# ADPCM: README and the user's arcade sample ROM sets ($OUT/adpcm, ROMs never in git)
+if [ -d /src/sdcard/adpcm ]; then
+    mkdir -p $OUT/adpcm
+    cp -rn /src/sdcard/adpcm/. $OUT/adpcm/
+fi
 # Speech: README and the user's ROMs ($OUT/speech, ROMs never in git)
 if [ -d /src/sdcard/speech ]; then
     mkdir -p $OUT/speech

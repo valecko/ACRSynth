@@ -82,6 +82,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-55"><span class="n">55</span> MIDIverb</a></li>
 <li><a href="#e-56"><span class="n">56</span> Prophet-5</a></li>
 <li><a href="#e-57"><span class="n">57</span> Geonkick</a></li>
+<li><a href="#e-58"><span class="n">58</span> ADPCM</a></li>
 <li><a href="#e-49"><span class="n">49</span> Speech</a></li>
 </ol></nav>
 <section id="e-0">
@@ -513,6 +514,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Geonkick je syntezátor perkusí: každý zvuk skládá z až 9 oscilátorů ve 3 vrstvách (sinus, obdélník, trojúhelník, pila, šum, vzorek), každý s obálkami amplitudy, frekvence a výšky, vlastním filtrem a distorzí, s FM mezi vrstvami a s obálkou, filtrem a distorzí celé perkuse. Výsledkem jsou kopáky, virbly, tleskání, hi-haty, tomy i zvony bez jediného vzorku.</p>
 <p>Engine přebírá jen DSP Geonkicku (bez GUI, LV2, JACK a vláken). Perkuse kitu se při prvním použití jednou syntetizují do tabulek (na PC 10–400 ms na kit, na Pi odhadem 1–5 s) a hrají z MIDI not na kanálu bicích podle GM mapy, s velocity a dusením hi-hatu. Varianta je kit (GM Kit složený z presetů, Time Kit, Unfa Tutorial, Digital Samba, DSoS, Geonkick Bells, Harald Kicks, SP Kicks, Techno Kicks; 102 perkusí), preset je perkuse kitu.</p>
 <p>Knoby ladí, zkracují, filtrují, zkreslují, zesilují a panorámují vybranou perkusi, ladí celý kit a vybírají perkusi; táhla řídí hlasitost osmi skupin (kopák, virbl, tleskání, hi-hat, tomy, činely, perkuse, ostatní) a master. Ověřeno host testy na PC (všech 102 perkusí, kity, přehrávání, knoby, zátěž 0,9 % jádra PC); poslech a Raspberry Pi 3 zatím neověřeny.</p>
+</section>
+<section id="e-58">
+<h2><span class="n">58</span> ADPCM <code>adpcm</code></h2>
+<p class="meta"><b>Základ:</b> dekodéry a logika čipů z MAME (OKI MSM6295, NEC uPD7759, MSM5205, MSM6258, YMZ280B, K053260, Sega PCM) a vlastní MIDI vrstva · <b>Licence:</b> BSD-3-Clause (port z MAME) · <b>Hlasy:</b> 1–32 (výchozí 8) · <b>Potřebuje:</b> vzorkové ROM vlastních automatů ve složce <code>adpcm/&lt;sada&gt;/</code></p>
+<p>Arkádový lo-fi sampler. Automaty 80. a 90. let hrály řeč, bicí a efekty ze 4bitových ADPCM ROM: OKI MSM6295 má čtyři hlasy a na začátku ROM tabulku frází (8 bajtů na frázi), NEC uPD7759 má v hlavičce ROM tabulku vzorků a rychlost vzorků určují hlavičky bloků, OKI MSM5205 dostával půlbajty přímo od procesoru. Engine hraje tyto ROM dekodéry a logikou čipů z MAME: 12bit ADPCM, původní kmitočty (MSM6295 1 MHz / 132 = 7,6 kHz) a převzorkování držením vzorku, tedy s aliasingem jako DAC bez filtru.</p>
+<p>Čipy s tabulkou dostávají příkazy jako od procesoru hry, polyfonie je víc instancí čipu (MSM6295 po čtyřech hlasech, uPD7759 po jednom). Čipy bez tabulky (MSM5205 / MSM6585, MSM6258, YMZ280B, K053260, Sega PCM) hrají vzorky ze souboru <code>samples.txt</code> nebo úseky ROM mezi výplní. Varianta je sada ROM (podsložka), preset je mapa not: od C1 jedna fráze na klávesu, číslo fráze = číslo noty, jedna fráze chromaticky nebo noty ze <code>samples.txt</code>. Velocity využívá útlum MSM6295 po 3 dB, fráze dohrají do konce jako na automatu (one-shot), s release je Note Off ztlumí.</p>
+<p>Knoby ovládají filtr, takt čipu (výška a rychlost ±1 oktáva), bit crush, uvolnění, náběh, posun frází, banku ROM a frázi presetu Pitched, táhla hlasitost a expression. Ověřeno host testy na PC se syntetickými ROM z vlastních enkodérů ve všech osmi formátech (SNR dekódování 28–37 dB, výška, délka, presety, banky; 32 hlasů asi 2 % jádra PC); skutečné ROM her, poslech a Raspberry Pi 3 zatím neověřeny.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

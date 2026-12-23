@@ -86,9 +86,10 @@ enum class TSynth
 	MIDIverb,  // 55
 	Prophet5,  // 56 // Prophet-5 a Six-Trak (MAME)
 	Geonkick,  // 57 // perkusní syntéza Geonkick
+	Adpcm,     // 58 // ADPCM/PCM čipy z MAME (57 = Geonkick, jiná větev)
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Geonkick;
+constexpr TSynth LastSynth = TSynth::Adpcm;
 
 #endif

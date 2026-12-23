@@ -119,6 +119,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/midiverbsynth.cpp src/synth/midiverb/midiverbdsp.cpp src/synth/midiverb/midiverbcore.cpp \
 		   src/synth/prophet5synth.cpp src/synth/prophet5/prophet5core.cpp \
 		   src/synth/geonkicksynth.cpp src/synth/geonkick/geonkickcore.cpp \
+		   src/synth/adpcmsynth.cpp src/synth/adpcm/adpcmchips.cpp src/synth/adpcm/adpcmcore.cpp \
 		   src/synth/speechsynth.cpp src/synth/speech/chipsp0256.cpp src/synth/speech/chipvotrax.cpp src/synth/speech/chiptms5220.cpp \
 		   src/synth/speech/chipmea8000.cpp src/synth/speech/speechphonemes.cpp src/synth/speech/speechcore.cpp \
 		   src/synth/snessynth.cpp src/synth/snes/snesdsp.cpp src/synth/snes/brr.cpp src/synth/snes/snesbank.cpp src/synth/snes/snescore.cpp \

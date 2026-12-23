@@ -75,6 +75,10 @@ sdcard/mks20/*
 !sdcard/midiverb/
 sdcard/midiverb/*
 !sdcard/midiverb/README.txt
+# ADPCM: sample ROMs of arcade boards (copyrighted) are never committed
+!sdcard/adpcm/
+sdcard/adpcm/*
+!sdcard/adpcm/README.txt
 # SNES: SoundFonts for the BRR conversion are never committed
 !sdcard/snes/
 sdcard/snes/*
