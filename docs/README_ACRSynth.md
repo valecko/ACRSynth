@@ -38,7 +38,7 @@ se přepíná tlačítkem nebo SysExem.
 | 27 | **Granular** (`granular`) | granulární syntéza z bloků **Mutable Instruments Beads** (MIT): mrak zrn z WAV ze SD karty nebo z vestavěných zdrojů (akord, samohlásky, vítr, vlny Beads), nota = výška zrn, freeze, zpětná vazba, reverb; zdroj = varianta, sada nastavení = preset | 4 granulátory | nic (WAV volitelně) |
 | 28 | **Vector** (`vector`) | vektorová syntéza ve stylu **Sequential Prophet VS** a **Korg Wavestation** (vlastní kód): 4 oscilátory s 32 jednocyklovými vlnami bez aliasingu míchané polohou X/Y („diamant“ VS), obálka vektoru se smyčkou, **wave sequencing**, 4pólový rezonanční filtr, chorus; režim = varianta, zvuk = preset | 8 | nic |
 | 29 | **Faust** (`faust`) | **fyzikální modely nástrojů** napsané ve **Faustu** (GRAME / CCRMA, `physmodels.lib`) a předgenerované do C++: smyčce (housle až kontrabas), flétna, klarinet, žestě, kostelní zvony, hrací strojek a paličkové nástroje (vlastní modální model), kytary a harfa; nástroj = varianta, sada parametrů = preset | mono / legato (dechy, smyčce), jinak 6–8 | nic |
-| 30 | **Tape** (`tape`) | klávesy s pásky ve stylu **Mellotronu / Chamberlinu** (vlastní kód) nad sadami vzorků uživatele (jeden WAV na klávesu): délka pásku 8 s, náběh hlavy, wow & flutter, nestejné ladění kláves, saturace, šum, tón, rychlost motoru; sada = varianta, charakter pásku = preset | 35 | sady WAV na SD (nepřibalují se) |
+| 30 | **Tape** (`tape`) | klávesy s pásky ve stylu **Mellotronu / Chamberlinu** (vlastní kód) nad sadami vzorků (jeden WAV na klávesu): délka pásku 8 s, náběh hlavy, wow & flutter, nestejné ladění kláves, saturace, šum, tón, rychlost motoru; sada = varianta, charakter pásku = preset | 35 | přibaleno 10 pásků M400S (Taijiguy, CC BY 4.0, `tools/install_banks.py`), další sady WAV uživatele |
 | 31 | **Bristol** (`bristol`) | emulace klasických analogových syntezátorů z projektu **Bristol** (Nick Copeland, GPLv3+): **Minimoog, Moog Voyager, Prophet-5, OB-X, Juno-60, ARP Odyssey** – převzaté jádro syntézy a GUI emulací (bez oken) převádějící panel a paměti; nástroj = varianta, paměť Bristolu = preset (165) | 8 (poly) / 1 (mono) | nic |
 | 32 | **TX81Z** (`tx81z`) | 4-operátorová FM **Yamaha TX81Z / DX11** (čip YM2414 OPZ: 8 vln, pevné frekvence, jemné poměry) a **FB-01** (YM2164 OPP), emulace čipů **ymfm** (BSD-3) s MIDI vrstvou; banky SysEx TX81Z / DX21 / DX27 / DX100 (VMEM 32 hlasů) a FB-01 (48 hlasů) ze SD karty nebo ze SysExu, vestavěné vlastní hlasy; banka = varianta, hlas = preset | 8 | nic (banky `.syx` volitelně) |
 | 33 | **CZ-101** (`cz101`) | **fázové zkreslení Casio CZ-101 / CZ-1000 / CZ-230S**: port čipu **NEC/Casio uPD933** z MAME (Devin Acker, BSD-3) s vlastní MIDI vrstvou místo firmwaru, bez ROM; tóny CZ (DCO/DCW/DCA obálky po 8 krocích, 2 linky, ring / noise modulace) ze SysEx bank na SD kartě nebo ze SysExu, vestavěné vlastní tóny; banka = varianta, tón = preset | 8 (linka 1+2' 4) | nic (banky `.syx` volitelně) |
@@ -2464,8 +2464,11 @@ než se pásek po přitlačení rozjede), **wow** (pomalé kolísání rychlosti
 capstan + vlastní pásek každé klávesy), **flutter** (rychlé kolísání), nestejné
 ladění kláves (stálé pro klávesu), mírná saturace, šum pásku (roste s počtem
 hrajících pásků), tón (dolní propust hlavy) a rychlost motoru (±1 půltón).
-Vzorky se **nepřibalují** (nahrávky pásků Mellotronu jsou chráněné) – bez sady je
-engine v menu jako nedostupný (`No tape samples`, `WAV -> tape/<set>/`).
+Přibaleno je **10 pásků Mellotronu M400S** (nahrávky Taijiguy, **CC BY 4.0**, přes
+PicoFaceMT; do `out\sdcard\tape\` a `out\win\tape\` je dá `tools/install_banks.py`),
+výchozí sada `MKII Flute` (`[tape] set`). Jiné nahrávky Mellotronu jsou chráněné –
+vlastní sady si uživatel dá vedle; bez jakékoli sady je engine v menu jako nedostupný
+(`No tape samples`, `WAV -> tape/<set>/`).
 Podrobnosti o sadách a modelu pásku: `README_TAPE.md`.
 
 **Varianty (tlačítko 1 → varianta) = sady pásků:** podsložky `tape/` na SD kartě

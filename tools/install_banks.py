@@ -5,6 +5,9 @@ out/sdcard/<engine> (Raspberry Pi) and out/win/<engine> (Windows version).
 
 WOPL banks are converted to DMX .op2 with wopl2op2.py on the way.
 
+The CC BY 4.0 Mellotron tapes of PicoFaceMT (archive/src/picovintage) become
+the default sets of the Tape engine (tape/<set>/) via tests/tape/make_ccby_sets.py.
+
 Usage: python tools/install_banks.py [target ...]   (default: out/sdcard out/win)
 """
 import pathlib
@@ -39,6 +42,10 @@ OPL = {
     "Monopoly": (LIBADL / "ail" / "MonopolyDeluxe.wopl", 0, 0),
 }
 
+# Tape engine: CC BY 4.0 Mellotron tapes from the PicoVintageSynthCollection snapshot
+PICOVINTAGE = ROOT / "archive" / "src" / "picovintage" / \
+    "PicoVintageSynthCollection-523cf0d3807b00a039381f55cfd3e8a229b8ca28.zip"
+
 
 def install(target):
     dexed = target / "dexed"
@@ -67,6 +74,12 @@ def install(target):
                             "--melodic", str(melodic), "--percussion", str(percussion)], check=True)
         n += 1
     print(f"{target}: {n} OPL banks")
+
+    if PICOVINTAGE.exists():
+        subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "tape" / "make_ccby_sets.py"), str(PICOVINTAGE),
+                        str(target / "tape")], check=True)
+    else:
+        print(f"  missing {PICOVINTAGE}")
 
 
 def main():

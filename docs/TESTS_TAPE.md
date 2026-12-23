@@ -2,7 +2,8 @@
 
 Vlastní kód bez knihoven: jádro `CTapeSet` / `CTapeCore` (`src/synth/tape/tapecore.cpp`),
 obal `CTapeSynth` (`src/synth/tapesynth.cpp`), čtení WAV `granularwav.cpp`. Testy
-používají jen syntetické vzorky (žádné nahrávky Mellotronu).
+používají syntetické vzorky, nahrávky uživatele (Sonic Bloom, jen lokálně) a přibalené
+pásky CC BY z PicoFaceMT.
 
 <!-- INDEX:START -->
 <!-- INDEX:END -->
@@ -112,3 +113,57 @@ Výsledek (sady z `archive\banks\tape\`, rozbalené bez `__MACOSX`):
   všech sadách; MK2 Flute, MK2 Violins, M300A, Trumpet, Vibes o oktávu výš, Cello
   a Church Pipe Organ o oktávu níž (soubor = klávesa Mellotronu, jako originál);
   M300B a Woodwinds brum ~60 Hz
+
+## 2026-12-23 10-20-00 make_ccby_sets – přibalené pásky PicoFaceMT (CC BY 4.0)
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: TAPE, MELLOTRON, WAV, CCBY, NÁSTROJ
+
+`tests/tape/make_ccby_sets.py` převede 10 pásků PicoFaceMT (C pole `mello_*.cpp`, čte přímo
+ZIP snapshotu `archive\src\picovintage\PicoVintageSynthCollection-523cf0d3….zip`) na
+`<sada>/<nota>.wav` + `CREDITS.txt`; smyčku rozvine do 12 s. Použito pro přibalené sady
+Tape; v buildu ho volá `tools/install_banks.py`.
+
+```powershell
+C:\ProgramData\anaconda3\python.exe -I tests\tape\make_ccby_sets.py "D:\Sources\CPP\ACRSynth\archive\src\picovintage\PicoVintageSynthCollection-523cf0d3807b00a039381f55cfd3e8a229b8ca28.zip" <scratch>\out\win\tape
+```
+
+Výsledek: 10 sad × 12 nahrávek (cents zón vždy 0), klávesy G2–F5 (M300B Violin do G5),
+120 × 529 312 B = 63,5 MB.
+
+## 2026-12-23 10-25-00 tape_scan – přibalené pásky CC BY (f0, úrovně)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: TAPE, MELLOTRON, WAV, CCBY
+
+`tape_scan` rozšířen o odhad f0 každého vzorku (rozdílová funkce, okno 0,1 s od 1,0 s,
+hledání ±6 půltónů kolem noty z názvu) a RMS vůči nejhlasitějšímu vzorku sady.
+Spuštěno na sadách z `make_ccby_sets.py` ve scratchpadu (`/out` = scratch):
+
+```powershell
+docker run --rm -v "<scratch>\out:/out" -v "<worktree>:/src:ro" mt32pi-build sh /src/tests/tape/build_tape_scan.sh
+```
+
+Výsledek: 10 sad, 12 not 44–76 (M300B 45–77), 0 přeskočených, 12,0 s, měřítko 0,89–1,08,
+13 499 KB na sadu. f0 do ±40 centů (max M300B A#4 +38, Cmb Choir B4 +35, ostatní ≤ 24);
+M400 Cello D3, D4, F4, G#4, D#5 −400 až −655 = hraniční hodnoty hledání → spektrum
+(`check_ccby_sets.py`): nahrávky znějí o oktávu níž (jako Sonic Bloom Cello a originál).
+Úrovně v sadě −3 až −8 dB, Cello −13 dB (B4). Ukázky `<scratch>\out\tape_scan\*.wav`
+(neposlechnuto).
+
+## 2026-12-23 10-35-00 check_ccby_sets – švy smyček a spektrum přibalených pásků
+- Stav: **OK** · Opakovat: ano · Prostředí: Win · Klíče: TAPE, MELLOTRON, WAV, CCBY, NÁSTROJ
+
+`tests/tape/check_ccby_sets.py <složka tape> [<sada> …]`: skok na prvních třech švech
+rozvinuté smyčky (ze `smpl`) vůči 99,9% percentilu rozdílů uvnitř smyčky; u zadaných sad
+vrcholy spektra (0,3 s od začátku).
+
+```powershell
+C:\ProgramData\anaconda3\python.exe -I tests\tape\check_ccby_sets.py <scratch>\out\win\tape "M400 Cello"
+```
+
+Výsledek: 120 souborů, nejhorší šev 0,77 (MKII Flute E5) – žádný skok nad běžný rozdíl
+uvnitř smyčky, návratový kód 0. Cello: nejsilnější vrchol D4 145 Hz, F4 174 Hz,
+G#4 206 Hz, B4 245 Hz, F5 347 Hz = o oktávu níž než klávesa.
+
+## 2026-12-23 10-40-00 check_aarch64 a infoscreen – výchozí sada `MKII Flute`
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: TAPE, CONFIG, AARCH64, INFOSCREEN
+
+Po změně výchozí hodnoty `[tape] set` v `include/config.def`: `tests/tape/check_aarch64.sh`
+(svazek `mt32pi-work` jen ke čtení) – `aarch64 compile OK`; `tests/infoscreen` – `OK`.

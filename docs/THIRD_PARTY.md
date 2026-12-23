@@ -58,6 +58,12 @@ Original copyright headers are kept in the sources.
 | [rdpiano](https://github.com/giulioz/rdpiano) librdpiano (Giulio Zausa: HD63701 core derived from MAME m6800, SA sound chip; `mame_utils.h` BSD-3-Clause) and the SpaceD chorus from `rdpiano_juce`; commit `9f32e02`, ACRSynth patches for C++14 and robustness | MKS-20 | GPL-3.0 |
 | [snes_spc](https://github.com/blarggs-audio-libraries/snes_spc) 0.9.0 by Shay Green (blargg): S-DSP (`SPC_DSP.cpp/.h` and `blargg_*.h`, unchanged copy in `src/synth/snes/spc_dsp`) | SNES | LGPL-2.1-or-later |
 
+## Distributable sample data (SD card, not in the repository)
+
+| Data | Used by | Licence |
+|---|---|---|
+| Mellotron M400S tape recordings by **Taijiguy** (1973 M400S, serial #500), as edited by Michi71 for [PicoFaceMT](https://github.com/Michi71/PicoVintageSynthCollection) (commit `523cf0d`: attack plus crossfaded loop, one recording per three keys); 10 tapes converted by `tests/tape/make_ccby_sets.py` (loop repeated to 12 s, WAV per root note) into `tape/<set>/` with a `CREDITS.txt` in every set | Tape | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
 ## ROMs and other non-distributable data
 
 ACRSynth **does not contain and never distributes** any ROM, firmware dump, ROM-derived bank or commercial sample set

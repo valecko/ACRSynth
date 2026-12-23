@@ -17,6 +17,7 @@
 //
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -185,6 +186,60 @@ int main(int argc, char** argv)
 		       Set.GetMemorySize() / 1024, Missing.empty() ? "" : ", missing:", Missing.c_str());
 		for (const std::string& S : Skipped)
 			printf("    skipped %s\n", S.c_str());
+
+		// Ladění a úroveň vzorků: odhad f0 (rozdílová funkce v okně 0,1 s od 1,0 s,
+		// hledání ±6 půltónů kolem očekávané noty) a RMS vůči nejhlasitějšímu vzorku
+		std::string Tuning;
+		double nMaxCents = 0, nMinDb = 0;
+		std::vector<double> Rms(CTapeSet::MaxNotes, 0.0);
+		double nMaxRms = 0;
+		for (unsigned n = Set.GetLowestNote(); n <= Set.GetHighestNote(); ++n)
+		{
+			unsigned nSampleNote = 0;
+			const std::vector<int16_t>& S = *Set.GetSample(n, nSampleNote);
+			if (nSampleNote != n || S.size() < 2 * CTapeSet::StorageRate)
+				continue;
+			const double nExpected = 440.0 * std::pow(2.0, (static_cast<int>(n) - 69) / 12.0);
+			const size_t nStart = CTapeSet::StorageRate, nWindow = CTapeSet::StorageRate / 10;
+			const int nLagLo = static_cast<int>(CTapeSet::StorageRate / (nExpected * std::pow(2.0, 0.5)));
+			const int nLagHi = static_cast<int>(CTapeSet::StorageRate / (nExpected / std::pow(2.0, 0.5))) + 1;
+			std::vector<double> D(nLagHi + 2, 0.0);
+			for (int nLag = nLagLo - 1; nLag <= nLagHi + 1; ++nLag)
+				for (size_t i = 0; i < nWindow; ++i)
+				{
+					const double d = S[nStart + i] - S[nStart + i + nLag];
+					D[nLag] += d * d;
+				}
+			int nBest = nLagLo;
+			for (int nLag = nLagLo; nLag <= nLagHi; ++nLag)
+				if (D[nLag] < D[nBest])
+					nBest = nLag;
+			const double a = D[nBest - 1], b = D[nBest], c = D[nBest + 1];
+			const double nDenominator = a - 2 * b + c;
+			const double nLag = nBest + (nDenominator > 0 ? 0.5 * (a - c) / nDenominator : 0.0);
+			const double nCents = 1200.0 * std::log2(CTapeSet::StorageRate / nLag / nExpected);
+			double nSum = 0;
+			for (size_t i = 0; i < 2 * nWindow; ++i)
+				nSum += static_cast<double>(S[nStart + i]) * S[nStart + i];
+			Rms[n] = std::sqrt(nSum / (2 * nWindow));
+			nMaxRms = std::max(nMaxRms, Rms[n]);
+			nMaxCents = std::max(nMaxCents, std::fabs(nCents));
+			char Item[32];
+			snprintf(Item, sizeof(Item), " %s%+.0f", NoteName(n, nMiddleC).c_str(), nCents);
+			Tuning += Item;
+		}
+		std::string Levels;
+		for (unsigned n = Set.GetLowestNote(); n <= Set.GetHighestNote(); ++n)
+			if (Rms[n] > 0)
+			{
+				const double nDb = 20.0 * std::log10(Rms[n] / nMaxRms);
+				nMinDb = std::min(nMinDb, nDb);
+				char Item[32];
+				snprintf(Item, sizeof(Item), " %.0f", nDb);
+				Levels += Item;
+			}
+		printf("    f0 (cents):%s  max %.0f\n    level (dB):%s  min %.0f\n", Tuning.c_str(), nMaxCents, Levels.c_str(),
+		       nMinDb);
 
 		// Ukázka: stupnice C4–C5, akord, nejnižší a nejvyšší klávesa
 		CTapeCore Core(Rate);
