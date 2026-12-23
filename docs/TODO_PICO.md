@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS a JV-880.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X a reface YC.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,27 @@ D-50, M1, Solina, Prophet VS a JV-880.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: reface YC (PicoFaceYC) přidán jako devátý nástroj (`CRefaceYCSynth`, engine na
+  44,1 kHz s převzorkováním, 16 hlasů, 14 registrací ACRSynth, táhla = stopy CC 102–110,
+  klíč `[pico] refaceyc_gain`, profil knobů, host test `pico_refaceyc_test`).
+- 2026-12-23: OB-X (PicoFaceOB, port OB-Xf) přidán jako osmý nástroj (`CObxPicoSynth`,
+  namespace `picofaceob` kvůli OB-Xd, 8 hlasů, varianty = 18 kategorií, 351 patchů OB-Xf,
+  klíč `[pico] obx_gain`, profil knobů, host test `pico_obx_test`). Engine OB-Xd beze změny.
+- 2026-12-23: reface DX (PicoFaceDX) přidán jako šestý nástroj (`CRefaceDXSynth` +
+  jádro `CRefaceDXCore`, 32 továrních hlasů, banky `.syx` ze složky `refacedx/`,
+  klíče `[pico] refacedx_gain / refacedx_path`, profil knobů, host testy
+  `tests/refacedx` a `pico_dx_test`). Licence převzatého kódu nejasná (upstream
+  RDX-Reface-DX-emu bez licence), převzato na rozhodnutí uživatele. Zrealizována
+  položka PicoFaceDX z `RESERSE_DALSI_ENGINY.md` 4a.
+- 2026-12-23: reface CP (PicoFaceCP) přidán jako sedmý nástroj (`CRefaceCPSynth`
+  nad mda-EPiano a řetězcem efektů PicoFaceCP, 16 presetů = 6 typů piana
+  + 10 kombinací efektů, 64 hlasů, klíče `[pico] refacecp_gain / refacecp_path /
+  refacecp_voices`, profil knobů, host test `pico_refacecp_test`). Rd I z mda-lv2,
+  sady Rd II–CP (neznámý původ nahrávek) jen na SD kartu přes `install_banks.py`.
+- 2026-12-23: Juno-60 (PicoFaceJ6) přidán jako šestý nástroj (`CJuno60Synth`
+  přímo nad enginem, bez ROM, 6 hlasů, 56 továrních patchů, klíč
+  `[pico] juno60_gain`, profil knobů, host test `pico_juno_test`). Zadání znělo
+  „Juno-6“: PicoFaceJ6 je Juno-60 (Juno-6 s pamětí, stejné obvody).
 - 2026-12-22: JV-880 (PicoFaceJV) přidán jako pátý nástroj (`CJVPicoSynth` +
   jádro `CJVPicoCore`, ROM ze složky `jv880/` enginu JV-880, klíče
   `[pico] jv880_gain / jv880_path / jv880_voices`, profil knobů, host testy
@@ -238,3 +259,160 @@ D-50, M1, Solina, Prophet VS a JV-880.
 ### optimalization
 - (2026-12-22) Načítání: zašifrovaná wave ROM se čte celá (2 MB) a rozšifruje
   do 4 MB – šlo by po blocích 1 MB (stránka permutace) a ušetřit 2 MB špičky.
+
+## Juno-60 (PicoFaceJ6)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17 přes `-std=gnu++17` jen pro
+  soubory Juna v `Kernel.mk` a `win/Makefile`), OLED a menu ve Windows.
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~20 % jádra při 6 hlasech (PC 0,016–0,023 s
+  na 1 s zvuku), ověřit na desce.
+- (2026-12-23) **Poslech:** porovnat s Junem v enginu **Bristol** (Juno-60)
+  a **AMY** (Juno-6, kanál 1) – stejné patche (Strings, Brass, Bass, PWM
+  Chorus), chorus I / II / I+II, rezonance a filtr; zapsat rozdíly.
+- (2026-12-23) Piano 1 a Clavichord 1 mají v PicoFaceJ6 DCO LFO 0 proti tabulce
+  manuálu (autor kolekce podle poslechu) – při poslechu posoudit.
+
+### new features
+- (2026-12-23) **Víc hlasů:** `JUNO_VOICES` je v enginu pevně 6 (pole semínek
+  `kSeeds` v `juno.cpp`); 6 hlasů stojí na PC ~0,02 s/s, 12 hlasů by na Pi 3
+  bylo ~40 % jádra. Volba `juno60_voices` = patch enginu (semínka, pole hlasů).
+- (2026-12-23) **Arpeggiator** je v enginu (CC 107–110, HOLD CC 69), jen bez
+  knobu v profilu – případně přidat do profilu nebo varianty.
+- (2026-12-23) Uživatelské paměti (56 zapisovatelných v originálu): ukládání
+  patche z knobů na SD kartu (SysEx / soubor), jako banka = varianta.
+- (2026-12-23) Pitch bend a DCO / VCF LFO na páce (Juno-60 má páku s LFO):
+  CC 1 jako hloubka LFO.
+
+### recommended
+- (2026-12-23) Velocity Juno ignoruje (originál nemá); případně volba citlivosti
+  VCA / VCF na velocity, jako mají novější klony.
+
+
+## reface DX (PicoFaceDX)
+
+### bugs / neověřeno
+- (2026-12-23) **Licence:** PicoFaceDX je port
+  [copych/RDX-Reface-DX-emu](https://github.com/copych/RDX-Reface-DX-emu)
+  (commit `c37c7f7`), který **nemá žádnou licenci**; GPL-3 v PicoFaceDX není
+  autorem originálu podložená a 32 továrních hlasů jsou data Yamaha. Převzato na
+  výslovné rozhodnutí uživatele (2026-12-23). Doporučeno: požádat autora copych
+  o licenci (issue na GitHubu); kdyby nesouhlasil, nástroj odebrat nebo nahradit
+  vlastním jádrem podle Yamaha reface DX Data List.
+- (2026-12-23) **Pi 3 neověřeno:** zvuk, zátěž (odhad ~35–40 % jádra při
+  8 hlasech, log „Render load“; zkusit 4-4 StarPad / 4-1 SolPhase s 8 notami),
+  překlad kernelu s `-fbuiltin` (zkontrolováno jen `tests/refacedx/check_aarch64.sh`).
+- (2026-12-23) **Windows build neověřen:** reface DX v menu Pico, varianty
+  „reface DX Factory“ / soubory `.syx`, OLED, knoby K1–K8 a táhla F1–F9.
+- (2026-12-23) Neposlechnuto: `out\refacedx\refacedx_presets.wav` (32 továrních
+  hlasů), `refacedx_feedback.wav` (sinus, pila, obdélník), `refacedx_algorithms.wav`.
+  Srovnat s nahrávkami reface DX (úroveň, efekty, zpětná vazba).
+- (2026-12-23) Banky `.syx` ověřené jen na vlastních datech z `patchToSyx`;
+  ověřit na souborech ze Soundmonda a bulk dumpu skutečného reface DX
+  (pořadí bloků, číslo zařízení, víc hlasů v souboru).
+
+### new features
+- (2026-12-23) SysEx reface DX po MIDI: bulk dump hlasu (hlavička / common /
+  operátory / patička → aktuální hlas, jako `midi_reface.cpp` přes stage),
+  parametry common / operátorů (`F0 43 1n 7F 1C 05 …`), identity reply – pro
+  editory a Soundmondo.
+- (2026-12-23) Master tune a transpose ze SYSTEM bloku (engine má `setMasterTune`).
+- (2026-12-23) Ladění knobem (CC 16–19) i u znějících not – engine počítá
+  frekvenci operátoru jen při note-on.
+
+### recommended
+- (2026-12-23) Po poslechu doladit `OutputGain` (0,7): akord 4 not 0,20–1,39.
+- (2026-12-23) Brána „MIDI control“ reface DX se nepoužívá (CC 80 / 85–119
+  platí vždy); kdyby klávesnice posílala CC 85–119 k jiným účelům, přidat
+  přepínač do `[pico]`.
+
+### optimalization
+- (2026-12-23) Převzorkování 44,1 → 48 kHz (Kaiser 32 tapů, ~3–4 ms / s na PC)
+  běží i bez hlasů; šlo by ho přeskočit při tichu (pozor na doznění efektů).
+
+## reface CP (PicoFaceCP)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17, `mdaEPianoData.h` z mda-lv2 přes
+  `-idirafter`, efekty v `namespace picofacecp`), OLED a menu ve Windows; kernel
+  naroste o ~0,85 MB (druhá kopie dat Rd I vedle enginu ePiano).
+- (2026-12-23) **Sady na kartě:** `tools/install_banks.py` (hlavní session) zapíše
+  `out\sdcard\refacecp\` a `out\win\refacecp\`; ověřit načtení na Pi (3 MB ze SD,
+  doba přepnutí na reface CP) a log „5/5 sample sets“. `win/build_win.sh` kopíruje jen
+  vyjmenované složky `sdcard/` – `refacecp/README.txt` (stejně jako `tape/`) do
+  `out\win\` nedá; doplnit seznam.
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~35 % jádra při 64 hlasech s chorusem, delayem
+  a dozvukem (PC 0,033 s na 1 s zvuku), běžně ~10 %; ověřit na desce, případně snížit
+  `refacecp_voices`.
+- (2026-12-23) **Poslech:** porovnat s enginem **ePiano** (mda-EPiano; Rd I jsou stejné
+  vzorky, ePiano má vlastní tremolo / autopan a overdrive mda, reface CP řetězec
+  efektů PicoFaceCP) – Rd I čistě, s tremolem a s drive; zapsat rozdíly.
+- (2026-12-23) **Clavinet:** vzorky A3, A4, D5 aj. mají silnou složku o oktávu níž
+  (špičky na 1,5 × f0, `tests/pico/check_refacecp_data.py`); je v datech PicoFaceCP.
+  Poslechem posoudit, jestli je to chyba nahrávky (pak sadu Clv opravit nebo vynechat
+  dotčené keygroupy).
+- (2026-12-23) **Licence sad Rd II–CP:** původ nahrávek nezná ani autor kolekce;
+  zůstávají jen na vlastní kartě (ne do gitu ani do releasu). Pokud by se sady
+  měly šířit, nahradit je nahrávkami s jasnou licencí (formát v
+  `tools/cp_sampleprep/README.md` kolekce, převod `make_refacecp_sets.py`).
+
+### new features
+- (2026-12-23) **Toy piano** (typ reface CP, v PicoFaceCP nahrazený akustickým pianem):
+  sada z volně šiřitelných nahrávek jako sedmý typ.
+- (2026-12-23) SysEx reface CP (blok TG 30 00 00, bulk dump) – PicoFaceCP ho umí
+  (`midi_reface.cpp`), obal ho nepřevzal.
+- (2026-12-23) Uložení vlastního zvuku (typ + efekty + parametry mda) jako preset na
+  SD kartu.
+
+### recommended
+- (2026-12-23) Data Rd I jsou v kernelu dvakrát (`static short epianoData[]` v
+  `epianocore.cpp` a v `mdaEPiano.cpp`); sdílet jednu kopii (crossfade dělají oba
+  stejně) ušetří ~0,85 MB obrazu.
+- (2026-12-23) Hlasitost presetů: Wr Drive a Wurli Trem / Piano Hall jsou nejhlasitější
+  (špička akordu 0,74–0,93), Clv Phaser nejtišší (0,17); případně vyrovnat
+  hlasitostí v presetu (`setVolume` řetězce).
+
+### optimalization
+- (2026-12-23) Engine převádí výstup na int16 před řetězcem efektů (jako PicoFaceCP);
+  float cesta by ušetřila převod a 16bitové zaokrouhlení (patch `mdaEPiano::process`).
+
+## OB-X (PicoFaceOB, OB-Xf)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17 v `namespace picofaceob`), OLED
+  a menu ve Windows (varianty = 18 kategorií).
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~50 % jádra při 8 hlasech (PC 0,048 s na
+  1 s zvuku); při přetížení `PICOFACEOB_MAX_VOICES` 6 (0,035) v `Kernel.mk`.
+- (2026-12-23) **Poslech:** porovnat s enginem **OB-Xd** (22) – stejné typy zvuků
+  (brass, pad, bass, lead), filtr a rezonance, slop; zapsat rozdíly.
+- (2026-12-23) **Licence patchů:** `ob_presets.h` je převod továrních `.fxp` OB-Xf
+  („largely CC0“, licence u každého patche v `.fxp`); ověřit ve stažení OB-Xf
+  (stažení zatím neschváleno), případně vyřadit patche s nevhodnou licencí.
+- (2026-12-23) Patche jsou různě hlasité (akord: 0,008 JX E. Piano 1 … 1,0 v limiteru);
+  případně normalizace hlasitostí v tabulce.
+
+### new features
+- (2026-12-23) Stereo: panorama hlasů jako OB-X (engine dnes sčítá do mona).
+- (2026-12-23) Druhé LFO a modulační matice OB-Xf (PicoFaceOB je vynechal kvůli CPU
+  RP2350; Pi 3 by je zvládl) – 137 patchů OB-Xf, které autor vyřadil.
+- (2026-12-23) Uložení vlastního zvuku (49 parametrů) jako patch na SD kartu.
+
+## reface YC (PicoFaceYC)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (header-only engine C++17 přes `-isystem`),
+  OLED a menu ve Windows.
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~30 % jádra při 16 hlasech (PC 0,030 s na
+  1 s zvuku včetně převzorkování); změřit, případně víc hlasů (`PICOFACEYC_MAX_VOICES`).
+- (2026-12-23) **Poslech:** porovnat s enginy **Hammond** (setBfree; vlna H, perkuse,
+  Leslie) a **Combo** (vlny V a F); kliky při změně stop za hry (engine stopy
+  nevyhlazuje), rotary STOP.
+- (2026-12-23) Velocity mění hlasitost (PicoFaceYC); reface YC je bez dynamiky –
+  případně přepínač v `mt32-pi.cfg`.
+
+### new features
+- (2026-12-23) SysEx reface YC (Data List, blok TG) a octave (CC chybí, parametr
+  v enginu je).
+- (2026-12-23) Engine na výstupním kmitočtu místo převzorkování (konstanty
+  `YC_SAMPLE_RATE` jsou `constexpr`, patch převzatého kódu).
+- (2026-12-23) Vlastní registrace (uložit na SD), víc hlasů na Pi 3, pokud zátěž dovolí.

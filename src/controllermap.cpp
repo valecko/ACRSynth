@@ -525,6 +525,55 @@ namespace
 		  CC(91, "Reverb"), CC(93, "Chorus"), CC(5, "Porta time")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N},
 		 static_cast<int>(TPicoInstrument::JV880)},
+
+		// Juno-60 (PicoFaceJ6): táhla a přepínače panelu Juno, CC podle tabulky
+		// panelu PicoFaceJ6 (juno_params.cpp); knoby = VCF a ENV a chorus (vypnuto /
+		// I / II / I+II), táhla = LFO, DCO, HPF a VCF LFO, F9 = hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(31, "VCF env"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(76, "Sustain"), CC(72, "Release"), CC(93, "Chorus")},
+		 {CC(3, "LFO rate"), CC(9, "LFO delay"), CC(22, "DCO LFO"), CC(23, "PWM"), CC(28, "Sub level"),
+		  CC(29, "Noise"), CC(85, "VCF LFO"), CC(30, "HPF"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::Juno60)},
+
+		// reface DX (PicoFaceDX, 4 operátory FM): knoby 1-4 = výstupní úroveň OP1-4,
+		// 5-8 = zpětná vazba OP1-4 ± (64 = žádná, nahoru pila, dolů obdélník, jako
+		// táhla reface DX); táhla = hlasitost, expression, mod wheel, algoritmus 1-12,
+		// čas portamenta a hrubé ladění OP1-4 (poměr 0,5-31, od další noty)
+		{TSynth::Pico,
+		 {CC(85, "OP1 level"), CC(102, "OP2 level"), CC(108, "OP3 level"), CC(114, "OP4 level"),
+		  CC(12, "OP1 feedback"), CC(13, "OP2 feedback"), CC(14, "OP3 feedback"), CC(15, "OP4 feedback")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(80, "Algorithm"), CC(5, "Porta time"),
+		  CC(16, "OP1 freq"), CC(17, "OP2 freq"), CC(18, "OP3 freq"), CC(19, "OP4 freq")},
+		 static_cast<int>(TPicoInstrument::RefaceDX)},
+
+		// reface CP (PicoFaceCP): CC podle reface CP; knoby = typ piana (6 zón) a hloubky
+		// efektů, táhla 1-3 = přepínače efektů (vypnuto / A / B), čas delaye, pak
+		// parametry mda-EPiano (CC navíc ACRSynth: treble, hardness, decay, release), F9 = hlasitost
+		{TSynth::Pico,
+		 {CC(80, "Type"), CC(81, "Drive"), CC(18, "Trem/wah depth"), CC(19, "Trem/wah rate"), CC(86, "Chorus depth"),
+		  CC(87, "Chorus speed"), CC(89, "Delay depth"), CC(91, "Reverb")},
+		 {CC(17, "Trem/wah mode"), CC(85, "Chorus/phaser"), CC(88, "Delay mode"), CC(90, "Delay time"), CC(74, "Treble"),
+		  CC(71, "Hardness"), CC(75, "Decay"), CC(72, "Release"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::RefaceCP)},
+
+		// OB-X (PicoFaceOB, OB-Xf): CC tabulky ob_params.h; knoby = filtr, obálky a LFO,
+		// táhla = mix oscilátorů, šum, šířka pulzu, multimode, hloubky LFO, portamento, hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(115, "Filter env"), CC(77, "Filter decay"), CC(73, "Attack"),
+		  CC(72, "Release"), CC(104, "Detune"), CC(92, "LFO rate")},
+		 {CC(102, "Osc 1"), CC(103, "Osc 2"), CC(111, "Noise"), CC(70, "Pulse width"), CC(117, "Multimode"),
+		  CC(94, "LFO pitch"), CC(119, "LFO cutoff"), CC(5, "Portamento"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::ObX)},
+
+		// reface YC (PicoFaceYC): táhla = stopy 16' ... 1' (CC 102-110, jako Hammond);
+		// knoby = vlna, vibrato/chorus, perkuse a efekty (rotary, zkreslení, dozvuk)
+		{TSynth::Pico,
+		 {CC(80, "Wave"), CC(79, "Vib/chorus"), CC(77, "Vib/cho depth"), CC(111, "Percussion"), CC(112, "Perc type"),
+		  CC(19, "Rotary"), CC(18, "Distortion"), CC(91, "Reverb")},
+		 {CC(102, "16'"), CC(103, "5 1/3'"), CC(104, "8'"), CC(105, "4'"), CC(106, "2 2/3'"), CC(107, "2'"),
+		  CC(108, "1 3/5'"), CC(109, "1 1/3'"), CC(110, "1'")},
+		 static_cast<int>(TPicoInstrument::RefaceYC)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

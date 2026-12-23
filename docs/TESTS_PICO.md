@@ -1,9 +1,9 @@
-# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
+# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
 nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`,
 `TESTS_PROPHETVS.md`) v oddílech D-50, M1, Solina a Prophet VS, testy JV-880 v oddílu
-JV-880. ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
+JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž). ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
 
 <!-- INDEX:START – generuje tools/tests_index.py, ručně neupravovat -->
 
@@ -11,7 +11,7 @@ JV-880. ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 27 záznamů: OK 17, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 3.
+Celkem 42 záznamů: OK 30, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -42,8 +42,331 @@ Celkem 27 záznamů: OK 17, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 
 | 2026-12-22 20-05-00 srovnání zátěže s enginem JV-880 (Mini-JV880) na stejném PC | MĚŘENÍ | ano | Docker | JV880, ZÁTĚŽ, MINI-JV880, SROVNÁNÍ |
 | 2026-12-22 20-15-00 pico_jv_test – JV-880 v enginu Pico, chybějící ROM, přepínání a paměť | OK | ano | Docker | PICO, JV880, PAMĚŤ, PRESETY, ROM |
 | 2026-12-22 20-20-00 regrese aarch64 a controllermap po přidání JV-880 do Pico | OK | ano | Docker | PICO, JV880, AARCH64, CONTROLLERMAP |
+| 2026-12-23 11-00-00 pico_juno_test – Juno-60 v enginu Pico, presety, hlasy, úrovně, WAV, zátěž | OK | ano | Docker | PICO, JUNO60, PRESETY, PAMĚŤ, ZÁTĚŽ |
+| 2026-12-23 11-10-00 regrese aarch64, newlib a controllermap po přidání Juno-60 do Pico | OK | ano | Docker | PICO, JUNO60, AARCH64, CONTROLLERMAP |
+| 2026-12-23 12-15-00 refacedx_wav_test – reface DX: ladění, zpětná vazba, algoritmy, banky, zátěž | OK | ano | Docker | REFACEDX, PICOFACEDX, LADĚNÍ, ZÁTĚŽ, WAV |
+| 2026-12-23 12-20-00 check_aarch64 – překlad reface DX pro Pi (newlib) | OK | ano | Docker | REFACEDX, AARCH64, NEWLIB, PŘEKLAD |
+| 2026-12-23 12-25-00 pico_dx_test – reface DX v enginu Pico, přepínání a paměť | OK | ano | Docker | PICO, REFACEDX, PAMĚŤ, PRESETY |
+| 2026-12-23 12-30-00 regrese aarch64 Pico, pico_test a controllermap po přidání reface DX | OK | ano | Docker | PICO, REFACEDX, AARCH64, CONTROLLERMAP |
+| 2026-12-23 13-20-00 make_refacecp_sets.py – sady vzorků reface CP na SD kartu | NÁSTROJ | ano | Win | PICO, REFACECP, SD, VZORKY |
+| 2026-12-23 13-25-00 check_refacecp_data.py – data Rd I a sad reface CP | NÁSTROJ | ano | Win | PICO, REFACECP, VZORKY, MDA |
+| 2026-12-23 13-30-00 pico_refacecp_test – reface CP v enginu Pico, typy, efekty, úrovně, WAV, zátěž | OK | ano | Docker | PICO, REFACECP, PRESETY, EFEKTY, ZÁTĚŽ |
+| 2026-12-23 13-35-00 regrese aarch64, newlib a controllermap po přidání reface CP do Pico | OK | ano | Docker | PICO, REFACECP, AARCH64, CONTROLLERMAP |
+| 2026-12-23 16-00-00 pico_obx_test – OB-X v enginu Pico, kategorie, patche, hlasy, zátěž | OK | ano | Docker | PICO, OBX, PRESETY, ZÁTĚŽ, POLYFONIE |
+| 2026-12-23 16-05-00 regrese aarch64, newlib a controllermap po přidání OB-X do Pico | OK | ano | Docker | PICO, OBX, AARCH64, CONTROLLERMAP |
+| 2026-12-23 18-00-00 pico_refaceyc_test – reface YC v enginu Pico, stopy, CC, rotary, hlasy, zátěž | OK | ano | Docker | PICO, REFACEYC, VARHANY, ZÁTĚŽ, POLYFONIE |
+| 2026-12-23 18-05-00 regrese aarch64, newlib a controllermap po přidání reface YC do Pico | OK | ano | Docker | PICO, REFACEYC, AARCH64, CONTROLLERMAP |
+| 2026-12-23 18-30-00 regrese po sloučení reface DX do větve Pico (DX za Juno-60) | OK | ano | Docker | PICO, REFACEDX, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+
+## 2026-12-23 18-30-00 regrese po sloučení reface DX do větve Pico (DX za Juno-60)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEDX, AARCH64, CONTROLLERMAP
+
+Větev `claude/tx81z-refacedx-3846b4` (reface DX, commity a0068e3, a7bc206, 2761bab)
+sloučená do větve Pico; reface DX v pořadí nástrojů za Juno-60 (enum, tabulka,
+profil knobů, `controllermap_test`, dokumentace).
+- `tests/pico/build_pico_test.sh`: všech 8 testů ALL OK (`pico_test`, `pico_vs_test`,
+  `pico_jv_test`, `pico_juno_test`, `pico_dx_test`, `pico_refacecp_test`,
+  `pico_obx_test`, `pico_refaceyc_test`) a zátěžové běhy OB-X / reface YC.
+- `tests/pico/check_aarch64.sh`: **aarch64 OK** (s `refacedxsynth.cpp`).
+- `controllermap_test`: **OK**, 9 profilů Pico v pořadí D-50, M1, Solina, VS, JV-880,
+  Juno-60, reface DX, reface CP, OB-X, reface YC.
+- `tests/refacedx/build_refacedx_test.sh`: ALL OK (8 hlasů 0,042 s CPU na 1 s zvuku).
+
+## 2026-12-23 18-00-00 pico_refaceyc_test – reface YC v enginu Pico, stopy, CC, rotary, hlasy, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEYC, VARHANY, ZÁTĚŽ, POLYFONIE
+
+`tests/pico/pico_refaceyc_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_obx_test`; WAV jen s připojenou složkou `/out` (do `/out/refaceyc`), potom
+stejný test přeložený s `PICOFACEYC_MAX_VOICES` 32 / 64 jen se zátěží (`--cpu`).
+
+Výsledek 2026-12-23: **ALL OK**.
+- V Pico (falešný nástroj + skutečný `CRefaceYCSynth`): přepnutí, jediná varianta
+  „reface YC“, 14 registrací s názvy (≤ 16 znaků), profil knobů = index, nota přes
+  Pico, na haldě **27 kB**, po návratu i po zrušení enginu halda na výchozí
+  hodnotě, preset obnoven.
+- Nástroj přímo (engine 44,1 kHz → výstup 48 kHz, Hermite): A4 = **440,00 Hz**
+  (jen 8'), pitch bend 493,88 Hz; kvantování CC jako reface YC (CC 102 = 18 → 0,
+  19 → 1; CC 110 = 110 → 6; CC 80 = 103 → Y; CC 19 = 33 → stop; CC 1 = 100 / 0 →
+  rychle / pomalu); všechny stopy proti 8': energie VF 0,0008 → 0,011, vlna F
+  0,019; korelace L/R rotary vyp. 1,000, rychle 0,966; CC 11 = 32: 0,296 → 0,075,
+  CC 121 vrátí; 18 not → **16 hlasů**; sustain drží (0,044), po uvolnění ticho;
+  program 7 = V Combo, program 100 se ignoruje.
+- Akord C-E-G-C 2 s 14 registrací: bez NaN; první běh s výstupem ×1 medián 0,89
+  (plné registrace v limiteru) → ×0,5: min 0,15 (H Ballad), medián 0,46, max 0,55.
+- WAV (`out\pico_wav\refaceyc\`): registrace 0, 1, 4, 7, 10, 13 (fráze 6 not).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, H Full Organ: 9 stop, rotary, zkreslení,
+  dozvuk, včetně převzorkování): 1 hlas 0,005, **16 hlasů 0,030**, 32 hlasů 0,058,
+  64 hlasů 0,11 → výchozí 16 hlasů, odhad Pi 3 (×10) ~30 % jádra.
+- Stejný běh: ostatní testy Pico ALL OK.
+
+## 2026-12-23 18-05-00 regrese aarch64, newlib a controllermap po přidání reface YC do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEYC, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově `refaceycsynth.cpp` s `-Werror`, engine přes
+  `-isystem`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh refaceycsynth`: `exp2f`, `expf`, `fabsf`, `powf`,
+  `snprintf`, `tanhf` v newlib; „MISSING“ jen `memcpy`, `memset` (Circle)
+  a `_Unwind_Resume` – v pořádku.
+- `controllermap_test`: **OK**, profil „Pico reface YC“, K1 → 80, K6 → 19, K8 → 91,
+  F1–F9 → CC 102–110.
+
+## 2026-12-23 16-00-00 pico_obx_test – OB-X v enginu Pico, kategorie, patche, hlasy, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, OBX, PRESETY, ZÁTĚŽ, POLYFONIE
+
+`tests/pico/pico_obx_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_refacecp_test`; WAV jen s připojenou složkou `/out` (do `/out/obx`), potom
+stejný test přeložený s `PICOFACEOB_MAX_VOICES` 6 / 12 / 16 jen se zátěží (`--cpu`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "<repozitář>\out\pico_wav:/out" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK**.
+- V Pico (falešný nástroj + skutečný `CObxPicoSynth`): přepnutí, varianty „OB-X
+  Atmospheres“ … „OB-X Winds“ (18), 351 patchů s názvy, start „OB-X Brass“,
+  profil knobů = index, nota přes Pico, na haldě **43 kB**, po návratu i po
+  zrušení enginu halda přesně na výchozí hodnotě, preset obnoven.
+- Nástroj přímo (48 kHz): A4 = **439,84 Hz** (jen pila osc 1, slop 0), pitch bend
+  nahoru 493,89 Hz (2 půltóny); 10 not → **8 hlasů**; po note off ticho; sustain
+  drží (0,034) a po uvolnění ticho; CC 74 30 → 110 energie VF 0,00014 → 0,00031;
+  CC 11 = 32: 0,032 → 0,008, CC 121 vrátí; banka 1 + program 10 = patch 138
+  („Keys“ / Accordion 2), program mimo tabulku se ignoruje.
+- Akord C-E-G-C 2 s všech 351 patchů: bez NaN; před zeslabením medián špiček 0,85
+  (řada v limiteru) → obal ×0,4: min 0,008 (JX E. Piano 1, pomalý náběh), medián
+  0,357, max 0,999 (Expanded, v limiteru).
+- WAV (`out\pico_wav\obx\`): `obx_Brass_Stabs`, `obx__32_Rez_Bass`,
+  `obx_Bouncing_Phaser`, `obx_Tenor_Sax` (fráze 6 not, doznění).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, Accented): ticho 0,001, 1 hlas 0,007–0,010,
+  **6 hlasů 0,035, 8 hlasů 0,048**, 12 hlasů 0,079, 16 hlasů 0,138 → výchozí 8 hlasů
+  (největší OB-X), odhad Pi 3 (×10) ~50 % jádra.
+- První běh: sustain kontroloval úroveň 0,05 před zeslabením výstupu → práh 0,01.
+- Stejný běh: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM), `pico_juno_test`,
+  `pico_refacecp_test` (bez sad) ALL OK.
+
+## 2026-12-23 16-05-00 regrese aarch64, newlib a controllermap po přidání OB-X do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, OBX, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově `OB_Engine.cpp` s `-std=gnu++17 -w`
+  a `obxpicosynth.cpp` s `-Werror`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh OB_Engine obxpicosynth`: `abs`, `fabsf`, `floorf`,
+  `logf`, `rand`, `snprintf`, `sqrt`, `strcmp`, `tanhf` v newlib; „MISSING“ jen
+  `memset` (Circle) a `_Unwind_Resume` – v pořádku.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**, profil
+  „Pico OB-X“ (Cutoff, Resonance, Filter env, Filter decay, Attack, Release, Detune,
+  LFO rate), Translate K1 → 74, K3 → 115, K8 → 92, F1 → 102, F9 → 7.
+- Kolize jmen: OB-Xd má `juce::Random` / `juce::jmax` (`include/obxdcompat/obxd_juce.h`)
+  stejných jmen jako shim PicoFaceOB → celý PicoFaceOB v `namespace picofaceob`.
+
+## 2026-12-23 13-30-00 pico_refacecp_test – reface CP v enginu Pico, typy, efekty, úrovně, WAV, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACECP, PRESETY, EFEKTY, ZÁTĚŽ
+
+`tests/pico/pico_refacecp_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_juno_test` dvakrát: bez sad (jen Rd I) a s připojenou složkou sad `/sets`
+(výstup `make_refacecp_sets.py`); WAV jen s připojenou složkou `/out` (do `/out/refacecp`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "<repozitář>\out\refacecp_sd\refacecp:/sets:ro" -v "<repozitář>\out\pico_wav:/out" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK** v obou bězích.
+- V Pico (falešný nástroj + skutečný `CRefaceCPSynth`): přepnutí, varianta „reface CP“,
+  16 presetů (0–5 = typy Rd I … CP), profil knobů = index, nota přes Pico, na haldě
+  **352 kB** bez sad / **3,39 MB** se sadami, po návratu i po zrušení enginu halda
+  přesně na výchozí hodnotě, preset obnoven.
+- Bez sad: log „0 of 5 sample sets found“, presety a CC 80 typů 1–5 hrají Rd I.
+  Se sadami: 5/5 sad, každý typ hraje svou sadu (CC 80 v 6 zónách).
+- Ladění A4 (velocity 64, autokorelace): Rd I 439,14 Hz (−3,4 c, náhodné rozladění
+  mda), Rd II −5,6 c, Wr −9,6 c, Piano −8,3 c, CP −10,1 c; **Clv** periodický až na
+  219,19 Hz (−6,4 c) – vzorky mají složku o oktávu níž (data, viz `check_refacecp_data.py`).
+- 70 not → **64 hlasů** (`refacecp_voices`), po note off žádný hlas a ticho; velocity
+  30 / 120: RMS 0,012 / 0,082; sustain drží notu 1 s, po uvolnění pedálu dozní.
+- Efekty (Rd I): rozdíl L−R suchý 0,000 / chorus 0,888 / tremolo pan 1,273; RMS po
+  note off suchý 0,00001, dozvuk 0,098, digitální delay 0,033, analogový 0,031;
+  drive 127: činitel výkyvu 2,36 → 1,60 (RMS 0,07 → 0,43); CC 74 treble 0 → 127
+  energie VF 0,0029 → 0,0046; CC 11 = 32 sníží RMS 0,062 → 0,016, CC 121 vrátí.
+- Akord C-E-G-C 2 s všech 16 presetů: bez NaN, se sadami špičky 0,165 (Clv Phaser)
+  – medián 0,349 – 0,931 (Wr Drive), jen Rd I 0,216–0,925; bez clippingu, gain 1,0.
+- WAV se sadami (`out\pico_wav\refacecp\cp_00_Rd_I.wav` … `cp_15_Clv_Phaser.wav`):
+  fráze 7 not s pedálem, velocity 60–114, doznění 3 s.
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, Space Rd: chorus, delay, dozvuk): ticho 0,0045,
+  1 hlas 0,005, **64 hlasů 0,033** (32 hlasů 0,015) → odhad Pi 3 (×10) **~35 % jádra**.
+- První běhy: test drive měřil podíl VF (diference / RMS), který se saturací sinusu
+  nemění → nahrazen činitelem výkyvu; detektor výšky 300–600 Hz našel u clavinetu
+  316 Hz → rozsah ±1,5 půltónu, kontrola autokorelace a periodicita o oktávu níž.
+- Stejný běh: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM), `pico_juno_test` ALL OK.
+
+## 2026-12-23 13-35-00 regrese aarch64, newlib a controllermap po přidání reface CP do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACECP, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově `mdaEPiano.cpp` s `-std=gnu++17 -w` a
+  `-idirafter` mda-lv2, `refacecpsynth.cpp` s `-Werror`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh mdaEPiano refacecpsynth`: `exp2f`, `expf`, `fabsf`,
+  `lrintf`, `powf`, `sinf`, `sqrtf`, `tanhf`, `snprintf`, `sprintf`, `strcat`, `strcpy`,
+  `strncpy` … v newlib; „MISSING“ jen `memcpy` / `memset` (Circle), `_Unwind_Resume`,
+  `f_open` / `f_read` / `f_close` (FatFs) a `mdaInstruments` (obal) – v pořádku.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**, profil
+  „Pico reface CP“ (Type, Drive, Trem/wah depth, Trem/wah rate, Chorus depth, Chorus
+  speed, Delay depth, Reverb), Translate K1 → 80, K8 → 91, F1 → 17, F5 → 74, F9 → 7.
+- Kolize jmen: `grep` přes `src`, `include` a `external` ve svazku – globální
+  `class Reverb` má Aeolus (`aeolus/source/reverb.h`, neinline `Reverb::init(float)`),
+  proto jsou efekty PicoFaceCP v `namespace picofacecp`.
+
+## 2026-12-23 13-20-00 make_refacecp_sets.py – sady vzorků reface CP na SD kartu
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: PICO, REFACECP, SD, VZORKY
+
+`tests/pico/make_refacecp_sets.py <ZIP snapshotu PicoVintageSynthCollection> <složka refacecp>`
+čte `instruments/PicoFaceCP/include/{Rd_II,Wr,Clv,Pno,CP}{Data,Keygroups}.h` přímo ze
+ZIPu a zapíše `Rd_II.bin` … `CP.bin` (hlavička `RCPS`, keygroupy 5 × i32, vzorky i16,
+32 kHz, beze změny). Volá ho `tools/install_banks.py` pro `out\sdcard` a `out\win`.
+Výsledek 2026-12-23: Rd II 57 keygroup / 442 405 vzorků, Wr 33 / 323 042, Clv 36 /
+345 842, Pno 42 / 143 125, CP 42 / 261 433 (sedí s hlavičkami), celkem 3 035 994 B.
+
+## 2026-12-23 13-25-00 check_refacecp_data.py – data Rd I a sad reface CP
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: PICO, REFACECP, VZORKY, MDA
+
+`tests/pico/check_refacecp_data.py <mda-lv2 src> <PicoFaceCP include> [<složka sad>]`.
+Výsledek 2026-12-23: předpečená data Rd I PicoFaceCP = `mdaEPianoData.h` z mda-lv2
+(731 rozdílů) + crossfade smyček mda → 2 vzorky ±1 LSB – proto engine bere data
+z mda-lv2 a crossfade dělá konstruktor. Sady: kořeny keygroup a výška surových vzorků
+(Rd II, Wr, Piano, CP do ±7 c); clavinet má u A3, A4, D5, G5 silnou složku na
+1,5 × f0 (základ o oktávu níž) – zapsáno v TODO k poslechu.
+
+## 2026-12-23 12-30-00 regrese aarch64 Pico, pico_test a controllermap po přidání reface DX
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEDX, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově i `refacedxsynth.cpp`): **aarch64 OK**.
+- `tests/infoscreen/build_infoscreen_test.sh` (worktree jako `/src`): **OK**, profil
+  „Pico DX“ – knoby OP1–4 level, OP1–4 feedback; táhla Volume, Expression, Mod wheel,
+  Algorithm, Porta time, OP1–4 freq. Nové kontroly `controllermap_test`: K1 → CC 85,
+  K4 → CC 114, K5 → CC 12, K8 → CC 15, F4 → CC 80, F6 → CC 16, F9 → CC 19.
+- `build_pico_test.sh`: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM) beze
+  změny ALL OK.
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "<repozitář>:/src:ro" mt32pi-build sh /src/tests/pico/check_aarch64.sh
+docker run --rm -v mt32pi-work:/work -v "<repozitář>:/src:ro" -v "<repozitář>\out:/out" mt32pi-build sh /src/tests/infoscreen/build_infoscreen_test.sh
+```
+
+## 2026-12-23 12-25-00 pico_dx_test – reface DX v enginu Pico, přepínání a paměť
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACEDX, PAMĚŤ, PRESETY
+
+`tests/pico/pico_dx_test.cpp` (podle `pico_vs_test.cpp`), spouští ho
+`tests/pico/build_pico_test.sh` jako čtvrtý test (potřebuje `-v mt32pi-work:/work`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Falešný nástroj + skutečný `CRefaceDXSynth` (obal, `CRefaceDXCore`, PicoFaceDX), SD
+karta chybí. Výsledek 2026-12-23: **ALL OK** – varianta „reface DX Factory“, 32
+presetů „1-1 DigiChord“ … , ticho před notou, nota C4 na DigiChord špička 0,137
+(po obalu, `OutputGain` 0,7), profil knobů = index reface DX, **DX na haldě
+259 760 B**, po návratu na falešný nástroj i po zrušení enginu halda přesně na
+výchozí hodnotě, po návratu obnoven preset 5.
+
+## 2026-12-23 12-20-00 check_aarch64 – překlad reface DX pro Pi (newlib)
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: REFACEDX, AARCH64, NEWLIB, PŘEKLAD
+
+`tests/refacedx/check_aarch64.sh`: `presets.cpp` a `refacedxcore.cpp` s `-std=gnu++17
+-fbuiltin -isystem …/picofacedx` (jako `Kernel.mk`), obal `refacedxsynth.cpp` C++14,
+`-Wall -Wextra -Werror`:
+
+```powershell
+docker run --rm -v mt32pi-work:/work:ro -v "<repozitář>:/src:ro" mt32pi-build sh /src/tests/refacedx/check_aarch64.sh
+```
+
+Výsledek: **aarch64 OK**; text 104 kB (jádro 81 kB, tabulka hlasů 8,6 kB + 5 kB
+dat, obal 14 kB). Bez `-fbuiltin` překlad selže: `constexpr` tabulky
+`RDX_Constants.h` volají `powf`, který s `-ffreestanding` není vestavěný.
+Nedefinované symboly z newlib: `expf`, `powf`, `sin`, `sqrt`, `memmove`, `memset`,
+`snprintf`, `__cxa_guard_*` (statická instance `RDX_State`).
+
+## 2026-12-23 12-15-00 refacedx_wav_test – reface DX: ladění, zpětná vazba, algoritmy, banky, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: REFACEDX, PICOFACEDX, LADĚNÍ, ZÁTĚŽ, WAV
+
+`tests/refacedx/refacedx_wav_test.cpp` + `build_refacedx_test.sh` (nativní g++,
+jádro `-Werror`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v "<repozitář>\out:/out" mt32pi-build sh /src/tests/refacedx/build_refacedx_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK (0 failures)**.
+- Tovární banka 32 hlasů („1-1 DigiChord“ … „4-8 Chopper“), program change 5,
+  PC 40 ignorován.
+- Ladění (vlastní hlas OP1 sinus přes `.syx`, 44,1 → 48 kHz): A4 440,00 Hz, C4
+  261,62 Hz, H2/H1 0,006 (čistý sinus), CC 16 = 8 → poměr 2 = 880,00 Hz, pitch
+  bend +2 půltóny 493,88 Hz.
+- Zpětná vazba (CC 12): jas sinus 0,029 / pila 0,143 / obdélník 0,154; pila H2/H1
+  0,48, H3/H1 0,31; obdélník H2/H1 0,000, H3/H1 0,28 (jen liché); CC 12 = 64 vrátí
+  sinus; bez NaN.
+- Algoritmy 1–12 (CC 80, všechny 4 operátory): všechny zní, bez NaN, špička
+  0,46–0,70; jas 0,62 (sériový řetězec 1) → 0,05 (12, čtyři nosiče).
+- 32 továrních hlasů (akord 4 not, 1,5 s + 2,5 s doznění): bez NaN, všechny zní,
+  všechny doznějí (RMS konce < 0,01), špička 0,20–1,39 (4-1 SolPhase) → `OutputGain`
+  obalu 0,7.
+- Banky `.syx`: 3 hlasy v jednom souboru, název „1-3 Three“, neúplný hlas
+  odmítnut, neplatný soubor nechá banku, chybný kontrolní součet vyřadí hlas.
+- **Zátěž (PC, 1 s výstupu):** 8 hlasů × 4 operátory bez efektů 0,033–0,041 s,
+  naprázdno bez efektů 0,003–0,004 s (převzorkování), jeden efekt +0,001 s
+  (distortion … reverb 0,0039–0,0053 s celkem); tovární hlasy s 8 notami průměr
+  0,027–0,031 s, max 0,034–0,057 s (měření v Dockeru kolísá). Mono hlasy (WobbleBass,
+  DynaLead, BeginSweep, MoDemLead, BeepBass, UniLead) hrají 1 hlas. Flush-to-zero
+  zátěž nezměnil. Odhad Pi 3 (×10): ~35–40 % jádra při 8 hlasech.
+- WAV `out\refacedx\`: `refacedx_presets.wav` (32 hlasů), `refacedx_feedback.wav`
+  (sinus, pila, obdélník), `refacedx_algorithms.wav` (algoritmy 1–12).
+
+## 2026-12-23 11-00-00 pico_juno_test – Juno-60 v enginu Pico, presety, hlasy, úrovně, WAV, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JUNO60, PRESETY, PAMĚŤ, ZÁTĚŽ
+
+`tests/pico/pico_juno_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_jv_test` (engine PicoFaceJ6 a obal s `-std=gnu++17`); WAV jen s připojenou
+složkou `/out`:
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth\out\juno60:/out" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK**.
+- V Pico (tabulka falešný nástroj + skutečný `CJuno60Synth`): přepnutí na Juno-60,
+  bez podvariant (varianta „Juno-60“), 56 presetů „11 Strings 1“ … „78 Synth Drum“,
+  profil knobů = index v tabulce, nota přes Pico, Juno-60 na haldě **8 524 B**,
+  po návratu na falešný nástroj i po zrušení enginu halda přesně na výchozí
+  hodnotě, preset obnoven.
+- Nástroj přímo (48 kHz): A4 = **440,00 Hz** (Organ 2, jen pila 8'), 8 držených
+  not → **6 hlasů**, po note off žádný hlas a ticho, CC 74 10 → 110 energie VF
+  0,00001 → 0,00146 (bez obálky VCF), CC 11 = 32 sníží špičku 0,083 → 0,025,
+  CC 93 chorus: rozdíl L−R 0,000 (vypnuto) / 1,023 (II).
+- Akord C-E-G-C 3,5 s všech 56 patchů: bez NaN, špičky min 0,044 (Space Sound 2,
+  VCA 0,2 a attack 3 s), medián 0,251, max 0,701 – bez clippingu, gain 1,0 stačí.
+- WAV (`out\juno60\`): `juno_11_strings1`, `juno_17_brass`, `juno_31_bass1`,
+  `juno_58_pwm_chorus`, `juno_78_synth_drum` (arpeggio akordu C3–C5, doznění).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, chorus I+II): ticho 0,003, 1 hlas 0,006,
+  **6 hlasů 0,016–0,023** (dva běhy) → asi 0,003 na hlas; odhad Pi 3 (×10)
+  **~20 % jádra** při 6 hlasech.
+- První běh: chyby testu, ne enginu – „CC 74“ u Brass (filtr otevírá obálka, a poměr
+  VF/úroveň u zavřeného filtru ovládne šum výstupu Juna) a „Space Sound 2 tichý“
+  (akord jen 1 s, attack 3 s); opraveno (obálka VCF 0, absolutní energie VF, akord 3,5 s).
+- Stejný běh: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM) ALL OK.
+
+## 2026-12-23 11-10-00 regrese aarch64, newlib a controllermap po přidání Juno-60 do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JUNO60, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově engine `juno*.cpp` s `-std=gnu++17 -w`
+  a `juno60synth.cpp` s `-Werror`): **aarch64 OK**. PicoFaceJ6 potřebuje C++17
+  (inline statické proměnné v `juno_filter.h`), proto gnu++17 v `Kernel.mk`
+  i `win/Makefile` jako u Prophet VS.
+- NÁSTROJ `tests/pico/check_newlib_syms.sh` (nedefinované symboly proti newlib):
+  `cosf`, `exp2f`, `expf`, `fabsf`, `powf`, `sinf`, `tanf`, `tanhf`, `snprintf`,
+  `strncpy` jsou v `libm.a` / `libc.a`; „MISSING“ jen tabulky enginu
+  (`junoPrograms`, `kJunoParams`, ve vlastních objektech), `memset`
+  a `_Unwind_Resume` – patch pro newlib není potřeba.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**,
+  profil „Pico Juno-60“ (Cutoff, Resonance, VCF env, Attack, Decay, Sustain,
+  Release, Chorus), Translate K1 → 74, K3 → 31, K8 → 93, F1 → 3, F8 → 30, F9 → 7.
 
 ## 2026-12-22 20-15-00 pico_jv_test – JV-880 v enginu Pico, chybějící ROM, přepínání a paměť
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JV880, PAMĚŤ, PRESETY, ROM

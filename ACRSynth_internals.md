@@ -2231,6 +2231,122 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `std::string` delší než 15 znaků alokuje na haldě – v testu s počítadlem paměti
   mezi dvěma měřeními haldy použít `char[]`.
 
+## Juno-60 – nástroj enginu Pico, PicoFaceJ6 (2026-12-23)
+
+- Šestý nástroj Pico: `CJuno60Synth` (`src/synth/juno60synth.cpp`) přímo nad
+  `Juno` z PicoFaceJ6 (`src/synth/juno60/picofacej6/juno/`, include root `juno/…`),
+  bez vlastního jádra – engine nezávisí na Circle ani Pico SDK, host test
+  (`tests/pico/pico_juno_test.cpp`) bere skutečný obal. Hlavička obalu má jen
+  `class Juno;`, takže `-I` enginu potřebuje jen `juno60synth.cpp`.
+- **C++17:** `juno_filter.h` má `inline` statické proměnné → engine i obal
+  `-std=gnu++17` (Kernel.mk `CPPFLAGS`, win/Makefile `XFLAGS`); s `-w` by se
+  chyba v gnu++14 skryla jen u enginu, obal s `-Werror` ji odhalil.
+- **Patche (`ACRSynth:`):** `juno_defs.h` vždy `JUNO_HOST_BUILD` (jinak
+  `#include "audio_subsystem.h"` z Pico SDK); `juno_fx.h` délka linek chorusu
+  pro 96 kHz místo `SAMPLING_RATE` (44,1 kHz konstanta; kmitočet se nastaví až
+  `setSampleRate`, delší zpoždění by se ořízlo na délku linky).
+- Engine sám mapuje CC na ovladače panelu (`junoParamForCc`), obal jen přidá
+  CC 11 expression. Výstup Juna obsahuje šum (`JUNO_HISS_LEVEL` 3e-5): práh ticha
+  pro `IsActive` je 1e-4, jinak by nástroj nikdy nebyl nečinný.
+- Test jasu filtru: poměr první diference k úrovni při zavřeném filtru ovládne
+  šum výstupu – měřit absolutní energii vysokých kmitočtů a vypnout obálku VCF.
+
+## reface DX – nástroj enginu Pico, PicoFaceDX (2026-12-23)
+
+- Šestý nástroj Pico: `CRefaceDXSynth` (`src/synth/refacedxsynth.cpp`, obal jako
+  Prophet VS) → `CRefaceDXCore` (`src/synth/refacedx/refacedxcore.cpp`, bez Circle)
+  → `RDX_Synth` + `DX_FXHost` z PicoFaceDX (`src/synth/refacedx/picofacedx/`,
+  header-only, C++17, include root `dx_engine/…`). Z firmwaru se nebere GUI, IPC,
+  persistence ani `DX_Synth_Bridge` (jádro dělá totéž: bloky 64, `updateCache`,
+  efekty).
+- **Patche (`ACRSynth:`):** `RDX_Constants.h` bez `__attribute__((section(".time_critical.*")))`
+  (RP2350 RAM; v PE/COFF MinGW a Circle zbytečné), `presets.{h,cpp}` bez funkcí IPC.
+- **Pořadí hlaviček:** `RDX_Synth.h` musí být před `DX_FXHost.h` – jen ta přinese
+  `dx_engine_config.h` (`SAMPLE_RATE`, `DMA_BUFFER_LEN`).
+- **`-fbuiltin` na Pi:** tabulky `RDX_Constants.h` jsou `constexpr` přes `powf` /
+  `expf`; Circle překládá s `-ffreestanding` (= `-fno-builtin`), GCC pak volání
+  nespočítá a `constexpr` selže. Cílové `CPPFLAGS += -fbuiltin` v `Kernel.mk`
+  (za `-ffreestanding` z `CFLAGS`) to vrátí; MinGW i host build jsou hosted.
+- **44,1 kHz + převzorkování:** `SAMPLE_RATE` je makro použité v konstantách
+  (`DIV_SAMPLE_RATE`), délkách linek efektů a scratch bufferu reverbu – změna na
+  48 kHz by přetekla `FX_SCRATCH_FLOATS`. Engine proto běží na 44,1 kHz a jádro
+  převzorkuje (Kaiser 32 tapů jako JV-880 Pico).
+- **Globální stav:** engine drží patch a ovladače v `RDX_State::getState()`
+  (statická instance) – smí existovat jen jeden `CRefaceDXCore` naráz (Pico tak
+  funguje). `Initialize` stav ovladačů vrátí na výchozí (jinak by po návratu
+  k nástroji zůstal např. sustain).
+- CC ACRSynth 12–15 (zpětná vazba ± jedním knobem: velikost CC 86… a typ CC 87…)
+  a 16–19 (hrubé ladění 0–127 → 0–31) – CC reface DX zapisují hodnoty Data List
+  přímo do patche, knob přes celý rozsah by u ladění skončil na poměru 127.
+- Zátěž: efekty jsou levné (~1 ms / s na PC), cenu dělají hlasy (8 × 4 operátory
+  ~33 ms / s); po note-off hlasy s dlouhým release běží dál (proto „naprázdno“
+  po padu stojí skoro jako hraní).
+
+## reface CP – nástroj enginu Pico, PicoFaceCP (2026-12-23)
+
+- Sedmý nástroj Pico: `CRefaceCPSynth` (`src/synth/refacecpsynth.cpp`) nad
+  `mdaEPiano` a `RefaceCpChain` z PicoFaceCP (`src/synth/refacecp/picofacecp/`),
+  hlavička obalu jen s dopřednými deklaracemi. `mdaEPiano::process` počítá pevně
+  16 vzorků (`SAMPLES_PER_BUFFER` host buildu) jako int16 (R, L) – obal bufferuje
+  bloky po 16 (`static_assert(I2S_BUFFER_WORDS == 16)`), převede na float a pustí
+  řetězec efektů.
+- **Kolize ODR s Aeolem:** Aeolus má globální `class Reverb` s neinline
+  `Reverb::init(float)`, PicoFaceCP `class Reverb` s inline metodami stejných jmen –
+  linker by mohl jednu z nich nahradit druhou (bez chyby). Efekty PicoFaceCP
+  jsou proto v `namespace picofacecp` (patch `ACRSynth:` v každém `effects/*.h`
+  kromě `cp_hot.h`). **Poučení:** u převzatého kódu s obecnými jmény tříd
+  (`Reverb`, `Chorus`, `Delay`, `Filter`…) hledat kolize ve všech enginech
+  (`grep -rn "class Reverb"` přes `src`, `include`, `external`).
+- **Data Rd I:** `mdaEPianoData.h` z mda-lv2 (`-idirafter $(MDALV2HOME)/src`, aby
+  `#include "mdaEPiano.h"` vzal hlavičku PicoFaceCP, ne mda-lv2); crossfade smyček
+  dělá konstruktor jednou (statický příznak), jako mda-lv2 / engine ePiano.
+  Data jsou tak v kernelu podruhé (ePiano má svou `static` kopii) – viz TODO.
+- **Sady Rd II–CP ze SD:** `mdaInstruments[6]` (globální tabulka PicoFaceCP)
+  plní obal po načtení souborů `RCPS` (verze 1, keygroupy 5 × i32 {root, high,
+  pos, end, loop}, vzorky i16 32 kHz); chybějící sada má `data = nullptr`
+  a `setInstrument` hraje Rd I. Destruktor tabulku vyprázdní. Formát vyrábí
+  `tests/pico/make_refacecp_sets.py`, do gitu jdou jen skripty (licence nahrávek).
+- **Délky bufferů** byly pro 44,1 kHz: chorus 1024 → 2048, delay 22080 → 48002
+  (500 ms při 96 kHz), comby / allpassy dozvuku 1700 / 600 → 3600 / 1300; řetězec
+  efektů pak zabírá 345 kB. Engine potřebuje C++17 (`-std=gnu++17`), mda soubory
+  `-w` (staré varování).
+
+## OB-X – nástroj enginu Pico, PicoFaceOB / OB-Xf (2026-12-23)
+
+- Osmý nástroj Pico: `CObxPicoSynth` (`src/synth/obxpicosynth.cpp`) přímo nad
+  `OB_Engine` z PicoFaceOB (`src/synth/obx/picofaceob/`), hlavička obalu jen
+  s dopřednou deklarací. Engine mono, obal kopíruje na oba kanály, ×0,4 (patche
+  OB-Xf jsou hlasité) a měkký limiter.
+- **Kolize ODR s OB-Xd:** `include/obxdcompat/obxd_juce.h` má `juce::Random`,
+  `juce::jmax`, `juce::jlimit` s jinými těly než shim `ObxfPort.h`; obě jsou inline
+  → linker by nechal jednu verzi pro oba enginy bez chyby. Celý PicoFaceOB (každý
+  header za include, `OB_Engine.cpp`) je proto v `namespace picofaceob`. Stejné
+  poučení jako reface CP / Aeolus: převzatý kód s obecnými jmény zabalit.
+- Varianty = 18 kategorií `obPresetCategories` (okna do ploché tabulky 351 patchů),
+  program change jako PicoFaceOB (CC 32 × 128 + program, CC 0 ignorován).
+- Polyfonie: `MAX_VOICES` je `constexpr` (pole hlasů) → makro
+  `PICOFACEOB_MAX_VOICES` (výchozí 8); host test měří 6 / 12 / 16 překladem s jinou
+  hodnotou. 8 hlasů na PC 0,048 s/s (Pi 3 odhad ~50 %).
+
+## reface YC – nástroj enginu Pico, PicoFaceYC (2026-12-23)
+
+- Devátý nástroj Pico: `CRefaceYCSynth` (`src/synth/refaceycsynth.cpp`) nad
+  header-only enginem PicoFaceYC (`src/synth/refaceyc/picofaceyc/include/yc_engine/`);
+  stav enginu (`yc_engine_state_t`, rotary, vibrato, perkuse, dozvuk) v jedné
+  struktuře `TEngine` na haldě (27 kB). MIDI vrstvu (`midi_reface.cpp`,
+  `YC_Synth_Bridge`) obal přepisuje sám (stejné kvantování CC).
+- **Pevných 44,1 kHz:** `YC_SAMPLE_RATE` je `constexpr` a z něj jsou spočítané
+  další `constexpr` (rampa rotary, crossover předpočítaný pro 44,1 kHz, délky
+  linek vibrata a dozvuku ve vzorcích). Místo patchování obal nechá engine na
+  44,1 kHz a převzorkuje na výstup Hermitem (4 body, bloky 64 vzorků). Stejný
+  postup se hodí pro další převzatý kód s pevným kmitočtem.
+- Engine se vkládá přes `-isystem` (Kernel.mk, win/Makefile, testy), aby obal mohl
+  mít `-Werror` a převzaté hlavičky nehlásily varování. Globální `inline`
+  tabulka aktivní vlny (`yc_wavetable_ram`) je jedna na program – v paměti je
+  jen jeden nástroj Pico, takže nevadí.
+- `YC_MAX_VOICES` z makra `PICOFACEYC_MAX_VOICES` (výchozí 16); host test měří
+  32 / 64 překladem s jinou hodnotou.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

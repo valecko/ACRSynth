@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface DX", "Pico reface CP", "Pico OB-X", "Pico reface YC"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -505,6 +505,84 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 1, 90), "JV fader 3 -> CC 1 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 73, 90);
 	CHECK(!Map.Translate(TSynth::Pico, nMessage, JV), "JV fader 4 is free");
+
+	// Pico Juno-60: knob 1 -> CC 74 (cutoff), knob 3 -> CC 31 (VCF env), knob 8 -> CC 93
+	// (chorus), táhlo 1 -> CC 3 (LFO rate), táhlo 8 -> CC 30 (HPF), táhlo 9 -> CC 7
+	const int J6 = static_cast<int>(TPicoInstrument::Juno60);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 74, 30), "Juno knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 22, 40);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 31, 40), "Juno knob 3 -> CC 31 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 93, 100), "Juno knob 8 -> CC 93 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 50);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 3, 50), "Juno fader 1 -> CC 3 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 77, 60);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 30, 60), "Juno fader 8 -> CC 30 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 7, 90), "Juno fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico reface DX: knob 1 -> CC 85 (úroveň OP1), knob 4 -> CC 114 (OP4), knob 5 -> CC 12
+	// (zpětná vazba OP1 ±), knob 8 -> CC 15, táhlo 4 -> CC 80 (algoritmus), táhlo 6 -> CC 16
+	// (ladění OP1), táhlo 9 -> CC 19
+	const int DX = static_cast<int>(TPicoInstrument::RefaceDX);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 85, 30), "DX knob 1 -> CC 85 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 23, 40);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 114, 40), "DX knob 4 -> CC 114 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 12, 100), "DX knob 5 -> CC 12 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 10);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 15, 10), "DX knob 8 -> CC 15 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 73, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 80, 90), "DX fader 4 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 75, 8);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 16, 8), "DX fader 6 -> CC 16 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 8);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, DX) && nMessage == CCMessage(0, 19, 8), "DX fader 9 -> CC 19 (got %08X)", nMessage);
+
+	// Pico reface CP: knob 1 -> CC 80 (typ), knob 8 -> CC 91 (dozvuk), táhlo 1 -> CC 17
+	// (trem/wah), táhlo 5 -> CC 74 (treble), táhlo 9 -> CC 7
+	const int CP = static_cast<int>(TPicoInstrument::RefaceCP);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 80, 30), "reface CP knob 1 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 91, 100), "reface CP knob 8 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 17, 64), "reface CP fader 1 -> CC 17 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 74, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 74, 90), "reface CP fader 5 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 7, 90), "reface CP fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico OB-X: knob 1 -> CC 74 (cutoff), knob 3 -> CC 115 (obálka filtru), knob 8 -> CC 92
+	// (rychlost LFO), táhlo 1 -> CC 102 (osc 1), táhlo 9 -> CC 7
+	const int OBX = static_cast<int>(TPicoInstrument::ObX);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 74, 30), "OB-X knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 22, 50);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 115, 50), "OB-X knob 3 -> CC 115 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 92, 100), "OB-X knob 8 -> CC 92 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 102, 64), "OB-X fader 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 7, 90), "OB-X fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico reface YC: knob 1 -> CC 80 (vlna), knob 6 -> CC 19 (rotary), knob 8 -> CC 91,
+	// táhla 1-9 -> CC 102-110 (stopy 16' ... 1')
+	const int YC = static_cast<int>(TPicoInstrument::RefaceYC);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 80, 30), "reface YC knob 1 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 25, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 19, 100), "reface YC knob 6 -> CC 19 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 91, 100), "reface YC knob 8 -> CC 91 (got %08X)", nMessage);
+	for (u8 i = 0; i < 9; ++i)
+	{
+		nMessage = CCMessage(0, 70 + i, 64);
+		CHECK(Map.Translate(TSynth::Pico, nMessage, YC) && nMessage == CCMessage(0, 102 + i, 64), "reface YC fader %u -> CC %u (got %08X)", i + 1, 102 + i, nMessage);
+	}
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

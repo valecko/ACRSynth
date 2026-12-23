@@ -292,6 +292,19 @@ OBJS		:=	src/config.o \
 			src/synth/jvpico/picofacejv/jv_engine/jv_engine.o \
 			src/synth/jvpico/jvpicocore.o \
 			src/synth/jvpicosynth.o \
+			src/synth/juno60/picofacej6/juno/juno.o \
+			src/synth/juno60/picofacej6/juno/juno_fx.o \
+			src/synth/juno60/picofacej6/juno/juno_params.o \
+			src/synth/juno60/picofacej6/juno/juno_presets.o \
+			src/synth/juno60synth.o \
+			src/synth/refacedx/picofacedx/presets.o \
+			src/synth/refacedx/refacedxcore.o \
+			src/synth/refacedxsynth.o \
+			src/synth/refacecp/picofacecp/src/mdaEPiano.o \
+			src/synth/refacecpsynth.o \
+			src/synth/obx/picofaceob/src/OB_Engine.o \
+			src/synth/obxpicosynth.o \
+			src/synth/refaceycsynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -379,6 +392,11 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/prophetvs/picofacevs/*.d src/synth/prophetvs/picofacevs/*.o \
 			src/synth/jvpico/*.d src/synth/jvpico/*.o \
 			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
+			src/synth/juno60/picofacej6/juno/*.d src/synth/juno60/picofacej6/juno/*.o \
+			src/synth/refacedx/*.d src/synth/refacedx/*.o \
+			src/synth/refacedx/picofacedx/*.d src/synth/refacedx/picofacedx/*.o \
+			src/synth/refacecp/picofacecp/src/*.d src/synth/refacecp/picofacecp/src/*.o \
+			src/synth/obx/picofaceob/src/*.d src/synth/obx/picofaceob/src/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -637,6 +655,27 @@ $(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d) src/synth/prophetvs/prop
 JVPICO_ENGINE_OBJS	:=	src/synth/jvpico/picofacejv/jv_engine/jv_engine.o
 $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d) src/synth/jvpico/jvpicocore.o src/synth/jvpico/jvpicocore.d: CPPFLAGS += -I src/synth/jvpico/picofacejv
+# Juno-60 (Pico): engine PicoFaceJ6 (third-party code, C++17, include root "juno/...")
+JUNO60_ENGINE_OBJS	:=	$(addprefix src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_params.o juno_presets.o)
+$(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d): CFLAGS += -w
+$(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d) src/synth/juno60synth.o src/synth/juno60synth.d: CPPFLAGS += -std=gnu++17 -I src/synth/juno60/picofacej6
+# reface DX (Pico): engine PicoFaceDX (third-party header-only code, C++17, include root
+# "dx_engine/..."); presets.cpp = factory voice table. -fbuiltin: its lookup tables are
+# constexpr over powf / expf, which -ffreestanding would not fold at compile time
+REFACEDX_OBJS	:=	src/synth/refacedx/picofacedx/presets.o src/synth/refacedx/refacedxcore.o
+$(REFACEDX_OBJS) $(REFACEDX_OBJS:.o=.d): CPPFLAGS += -std=gnu++17 -fbuiltin -isystem src/synth/refacedx/picofacedx
+src/synth/refacedx/picofacedx/presets.o: CFLAGS += -w
+# reface CP (Pico): engine PicoFaceCP (third-party code, C++17); Rd I samples = mda-lv2
+# mdaEPianoData.h (-idirafter: mda-lv2 has its own mdaEPiano.h)
+REFACECP_INCLUDES	:=	-I src/synth/refacecp/picofacecp/include -I src/synth/refacecp/picofacecp/effects
+src/synth/refacecp/picofacecp/src/mdaEPiano.o src/synth/refacecp/picofacecp/src/mdaEPiano.d: CFLAGS += -w
+src/synth/refacecp/picofacecp/src/mdaEPiano.o src/synth/refacecp/picofacecp/src/mdaEPiano.d: CPPFLAGS += -std=gnu++17 $(REFACECP_INCLUDES) -idirafter $(MDALV2HOME)/src
+src/synth/refacecpsynth.o src/synth/refacecpsynth.d: CPPFLAGS += -std=gnu++17 $(REFACECP_INCLUDES)
+# OB-X (Pico): engine PicoFaceOB (port of OB-Xf, third-party code, C++17, namespace picofaceob)
+src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d: CFLAGS += -w
+src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d src/synth/obxpicosynth.o src/synth/obxpicosynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/obx/picofaceob/include
+# reface YC (Pico): header-only engine PicoFaceYC (third-party code, C++17 inline variables)
+src/synth/refaceycsynth.o src/synth/refaceycsynth.d: CPPFLAGS += -std=gnu++17 -isystem src/synth/refaceyc/picofaceyc/include -isystem src/synth/refaceyc/picofaceyc/include/yc_engine -isystem src/synth/refaceyc/picofaceyc/effects
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)

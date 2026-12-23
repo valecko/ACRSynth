@@ -18,14 +18,32 @@ F="-O2 -g -std=c++14 -Wno-aligned-new -mcpu=cortex-a53 -mlittle-endian -fsigned-
    -I /src/include -I /work/hammond/external/inih $INC"
 W="-Wall -Wextra -Wno-unused-parameter -Wno-parentheses"
 
-for f in picosynth picoinstruments d50synth solinasynth prophetvssynth jvpicosynth; do
+for f in picosynth picoinstruments d50synth solinasynth prophetvssynth jvpicosynth refacedxsynth; do
     aarch64-none-elf-g++ $F $W -Werror -c /src/src/synth/$f.cpp -o $B/$f.o
 done
-# Jádro a engine Prophet VS (C++17) kontroluje tests/prophetvs/check_aarch64.sh
+# Jádro a engine Prophet VS (C++17) kontroluje tests/prophetvs/check_aarch64.sh, reface DX tests/refacedx/check_aarch64.sh
 # JV-880 jako v Kernel.mk (include root PicoFaceJV, engine převzatý kód s -w)
 J=/src/src/synth/jvpico/picofacejv
 aarch64-none-elf-g++ $F -w -I $J -c $J/jv_engine/jv_engine.cpp -o $B/jv_engine.o
 aarch64-none-elf-g++ $F $W -Werror -I $J -c /src/src/synth/jvpico/jvpicocore.cpp -o $B/jvpicocore.o
+# Juno-60 jako v Kernel.mk (C++17, include root PicoFaceJ6, engine převzatý kód s -w)
+U=/src/src/synth/juno60/picofacej6
+for f in juno juno_fx juno_params juno_presets; do
+    aarch64-none-elf-g++ $F -std=gnu++17 -w -I $U -c $U/juno/$f.cpp -o $B/$f.o
+done
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $U -c /src/src/synth/juno60synth.cpp -o $B/juno60synth.o
+# reface CP jako v Kernel.mk (C++17, engine převzatý kód s -w, Rd I z mda-lv2 přes -idirafter)
+C=/src/src/synth/refacecp/picofacecp
+CI="-I $C/include -I $C/effects"
+aarch64-none-elf-g++ $F -std=gnu++17 -w $CI -idirafter /work/hammond/external/mda-lv2/src -c $C/src/mdaEPiano.cpp -o $B/mdaEPiano.o
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror $CI -c /src/src/synth/refacecpsynth.cpp -o $B/refacecpsynth.o
+# OB-X jako v Kernel.mk (C++17, engine PicoFaceOB převzatý kód s -w)
+O=/src/src/synth/obx/picofaceob
+aarch64-none-elf-g++ $F -std=gnu++17 -w -I $O/include -c $O/src/OB_Engine.cpp -o $B/OB_Engine.o
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $O/include -c /src/src/synth/obxpicosynth.cpp -o $B/obxpicosynth.o
+# reface YC jako v Kernel.mk (header-only PicoFaceYC přes -isystem)
+Y=/src/src/synth/refaceyc/picofaceyc
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $Y/include -isystem $Y/include/yc_engine -isystem $Y/effects -c /src/src/synth/refaceycsynth.cpp -o $B/refaceycsynth.o
 # M1 jako v Kernel.mk (include root PicoFaceM1)
 aarch64-none-elf-g++ $F $W -Werror -I /src/src/synth/m1/picofacem1 -c /src/src/synth/m1synth.cpp -o $B/m1synth.o
 for f in controllermap panel config; do

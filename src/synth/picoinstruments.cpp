@@ -12,10 +12,15 @@
 
 #include "config.h"
 #include "synth/d50synth.h"
+#include "synth/juno60synth.h"
+#include "synth/obxpicosynth.h"
+#include "synth/refaceycsynth.h"
+#include "synth/refacecpsynth.h"
 #include "synth/jvpicosynth.h"
 #include "synth/m1synth.h"
 #include "synth/picosynth.h"
 #include "synth/prophetvssynth.h"
+#include "synth/refacedxsynth.h"
 #include "synth/solinasynth.h"
 
 namespace
@@ -30,6 +35,11 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
+	{"Juno-60", "juno60", nullptr, Create<CJuno60Synth>},
+	{"reface DX", "refacedx", nullptr, Create<CRefaceDXSynth>},
+	{"reface CP", "refacecp", nullptr, Create<CRefaceCPSynth>},
+	{"OB-X", "obx", nullptr, Create<CObxPicoSynth>},
+	{"reface YC", "refaceyc", nullptr, Create<CRefaceYCSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)
