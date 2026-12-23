@@ -451,6 +451,17 @@ namespace
 		  CC(72, "Release"), CC(77, "Poly-mod"), CC(5, "Glide")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(78, "Noise"), CC(76, "LFO rate"),
 		  CC(94, "Detune"), N, N, N}},
+
+		// 57 Geonkick (perkusní syntéza): knoby = vybraný nástroj kitu (ladění, decay,
+		// tón, drive, úroveň, panoráma), ladění kitu a výběr nástroje (CC 102-109, na
+		// každém kanálu); táhla 1-8 = hlasitost skupin (kopák, virbl, clap / rim,
+		// hi-hat, tomy, činely, perkuse, ostatní; CC 110-117), táhlo 9 = master (CC 118)
+		{TSynth::Geonkick,
+		 {CC(102, "Tune"), CC(103, "Decay"), CC(104, "Tone"), CC(105, "Drive"),
+		  CC(106, "Level"), CC(107, "Pan"), CC(108, "Kit tune"), CC(109, "Select drum")},
+		 {CC(110, "Kick volume"), CC(111, "Snare volume"), CC(112, "Clap/rim volume"), CC(113, "Hihat volume"),
+		  CC(114, "Toms volume"), CC(115, "Cymbals volume"), CC(116, "Perc volume"), CC(117, "Other volume"),
+		  CC(118, "Master volume")}},
 	};
 
 	#undef GM_MIXER_FADERS

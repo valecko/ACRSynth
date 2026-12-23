@@ -2159,3 +2159,40 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   testu mapuje `SD:jv880/` na složku z příkazové řádky (FIL shimu má `FILE*`).
   `std::string` delší než 15 znaků alokuje na haldě – v testu s počítadlem paměti
   mezi dvěma měřeními haldy použít `char[]`.
+
+## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
+
+- `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,
+  detekce ticha, log zátěže) → `CGeonkickCore` (`src/synth/geonkick/geonkickcore.cpp`,
+  bez Circle, host test `tests/geonkick`) → DSP Geonkicku 3.9.3 v C
+  (`src/synth/geonkick/dsp/`: `envelope`, `oscillator`, `filter`, `distortion`,
+  `gkick_buffer`, `qx_math.h`). `gkick_synth_process` / `get_value` (synthesizer.c,
+  vlákna a atomiky) jsou přepsané do `CGeonkickRenderer` v jádru.
+- **Patche DSP (`ACRSynth:`):** `geonkick_internal.h` bez synthesizer.h,
+  gkick_audio.h, worker.h, pthread a stdatomic (místo nich `gkick_pthread.h` =
+  prázdné mutexy, které DSP volá, a přímý `#include "distortion.h"`, který
+  oscillator.c dřív dostal přes synthesizer.h); `RAND_MAX` → `GKICK_RAND_MAX`
+  (`geonkick_rand` vrací 31 bitů jako glibc, ale MinGW má `RAND_MAX` 0x7FFF – šum by ve Windows byl 65 536× silnější); Bézier v
+  `envelope.c` bez `pow()` (beze změny rychlosti). `geonkick_rand` (algoritmus
+  `rand_r` z glibc) a prázdný `gkick_log_msg` jsou v `gkick_acrsynth.c`.
+  DSP se překládá s `-w` (Kernel.mk, win/Makefile, host test).
+- **Presety → kód:** `tools/geonkick_kits.py` čte archivy presetů z
+  `archive/banks/geonkick/` a píše `geonkickkits.inc` (obálky, parametry a
+  vzorky jako `int16_t` + měřítko). Načítání musí kopírovat sémantiku GUI
+  (`InstrumentState.cpp`, `DspProxy::setPercussionState`), ne jen klíče JSON:
+  přísné typy (IsDouble / IsInt – `1` není double), prázdná nebo chybějící
+  obálka = výchozí obálka DSP, chybějící `apply_type` = lineární, ale chybějící
+  objekt obálky frekvence / filtru = logaritmická, `fm_k` = 10, jen pokud klíč
+  existuje, klíč `volume` distorze přepisuje `out_limiter`, délka v ms, vzorky
+  base64 float32. Limiter perkuse = zesílení při přehrávání.
+- **Filtr DSP:** `gkick_filter_set_factor` odmítne hodnotu < 0,5 a ukládá
+  10/factor – před každou perkusí se proto filtr nastaví na výchozí hodnotu,
+  jinak by si perkuse „pamatovala“ faktor předchozí.
+- **Render mimo audio:** syntéza kitu trvá na PC 10–400 ms (Pi odhad 1–5 s) –
+  nesmí být pod `m_Lock` (audio by vypadlo). Kit se renderuje líně při prvním
+  použití pod vlastním `m_RenderLock` do cache (16 ukazatelů, všechny kity ~18 MB),
+  pod `m_Lock` se jen vymění ukazatel banky (`InstallKit` vrací starou). Malloc je
+  jen při renderu, přehrávání nealokuje. Šum (brownian, `geonkick_rand`) se před
+  každou perkusí resetuje → render je deterministický (test porovnává dva rendery).
+- Velocity je lineární (vel/127) jako v Geonkicku, note off se ignoruje,
+  přehrává se celá délka. Hi-hat má skupinu dusení (5 ms fade).

@@ -1,0 +1,189 @@
+{
+ "n": 57,
+ "id": "geonkick",
+ "name": "Geonkick",
+ "en": {
+  "summary": "Percussion synthesis with the DSP of Geonkick: kicks, snares, hi-hats, toms and bells synthesized from oscillators and envelopes, no samples or ROMs.",
+  "what": [
+   "Geonkick (Iurie Nistor) builds every percussion sound from up to 9 oscillators in 3 layers (sine, square, triangle, saw, noise, sample), each with amplitude, frequency and pitch envelopes, its own filter and distortion, FM between the layers, and an amplitude envelope, filter and distortion on the whole sound.",
+   "ACRSynth takes only the DSP of Geonkick 3.9.3 and renders each percussion of the kit once into a table when the kit is first used (on the PC 10-400 ms per kit), then plays the tables from MIDI notes on the drum channel (GM drum map, velocity, hi-hat choke, 32 voices). Nine kits come from the presets shipped with Geonkick: a composed GM Kit, Time Kit, Unfa Tutorial, Digital Samba, DSoS, Geonkick Bells, Harald Kicks, SP Kicks and Techno Kicks (102 different percussions).",
+   "Verified on the PC with host tests (all 102 percussions, kits, playback, choke, knobs; playback of 30 voices 0.9 % of a PC core). Listening and the Raspberry Pi 3 (render time estimated at 1-5 s per kit) are unverified."
+  ],
+  "origin": [
+   "DSP of Geonkick 3.9.3 (envelope, oscillator, filter, distortion; Iurie Nistor, GPL-3.0-or-later) without the GUI, LV2, JACK, threads and file IO; the render control is ported from synthesizer.c. The presets are converted to tables in the kernel by tools/geonkick_kits.py. The player, knobs and kits are own code."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) Tune of the selected percussion (+-12 semitones)",
+    "K2 (CC 103) Decay (127 = full length)",
+    "K3 (CC 104) Tone (middle = off, lower = low-pass, higher = high-pass)",
+    "K4 (CC 105) Drive",
+    "K5 (CC 106) Level of the selected percussion",
+    "K6 (CC 107) Pan of the selected percussion",
+    "K7 (CC 108) Kit tune",
+    "K8 (CC 109) Select percussion"
+   ],
+   "faders": [
+    "F1-F8 (CC 110-117) Group volume: kick, snare, clap/rim, hi-hat, toms, cymbals, percussion, other",
+    "F9 (CC 118) Master"
+   ],
+   "cc": [
+    [
+     "Note on",
+     "Percussion of the kit (GM drum map) on the drum channel, velocity = level; note off is ignored"
+    ],
+    [
+     "Program change",
+     "Kit (drum channel)"
+    ],
+    [
+     "102-118",
+     "Knobs and faders, any channel"
+    ],
+    [
+     "7 / 11",
+     "Volume / expression (drum channel)"
+    ],
+    [
+     "120 / 121 / 123",
+     "All sound off / reset controllers / all notes off"
+    ]
+   ],
+   "variants": [
+    "Variant = kit: GM Kit (26), Time Kit (8), Unfa Tutorial (13), Digital Samba (16), DSoS (5), Geonkick Bells (16), Harald Kicks (7), SP Kicks (17), Techno Kicks (20).",
+    "Preset = percussion of the kit (e.g. 36 Acoustic Kick), edited by the knobs."
+   ],
+   "buttons": "Button 1 selects the kit (variant) and the percussion (preset); buttons 3/4 move down/up. The OLED shows the percussion with its note, below it the kit and the playing voices; 'Rendering kit...' while a kit is being synthesized.",
+   "rom": "Nothing - the kits are built into the kernel.",
+   "notes": [
+    "Config: [geonkick] gain, kit (1-9), channel (0-16, 10; 0 = all).",
+    "Rendered kits stay in memory (all 9 about 18 MB), switching back is instant.",
+    "SysEx F0 7D 03 39 F7 selects the engine."
+   ]
+  },
+  "credits": [
+   [
+    "Geonkick DSP",
+    "Iurie Nistor",
+    "GPL-3.0-or-later",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Presets: TimeKit (Iurie Nistor), UnfaTutorial (Unfa), DSoS (Dark Side of Synth), Techno Kicks (Toni Link)",
+    "as listed",
+    "CC-BY 4.0",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Presets: DigitalSamba",
+    "Bart Brouns",
+    "CC-BY-SA 4.0",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Presets: Geonkick Bells, Harald Revery kicks, SP Kick Presets vol. 1 (Oleh Bardiuk)",
+    "as listed",
+    "CC0 1.0",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Player, knobs, kits, MIDI",
+    "own code",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ },
+ "cs": {
+  "summary": "Perkusní syntéza DSP jádrem Geonkicku: kopáky, virbly, hi-haty, tomy a zvony syntetizované z oscilátorů a obálek, bez vzorků a ROM.",
+  "what": [
+   "Geonkick (Iurie Nistor) skládá každou perkusi z až 9 oscilátorů ve 3 vrstvách (sinus, obdélník, trojúhelník, pila, šum, vzorek), každý s obálkami amplitudy, frekvence a výšky, vlastním filtrem a distorzí, s FM mezi vrstvami a s obálkou amplitudy, filtrem a distorzí celého zvuku.",
+   "ACRSynth přebírá jen DSP Geonkicku 3.9.3 a každou perkusi kitu jednou vyrenderuje do tabulky při prvním použití kitu (na PC 10–400 ms na kit), pak tabulky hraje z MIDI not na kanálu bicích (GM mapa, velocity, dusení hi-hatu, 32 hlasů). Devět kitů vzniklo z presetů distribuce Geonkicku: složený GM Kit, Time Kit, Unfa Tutorial, Digital Samba, DSoS, Geonkick Bells, Harald Kicks, SP Kicks a Techno Kicks (102 různých perkusí).",
+   "Ověřeno na PC host testy (všech 102 perkusí, kity, přehrávání, dusení, knoby; přehrávání 30 hlasů 0,9 % jádra PC). Poslech a Raspberry Pi 3 (render odhadem 1–5 s na kit) zatím neověřeno."
+  ],
+  "origin": [
+   "DSP Geonkicku 3.9.3 (envelope, oscillator, filter, distortion; Iurie Nistor, GPL-3.0-or-later) bez GUI, LV2, JACK, vláken a práce se soubory; řízení renderu je port ze synthesizer.c. Presety převádí do tabulek v kernelu tools/geonkick_kits.py. Přehrávač, knoby a kity jsou vlastní kód."
+  ],
+  "controls": {
+   "knobs": [
+    "K1 (CC 102) ladění vybrané perkuse (±12 půltónů)",
+    "K2 (CC 103) délka (127 = celá)",
+    "K3 (CC 104) tón (střed = vypnuto, níž dolní propust, výš horní propust)",
+    "K4 (CC 105) drive",
+    "K5 (CC 106) úroveň vybrané perkuse",
+    "K6 (CC 107) panorama vybrané perkuse",
+    "K7 (CC 108) ladění kitu",
+    "K8 (CC 109) výběr perkuse"
+   ],
+   "faders": [
+    "F1–F8 (CC 110–117) hlasitost skupin: kopák, virbl, tleskání / rim, hi-hat, tomy, činely, perkuse, ostatní",
+    "F9 (CC 118) master"
+   ],
+   "cc": [
+    [
+     "Note on",
+     "Perkuse kitu (GM mapa) na kanálu bicích, velocity = úroveň; note off se ignoruje"
+    ],
+    [
+     "Program change",
+     "Kit (kanál bicích)"
+    ],
+    [
+     "102–118",
+     "Knoby a táhla, kterýkoli kanál"
+    ],
+    [
+     "7 / 11",
+     "Hlasitost / expression (kanál bicích)"
+    ],
+    [
+     "120 / 121 / 123",
+     "Vše ztlumit / reset kontrolerů / všechny noty vypnout"
+    ]
+   ],
+   "variants": [
+    "Varianta = kit: GM Kit (26), Time Kit (8), Unfa Tutorial (13), Digital Samba (16), DSoS (5), Geonkick Bells (16), Harald Kicks (7), SP Kicks (17), Techno Kicks (20).",
+    "Preset = perkuse kitu (např. 36 Acoustic Kick), kterou ovládají knoby."
+   ],
+   "buttons": "Tlačítko 1 vybírá kit (varianta) a perkusi (preset); tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje perkusi s notou, pod ní kit a hrající hlasy; při syntéze kitu „Rendering kit...“.",
+   "rom": "Nic – kity jsou součástí kernelu.",
+   "notes": [
+    "Nastavení: [geonkick] gain, kit (1–9), channel (0–16, 10; 0 = všechny).",
+    "Vyrenderované kity zůstávají v paměti (všech 9 asi 18 MB), návrat ke kitu je okamžitý.",
+    "SysEx F0 7D 03 39 F7 vybere engine."
+   ]
+  },
+  "credits": [
+   [
+    "DSP Geonkicku",
+    "Iurie Nistor",
+    "GPL-3.0-or-later",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Presety: TimeKit (Iurie Nistor), UnfaTutorial (Unfa), DSoS (Dark Side of Synth), Techno Kicks (Toni Link)",
+    "viz název",
+    "CC-BY 4.0",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Presety: DigitalSamba",
+    "Bart Brouns",
+    "CC-BY-SA 4.0",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Presety: Geonkick Bells, kopáky Harald Revery, SP Kick Presets vol. 1 (Oleh Bardiuk)",
+    "viz název",
+    "CC0 1.0",
+    "https://github.com/quamplex/geonkick"
+   ],
+   [
+    "Přehrávač, knoby, kity, MIDI",
+    "vlastní kód",
+    "GPL-3.0-or-later",
+    ""
+   ]
+  ]
+ }
+}
