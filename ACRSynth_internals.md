@@ -1910,6 +1910,9 @@
   přes horní okraj sloupců kanálů).
 - Oprava: `CPicoSynth::MaxInstruments` byl 8 a konstruktor tabulku tiše ořízl –
   OB-X, reface YC, Mellotron, RD a Minimoog nebyly v menu. Teď 16 + `static_assert`.
+- Oprava: `CPanel::MaxEngines` 64 → 128 (+ `static_assert` s rezervou 32 pro skupiny
+  SoundFontů). 60 enginů a 7 skupin SoundFontů se nevešlo, `AddEngine` poslední
+  volání tiše zahodil – ve Windows chyběly Speech a SNES.
 - **Nový engine s volitelnou ROM:** přepsat `GetOptionalRomNote` a doplnit
   tabulku „ROM a data enginů“ v `docs/README_ACRSynth.md`.
 

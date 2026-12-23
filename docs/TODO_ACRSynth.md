@@ -229,3 +229,5 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   kopie jader z 86Box `397e850f`. Host test (3 čipy) a Windows build OK; na desce neověřeno.
 - 2026-12-23: chybějící volitelná ROM je vidět na OLED a informačním displeji
   (`GetOptionalRomNote`), sekce „ROM a data enginů“ v README_ACRSynth.md.
+- 2026-12-23: opraveno – menu mělo limit 64 položek, s 60 enginy a 7 skupinami SoundFontů
+  v něm chyběly Speech a SNES (Windows); `CPanel::MaxEngines` = 128.

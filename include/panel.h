@@ -52,8 +52,10 @@ public:
 	};
 
 	// Rezerva nad počtem TSynth (hodnoty TSynth slouží i jako index) a pro
-	// položky skupin (skupiny SoundFontů)
-	static constexpr unsigned MaxEngines = 64;
+	// položky skupin (skupiny SoundFontů). Při 64 se 60 enginů a 7 skupin
+	// nevešlo a poslední volání AddEngine se tiše zahodila (Speech, SNES).
+	static constexpr unsigned MaxEngines = 128;
+	static_assert(static_cast<unsigned>(LastSynth) + 1 + 32 <= MaxEngines, "MaxEngines: room for SoundFont groups");
 
 	CPanel();
 	~CPanel();
