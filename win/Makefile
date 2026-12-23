@@ -130,6 +130,7 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/prophetvssynth.cpp src/synth/prophetvs/prophetvscore.cpp src/synth/prophetvs/picofacevs/provs_engine.cpp \
 		   src/synth/jvpicosynth.cpp src/synth/jvpico/jvpicocore.cpp src/synth/jvpico/picofacejv/jv_engine/jv_engine.cpp \
 		   src/synth/juno60synth.cpp $(addprefix src/synth/juno60/picofacej6/juno/,juno.cpp juno_fx.cpp juno_params.cpp juno_presets.cpp) \
+		   src/synth/refacedxsynth.cpp src/synth/refacedx/refacedxcore.cpp src/synth/refacedx/picofacedx/presets.cpp \
 		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp \
 		   src/synth/obxpicosynth.cpp src/synth/obx/picofaceob/src/OB_Engine.cpp \
 		   src/synth/refaceycsynth.cpp
@@ -274,6 +275,9 @@ $(OBJ)/core/src/synth/jvpico/picofacejv/jv_engine/jv_engine.o: XFLAGS := -w -I $
 # Juno-60 (Pico): PicoFaceJ6 needs C++17 (include root "juno/...", engine without warnings)
 $(OBJ)/core/src/synth/juno60synth.o: XFLAGS := -std=gnu++17 -I $(SRC)/src/synth/juno60/picofacej6
 $(addprefix $(OBJ)/core/src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_params.o juno_presets.o): XFLAGS := -std=gnu++17 -w -I $(SRC)/src/synth/juno60/picofacej6
+# reface DX (Pico): PicoFaceDX is header-only C++17 (include root "dx_engine/...")
+$(OBJ)/core/src/synth/refacedx/refacedxcore.o: XFLAGS := -std=gnu++17 -isystem $(SRC)/src/synth/refacedx/picofacedx
+$(OBJ)/core/src/synth/refacedx/picofacedx/presets.o: XFLAGS := -std=gnu++17 -w -isystem $(SRC)/src/synth/refacedx/picofacedx
 # reface CP (Pico): PicoFaceCP needs C++17; Rd I samples from mda-lv2 (-idirafter: it has its own mdaEPiano.h)
 REFACECP_FLAGS	:= -std=gnu++17 -I $(SRC)/src/synth/refacecp/picofacecp/include -I $(SRC)/src/synth/refacecp/picofacecp/effects
 $(OBJ)/core/src/synth/refacecpsynth.o: XFLAGS := $(REFACECP_FLAGS)

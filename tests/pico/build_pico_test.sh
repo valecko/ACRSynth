@@ -6,19 +6,20 @@
 #     jen chybějící ROM, s ROM uživatele v /roms (jen ke čtení) i přepínání a presety
 #  4) pico_juno_test: CPicoSynth se skutečným Juno-60 (obal, PicoFaceJ6) a nástroj přímo:
 #     presety, 6 hlasů, knoby, úrovně 56 patchů, zátěž CPU; WAV do /out, je-li připojená
-#  5) pico_refacecp_test: CPicoSynth se skutečným reface CP (obal, PicoFaceCP, Rd I z mda-lv2)
+#  5) pico_dx_test: CPicoSynth se skutečným reface DX (obal, jádro, PicoFaceDX)
+#  6) pico_refacecp_test: CPicoSynth se skutečným reface CP (obal, PicoFaceCP, Rd I z mda-lv2)
 #     a nástroj přímo: bez sad na kartě jen Rd I, se sadami (/sets = složka refacecp
 #     z tests/pico/make_refacecp_sets.py) všech 6 typů, presety, efekty, úrovně, zátěž; WAV do /out/refacecp
-#  6) pico_obx_test: CPicoSynth se skutečným OB-X (obal, PicoFaceOB) a nástroj přímo: kategorie,
+#  7) pico_obx_test: CPicoSynth se skutečným OB-X (obal, PicoFaceOB) a nástroj přímo: kategorie,
 #     351 patchů, ladění, hlasy, knoby, úrovně, zátěž; WAV do /out/obx; pak zátěž s 8/12/16 hlasy
-#  7) pico_refaceyc_test: CPicoSynth se skutečným reface YC (obal, PicoFaceYC) a nástroj přímo:
+#  8) pico_refaceyc_test: CPicoSynth se skutečným reface YC (obal, PicoFaceYC) a nástroj přímo:
 #     ladění, stopy, CC, hlasy, registrace, převzorkování, zátěž; WAV do /out/refaceyc
 # Ostatní skutečné nástroje mají vlastní testy: tests/d50, tests/m1, tests/solina, tests/prophetvs.
 #   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] [-v "<složka refacecp>:/sets:ro"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
 # (svazek mt32pi-work je potřeba jen pro pico_vs_test: hlavičky munt a inih kvůli config.h)
 set -e
 B=/tmp/picotest
-mkdir -p $B/vs $B/jv $B/juno $B/cp $B/obx $B/yc
+mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc
 F="-O2 -std=gnu++14 -I /src/win/shim -I /src/include -Wall -Wextra -Wno-unused-parameter"
 g++ $F -Werror -c /src/src/synth/picosynth.cpp -o $B/picosynth.o
 g++ $F -c /src/src/midimonitor.cpp -o $B/midimonitor.o
@@ -53,6 +54,14 @@ if [ -d /work/hammond/build-munt/include ]; then
     g++ $FV -Wno-mismatched-new-delete -c /src/tests/pico/pico_juno_test.cpp -o $B/juno/pico_juno_test.o
     g++ $B/picosynth.o $B/midimonitor.o $B/juno/*.o -lm -o $B/pico_juno_test
     if [ -d /out ]; then $B/pico_juno_test /out; else $B/pico_juno_test; fi
+
+    D=/src/src/synth/refacedx/picofacedx
+    g++ -O2 -std=gnu++17 -w -I $D -c $D/presets.cpp -o $B/dx/presets.o
+    g++ -O2 -std=gnu++17 -I /src/include -isystem $D -Wall -Wextra -Werror -c /src/src/synth/refacedx/refacedxcore.cpp -o $B/dx/refacedxcore.o
+    g++ $FV -Werror -c /src/src/synth/refacedxsynth.cpp -o $B/dx/refacedxsynth.o
+    g++ $FV -Wno-mismatched-new-delete -c /src/tests/pico/pico_dx_test.cpp -o $B/dx/pico_dx_test.o
+    g++ $B/picosynth.o $B/midimonitor.o $B/dx/*.o -lm -o $B/pico_dx_test
+    $B/pico_dx_test
 
     C=/src/src/synth/refacecp/picofacecp
     CI="-I $C/include -I $C/effects"

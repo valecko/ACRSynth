@@ -20,6 +20,7 @@
 #include "synth/m1synth.h"
 #include "synth/picosynth.h"
 #include "synth/prophetvssynth.h"
+#include "synth/refacedxsynth.h"
 #include "synth/solinasynth.h"
 
 namespace
@@ -35,6 +36,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
 	{"Juno-60", "juno60", nullptr, Create<CJuno60Synth>},
+	{"reface DX", "refacedx", nullptr, Create<CRefaceDXSynth>},
 	{"reface CP", "refacecp", nullptr, Create<CRefaceCPSynth>},
 	{"OB-X", "obx", nullptr, Create<CObxPicoSynth>},
 	{"reface YC", "refaceyc", nullptr, Create<CRefaceYCSynth>},

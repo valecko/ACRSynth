@@ -296,6 +296,9 @@ OBJS		:=	src/config.o \
 			src/synth/juno60/picofacej6/juno/juno_params.o \
 			src/synth/juno60/picofacej6/juno/juno_presets.o \
 			src/synth/juno60synth.o \
+			src/synth/refacedx/picofacedx/presets.o \
+			src/synth/refacedx/refacedxcore.o \
+			src/synth/refacedxsynth.o \
 			src/synth/refacecp/picofacecp/src/mdaEPiano.o \
 			src/synth/refacecpsynth.o \
 			src/synth/obx/picofaceob/src/OB_Engine.o \
@@ -389,6 +392,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/jvpico/*.d src/synth/jvpico/*.o \
 			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
 			src/synth/juno60/picofacej6/juno/*.d src/synth/juno60/picofacej6/juno/*.o \
+			src/synth/refacedx/*.d src/synth/refacedx/*.o \
+			src/synth/refacedx/picofacedx/*.d src/synth/refacedx/picofacedx/*.o \
 			src/synth/refacecp/picofacecp/src/*.d src/synth/refacecp/picofacecp/src/*.o \
 			src/synth/obx/picofaceob/src/*.d src/synth/obx/picofaceob/src/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
@@ -653,6 +658,12 @@ $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d) src/synth/jvpico/jvpicocore.o 
 JUNO60_ENGINE_OBJS	:=	$(addprefix src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_params.o juno_presets.o)
 $(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d) src/synth/juno60synth.o src/synth/juno60synth.d: CPPFLAGS += -std=gnu++17 -I src/synth/juno60/picofacej6
+# reface DX (Pico): engine PicoFaceDX (third-party header-only code, C++17, include root
+# "dx_engine/..."); presets.cpp = factory voice table. -fbuiltin: its lookup tables are
+# constexpr over powf / expf, which -ffreestanding would not fold at compile time
+REFACEDX_OBJS	:=	src/synth/refacedx/picofacedx/presets.o src/synth/refacedx/refacedxcore.o
+$(REFACEDX_OBJS) $(REFACEDX_OBJS:.o=.d): CPPFLAGS += -std=gnu++17 -fbuiltin -isystem src/synth/refacedx/picofacedx
+src/synth/refacedx/picofacedx/presets.o: CFLAGS += -w
 # reface CP (Pico): engine PicoFaceCP (third-party code, C++17); Rd I samples = mda-lv2
 # mdaEPianoData.h (-idirafter: mda-lv2 has its own mdaEPiano.h)
 REFACECP_INCLUDES	:=	-I src/synth/refacecp/picofacecp/include -I src/synth/refacecp/picofacecp/effects

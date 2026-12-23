@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X a reface YC.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X a reface YC.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -34,6 +34,12 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X a reface YC.
 - 2026-12-23: OB-X (PicoFaceOB, port OB-Xf) přidán jako osmý nástroj (`CObxPicoSynth`,
   namespace `picofaceob` kvůli OB-Xd, 8 hlasů, varianty = 18 kategorií, 351 patchů OB-Xf,
   klíč `[pico] obx_gain`, profil knobů, host test `pico_obx_test`). Engine OB-Xd beze změny.
+- 2026-12-23: reface DX (PicoFaceDX) přidán jako šestý nástroj (`CRefaceDXSynth` +
+  jádro `CRefaceDXCore`, 32 továrních hlasů, banky `.syx` ze složky `refacedx/`,
+  klíče `[pico] refacedx_gain / refacedx_path`, profil knobů, host testy
+  `tests/refacedx` a `pico_dx_test`). Licence převzatého kódu nejasná (upstream
+  RDX-Reface-DX-emu bez licence), převzato na rozhodnutí uživatele. Zrealizována
+  položka PicoFaceDX z `RESERSE_DALSI_ENGINY.md` 4a.
 - 2026-12-23: reface CP (PicoFaceCP) přidán jako sedmý nástroj (`CRefaceCPSynth`
   nad mda-EPiano a řetězcem efektů PicoFaceCP, 16 presetů = 6 typů piana
   + 10 kombinací efektů, 64 hlasů, klíče `[pico] refacecp_gain / refacecp_path /
@@ -281,6 +287,48 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X a reface YC.
 ### recommended
 - (2026-12-23) Velocity Juno ignoruje (originál nemá); případně volba citlivosti
   VCA / VCF na velocity, jako mají novější klony.
+
+
+## reface DX (PicoFaceDX)
+
+### bugs / neověřeno
+- (2026-12-23) **Licence:** PicoFaceDX je port
+  [copych/RDX-Reface-DX-emu](https://github.com/copych/RDX-Reface-DX-emu)
+  (commit `c37c7f7`), který **nemá žádnou licenci**; GPL-3 v PicoFaceDX není
+  autorem originálu podložená a 32 továrních hlasů jsou data Yamaha. Převzato na
+  výslovné rozhodnutí uživatele (2026-12-23). Doporučeno: požádat autora copych
+  o licenci (issue na GitHubu); kdyby nesouhlasil, nástroj odebrat nebo nahradit
+  vlastním jádrem podle Yamaha reface DX Data List.
+- (2026-12-23) **Pi 3 neověřeno:** zvuk, zátěž (odhad ~35–40 % jádra při
+  8 hlasech, log „Render load“; zkusit 4-4 StarPad / 4-1 SolPhase s 8 notami),
+  překlad kernelu s `-fbuiltin` (zkontrolováno jen `tests/refacedx/check_aarch64.sh`).
+- (2026-12-23) **Windows build neověřen:** reface DX v menu Pico, varianty
+  „reface DX Factory“ / soubory `.syx`, OLED, knoby K1–K8 a táhla F1–F9.
+- (2026-12-23) Neposlechnuto: `out\refacedx\refacedx_presets.wav` (32 továrních
+  hlasů), `refacedx_feedback.wav` (sinus, pila, obdélník), `refacedx_algorithms.wav`.
+  Srovnat s nahrávkami reface DX (úroveň, efekty, zpětná vazba).
+- (2026-12-23) Banky `.syx` ověřené jen na vlastních datech z `patchToSyx`;
+  ověřit na souborech ze Soundmonda a bulk dumpu skutečného reface DX
+  (pořadí bloků, číslo zařízení, víc hlasů v souboru).
+
+### new features
+- (2026-12-23) SysEx reface DX po MIDI: bulk dump hlasu (hlavička / common /
+  operátory / patička → aktuální hlas, jako `midi_reface.cpp` přes stage),
+  parametry common / operátorů (`F0 43 1n 7F 1C 05 …`), identity reply – pro
+  editory a Soundmondo.
+- (2026-12-23) Master tune a transpose ze SYSTEM bloku (engine má `setMasterTune`).
+- (2026-12-23) Ladění knobem (CC 16–19) i u znějících not – engine počítá
+  frekvenci operátoru jen při note-on.
+
+### recommended
+- (2026-12-23) Po poslechu doladit `OutputGain` (0,7): akord 4 not 0,20–1,39.
+- (2026-12-23) Brána „MIDI control“ reface DX se nepoužívá (CC 80 / 85–119
+  platí vždy); kdyby klávesnice posílala CC 85–119 k jiným účelům, přidat
+  přepínač do `[pico]`.
+
+### optimalization
+- (2026-12-23) Převzorkování 44,1 → 48 kHz (Kaiser 32 tapů, ~3–4 ms / s na PC)
+  běží i bez hlasů; šlo by ho přeskočit při tichu (pozor na doznění efektů).
 
 ## reface CP (PicoFaceCP)
 
