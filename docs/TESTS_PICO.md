@@ -1,9 +1,9 @@
-# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
+# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60 – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
 nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`,
 `TESTS_PROPHETVS.md`) v oddílech D-50, M1, Solina a Prophet VS, testy JV-880 v oddílu
-JV-880. ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
+JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž). ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
 
 <!-- INDEX:START – generuje tools/tests_index.py, ručně neupravovat -->
 
@@ -11,7 +11,7 @@ JV-880. ROM D-50, M1 a JV-880 nejsou v gitu ani v `out\sdcard\`.
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 27 záznamů: OK 17, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 3.
+Celkem 29 záznamů: OK 19, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -42,8 +42,59 @@ Celkem 27 záznamů: OK 17, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 
 | 2026-12-22 20-05-00 srovnání zátěže s enginem JV-880 (Mini-JV880) na stejném PC | MĚŘENÍ | ano | Docker | JV880, ZÁTĚŽ, MINI-JV880, SROVNÁNÍ |
 | 2026-12-22 20-15-00 pico_jv_test – JV-880 v enginu Pico, chybějící ROM, přepínání a paměť | OK | ano | Docker | PICO, JV880, PAMĚŤ, PRESETY, ROM |
 | 2026-12-22 20-20-00 regrese aarch64 a controllermap po přidání JV-880 do Pico | OK | ano | Docker | PICO, JV880, AARCH64, CONTROLLERMAP |
+| 2026-12-23 11-00-00 pico_juno_test – Juno-60 v enginu Pico, presety, hlasy, úrovně, WAV, zátěž | OK | ano | Docker | PICO, JUNO60, PRESETY, PAMĚŤ, ZÁTĚŽ |
+| 2026-12-23 11-10-00 regrese aarch64, newlib a controllermap po přidání Juno-60 do Pico | OK | ano | Docker | PICO, JUNO60, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-23 11-00-00 pico_juno_test – Juno-60 v enginu Pico, presety, hlasy, úrovně, WAV, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JUNO60, PRESETY, PAMĚŤ, ZÁTĚŽ
+
+`tests/pico/pico_juno_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_jv_test` (engine PicoFaceJ6 a obal s `-std=gnu++17`); WAV jen s připojenou
+složkou `/out`:
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "D:\Sources\CPP\ACRSynth\out\juno60:/out" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK**.
+- V Pico (tabulka falešný nástroj + skutečný `CJuno60Synth`): přepnutí na Juno-60,
+  bez podvariant (varianta „Juno-60“), 56 presetů „11 Strings 1“ … „78 Synth Drum“,
+  profil knobů = index v tabulce, nota přes Pico, Juno-60 na haldě **8 524 B**,
+  po návratu na falešný nástroj i po zrušení enginu halda přesně na výchozí
+  hodnotě, preset obnoven.
+- Nástroj přímo (48 kHz): A4 = **440,00 Hz** (Organ 2, jen pila 8'), 8 držených
+  not → **6 hlasů**, po note off žádný hlas a ticho, CC 74 10 → 110 energie VF
+  0,00001 → 0,00146 (bez obálky VCF), CC 11 = 32 sníží špičku 0,083 → 0,025,
+  CC 93 chorus: rozdíl L−R 0,000 (vypnuto) / 1,023 (II).
+- Akord C-E-G-C 3,5 s všech 56 patchů: bez NaN, špičky min 0,044 (Space Sound 2,
+  VCA 0,2 a attack 3 s), medián 0,251, max 0,701 – bez clippingu, gain 1,0 stačí.
+- WAV (`out\juno60\`): `juno_11_strings1`, `juno_17_brass`, `juno_31_bass1`,
+  `juno_58_pwm_chorus`, `juno_78_synth_drum` (arpeggio akordu C3–C5, doznění).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, chorus I+II): ticho 0,003, 1 hlas 0,006,
+  **6 hlasů 0,016–0,023** (dva běhy) → asi 0,003 na hlas; odhad Pi 3 (×10)
+  **~20 % jádra** při 6 hlasech.
+- První běh: chyby testu, ne enginu – „CC 74“ u Brass (filtr otevírá obálka, a poměr
+  VF/úroveň u zavřeného filtru ovládne šum výstupu Juna) a „Space Sound 2 tichý“
+  (akord jen 1 s, attack 3 s); opraveno (obálka VCF 0, absolutní energie VF, akord 3,5 s).
+- Stejný běh: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM) ALL OK.
+
+## 2026-12-23 11-10-00 regrese aarch64, newlib a controllermap po přidání Juno-60 do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JUNO60, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově engine `juno*.cpp` s `-std=gnu++17 -w`
+  a `juno60synth.cpp` s `-Werror`): **aarch64 OK**. PicoFaceJ6 potřebuje C++17
+  (inline statické proměnné v `juno_filter.h`), proto gnu++17 v `Kernel.mk`
+  i `win/Makefile` jako u Prophet VS.
+- NÁSTROJ `tests/pico/check_newlib_syms.sh` (nedefinované symboly proti newlib):
+  `cosf`, `exp2f`, `expf`, `fabsf`, `powf`, `sinf`, `tanf`, `tanhf`, `snprintf`,
+  `strncpy` jsou v `libm.a` / `libc.a`; „MISSING“ jen tabulky enginu
+  (`junoPrograms`, `kJunoParams`, ve vlastních objektech), `memset`
+  a `_Unwind_Resume` – patch pro newlib není potřeba.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**,
+  profil „Pico Juno-60“ (Cutoff, Resonance, VCF env, Attack, Decay, Sustain,
+  Release, Chorus), Translate K1 → 74, K3 → 31, K8 → 93, F1 → 3, F8 → 30, F9 → 7.
 
 ## 2026-12-22 20-15-00 pico_jv_test – JV-880 v enginu Pico, chybějící ROM, přepínání a paměť
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JV880, PAMĚŤ, PRESETY, ROM

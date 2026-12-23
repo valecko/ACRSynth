@@ -2208,6 +2208,26 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `std::string` delší než 15 znaků alokuje na haldě – v testu s počítadlem paměti
   mezi dvěma měřeními haldy použít `char[]`.
 
+## Juno-60 – nástroj enginu Pico, PicoFaceJ6 (2026-12-23)
+
+- Šestý nástroj Pico: `CJuno60Synth` (`src/synth/juno60synth.cpp`) přímo nad
+  `Juno` z PicoFaceJ6 (`src/synth/juno60/picofacej6/juno/`, include root `juno/…`),
+  bez vlastního jádra – engine nezávisí na Circle ani Pico SDK, host test
+  (`tests/pico/pico_juno_test.cpp`) bere skutečný obal. Hlavička obalu má jen
+  `class Juno;`, takže `-I` enginu potřebuje jen `juno60synth.cpp`.
+- **C++17:** `juno_filter.h` má `inline` statické proměnné → engine i obal
+  `-std=gnu++17` (Kernel.mk `CPPFLAGS`, win/Makefile `XFLAGS`); s `-w` by se
+  chyba v gnu++14 skryla jen u enginu, obal s `-Werror` ji odhalil.
+- **Patche (`ACRSynth:`):** `juno_defs.h` vždy `JUNO_HOST_BUILD` (jinak
+  `#include "audio_subsystem.h"` z Pico SDK); `juno_fx.h` délka linek chorusu
+  pro 96 kHz místo `SAMPLING_RATE` (44,1 kHz konstanta; kmitočet se nastaví až
+  `setSampleRate`, delší zpoždění by se ořízlo na délku linky).
+- Engine sám mapuje CC na ovladače panelu (`junoParamForCc`), obal jen přidá
+  CC 11 expression. Výstup Juna obsahuje šum (`JUNO_HISS_LEVEL` 3e-5): práh ticha
+  pro `IsActive` je 1e-4, jinak by nástroj nikdy nebyl nečinný.
+- Test jasu filtru: poměr první diference k úrovni při zavřeném filtru ovládne
+  šum výstupu – měřit absolutní energii vysokých kmitočtů a vypnout obálku VCF.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

@@ -1,4 +1,4 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
@@ -6,8 +6,8 @@ Jeden engine s nástroji kolekce
 (Michael Fischer / Michi71, GPL-3.0-or-later): **Roland D-50** (PicoFaceD5),
 **Korg M1** (PicoFaceM1), **ARP / Eminent Solina String Ensemble** (PicoFaceSM)
 a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
-(PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880); oba přidány postupem
-z oddílu „Přidání nástroje“.
+(PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880) a od 2026-12-23
+**Roland Juno-60** (PicoFaceJ6); přidány postupem z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -31,13 +31,13 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
   a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
-  „JV-880 Internal“. Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
+  „JV-880 Internal“; Juno-60 nemá podvarianty (jediná varianta „Juno-60“). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
   znát banky D-50 a M1 bez inicializace (čtení SD karty a ROM všech nástrojů při
@@ -47,7 +47,7 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
   přepnutí nástroje změní (panel ho čte pokaždé znovu).
 - **Preset = program vybraného nástroje** (patch D-50 1–64, program / kombinace
   M1 P00–P99 / C00–C99, registrace Soliny 1–10, program VS „NN NAME“, patch
-  JV-880 „A11 A.Piano 1“).
+  JV-880 „A11 A.Piano 1“, patch Juno-60 „11 Strings 1“).
 - Návrat k dříve hranému nástroji obnoví jeho **poslední variantu a preset**
   (jen do dalšího startu).
 - **Nedostupný nástroj** (chybí ROM) zůstává ve variantách: po výběru hraje
@@ -69,7 +69,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60).
 
 ## Rozhraní nástroje
 
@@ -93,6 +93,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
+	{"Juno-60", "juno60", nullptr, Create<CJuno60Synth>},
 };
 ```
 
@@ -139,12 +140,13 @@ uvolnění paměti).
 
 | Klíč | Výchozí | Význam |
 |---|---|---|
-| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880` |
+| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880`, `juno60` |
 | `d50_gain`, `d50_path`, `d50_channel`, `d50_voices` | 1,0 / `d50` / 0 / 16 | D-50 (dříve `[d50]`) |
 | `m1_gain`, `m1_path`, `m1_voices` | 1,0 / `m1` / 16 | M1 (dříve `[m1]`) |
 | `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` | 1,0 / 0 / 1 / 3 | Solina (dříve `[solina]`) |
 | `prophetvs_gain`, `prophetvs_path` | 1,0 / `prophetvs` | Prophet VS (omni, banky `.syx` ve složce) |
 | `jv880_gain`, `jv880_path`, `jv880_voices` | 1,0 / `jv880` / 28 | JV-880 (omni, ROM ze stejné složky jako engine JV-880) |
+| `juno60_gain` | 1,0 | Juno-60 (omni, 6 hlasů, bez dat na SD) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -152,7 +154,7 @@ m1 | solina` funguje dál: vybere Pico s tím nástrojem (`[pico] instrument`
 uvedený v souboru později má přednost). Data na SD kartě zůstala kvůli
 zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 (`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
-(ROM JV-880, sdílené s enginem JV-880); Solina žádná nepotřebuje.
+(ROM JV-880, sdílené s enginem JV-880); Solina a Juno-60 žádná nepotřebují.
 
 ## Soubory
 
@@ -165,11 +167,18 @@ zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 - Nástroje: `src/synth/d50synth.cpp` + `src/synth/d50/`, `src/synth/m1synth.cpp`
   + `src/synth/m1/`, `src/synth/solinasynth.cpp` + `src/synth/solina/`,
   `src/synth/prophetvssynth.cpp` + `src/synth/prophetvs/`,
-  `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`.
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS a JV-880), `tests/d50/`, `tests/m1/`,
+  `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`, `src/synth/juno60synth.cpp`
+  + `src/synth/juno60/picofacej6/` (engine).
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880 a Juno-60), `tests/d50/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
-## Stav (2026-12-22)
+## Stav (2026-12-23)
+
+2026-12-23 přidán Juno-60: host test `tests/pico/pico_juno_test.cpp` (skutečný
+`CJuno60Synth` v Pico: přepnutí, 56 presetů, uvolnění paměti; nástroj přímo:
+ladění, 6 hlasů, knoby, chorus, úrovně všech patchů, WAV, zátěž), aarch64
+(C++17, matematika newlib), `controllermap_test` s profilem Juno-60.
+**Neověřeno:** Windows a Pi build, poslech (proti Bristolu a AMY), zátěž na Pi 3.
 
 2026-12-22 přidán JV-880: host test `tests/pico/pico_jv_test.cpp` (skutečný
 `CJVPicoSynth` v Pico: bez ROM „JV-880 N/A“ a nic v paměti; s ROM přepnutí na
@@ -778,3 +787,81 @@ při plné polyfonii a ~50× naprázdno**. Zátěž na Pi 3 **neověřena**.
 - Proti PicoFaceJV: 28 hlasů místo 24, ovládání MIDI a knoby místo panelu
   (bez stránek VELO / TUNE / VOICES – hlasy z cfg `jv880_voices`), ROM ze SD
   karty místo `.incbin` ve firmwaru, výstup převzorkovaný na 48 kHz.
+
+## Juno-60 – Roland Juno-60 (PicoFaceJ6)
+
+Nástroj `juno60` (2026-12-23). Roland **Juno-60** (1982) je **Juno-6** (1982)
+s pamětí 56 patchů a stejnými obvody: 6 hlasů, na hlas DCO (pila, obdélník
+s PWM, sub-oscilátor, šum), filtr IR3109 s rezonancí, VCA a obálka ADSR (IR3201);
+společné LFO se zpožděním, horní propust (HPF, 4 polohy) za součtem hlasů
+a chorus se dvěma linkami BBD (I / II / I+II), arpeggiator. Zadání znělo
+„Juno-6“; PicoFaceJ6 emuluje Juno-60 (tovární patche jsou z paměti Juno-60),
+zvukově jsou oba stejné.
+
+### Soubory a původ
+
+- Engine: `src/synth/juno60/picofacej6/juno/` – PicoFaceJ6 z
+  PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), soubory
+  `instruments/PicoFaceJ6/{include,src}/juno/` (bez obalu pro Pico SDK,
+  ovladače panelu, úložiště patchů a MIDI firmwaru). **Tabulka patchů a část
+  škálování parametrů** pochází z [junox](https://github.com/dzannotti/junox)
+  (GPL-3.0), patche ověřené autorem kolekce proti tabulce v manuálu Juno-60;
+  časy obálek, chorus a HPF podle měření projektu
+  [Juno60](https://github.com/pendragon-andyh/Juno60) (MIT). Všechny převzaté
+  soubory mají hlavičku `SPDX-License-Identifier: GPL-3.0-or-later`.
+- Úpravy (označené `ACRSynth:`): `juno_defs.h` vždy „host build“ (bez
+  `audio_subsystem.h` Pico SDK), `juno_fx.h` délka linek chorusu pro 96 kHz
+  (místo `SAMPLING_RATE` 44,1 kHz; zpoždění se jinak ořízne). Kmitočet se
+  nastavuje za běhu (`Juno::setSampleRate`), engine běží přímo na výstupním
+  kmitočtu, bez převzorkování.
+- Engine potřebuje **C++17** (inline statické proměnné v `juno_filter.h`):
+  engine i obal se překládají s `-std=gnu++17` (`Kernel.mk`, `win/Makefile`).
+- Obal: `include/synth/juno60synth.h`, `src/synth/juno60synth.cpp`
+  (`CJuno60Synth`, engine přes ukazatel, hlavička bez závislosti na PicoFaceJ6).
+
+### Presety a hraní
+
+- **Bez variant**, preset = jeden z **56 továrních patchů** „11 Strings 1“ …
+  „78 Synth Drum“ (banka 1–7 a číslo 1–8 jako paměti Juno-60), program change
+  0–55. Juno-60 (ani Juno-6) nemá SysEx, nástroj ho ignoruje.
+- **Omni**, 6 hlasů (round robin, krade se nejtišší uvolněný, pak nejstarší),
+  velocity se ignoruje (klaviatura Juno dává jen gate), pitch bend ±2 půltóny
+  (CC 20 = rozsah páky), CC 64 sustain, CC 7 hlasitost (master Juna, ne VCA patche),
+  CC 11 expression obalu, CC 120 / 121 / 123.
+- Ostatní ovladače panelu mají CC z tabulky PicoFaceJ6 (`juno_params.cpp`): LFO
+  rate 3, delay 9; DCO range 21, LFO 22, PWM 23, PWM mode 24, saw 25, pulse 26,
+  sub 27, sub level 28, noise 29; HPF 30; VCF cutoff 74, resonance 71, env 31,
+  polarita 102, LFO 85, key 86; VCA level 106, mode 103; ENV attack 73, decay 75,
+  sustain 76, release 72; chorus 93 (0–31 vypnuto, 32–63 I, 64–95 II, 96–127
+  I+II); arpeggio 107–110, HOLD 69; ladění 87, transpozice 105, LFO trigger 104.
+  Patch změnou programu přepíše jen svou polovinu (arpeggio a hlasitost zůstanou).
+
+### Knoby a táhla
+
+K1 cutoff (74), K2 rezonance (71), K3 obálka VCF (31), K4–K7 attack / decay /
+sustain / release (73 / 75 / 76 / 72), K8 chorus (93); táhla F1 LFO rate (3),
+F2 LFO delay (9), F3 DCO LFO (22), F4 PWM (23), F5 sub (28), F6 šum (29),
+F7 VCF LFO (85), F8 HPF (30), F9 hlasitost (7). Hodnota knobu nastaví ovladač
+přímo (jako táhlo Juna), ne posun proti patchi.
+
+### Úrovně, zátěž a RAM
+
+- Akord C-E-G-C všech 56 patchů: špičky 0,044–0,701 (medián 0,251), bez
+  clippingu; engine má vlastní limiter, obal měkký limiter nad 0,75, `juno60_gain` 1,0.
+  Výstup Juna obsahuje šum (`JUNO_HISS_LEVEL` 3e-5), ticho pro `IsActive` je proto pod −80 dB.
+- RAM: **8,5 kB** (objekt `Juno`, linky chorusu), žádná data na SD.
+- CPU na PC (s na 1 s zvuku, 48 kHz, chorus I+II): ticho 0,003, 1 hlas 0,006,
+  **6 hlasů 0,016–0,023**; odhad Pi 3 (×10) **~20 % jádra** při plné polyfonii.
+  Autor kolekce naměřil na RP2350 (444 MHz) nejvýš 30 % jádra. Víc hlasů by CPU
+  dovolilo (viz `TODO_PICO.md`), ale engine má 6 pevně jako originál.
+
+### Rozdíly proti Juno-60 / PicoFaceJ6
+
+- Proti Juno-60: bez zapisovatelných pamětí (jen 56 továrních patchů), bez
+  vstupu ARPEGGIO CLOCK, klaviatura přes celý rozsah MIDI, pitch bend místo páky
+  s LFO. Odchylky autora kolekce (Piano 1 a Clavichord 1 bez vibrata, rychlost
+  LFO 0,3–22 Hz podle servisního manuálu) zůstaly.
+- Proti PicoFaceJ6: bez menu, displeje a úložiště pamětí firmwaru; ovládání MIDI
+  a knoby, výstup na kmitočtu hostitele (48 kHz) místo 44,1 kHz.
+- **Při poslechu porovnat** s Junem v enginu **Bristol** (Juno-60) a **AMY**
+  (Juno-6) – viz `TODO_PICO.md`.

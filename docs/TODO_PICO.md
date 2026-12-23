@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880 – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60 – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS a JV-880.
+D-50, M1, Solina, Prophet VS, JV-880 a Juno-60.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,10 @@ D-50, M1, Solina, Prophet VS a JV-880.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: Juno-60 (PicoFaceJ6) přidán jako šestý nástroj (`CJuno60Synth`
+  přímo nad enginem, bez ROM, 6 hlasů, 56 továrních patchů, klíč
+  `[pico] juno60_gain`, profil knobů, host test `pico_juno_test`). Zadání znělo
+  „Juno-6“: PicoFaceJ6 je Juno-60 (Juno-6 s pamětí, stejné obvody).
 - 2026-12-22: JV-880 (PicoFaceJV) přidán jako pátý nástroj (`CJVPicoSynth` +
   jádro `CJVPicoCore`, ROM ze složky `jv880/` enginu JV-880, klíče
   `[pico] jv880_gain / jv880_path / jv880_voices`, profil knobů, host testy
@@ -238,3 +242,31 @@ D-50, M1, Solina, Prophet VS a JV-880.
 ### optimalization
 - (2026-12-22) Načítání: zašifrovaná wave ROM se čte celá (2 MB) a rozšifruje
   do 4 MB – šlo by po blocích 1 MB (stránka permutace) a ušetřit 2 MB špičky.
+
+## Juno-60 (PicoFaceJ6)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17 přes `-std=gnu++17` jen pro
+  soubory Juna v `Kernel.mk` a `win/Makefile`), OLED a menu ve Windows.
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~20 % jádra při 6 hlasech (PC 0,016–0,023 s
+  na 1 s zvuku), ověřit na desce.
+- (2026-12-23) **Poslech:** porovnat s Junem v enginu **Bristol** (Juno-60)
+  a **AMY** (Juno-6, kanál 1) – stejné patche (Strings, Brass, Bass, PWM
+  Chorus), chorus I / II / I+II, rezonance a filtr; zapsat rozdíly.
+- (2026-12-23) Piano 1 a Clavichord 1 mají v PicoFaceJ6 DCO LFO 0 proti tabulce
+  manuálu (autor kolekce podle poslechu) – při poslechu posoudit.
+
+### new features
+- (2026-12-23) **Víc hlasů:** `JUNO_VOICES` je v enginu pevně 6 (pole semínek
+  `kSeeds` v `juno.cpp`); 6 hlasů stojí na PC ~0,02 s/s, 12 hlasů by na Pi 3
+  bylo ~40 % jádra. Volba `juno60_voices` = patch enginu (semínka, pole hlasů).
+- (2026-12-23) **Arpeggiator** je v enginu (CC 107–110, HOLD CC 69), jen bez
+  knobu v profilu – případně přidat do profilu nebo varianty.
+- (2026-12-23) Uživatelské paměti (56 zapisovatelných v originálu): ukládání
+  patche z knobů na SD kartu (SysEx / soubor), jako banka = varianta.
+- (2026-12-23) Pitch bend a DCO / VCF LFO na páce (Juno-60 má páku s LFO):
+  CC 1 jako hloubka LFO.
+
+### recommended
+- (2026-12-23) Velocity Juno ignoruje (originál nemá); případně volba citlivosti
+  VCA / VCF na velocity, jako mají novější klony.

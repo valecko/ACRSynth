@@ -108,7 +108,7 @@ originálů v README nejsou. Licence jednotlivých složek je třeba ověřit v 
 | PicoFaceYC | Yamaha reface YC (varhany s táhly) | vlastní engine (koncepty z OpenB3, bez kódu) – GPL-3 | žádná | malá hodnota (máme Hammond, Combo); případně jako **varianta Combo** |
 | PicoFaceCP | Yamaha reface CP (el. piano) | mda-EPiano (GPL-3+) | vestavěné vzorky (zkrácené na 4 MB) | máme ePiano (mda) – jen nové sady vzorků / modely reface jako **varianty ePiana** |
 | PicoFaceDX | Yamaha reface DX (4 op FM) | port emulace pro ESP32 – licence převzatého projektu **ověřit** | žádná | středně nová (máme DX7, TX81Z); případně **varianta TX81Z** nebo nový engine |
-| PicoFaceJ6 | Roland Juno-6 | tabulka patchů a škálování z junox (GPL-3) | žádná | máme Juno v Bristolu a AMY; **nový engine Juno-6** jen pokud je věrnější (poslech) |
+| PicoFaceJ6 | Roland Juno-6 | tabulka patchů a škálování z junox (GPL-3) | žádná | **hotovo 2026-12-23** jako nástroj Juno-60 enginu Pico (51): PicoFaceJ6 je Juno-60 (Juno-6 s pamětí), 6 hlasů, 56 továrních patchů, bez ROM, na PC ~0,02 s CPU na 1 s při 6 hlasech (odhad Pi 3 ~20 % jádra); při poslechu porovnat s Junem v Bristolu a AMY |
 | PicoFaceMD | Minimoog Model D | ladder filtr z BelaMiniMoogEmulation (bez copyrightu) | žádná | máme Minimoog v Bristolu; porovnat, jinak nic |
 | PicoFaceSM | ARP / Eminent Solina String Ensemble | DSP ze string-machine (BSL-1.0) | žádná | **nové** – engine string ensemble (divide-down, chorus „ensemble“), bez ROM |
 | PicoFaceOB | Oberheim OB-X | port OB-Xf (GPL-3+) | žádná | máme OB-Xd (předchůdce OB-Xf); případně **aktualizace OB-Xd na OB-Xf** |

@@ -291,6 +291,11 @@ OBJS		:=	src/config.o \
 			src/synth/jvpico/picofacejv/jv_engine/jv_engine.o \
 			src/synth/jvpico/jvpicocore.o \
 			src/synth/jvpicosynth.o \
+			src/synth/juno60/picofacej6/juno/juno.o \
+			src/synth/juno60/picofacej6/juno/juno_fx.o \
+			src/synth/juno60/picofacej6/juno/juno_params.o \
+			src/synth/juno60/picofacej6/juno/juno_presets.o \
+			src/synth/juno60synth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -378,6 +383,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/prophetvs/picofacevs/*.d src/synth/prophetvs/picofacevs/*.o \
 			src/synth/jvpico/*.d src/synth/jvpico/*.o \
 			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
+			src/synth/juno60/picofacej6/juno/*.d src/synth/juno60/picofacej6/juno/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -636,6 +642,10 @@ $(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d) src/synth/prophetvs/prop
 JVPICO_ENGINE_OBJS	:=	src/synth/jvpico/picofacejv/jv_engine/jv_engine.o
 $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d) src/synth/jvpico/jvpicocore.o src/synth/jvpico/jvpicocore.d: CPPFLAGS += -I src/synth/jvpico/picofacejv
+# Juno-60 (Pico): engine PicoFaceJ6 (third-party code, C++17, include root "juno/...")
+JUNO60_ENGINE_OBJS	:=	$(addprefix src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_params.o juno_presets.o)
+$(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d): CFLAGS += -w
+$(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d) src/synth/juno60synth.o src/synth/juno60synth.d: CPPFLAGS += -std=gnu++17 -I src/synth/juno60/picofacej6
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)

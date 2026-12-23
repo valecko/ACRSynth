@@ -525,6 +525,16 @@ namespace
 		  CC(91, "Reverb"), CC(93, "Chorus"), CC(5, "Porta time")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N},
 		 static_cast<int>(TPicoInstrument::JV880)},
+
+		// Juno-60 (PicoFaceJ6): táhla a přepínače panelu Juno, CC podle tabulky
+		// panelu PicoFaceJ6 (juno_params.cpp); knoby = VCF a ENV a chorus (vypnuto /
+		// I / II / I+II), táhla = LFO, DCO, HPF a VCF LFO, F9 = hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(31, "VCF env"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(76, "Sustain"), CC(72, "Release"), CC(93, "Chorus")},
+		 {CC(3, "LFO rate"), CC(9, "LFO delay"), CC(22, "DCO LFO"), CC(23, "PWM"), CC(28, "Sub level"),
+		  CC(29, "Noise"), CC(85, "VCF LFO"), CC(30, "HPF"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::Juno60)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

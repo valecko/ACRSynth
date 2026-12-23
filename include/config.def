@@ -450,6 +450,7 @@ CFG(prophetvs_path,		CString,			ProphetVSPath,				"prophetvs"					)
 CFG(jv880_gain,			float,				PicoJV880Gain,				1.0f						)
 CFG(jv880_path,			CString,			PicoJV880Path,				"jv880"						)
 CFG(jv880_voices,		int,				PicoJV880Voices,			28						)
+CFG(juno60_gain,		float,				PicoJuno60Gain,				1.0f						)
 END_SECTION
 
 BEGIN_SECTION(tr707)

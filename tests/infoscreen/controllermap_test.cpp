@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -505,6 +505,22 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, JV) && nMessage == CCMessage(0, 1, 90), "JV fader 3 -> CC 1 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 73, 90);
 	CHECK(!Map.Translate(TSynth::Pico, nMessage, JV), "JV fader 4 is free");
+
+	// Pico Juno-60: knob 1 -> CC 74 (cutoff), knob 3 -> CC 31 (VCF env), knob 8 -> CC 93
+	// (chorus), táhlo 1 -> CC 3 (LFO rate), táhlo 8 -> CC 30 (HPF), táhlo 9 -> CC 7
+	const int J6 = static_cast<int>(TPicoInstrument::Juno60);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 74, 30), "Juno knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 22, 40);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 31, 40), "Juno knob 3 -> CC 31 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 93, 100), "Juno knob 8 -> CC 93 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 50);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 3, 50), "Juno fader 1 -> CC 3 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 77, 60);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 30, 60), "Juno fader 8 -> CC 30 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 7, 90), "Juno fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

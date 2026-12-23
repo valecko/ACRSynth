@@ -26,6 +26,12 @@ done
 J=/src/src/synth/jvpico/picofacejv
 aarch64-none-elf-g++ $F -w -I $J -c $J/jv_engine/jv_engine.cpp -o $B/jv_engine.o
 aarch64-none-elf-g++ $F $W -Werror -I $J -c /src/src/synth/jvpico/jvpicocore.cpp -o $B/jvpicocore.o
+# Juno-60 jako v Kernel.mk (C++17, include root PicoFaceJ6, engine převzatý kód s -w)
+U=/src/src/synth/juno60/picofacej6
+for f in juno juno_fx juno_params juno_presets; do
+    aarch64-none-elf-g++ $F -std=gnu++17 -w -I $U -c $U/juno/$f.cpp -o $B/$f.o
+done
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $U -c /src/src/synth/juno60synth.cpp -o $B/juno60synth.o
 # M1 jako v Kernel.mk (include root PicoFaceM1)
 aarch64-none-elf-g++ $F $W -Werror -I /src/src/synth/m1/picofacem1 -c /src/src/synth/m1synth.cpp -o $B/m1synth.o
 for f in controllermap panel config; do
