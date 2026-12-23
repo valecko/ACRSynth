@@ -134,7 +134,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp \
 		   src/synth/obxpicosynth.cpp src/synth/obx/picofaceob/src/OB_Engine.cpp \
 		   src/synth/refaceycsynth.cpp \
-		   src/synth/mellotronsynth.cpp $(addprefix src/synth/mellotron/picofacemt/src/,engine.cpp mello_click.cpp)
+		   src/synth/mellotronsynth.cpp $(addprefix src/synth/mellotron/picofacemt/src/,engine.cpp mello_click.cpp) \
+		   src/synth/rdpicodata.cpp src/synth/rdpicosynth.cpp $(addprefix src/synth/rd/picofacerd/src/,rd_new_engine.cpp rd_effects.cpp)
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -290,6 +291,10 @@ $(OBJ)/core/src/synth/obx/picofaceob/src/OB_Engine.o: XFLAGS := -std=gnu++17 -w 
 MT_INC	:= -I $(SRC)/src/synth/mellotron/picofacemt/include
 $(OBJ)/core/src/synth/mellotronsynth.o: XFLAGS := -std=gnu++17 $(MT_INC)
 $(addprefix $(OBJ)/core/src/synth/mellotron/picofacemt/src/,engine.o mello_click.o): XFLAGS := -std=gnu++17 -w $(MT_INC)
+# RD (Pico): PicoFaceRD needs C++17, engine without warnings
+RD_DIR	:= $(SRC)/src/synth/rd/picofacerd
+$(OBJ)/core/src/synth/rdpicosynth.o: XFLAGS := -std=gnu++17 -isystem $(RD_DIR)/include -isystem $(RD_DIR)/include/rd_engine
+$(addprefix $(OBJ)/core/src/synth/rd/picofacerd/src/,rd_new_engine.o rd_effects.o): XFLAGS := -std=gnu++17 -w -I $(RD_DIR)/include -I $(RD_DIR)/include/rd_engine -I $(RD_DIR)/effects
 # reface YC (Pico): header-only PicoFaceYC needs C++17
 YC_DIR	:= $(SRC)/src/synth/refaceyc/picofaceyc
 $(OBJ)/core/src/synth/refaceycsynth.o: XFLAGS := -std=gnu++17 -isystem $(YC_DIR)/include -isystem $(YC_DIR)/include/yc_engine -isystem $(YC_DIR)/effects

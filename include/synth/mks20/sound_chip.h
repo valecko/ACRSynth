@@ -18,6 +18,15 @@ public:
   // if there is an IRQ currently waiting
   bool m_irq_triggered = false;
 
+  // ACRSynth: read access to the decoded wave ROM and the chip's two tables
+  // for the Pico RD instrument (PicoFaceRD packs its sample banks from these)
+  const uint16_t *get_samples_exp() const { return samples_exp; }
+  const bool *get_samples_exp_sign() const { return samples_exp_sign; }
+  const uint16_t *get_samples_delta() const { return samples_delta; }
+  const bool *get_samples_delta_sign() const { return samples_delta_sign; }
+  const uint32_t *get_phase_exp_table() const { return phase_exp_table; }
+  const uint16_t *get_samples_exp_table() const { return samples_exp_table; }
+
 private:
   static constexpr unsigned NUM_VOICES = 16;
   static constexpr unsigned PARTS_PER_VOICE = 10;

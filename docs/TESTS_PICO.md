@@ -1,4 +1,4 @@
-# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron – PicoVintageSynthCollection)
+# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
 nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`,
@@ -11,7 +11,7 @@ JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž)
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 44 záznamů: OK 32, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
+Celkem 47 záznamů: OK 34, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 7, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -59,8 +59,75 @@ Celkem 44 záznamů: OK 32, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 
 | 2026-12-23 18-30-00 regrese po sloučení reface DX do větve Pico (DX za Juno-60) | OK | ano | Docker | PICO, REFACEDX, AARCH64, CONTROLLERMAP |
 | 2026-12-23 20-00-00 pico_mellotron_test – Mellotron v enginu Pico, pásky ze sad Tape, shoda s PicoFaceMT, zátěž | OK | ano | Docker | PICO, MELLOTRON, TAPE, VZORKY, ZÁTĚŽ |
 | 2026-12-23 20-05-00 regrese aarch64, newlib a controllermap po přidání Mellotronu do Pico | OK | ano | Docker | PICO, MELLOTRON, AARCH64, CONTROLLERMAP |
+| 2026-12-23 22-00-00 make_rd_fake_roms.py – syntetická sada ROM MKS-20 / MK-80 a reference skriptů tools/rd_extract | NÁSTROJ | ano | Win | PICO, RD, MKS20, ROM, KONVERTOR |
+| 2026-12-23 22-05-00 pico_rd_test – RD v enginu Pico, převod ROM v C++ proti skriptům, MIDI, zátěž | OK | ano | Docker | PICO, RD, MKS20, ROM, ZÁTĚŽ |
+| 2026-12-23 22-10-00 regrese aarch64, newlib a controllermap po přidání RD do Pico | OK | ano | Docker | PICO, RD, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-23 22-00-00 make_rd_fake_roms.py – syntetická sada ROM MKS-20 / MK-80 a reference skriptů tools/rd_extract
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: PICO, RD, MKS20, ROM, KONVERTOR
+
+`tests/pico/make_rd_fake_roms.py <výstup>` (Python Anacondy, ~15 s). ROM MKS-20 / MK-80
+uživatel nemá, proto: 12 souborů s názvy enginu MKS-20 do `<výstup>/roms` – náhodné vlny,
+programová ROM s platnými ukazateli 128 křivek na `$ED9D`, IC18 obou modelů se strukturou
+patchů (99 zón → 4 bloky po 10 částech, 1/4 částí nepoužitá, řetězce rohů 1–8 položek
+s nulovým koncem, selektory křivek 0–31), zapsané rozházeně (inverzní permutace
+`rd_descramble.py`). Pak **originální skripty beze změny**: `rd_make_packs.build` →
+`<výstup>/ref/pack_p0..15.rdp` (88 not, 28–54 kB) a `rd_make_rom.py` → `rd_rom.blob`
+(1 900 544 B). Pevné semínko, výstup deterministický. Použito pro `pico_rd_test` (níž).
+
+```
+C:\ProgramData\anaconda3\python.exe -I tests\pico\make_rd_fake_roms.py out\rd_fake
+```
+
+Pozor: řetězce rohů se zapisují před tabulkami patchu (náhodná pozice by jinak přepsala
+zóny nebo záznamy částí).
+
+## 2026-12-23 22-05-00 pico_rd_test – RD v enginu Pico, převod ROM v C++ proti skriptům, MIDI, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, RD, MKS20, ROM, ZÁTĚŽ
+
+`tests/pico/pico_rd_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_mellotron_test` (s jádrem MKS-20 `src/synth/mks20/*.cpp`): vždy bez ROM, se složkou
+`/rdfake` (výstup `make_rd_fake_roms.py`) znovu s ní; WAV jen s `/out`.
+
+```
+docker run --rm -v "<wt>:/src:ro" -v mt32pi-work:/work -v "<wt>\out\pico_wav:/out" -v "<wt>\out\rd_fake:/rdfake:ro" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK** (bez ROM i se syntetickou sadou), ostatní testy Pico ALL OK
+(11 binárek).
+- Bez ROM: „RD N/A“, preset „MKS-20 ROMs -> mks20/“, halda zpět.
+- **Převod v C++ (`CRDPicoData`) = skripty:** 16 z 16 balíčků `.rdp` bajt po bajtu
+  (634 924 B), banky a / b / m shodné s `rd_make_rom.py`, tabulky phase_exp a samples_exp
+  ze `SoundChip` enginu 54 shodné s `rd_chip_tables.bin.xz`.
+- Data 2120 kB, nástroj v Pico **2,3 MB** na haldě, po přepnutí zpět halda na výchozí
+  hodnotě, preset obnoven (MK-80 Contemporary); jen MK-80: 8 patchů, 968 kB, PC 14 =
+  MK-80 Clavi, PC 3 (chybí MKS-20) se ignoruje.
+- Piano 1 20 kHz / 16 hlasů, Harpsichord 32 kHz / 10 hlasů, PC 21 mod 16 = Vibraphone;
+  20 kláves → 16 hlasů; noty 0–127 bez NaN, výstup ≤ 1.
+- Sustain: první běh kontroloval počet hlasů a selhal (8 hlasů – náhodná data mají
+  náhodně dlouhý release, i po all-notes-off) → kontroluje se odložené puštění: pod
+  pedálem odloženo, nový úder odklad ruší, pedál nahoru uvolní.
+- Chorus (CC 93) L–R rozdíl 0,86 (suchý 0), CC 7 = 32 ztiší (rms 0,0016 → 0,0005).
+- Úrovně akordu s náhodnými daty (0,002–0,1) **bez vypovídací hodnoty** – kalibrace s ROM.
+- Zátěž (s CPU na 1 s zvuku, 48 kHz): Piano 1 klid 0,0023, **16 hlasů 0,024**;
+  Harpsichord 32 kHz klid 0,0049, **10 hlasů 0,023** → odhad Pi 3 (×10) ~25 % jádra
+  (engine 54 s firmwarem: odhad přes jedno jádro).
+- WAV `out\pico_wav\rd\rd_fake_piano1.wav` (jen kontrola převzorkování, náhodná data).
+
+## 2026-12-23 22-10-00 regrese aarch64, newlib a controllermap po přidání RD do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, RD, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově PicoFaceRD s `-w`, `rdpicodata.cpp` a
+  `rdpicosynth.cpp` s `-Werror`): první běh chyba `std::exp2` není
+  v newlib (C++14) → `powf(2, x)`; pak **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh rd_new_engine rd_effects rdpicodata rdpicosynth`:
+  `expf`, `fabsf`, `floorf`, `fminf`, `powf`, `tanhf`, `snprintf`, `strchr`, `memcmp` v newlib;
+  „MISSING“ jen vlastní tabulky `rd_*` (definuje obal), FatFs `f_*` (Circle), `memcpy` /
+  `memmove` / `memset` (Circle) a `_Unwind_Resume` – v pořádku.
+- `controllermap_test`: **OK**, profil „Pico RD“, K1 → CC 106, K3 → CC 93, F5 → CC 94,
+  F9 → CC 7.
 
 ## 2026-12-23 20-00-00 pico_mellotron_test – Mellotron v enginu Pico, pásky ze sad Tape, shoda s PicoFaceMT, zátěž
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, MELLOTRON, TAPE, VZORKY, ZÁTĚŽ

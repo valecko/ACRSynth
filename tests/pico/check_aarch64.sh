@@ -45,6 +45,11 @@ aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $O/include -c /src/src/synth/
 M=/src/src/synth/mellotron/picofacemt
 for f in engine mello_click; do aarch64-none-elf-g++ $F -std=gnu++17 -w -I $M/include -c $M/src/$f.cpp -o $B/$f.o; done
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $M/include -c /src/src/synth/mellotronsynth.cpp -o $B/mellotronsynth.o
+# RD jako v Kernel.mk (C++17, engine PicoFaceRD s -w; převod ROM přes SoundChip enginu MKS-20)
+RDD=/src/src/synth/rd/picofacerd
+for f in rd_new_engine rd_effects; do aarch64-none-elf-g++ $F -std=gnu++17 -w -I $RDD/include -I $RDD/include/rd_engine -I $RDD/effects -c $RDD/src/$f.cpp -o $B/$f.o; done
+aarch64-none-elf-g++ $F $W -Werror -c /src/src/synth/rdpicodata.cpp -o $B/rdpicodata.o
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $RDD/include -isystem $RDD/include/rd_engine -c /src/src/synth/rdpicosynth.cpp -o $B/rdpicosynth.o
 # reface YC jako v Kernel.mk (header-only PicoFaceYC přes -isystem)
 Y=/src/src/synth/refaceyc/picofaceyc
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -isystem $Y/include -isystem $Y/include/yc_engine -isystem $Y/effects -c /src/src/synth/refaceycsynth.cpp -o $B/refaceycsynth.o

@@ -1,4 +1,4 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
@@ -8,8 +8,8 @@ Jeden engine s nástroji kolekce
 a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
 (PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880) a od 2026-12-23
 **Roland Juno-60** (PicoFaceJ6), **Yamaha reface DX** (PicoFaceDX), **Yamaha reface CP** (PicoFaceCP), **Oberheim OB-X**
-(PicoFaceOB, port OB-Xf), **Yamaha reface YC** (PicoFaceYC) a **Mellotron M400S** (PicoFaceMT, pásky
-ze stejných sad WAV jako engine Tape); přidány postupem z oddílu „Přidání nástroje“.
+(PicoFaceOB, port OB-Xf), **Yamaha reface YC** (PicoFaceYC), **Mellotron M400S** (PicoFaceMT, pásky
+ze stejných sad WAV jako engine Tape) a **Roland MKS-20 / MK-80** (PicoFaceRD, ROM ze složky enginu MKS-20); přidány postupem z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -33,13 +33,13 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
   a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
-  „JV-880 Internal“; Juno-60, reface CP, reface YC a Mellotron nemají podvarianty (reface DX: banky „reface DX Factory“ a „reface DX <soubor .syx>“) (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“ / „Mellotron“); po výběru OB-X
+  „JV-880 Internal“; Juno-60, reface CP, reface YC, Mellotron a RD nemají podvarianty (reface DX: banky „reface DX Factory“ a „reface DX <soubor .syx>“) (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“ / „Mellotron“ / „RD“); po výběru OB-X
   „OB-X Atmospheres“ … „OB-X Winds“ (18 kategorií továrních patchů OB-Xf). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
@@ -73,7 +73,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface DX / reface CP / OB-X / reface YC / Mellotron).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface DX / reface CP / OB-X / reface YC / Mellotron / RD).
 
 ## Rozhraní nástroje
 
@@ -157,6 +157,7 @@ uvolnění paměti).
 | `obx_gain` | 1,0 | OB-X (omni, 8 hlasů, bez dat na SD) |
 | `refaceyc_gain` | 1,0 | reface YC (omni, 16 hlasů, bez dat na SD) |
 | `mellotron_gain`, `mellotron_path` | 1,0 / `tape` | Mellotron (omni, 16 hlasů, pásky = sady WAV enginu Tape ve stejné složce) |
+| `rd_gain`, `rd_path` | 1,0 / `mks20` | RD (omni, 16 / 10 hlasů, ROM MKS-20 / MK-80 enginu MKS-20 ve stejné složce) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -166,7 +167,7 @@ zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 (`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
 (ROM JV-880, sdílené s enginem JV-880), `refacecp/` (sady vzorků reface CP, ze
 snapshotu kolekce je tam dá `tools/install_banks.py`), `tape/` (pásky Mellotronu, tytéž sady
-jako engine Tape, `tools/install_banks.py`); Solina, Juno-60, OB-X a reface YC žádná nepotřebují.
+jako engine Tape, `tools/install_banks.py`), `mks20/` (ROM MKS-20 / MK-80 pro RD, sdílené s enginem MKS-20); Solina, Juno-60, OB-X a reface YC žádná nepotřebují.
 
 ## Soubory
 
@@ -185,11 +186,19 @@ jako engine Tape, `tools/install_banks.py`); Solina, Juno-60, OB-X a reface YC �
   + `src/synth/refacecp/picofacecp/` (engine a efekty), `src/synth/obxpicosynth.cpp`
   + `src/synth/obx/picofaceob/` (engine), `src/synth/refaceycsynth.cpp`
   + `src/synth/refaceyc/picofaceyc/` (engine, header-only), `src/synth/mellotronsynth.cpp`
-  + `src/synth/mellotron/picofacemt/` (engine, cvaknutí klávesy; pásky ze SD).
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC a Mellotron), `tests/d50/`, `tests/refacedx/`, `tests/m1/`,
+  + `src/synth/mellotron/picofacemt/` (engine, cvaknutí klávesy; pásky ze SD),
+  `src/synth/rdpicosynth.cpp` + `src/synth/rdpicodata.cpp` (převod ROM) + `src/synth/rd/picofacerd/`
+  (engine a efekty), referenční skripty převodu `tools/rd_extract/`.
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron a RD), `tests/d50/`, `tests/refacedx/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
 ## Stav (2026-12-23)
+
+2026-12-23 přidán RD (PicoFaceRD): host test `tests/pico/pico_rd_test.cpp` (bez ROM
+nedostupný nástroj; se syntetickou sadou z `tests/pico/make_rd_fake_roms.py` převod
+v C++ shodný bajt po bajtu se skripty `tools/rd_extract`, presety, jen MK-80, kmitočty
+a limit hlasů, MIDI, pedál, chorus, WAV, zátěž), aarch64 + newlib, `controllermap_test`.
+**Neověřeno:** se skutečnými ROM (zvuk, úrovně), Windows a Pi build, zátěž na Pi 3.
 
 2026-12-23 přidán Mellotron: host test `tests/pico/pico_mellotron_test.cpp` (skutečný
 `CMellotronSynth` v Pico bez pásek i se sadami z `tests/tape/make_ccby_sets.py`:
@@ -1340,3 +1349,89 @@ F7 délka pásku (78), F9 hlasitost (7).
   dvou pásek), tah pásku, návrat pružinou, cvaknutí klávesy a nahrávky jen
   po třech klávesách (transpozice nejvýš ±2 půltóny).
 - **Při poslechu porovnat** oba enginy se stejnými pásky – viz `TODO_PICO.md`.
+
+## RD – Roland MKS-20 / MK-80 (PicoFaceRD)
+
+Nástroj `rd` (2026-12-23). **Roland MKS-20** (1986, pianový modul, zvuk RD-1000 /
+RD-300) a **Rhodes MK-80** mají syntézu **SA**: vzorky v ROM se přehrávají po
+částech (10 na hlas) s obálkami, které čip počítá po rozích. PicoFaceRD (Michi71)
+firmware neemuluje: z ROM si předem vytáhne pro každou notu popis částí (balíček
+`.rdp`) a hraje ho vlastním přehrávačem s aritmetikou obálek a interpolací čipu
+(odvozeno z rdpiana a MAME, jen jako reference). Za ním efekty „vintage“: stupeň
+DAC, basy / výšky, BBD chorus, phaser a tremolo.
+
+### Soubory a původ
+
+- Engine: `src/synth/rd/picofacerd/` – PicoFaceRD z PicoVintageSynthCollection
+  (Michi71, GPL-3.0-or-later, commit 523cf0d): `include/rd_engine/rd_new_engine.h`,
+  `rd_types.h`, `rom_tables.h`, `include/rd_effects.h`, `rd_params.h`, `rd_cc_map.h`,
+  `src/rd_new_engine.cpp`, `src/rd_effects.cpp`, `effects/ram_hot.h`, `LICENSE`.
+  Most `RD_Synth_Bridge_v2.cpp` a `RD_Midi.cpp` jsou přepsané v obalu.
+- Úprava (označená `ACRSynth:`): tabulky čipu a banky vzorků v `rom_tables.h` jsou
+  ukazatele (v kolekci pole v blobu ROM přilinkovaném do firmwaru).
+- **ROM uživatele, ne v gitu ani na SD:** tytéž soubory jako engine **MKS-20 (54)**
+  ve stejné složce (`[pico] rd_path` = `[mks20] path` = `mks20`, seznam
+  v `mks20/README.txt`). Stačí jedna kompletní sada (MKS-20 nebo MK-80).
+- **Převod za běhu** (`include/synth/rdpicodata.h`, `src/synth/rdpicodata.cpp`,
+  `CRDPicoData`, bez Circle) místo offline skriptů `tools/rd_extract/` (převzaté
+  beze změny jako reference, viz jejich README): rozházení adres a dat programové
+  ROM a IC18 (tabulky z `rd_descramble.py`), banky vzorků po 4 B (exp, delta,
+  znaménka) z dekódování vln **SoundChipu enginu 54** (nové gettery `ACRSynth:`
+  v `include/synth/mks20/sound_chip.h`) a jeho tabulky phase_exp / samples_exp
+  (totéž, co `rd_chip_tables.bin.xz`), balíček `.rdp` patche při jeho výběru
+  (`rd_make_packs.py` + `rd_parse.py`). Nic se nezapisuje na kartu.
+- Obal: `include/synth/rdpicosynth.h`, `src/synth/rdpicosynth.cpp` (`CRDPicoSynth`).
+  Chybí-li ROM, je nástroj „RD N/A“ s textem „MKS-20 ROMs -> mks20/“.
+
+### Varianty, presety a hraní
+
+- Bez variant. **Preset = patch** nalezených modelů: MKS-20 Piano 1–3, Harpsichord,
+  Clavi, Vibraphone, E-Piano 1–2; MK-80 Classic, Special, Blend, Contemporary,
+  A.Piano 1–2, Clavi, Vibraphone (8 nebo 16). Program change 0–15 (mod 16; patch
+  chybějícího modelu se ignoruje).
+- Patch běží na svém kmitočtu **20 kHz (16 hlasů) nebo 32 kHz (10 hlasů)** jako
+  čip SA, efekty na stejném kmitočtu, pak převzorkování na výstup (Hermite).
+- **Omni**, noty mimo 21–108 se přeloží o oktávy, pitch bend ±2 půltóny, CC 64
+  sustain (puštěné klávesy se odloží jako v mostu PicoFaceRD).
+- CC podle `rd_cc_map.h`: 92 / 93 / 95 tremolo / chorus / phaser zap. (≥ 64),
+  102 / 103 chorus rychlost / hloubka, 104 / 105 tremolo, 106 / 107 basy / výšky,
+  108 hlasitost, 109 filtr DAC, 110 / 111 phaser, 94 ladění ±50 centů; navíc
+  ACRSynth CC 7 hlasitost (jako 108), 120; 121 sustain a bend na střed, 123.
+
+### Knoby a táhla
+
+Knoby: K1 basy (106), K2 výšky (107), K3 chorus zap. (93), K4 / K5 rychlost /
+hloubka chorusu (102 / 103), K6 tremolo zap. (92), K7 / K8 rychlost / hloubka
+tremola (104 / 105). Táhla: F1 phaser zap. (95), F2 / F3 rychlost / hloubka
+phaseru (110 / 111), F4 filtr DAC (109), F5 ladění (94), F9 hlasitost (7).
+
+### Ověření, zátěž a RAM
+
+- **ROM nejsou k dispozici** (ani u enginu 54). Převod ověřuje host test na
+  syntetické sadě ROM (`tests/pico/make_rd_fake_roms.py`: náhodná data se
+  strukturou, kterou čte `rd_parse.py`, zapsaná rozházeně): **všech 16 balíčků
+  `.rdp`, 3 banky a obě tabulky čipu jsou bajt po bajtu shodné** s originálními
+  skripty `tools/rd_extract`.
+- RAM: **2,1 MB** dat (program 8 kB, 2× IC18 128 kB, 3 banky po 512 kB, tabulky
+  320 kB) + balíček vybraného patche (30–55 kB) + engine; celkem 2,3 MB na haldě.
+  Jen MK-80: 1 MB. Při načtení se dočasně navíc alokuje SoundChip (~1,1 MB).
+- CPU na PC (s na 1 s zvuku, 48 kHz, náhodná data – plné řetězce částí):
+  20 kHz patch 16 hlasů **0,025**, 32 kHz patch 10 hlasů **0,026**; odhad Pi 3
+  (×10) **~25 % jádra**.
+- Úrovně: s náhodnými daty bez vypovídací hodnoty; trim 0,5 jako most PicoFaceRD,
+  `OutputGain` 1,0 – **doladit s ROM** (TODO).
+
+### Porovnání s enginem MKS-20 (54)
+
+- **MKS-20 (54)** emuluje celý přístroj: procesor HD63701 s **originálním
+  firmwarem** a čip SA podle křemíku (librdpiano). Věrnost nejvyšší (firmware
+  sám přiděluje hlasy, počítá velocity a sustain), ale **odhad Pi 3 víc než jedno
+  jádro** při plné polyfonii. Efekty: SpaceD chorus a tremolo jednotky, jas.
+- **RD (PicoFaceRD)** firmware neemuluje: popisy not se vytáhnou z ROM předem
+  a přehrávač je hraje s aritmetikou čipu; je **asi 10–20× lehčí** (~25 % jádra),
+  přidává vlastní efekty (phaser, basy / výšky, stupeň DAC) a ladění. Odchylky
+  od originálu mohou být v přidělování hlasů a v detailech obálek.
+- Oba čtou **tytéž ROM ze stejné složky** `mks20/`; engine 54 zůstává beze změny
+  (jen čtecí gettery v jeho `SoundChip`).
+- **S ROM porovnat poslechem** a změřit zátěž na desce – viz `TODO_PICO.md`.
+

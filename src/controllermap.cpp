@@ -584,6 +584,16 @@ namespace
 		 {CC(14, "Tape A"), CC(15, "Tape B"), CC(16, "Tape C"), CC(76, "Key drag"), CC(77, "Velocity"),
 		  CC(79, "Rewind"), CC(78, "Tape limit"), N, CC(7, "Volume")},
 		 static_cast<int>(TPicoInstrument::Mellotron)},
+
+		// RD (PicoFaceRD, MKS-20 / MK-80): CC podle rd_cc_map.h PicoFaceRD – knoby
+		// bass / treble a chorus a tremolo (zap., rychlost, hloubka), táhla phaser
+		// (zap., rychlost, hloubka), filtr DAC, ladění (94) a hlasitost
+		{TSynth::Pico,
+		 {CC(106, "Bass"), CC(107, "Treble"), CC(93, "Chorus"), CC(102, "Chorus rate"), CC(103, "Chorus depth"),
+		  CC(92, "Tremolo"), CC(104, "Trem rate"), CC(105, "Trem depth")},
+		 {CC(95, "Phaser"), CC(110, "Phaser rate"), CC(111, "Phaser depth"), CC(109, "DAC filter"), CC(94, "Tune"), N,
+		  N, N, CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::RD)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

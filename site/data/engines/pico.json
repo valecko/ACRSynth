@@ -3,7 +3,7 @@
  "id": "pico",
  "name": "Pico",
  "en": {
-  "summary": "Instruments from the PicoVintageSynthCollection in one engine: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface DX, Yamaha reface CP, Oberheim OB-X, Yamaha reface YC and the Mellotron M400S. The variant selects the instrument; only the selected one is in memory.",
+  "summary": "Instruments from the PicoVintageSynthCollection in one engine: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface DX, Yamaha reface CP, Oberheim OB-X, Yamaha reface YC, the Mellotron M400S and the Roland MKS-20 / MK-80 (RD). The variant selects the instrument; only the selected one is in memory.",
   "what": [
    "Pico groups the instruments ported from Michael Fischer's PicoVintageSynthCollection. Button 1 lists the instruments as variants; the selected instrument is expanded into its own variants (Solina ensemble modes, D-50, M1 and VS banks) and presets. Only one instrument core is loaded, so it gets the whole CPU and RAM. An instrument whose ROMs are missing stays in the list as \"<name> N/A\" with a note on what to copy where. Solina needs no ROM and is the default instrument.",
    "Solina: The ARP / Eminent Solina String Ensemble (1974) played from MIDI: a divide-down string machine with six registers, crescendo / sustain and the famous three-line ensemble chorus.",
@@ -41,7 +41,9 @@
    "reface YC: The Yamaha reface YC (2015) combo organ played by the PicoFaceYC engine, 16 voices, no ROM: nine footages (16' to 1', seven steps each), five organ types (H tonewheel, V, F, A and Y transistor organs), percussion, vibrato / chorus, distortion, a rotary speaker and reverb.",
    "The reface YC has no memories, so the presets are registrations made for ACRSynth (14). The keyboard faders are the footages, as with the Hammond engine. The engine runs at 44.1 kHz and is resampled to the output. Verified on the PC (tuning, footages, waves, rotary stereo, 16 voices, levels); unverified on the Raspberry Pi 3. Compare by ear with the Hammond and Combo engines.",
    "Mellotron: The Mellotron M400S tape keyboard played by the PicoFaceMT engine, 16 voices: every key plays its own looped tape, three tracks A / B / C with a selector between them, one capstan with wow and flutter, key drag, spring rewind, the key click, tape saturation and a tone filter; mono.",
-   "The tapes are the same WAV sets as the Tape engine uses (ten Mellotron M400S tapes recorded by Taijiguy, CC BY 4.0), but the Mellotron plays their loops and blends two tracks. Preset = tape on track A. Verified on the PC (samples equal to the PicoFaceMT bank, tuning, track selector, 16 voices, levels); unverified on the Raspberry Pi 3. Compare by ear with the Tape engine."
+   "The tapes are the same WAV sets as the Tape engine uses (ten Mellotron M400S tapes recorded by Taijiguy, CC BY 4.0), but the Mellotron plays their loops and blends two tracks. Preset = tape on track A. Verified on the PC (samples equal to the PicoFaceMT bank, tuning, track selector, 16 voices, levels); unverified on the Raspberry Pi 3. Compare by ear with the Tape engine.",
+   "RD: The Roland MKS-20 / MK-80 SA piano played by the PicoFaceRD engine: instead of running the firmware, the per-note descriptions of the chip's ten parts are taken from your ROMs and replayed with the chip's envelope arithmetic, 16 voices at 20 kHz or 10 at 32 kHz, followed by vintage effects (DAC stage, bass / treble, BBD chorus, phaser, tremolo).",
+   "The RD reads the same ROM files as the MKS-20 engine from the same folder and converts them when it loads, nothing is written to the card. It is about ten times lighter than the MKS-20 engine, which runs the original firmware; compare both by ear."
   ],
   "origin": [
    "Solina: PicoFaceSM from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), built after the ARP schematics; its filter, waveshaper and ensemble models are adapted from string-machine by Jean Pierre Cimalando (Boost Software License 1.0). Only the DSP is used; ACRSynth patches the registers to levels for the faders and adds variants, presets and the MIDI layer.",
@@ -54,7 +56,8 @@
    "reface CP: PicoFaceCP from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the mda-EPiano port (Paul Kellett, David Robillard) and the effect chain, with small changes (host build, buffers for 96 kHz, effects in their own namespace). The Rd I samples come from mda-lv2. The recordings behind the other five sample sets are of unknown origin, so they are not distributed: tools/install_banks.py copies them from the downloaded collection to your own SD card. ACRSynth adds the MIDI layer, presets and knobs.",
    "OB-X: PicoFaceOB from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): the OB-Xf voice files (Surge Synth Team, GPL-3.0-or-later, original headers kept), its own voice allocation and the 351 factory patches converted from OB-Xf. ACRSynth puts the engine in its own namespace (the OB-Xd engine uses the same names), raises the voices from 6 to 8 and adds the MIDI layer and knobs.",
    "reface YC: PicoFaceYC from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), a header-only organ engine written after setBfree / OpenB3 concepts without their code. ACRSynth adds the MIDI layer (the reface YC CC map), registrations, resampling to the output rate and knobs.",
-   "Mellotron: PicoFaceMT from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), its own tape replay engine. ACRSynth reads the tapes at run time from the WAV sets of the Tape engine (loops from the smpl chunk) instead of the 22 MB of generated source, and adds the MIDI layer, presets and knobs."
+   "Mellotron: PicoFaceMT from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), its own tape replay engine. ACRSynth reads the tapes at run time from the WAV sets of the Tape engine (loops from the smpl chunk) instead of the 22 MB of generated source, and adds the MIDI layer, presets and knobs.",
+   "RD: PicoFaceRD from PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), a descriptor replay engine derived from rdpiano (Giulio Zausa) and MAME. ACRSynth ports its ROM conversion scripts (tools/rd_extract) to C++ and runs them at load time, using the SA chip decoder of the MKS-20 engine."
   ],
   "controls": {
    "knobs": [
@@ -144,7 +147,15 @@
     "Mellotron: K5 (CC 13) Flutter",
     "Mellotron: K6 (CC 73) Attack",
     "Mellotron: K7 (CC 72) Release",
-    "Mellotron: K8 (CC 75) Key click"
+    "Mellotron: K8 (CC 75) Key click",
+    "RD: K1 (CC 106) Bass",
+    "RD: K2 (CC 107) Treble",
+    "RD: K3 (CC 93) Chorus on",
+    "RD: K4 (CC 102) Chorus rate",
+    "RD: K5 (CC 103) Chorus depth",
+    "RD: K6 (CC 92) Tremolo on",
+    "RD: K7 (CC 104) Tremolo rate",
+    "RD: K8 (CC 105) Tremolo depth"
    ],
    "faders": [
     "Solina: F1-F6 (CC 102-107) levels of the registers Contrabass, Cello, Viola, Violin, Trumpet, Horn",
@@ -215,7 +226,13 @@
     "Mellotron: F5 (CC 77) Velocity sensitivity",
     "Mellotron: F6 (CC 79) Tape rewind",
     "Mellotron: F7 (CC 78) Tape limit (8 s)",
-    "Mellotron: F9 (CC 7) Volume"
+    "Mellotron: F9 (CC 7) Volume",
+    "RD: F1 (CC 95) Phaser on",
+    "RD: F2 (CC 110) Phaser rate",
+    "RD: F3 (CC 111) Phaser depth",
+    "RD: F4 (CC 109) DAC filter",
+    "RD: F5 (CC 94) Tune +-50 cents",
+    "RD: F9 (CC 7) Volume"
    ],
    "cc": [
     [
@@ -457,10 +474,22 @@
     [
      "Mellotron program change 0-9",
      "Tape on track A"
+    ],
+    [
+     "RD 92-95, 102-111",
+     "PicoFaceRD: tremolo / chorus / phaser on, tune, effect rates and depths, bass, treble, volume, DAC filter"
+    ],
+    [
+     "RD 7, 64, 120, 121, 123",
+     "Volume, sustain, all off"
+    ],
+    [
+     "RD program change 0-15",
+     "Patch (MKS-20 0-7, MK-80 8-15)"
     ]
    ],
    "variants": [
-    "Variant = instrument, then the instrument's own variant: Solina <mode>, D-50 <bank>, M1 <bank>, Prophet VS <bank>, JV-880 <bank>, reface DX <bank>, Juno-60, reface CP, OB-X <category>, reface YC, Mellotron. Leaving an instrument remembers its variant and preset. The start instrument is [pico] instrument in mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx, refaceyc, mellotron).",
+    "Variant = instrument, then the instrument's own variant: Solina <mode>, D-50 <bank>, M1 <bank>, Prophet VS <bank>, JV-880 <bank>, reface DX <bank>, Juno-60, reface CP, OB-X <category>, reface YC, Mellotron, RD. Leaving an instrument remembers its variant and preset. The start instrument is [pico] instrument in mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx, refaceyc, mellotron, rd).",
     "Solina: Variant = ensemble character: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registration: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn.",
     "D-50: Variant = patch bank: *.syx bulk dumps of 64 patches from the d50 folder, sorted by name (up to 32); without banks one variant with 8 presets.",
     "M1: Variant = bank: 'Factory' (the preload of the ROM set) and the *.syx dumps of the M1 in m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00-P99 or combination C00-C99.",
@@ -471,7 +500,8 @@
     "reface CP: No variants. Preset = piano type (Rd I ... CP) or an effect combination (16).",
     "OB-X: Variant = one of the 18 categories of the OB-Xf factory patches, preset = patch (351).",
     "reface YC: No variants; preset = ACRSynth registration (14), the reface YC has no memories.",
-    "Mellotron: No variants; preset = tape on track A (10)."
+    "Mellotron: No variants; preset = tape on track A (10).",
+    "RD: No variants; preset = patch of the models found (8 or 16)."
    ],
    "notes": [
     "Solina: Config: [pico] solina_gain, solina_channel (0 = all), solina_variant (1-4), solina_preset (1-10, 3 Full Strings).",
@@ -489,9 +519,10 @@
     "reface CP: Config: [pico] refacecp_gain, refacecp_path, refacecp_voices (64). Omni, velocity, soft pedal. Compare with the ePiano engine (same Rd I samples).",
     "OB-X: Config: [pico] obx_gain. 8 voices, mono, omni, velocity. Compare with the OB-Xd engine.",
     "reface YC: Config: [pico] refaceyc_gain. 16 voices, stereo (rotary), omni. Compare with the Hammond and Combo engines.",
-    "Mellotron: Config: [pico] mellotron_gain, mellotron_path (tape, the folder of the Tape engine). 16 voices, mono, omni, keys G2-F5. Compare with the Tape engine."
+    "Mellotron: Config: [pico] mellotron_gain, mellotron_path (tape, the folder of the Tape engine). 16 voices, mono, omni, keys G2-F5. Compare with the Tape engine.",
+    "RD: Config: [pico] rd_gain, rd_path (mks20, the folder of the MKS-20 engine). Omni, pitch bend +-2, notes outside 21-108 folded by octaves. Not yet heard with real ROMs."
    ],
-   "rom": "Solina: Nothing is needed. D-50: Nothing is included. Copy the PCM ROMs of your own D-50 (IC30 PCM A and IC29 PCM B, 256 KB each, or one 512 KB image) into d50/ on the SD card ([pico] d50_path), on Windows into out\\win\\d50\\. They are recognised by content; the program EPROM is not needed. Without them the engine stays in the menu as 'Missing D-50 PCM ROMs'. M1: Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([pico] m1_path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'. Prophet VS: Nothing needed. Optionally SysEx banks of your own VS in prophetvs/ on the SD card ([pico] prophetvs_path), on Windows in out\\win\\prophetvs\\. The factory banks of the VS are not included. JV-880: Nothing is included. Copy jv880_rom2.bin (1.0.0 or 1.0.1) and jv880_waverom1.bin + jv880_waverom2.bin of your own JV-880 into jv880/ on the SD card - the same folder and files as for the JV-880 engine ([pico] jv880_path), on Windows into out\\win\\jv880\\. Without them the instrument stays in the menu as 'JV-880 N/A'. Juno-60: Nothing needed. reface DX: Nothing needed. Optionally .syx files of reface DX voices in refacedx/ on the SD card ([pico] refacedx_path), on Windows in out\\win\\refacedx\\. reface CP: Rd I needs nothing. The sample sets Rd_II.bin, Wr.bin, Clv.bin, Pno.bin and CP.bin go into refacecp/ on the SD card ([pico] refacecp_path), on Windows into out\\win\\refacecp\\; tools/install_banks.py builds them from the downloaded PicoVintageSynthCollection. Missing sets play Rd I. OB-X: Nothing needed. reface YC: Nothing needed. Mellotron: the tape sets of the Tape engine in tape/ on the SD card ([pico] mellotron_path), on Windows in out\\win\\tape\\; tools/install_banks.py builds them from the downloaded PicoVintageSynthCollection. Without them the instrument stays in the menu as 'Mellotron N/A'.",
+   "rom": "Solina: Nothing is needed. D-50: Nothing is included. Copy the PCM ROMs of your own D-50 (IC30 PCM A and IC29 PCM B, 256 KB each, or one 512 KB image) into d50/ on the SD card ([pico] d50_path), on Windows into out\\win\\d50\\. They are recognised by content; the program EPROM is not needed. Without them the engine stays in the menu as 'Missing D-50 PCM ROMs'. M1: Nothing is included. Convert your own M1 ROM set (IC36-IC43, IC30, the two halves of OS Rev 19, M1preld.syx) once on a PC with tools/m1_extract/m1_make_sd.py into m1/m1rom.bin on the SD card ([pico] m1_path), on Windows into out\\win\\m1\\. Without it the engine stays in the menu as 'Missing m1rom.bin'. Prophet VS: Nothing needed. Optionally SysEx banks of your own VS in prophetvs/ on the SD card ([pico] prophetvs_path), on Windows in out\\win\\prophetvs\\. The factory banks of the VS are not included. JV-880: Nothing is included. Copy jv880_rom2.bin (1.0.0 or 1.0.1) and jv880_waverom1.bin + jv880_waverom2.bin of your own JV-880 into jv880/ on the SD card - the same folder and files as for the JV-880 engine ([pico] jv880_path), on Windows into out\\win\\jv880\\. Without them the instrument stays in the menu as 'JV-880 N/A'. Juno-60: Nothing needed. reface DX: Nothing needed. Optionally .syx files of reface DX voices in refacedx/ on the SD card ([pico] refacedx_path), on Windows in out\\win\\refacedx\\. reface CP: Rd I needs nothing. The sample sets Rd_II.bin, Wr.bin, Clv.bin, Pno.bin and CP.bin go into refacecp/ on the SD card ([pico] refacecp_path), on Windows into out\\win\\refacecp\\; tools/install_banks.py builds them from the downloaded PicoVintageSynthCollection. Missing sets play Rd I. OB-X: Nothing needed. reface YC: Nothing needed. Mellotron: the tape sets of the Tape engine in tape/ on the SD card ([pico] mellotron_path), on Windows in out\\win\\tape\\; tools/install_banks.py builds them from the downloaded PicoVintageSynthCollection. Without them the instrument stays in the menu as 'Mellotron N/A'. RD: your own MKS-20 and / or MK-80 ROMs, the same files and folder as the MKS-20 engine (mks20/ on the SD card, [pico] rd_path; see mks20/README.txt). Without them the instrument stays in the menu as 'RD N/A'.",
    "buttons": "Button 1 selects the variant (instrument, then its mode or bank) and the preset; buttons 3/4 move down/up. The OLED shows the preset name."
   },
   "credits": [
@@ -674,11 +705,23 @@
     "the rights holder (the original instrument)",
     "trademark of its owner",
     ""
+   ],
+   [
+    "PicoFaceRD engine",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Roland MKS-20 / Rhodes MK-80",
+    "Roland (the original instruments; ROMs not included)",
+    "trademark and copyright of its owner",
+    ""
    ]
   ]
  },
  "cs": {
-  "summary": "Nástroje z PicoVintageSynthCollection v jednom enginu: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface DX, Yamaha reface CP, Oberheim OB-X, Yamaha reface YC a Mellotron M400S. Varianta vybírá nástroj, v paměti je jen vybraný.",
+  "summary": "Nástroje z PicoVintageSynthCollection v jednom enginu: ARP Solina String Ensemble, Roland D-50, Korg M1, Sequential Prophet VS, Roland JV-880, Roland Juno-60, Yamaha reface DX, Yamaha reface CP, Oberheim OB-X, Yamaha reface YC, Mellotron M400S a Roland MKS-20 / MK-80 (RD). Varianta vybírá nástroj, v paměti je jen vybraný.",
   "what": [
    "Pico sdružuje nástroje převzaté z PicoVintageSynthCollection Michaela Fischera. Tlačítko 1 nabízí nástroje jako varianty; vybraný nástroj je rozvinutý do svých variant (režimy ensemble Solina, banky D-50, M1 a VS) a presetů. V paměti je jen jedno jádro, má tedy celý výkon i RAM. Nástroj bez ROM zůstává v seznamu jako „<název> N/A“ s poznámkou, co kam nahrát. Solina ROM nepotřebuje a je výchozí nástroj.",
    "Solina: ARP / Eminent Solina String Ensemble (1974) hraný z MIDI: smyčcový „string machine“ s děličkou kmitočtu, šesti registry, crescendem / sustainem a slavným ensemble se třemi zpožďovacími linkami.",
@@ -716,7 +759,9 @@
    "reface YC: Combo varhany Yamaha reface YC (2015) hrané enginem PicoFaceYC, 16 hlasů, bez ROM: devět stop (16' až 1', každá v sedmi polohách), pět typů varhan (H tónová kola, V, F, A a Y tranzistorové varhany), perkuse, vibrato / chorus, zkreslení, rotační reproduktor a dozvuk.",
    "reface YC nemá paměti, presety jsou proto registrace připravené pro ACRSynth (14). Táhla klávesnice jsou stopy jako u enginu Hammond. Engine počítá na 44,1 kHz a převzorkuje se na výstup. Ověřeno na PC (ladění, stopy, vlny, stereo rotary, 16 hlasů, úrovně); na Raspberry Pi 3 neověřeno. Porovnat poslechem s enginy Hammond a Combo.",
    "Mellotron: Páskové klávesy Mellotron M400S hrané enginem PicoFaceMT, 16 hlasů: každá klávesa pouští vlastní smyčkovaný pásek, tři stopy A / B / C s voličem, společný capstan s wow a flutterem, tah pásku, návrat pružinou, cvaknutí klávesy, saturace pásku a tónový filtr; mono.",
-   "Pásky jsou tytéž sady WAV jako u enginu Tape (deset pásek Mellotronu M400S, nahrávky Taijiguy, CC BY 4.0), Mellotron z nich ale hraje smyčky a prolíná dvě stopy. Preset = pásek na stopě A. Ověřeno na PC (vzorky shodné s bankou PicoFaceMT, ladění, volič stop, 16 hlasů, úrovně); na Raspberry Pi 3 neověřeno. Porovnat poslechem s enginem Tape."
+   "Pásky jsou tytéž sady WAV jako u enginu Tape (deset pásek Mellotronu M400S, nahrávky Taijiguy, CC BY 4.0), Mellotron z nich ale hraje smyčky a prolíná dvě stopy. Preset = pásek na stopě A. Ověřeno na PC (vzorky shodné s bankou PicoFaceMT, ladění, volič stop, 16 hlasů, úrovně); na Raspberry Pi 3 neověřeno. Porovnat poslechem s enginem Tape.",
+   "RD: Pianový modul Roland MKS-20 / MK-80 se syntézou SA hraný enginem PicoFaceRD: místo firmwaru se z vašich ROM vezmou popisy deseti částí čipu pro každou notu a přehrávají se s aritmetikou obálek čipu, 16 hlasů na 20 kHz nebo 10 na 32 kHz, za tím efekty „vintage“ (stupeň DAC, basy / výšky, BBD chorus, phaser, tremolo).",
+   "RD čte tytéž soubory ROM jako engine MKS-20 ze stejné složky a převede je při načtení, na kartu nic nezapisuje. Je asi desetkrát lehčí než engine MKS-20, který spouští originální firmware; oba porovnejte poslechem."
   ],
   "origin": [
    "Solina: PicoFaceSM z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), postavený podle schémat ARP; modely filtrů, tvarovače a ensemble převzal ze string-machine (Jean Pierre Cimalando, Boost Software License 1.0). Použito jen DSP; ACRSynth mění registry na úrovně pro táhla a přidává varianty, presety a MIDI vrstvu.",
@@ -729,7 +774,8 @@
    "reface CP: PicoFaceCP z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): port mda-EPiano (Paul Kellett, David Robillard) a řetězec efektů s drobnými změnami (host build, buffery pro 96 kHz, efekty ve vlastním jmenném prostoru). Vzorky Rd I jsou z mda-lv2. Nahrávky ostatních pěti sad mají neznámý původ, proto se nešíří: tools/install_banks.py je zkopíruje ze stažené kolekce na vlastní SD kartu. ACRSynth přidává MIDI, presety a knoby.",
    "OB-X: PicoFaceOB z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d): soubory hlasu OB-Xf (Surge Synth Team, GPL-3.0-or-later, s původními hlavičkami), vlastní přidělování hlasů a 351 továrních patchů převedených z OB-Xf. ACRSynth dává engine do vlastního jmenného prostoru (engine OB-Xd používá stejná jména), zvyšuje hlasy z 6 na 8 a přidává MIDI a knoby.",
    "reface YC: PicoFaceYC z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), header-only engine varhan napsaný podle principů setBfree / OpenB3 bez jejich kódu. ACRSynth přidává MIDI (mapu CC reface YC), registrace, převzorkování na výstupní kmitočet a knoby.",
-   "Mellotron: PicoFaceMT z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), vlastní engine přehrávání pásek. ACRSynth čte pásky za běhu ze sad WAV enginu Tape (smyčky z bloku smpl) místo 22 MB generovaného zdrojáku a přidává MIDI, presety a knoby."
+   "Mellotron: PicoFaceMT z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), vlastní engine přehrávání pásek. ACRSynth čte pásky za běhu ze sad WAV enginu Tape (smyčky z bloku smpl) místo 22 MB generovaného zdrojáku a přidává MIDI, presety a knoby.",
+   "RD: PicoFaceRD z PicoVintageSynthCollection (Michi71, GPL-3.0-or-later, commit 523cf0d), přehrávač popisů not odvozený z rdpiana (Giulio Zausa) a MAME. ACRSynth přepsal skripty převodu ROM (tools/rd_extract) do C++ a spouští je při načtení, s dekodérem čipu SA enginu MKS-20."
   ],
   "controls": {
    "knobs": [
@@ -819,7 +865,15 @@
     "Mellotron: K5 (CC 13) flutter",
     "Mellotron: K6 (CC 73) náběh",
     "Mellotron: K7 (CC 72) doznění",
-    "Mellotron: K8 (CC 75) cvaknutí klávesy"
+    "Mellotron: K8 (CC 75) cvaknutí klávesy",
+    "RD: K1 (CC 106) basy",
+    "RD: K2 (CC 107) výšky",
+    "RD: K3 (CC 93) chorus zap.",
+    "RD: K4 (CC 102) rychlost chorusu",
+    "RD: K5 (CC 103) hloubka chorusu",
+    "RD: K6 (CC 92) tremolo zap.",
+    "RD: K7 (CC 104) rychlost tremola",
+    "RD: K8 (CC 105) hloubka tremola"
    ],
    "faders": [
     "Solina: F1–F6 (CC 102–107) úrovně registrů Contrabass, Cello, Viola, Violin, Trumpet, Horn",
@@ -890,7 +944,13 @@
     "Mellotron: F5 (CC 77) citlivost na velocity",
     "Mellotron: F6 (CC 79) návrat pásku",
     "Mellotron: F7 (CC 78) délka pásku (8 s)",
-    "Mellotron: F9 (CC 7) hlasitost"
+    "Mellotron: F9 (CC 7) hlasitost",
+    "RD: F1 (CC 95) phaser zap.",
+    "RD: F2 (CC 110) rychlost phaseru",
+    "RD: F3 (CC 111) hloubka phaseru",
+    "RD: F4 (CC 109) filtr DAC",
+    "RD: F5 (CC 94) ladění ±50 centů",
+    "RD: F9 (CC 7) hlasitost"
    ],
    "cc": [
     [
@@ -1132,10 +1192,22 @@
     [
      "Mellotron program change 0–9",
      "pásek na stopě A"
+    ],
+    [
+     "RD 92–95, 102–111",
+     "PicoFaceRD: tremolo / chorus / phaser zap., ladění, rychlosti a hloubky efektů, basy, výšky, hlasitost, filtr DAC"
+    ],
+    [
+     "RD 7, 64, 120, 121, 123",
+     "Hlasitost, sustain, vše vypnout"
+    ],
+    [
+     "RD program change 0–15",
+     "Patch (MKS-20 0–7, MK-80 8–15)"
     ]
    ],
    "variants": [
-    "Varianta = nástroj a jeho vlastní varianta: Solina <režim>, D-50 <banka>, M1 <banka>, Prophet VS <banka>, JV-880 <banka>, reface DX <banka>, Juno-60, reface CP, OB-X <kategorie>, reface YC, Mellotron. Při opuštění si nástroj pamatuje variantu a preset. Startovní nástroj je [pico] instrument v mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx, refaceyc, mellotron).",
+    "Varianta = nástroj a jeho vlastní varianta: Solina <režim>, D-50 <banka>, M1 <banka>, Prophet VS <banka>, JV-880 <banka>, reface DX <banka>, Juno-60, reface CP, OB-X <kategorie>, reface YC, Mellotron, RD. Při opuštění si nástroj pamatuje variantu a preset. Startovní nástroj je [pico] instrument v mt32-pi.cfg (solina, d50, m1, prophetvs, jv880, juno60, refacecp, obx, refaceyc, mellotron, rd).",
     "Solina: Varianta = charakter ensemble: Solina, String Machine, Solina Phaser, Mono 1974. Preset = registrace: Violin, Viola+Violin, Full Strings, Cello+Viola, Brass, Strings+Brass, Contrabass, Slow Swell, Cello+Bass, Viola+Horn.",
     "D-50: Varianta = banka patchů: SysEx bulk dumpy *.syx (64 patchů) ze složky d50 řazené podle názvu (nejvýš 32); bez bank jedna varianta s 8 presety.",
     "M1: Varianta = banka: „Factory“ (preload ze sady ROM) a dumpy M1 *.syx v m1/ (ALL DATA, ALL PROGRAM, ALL COMBINATION). Preset = program P00–P99 nebo kombinace C00–C99.",
@@ -1146,7 +1218,8 @@
     "reface CP: Bez variant. Preset = typ piana (Rd I … CP) nebo kombinace efektů (16).",
     "OB-X: Varianta = jedna z 18 kategorií továrních patchů OB-Xf, preset = patch (351).",
     "reface YC: Bez variant; preset = registrace ACRSynth (14), reface YC paměti nemá.",
-    "Mellotron: Bez variant; preset = pásek na stopě A (10)."
+    "Mellotron: Bez variant; preset = pásek na stopě A (10).",
+    "RD: Bez variant; preset = patch nalezených modelů (8 nebo 16)."
    ],
    "notes": [
     "Solina: Nastavení: [pico] solina_gain, solina_channel (0 = všechny), solina_variant (1–4), solina_preset (1–10, 3 Full Strings).",
@@ -1164,9 +1237,10 @@
     "reface CP: Nastavení: [pico] refacecp_gain, refacecp_path, refacecp_voices (64). Omni, velocity, soft pedál. Porovnat s enginem ePiano (stejné vzorky Rd I).",
     "OB-X: Nastavení: [pico] obx_gain. 8 hlasů, mono, omni, velocity. Porovnat s enginem OB-Xd.",
     "reface YC: Nastavení: [pico] refaceyc_gain. 16 hlasů, stereo (rotary), omni. Porovnat s enginy Hammond a Combo.",
-    "Mellotron: Nastavení: [pico] mellotron_gain, mellotron_path (tape, složka enginu Tape). 16 hlasů, mono, omni, klávesy G2–F5. Porovnat s enginem Tape."
+    "Mellotron: Nastavení: [pico] mellotron_gain, mellotron_path (tape, složka enginu Tape). 16 hlasů, mono, omni, klávesy G2–F5. Porovnat s enginem Tape.",
+    "RD: Nastavení: [pico] rd_gain, rd_path (mks20, složka enginu MKS-20). Omni, pitch bend ±2, noty mimo 21–108 posunuté o oktávy. Se skutečnými ROM zatím neposlechnuto."
    ],
-   "rom": "Solina: Nic není potřeba. D-50: Nic není přiloženo. PCM ROM vlastního D-50 (IC30 PCM A a IC29 PCM B po 256 kB, nebo jeden obraz 512 kB) patří do d50/ na SD kartě ([pico] d50_path), ve Windows do out\\win\\d50\\. Poznají se podle obsahu; programová EPROM není potřeba. Bez nich zůstane engine v menu jako „Missing D-50 PCM ROMs“. M1: Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([pico] m1_path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“. Prophet VS: Nic není potřeba. Volitelně banky SysEx vlastního VS v prophetvs/ na SD kartě ([pico] prophetvs_path), ve Windows v out\\win\\prophetvs\\. Tovární banky VS nejsou přiloženy. JV-880: Nic není přiloženo. Zkopírujte jv880_rom2.bin (1.0.0 nebo 1.0.1) a jv880_waverom1.bin + jv880_waverom2.bin vlastního JV-880 do jv880/ na SD kartě – stejná složka a soubory jako pro engine JV-880 ([pico] jv880_path), ve Windows do out\\win\\jv880\\. Bez nich zůstane nástroj v menu jako „JV-880 N/A“. Juno-60: Nic není potřeba. reface DX: Nic není potřeba. Volitelně soubory .syx s hlasy reface DX do refacedx/ na SD kartě ([pico] refacedx_path), ve Windows do out\\win\\refacedx\\. reface CP: Rd I nepotřebuje nic. Sady vzorků Rd_II.bin, Wr.bin, Clv.bin, Pno.bin a CP.bin patří do refacecp/ na SD kartě ([pico] refacecp_path), ve Windows do out\\win\\refacecp\\; vyrobí je tools/install_banks.py ze stažené PicoVintageSynthCollection. Chybějící sady hrají Rd I. OB-X: Nic není potřeba. reface YC: Nic není potřeba. Mellotron: sady pásek enginu Tape v tape/ na SD kartě ([pico] mellotron_path), ve Windows v out\\win\\tape\\; vytvoří je tools/install_banks.py ze stažené PicoVintageSynthCollection. Bez nich zůstane nástroj v menu jako „Mellotron N/A“.",
+   "rom": "Solina: Nic není potřeba. D-50: Nic není přiloženo. PCM ROM vlastního D-50 (IC30 PCM A a IC29 PCM B po 256 kB, nebo jeden obraz 512 kB) patří do d50/ na SD kartě ([pico] d50_path), ve Windows do out\\win\\d50\\. Poznají se podle obsahu; programová EPROM není potřeba. Bez nich zůstane engine v menu jako „Missing D-50 PCM ROMs“. M1: Nic není přiloženo. Vlastní sadu ROM M1 (IC36–IC43, IC30, dvě poloviny OS Rev 19, M1preld.syx) převeďte jednou na PC nástrojem tools/m1_extract/m1_make_sd.py do m1/m1rom.bin na SD kartě ([pico] m1_path), ve Windows do out\\win\\m1\\. Bez něj zůstane engine v menu jako „Missing m1rom.bin“. Prophet VS: Nic není potřeba. Volitelně banky SysEx vlastního VS v prophetvs/ na SD kartě ([pico] prophetvs_path), ve Windows v out\\win\\prophetvs\\. Tovární banky VS nejsou přiloženy. JV-880: Nic není přiloženo. Zkopírujte jv880_rom2.bin (1.0.0 nebo 1.0.1) a jv880_waverom1.bin + jv880_waverom2.bin vlastního JV-880 do jv880/ na SD kartě – stejná složka a soubory jako pro engine JV-880 ([pico] jv880_path), ve Windows do out\\win\\jv880\\. Bez nich zůstane nástroj v menu jako „JV-880 N/A“. Juno-60: Nic není potřeba. reface DX: Nic není potřeba. Volitelně soubory .syx s hlasy reface DX do refacedx/ na SD kartě ([pico] refacedx_path), ve Windows do out\\win\\refacedx\\. reface CP: Rd I nepotřebuje nic. Sady vzorků Rd_II.bin, Wr.bin, Clv.bin, Pno.bin a CP.bin patří do refacecp/ na SD kartě ([pico] refacecp_path), ve Windows do out\\win\\refacecp\\; vyrobí je tools/install_banks.py ze stažené PicoVintageSynthCollection. Chybějící sady hrají Rd I. OB-X: Nic není potřeba. reface YC: Nic není potřeba. Mellotron: sady pásek enginu Tape v tape/ na SD kartě ([pico] mellotron_path), ve Windows v out\\win\\tape\\; vytvoří je tools/install_banks.py ze stažené PicoVintageSynthCollection. Bez nich zůstane nástroj v menu jako „Mellotron N/A“. RD: vlastní ROM MKS-20 a / nebo MK-80, tytéž soubory a složka jako engine MKS-20 (mks20/ na SD kartě, [pico] rd_path; viz mks20/README.txt). Bez nich zůstane nástroj v menu jako „RD N/A“.",
    "buttons": "Tlačítko 1 vybírá variantu (nástroj a jeho režim nebo banku) a preset; tlačítka 3/4 posouvají dolů/nahoru. OLED ukazuje název presetu."
   },
   "credits": [
@@ -1348,6 +1422,18 @@
     "Mellotron",
     "vlastník práv (původní nástroj)",
     "ochranná známka vlastníka",
+    ""
+   ],
+   [
+    "Engine PicoFaceRD",
+    "Michi71, PicoVintageSynthCollection",
+    "GPL-3.0-or-later",
+    "https://github.com/Michi71/PicoVintageSynthCollection"
+   ],
+   [
+    "Roland MKS-20 / Rhodes MK-80",
+    "Roland (původní nástroje; ROM nejsou přiloženy)",
+    "ochranná známka a autorské právo vlastníka",
     ""
    ]
   ]

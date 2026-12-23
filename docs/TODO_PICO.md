@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC a Mellotron.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron a RD.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,11 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, refac
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: RD (PicoFaceRD) přidán jako dvanáctý nástroj (`CRDPicoSynth`, ROM MKS-20 / MK-80
+  ze složky `mks20/` enginu MKS-20 (54), převod za běhu v C++ `CRDPicoData` místo skriptů
+  `tools/rd_extract` – ověřen bajt po bajtu na syntetické sadě ROM; patch = preset, 20 / 32 kHz
+  s převzorkováním, klíče `[pico] rd_gain / rd_path`, profil knobů, host test `pico_rd_test`).
+  Engine MKS-20 (54) beze změny (jen čtecí gettery `SoundChip`).
 - 2026-12-23: Mellotron (PicoFaceMT) přidán jako jedenáctý nástroj (`CMellotronSynth`, pásky M400S
   CC BY 4.0 za běhu ze sad WAV enginu Tape v `tape/` – smyčky ze `smpl`, nic v gitu ani v kernelu;
   16 hlasů, tři stopy s voličem, preset = pásek na stopě A, klíče `[pico] mellotron_gain /
@@ -435,3 +440,27 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, refac
 - (2026-12-23) Načíst i jiné sady z `tape/` než 10 pásků M400S (dnes se hledají
   jen názvy PicoFaceMT; obecná sada by potřebovala smyčky v `smpl` a zóny podle kořenů).
 - (2026-12-23) Stereo (PicoFaceMT je mono), uložení rámečku stop A / B / C přes restart.
+
+## RD (PicoFaceRD)
+
+### bugs / neověřeno
+- (2026-12-23) **Se skutečnými ROM MKS-20 / MK-80** (uživatel je zatím nemá, ani pro engine 54):
+  zvuk všech 16 patchů, ladění A4, velocity, sustain, přechody zón. Převod je ověřený jen na
+  syntetické sadě (bajtová shoda se skripty `tools/rd_extract`, ne zvuk).
+- (2026-12-23) **Úrovně:** `OutputGain` 1,0 a trim 0,5 mostu PicoFaceRD neověřené – změřit
+  akordy 16 patchů s ROM a nastavit jako u ostatních nástrojů (medián špiček ~0,4).
+- (2026-12-23) **Windows a Pi build** (engine C++17), OLED a menu ve Windows.
+- (2026-12-23) **Pi 3:** doba převodu při výběru nástroje (descramble 2× 128 kB, dekódování
+  vln přes SoundChip ~1,1 MB dočasně, balíček patche 30–55 kB při změně presetu – ten běží
+  pod zámkem zvuku, může cvaknout), RAM 2,3 MB, zátěž (PC 0,025 s na 1 s zvuku → ~25 % jádra).
+- (2026-12-23) **Poslech:** porovnat s enginem **MKS-20 (54)** se stejnými ROM (firmware proti
+  přehrávači popisů not: přidělování hlasů, obálky, velocity, chorus SpaceD proti BBD).
+
+### new features
+- (2026-12-23) SysEx MK-80 (editace patchů) PicoFaceRD nemá – balíčky jsou pevné.
+- (2026-12-23) Uložení nastavení efektů (chorus, tremolo, phaser) do `[pico]` – dnes výchozí
+  hodnoty `RD_VintageFX` po každém startu.
+
+### optimalization
+- (2026-12-23) Balíček patche stavět mimo zámek zvuku (jako načítání bank M1), případně všech
+  16 předem (~0,6 MB).

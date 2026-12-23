@@ -17,12 +17,15 @@
 #  9) pico_mellotron_test: CPicoSynth se skutečným Mellotronem (obal, PicoFaceMT); bez pásek jen
 #     chybějící data, s páskami (/tapes = složka tape z tests/tape/make_ccby_sets.py) načtení,
 #     shoda s původní bankou PicoFaceMT (/mtdata = její src/data), ladění, volič, CC, zátěž; WAV do /out/mellotron
+# 10) pico_rd_test: CPicoSynth se skutečným RD (obal, PicoFaceRD, převod ROM přes jádro MKS-20); bez ROM
+#     jen chybějící ROM, se syntetickou sadou (/rdfake = výstup tests/pico/make_rd_fake_roms.py:
+#     roms + ref) shoda převodu v C++ s originálními skripty tools/rd_extract, presety, MIDI, zátěž
 # Ostatní skutečné nástroje mají vlastní testy: tests/d50, tests/m1, tests/solina, tests/prophetvs.
 #   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] [-v "<složka refacecp>:/sets:ro"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
 # (svazek mt32pi-work je potřeba jen pro pico_vs_test: hlavičky munt a inih kvůli config.h)
 set -e
 B=/tmp/picotest
-mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc $B/mt
+mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc $B/mt $B/rd
 F="-O2 -std=gnu++14 -I /src/win/shim -I /src/include -Wall -Wextra -Wno-unused-parameter"
 g++ $F -Werror -c /src/src/synth/picosynth.cpp -o $B/picosynth.o
 g++ $F -c /src/src/midimonitor.cpp -o $B/midimonitor.o
@@ -126,6 +129,20 @@ if [ -d /work/hammond/build-munt/include ]; then
     if [ -d /tapes ]; then
         OUT=; if [ -d /out ]; then mkdir -p /out/mellotron; OUT=/out/mellotron; fi
         $B/pico_mellotron_test /tapes $OUT
+    fi
+
+    RDD=/src/src/synth/rd/picofacerd
+    for f in rd_new_engine rd_effects; do g++ -O2 -std=gnu++17 -w -I $RDD/include -I $RDD/include/rd_engine -I $RDD/effects -c $RDD/src/$f.cpp -o $B/rd/$f.o; done
+    for f in mcu spaced sound_chip; do g++ -O2 -std=gnu++14 -w -I /src/include -c /src/src/synth/mks20/$f.cpp -o $B/rd/$f.o; done
+    g++ $F -Werror -Wno-missing-field-initializers -c /src/src/synth/mks20/mks20core.cpp -o $B/rd/mks20core.o
+    g++ $F -Werror -c /src/src/synth/rdpicodata.cpp -o $B/rd/rdpicodata.o
+    g++ $FV -std=gnu++17 -Werror -isystem $RDD/include -isystem $RDD/include/rd_engine -c /src/src/synth/rdpicosynth.cpp -o $B/rd/rdpicosynth.o
+    g++ $FV -std=gnu++17 -Wno-mismatched-new-delete -c /src/tests/pico/pico_rd_test.cpp -o $B/rd/pico_rd_test.o
+    g++ $B/picosynth.o $B/midimonitor.o $B/rd/*.o -lm -lpthread -o $B/pico_rd_test
+    $B/pico_rd_test
+    if [ -d /rdfake ]; then
+        OUT=; if [ -d /out ]; then mkdir -p /out/rd; OUT=/out/rd; fi
+        $B/pico_rd_test /rdfake/roms /rdfake/ref $OUT
     fi
 else
     echo "pico_vs_test SKIPPED: mount the mt32pi-work volume (-v mt32pi-work:/work)"

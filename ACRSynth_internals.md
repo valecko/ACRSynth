@@ -2342,6 +2342,29 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   destruktor ho nuluje.
 - Cvaknutí klávesy (`mello_click.cpp`, 3,5 kB, CC BY) je přeložené v kernelu.
 
+## RD – nástroj enginu Pico, PicoFaceRD (2026-12-23)
+
+- Dvanáctý nástroj Pico: `CRDPicoSynth` (`src/synth/rdpicosynth.cpp`) nad přehrávačem
+  PicoFaceRD (`src/synth/rd/picofacerd/`, `RdNewEngine` + `RD_VintageFX`, C++17, `-w`).
+  Most `RD_Synth_Bridge_v2.cpp` a `RD_Midi.cpp` přepsané v obalu (kmitočty a limit hlasů
+  patchů, trim 0,5, odložené note-off pod pedálem, CC přes `rd_cc_map.h`).
+- **Převod ROM za běhu místo blobu ve firmwaru:** PicoFaceRD čte banky a tabulky z blobu
+  vyrobeného offline (`tools/rd_extract`) a balíčky `.rdp` z flash. Patch `rom_tables.h`
+  (`ACRSynth:`) mění pět polí na ukazatele; `CRDPicoData` (`src/synth/rdpicodata.cpp`,
+  bez Circle) je naplní z ROM uživatele ve složce `mks20/` (načtení přes `CMKS20RomSet`
+  enginu 54): descramble programu a IC18 (tabulky z `rd_descramble.py`), banky po 4 B
+  z dekódování vln **`SoundChip` enginu 54** (nové čtecí gettery `ACRSynth:` v
+  `sound_chip.h`) a jeho tabulky phase_exp / samples_exp, balíček patche při výběru
+  (port `rd_make_packs.py` + části `rd_parse.py`, včetně kontrol, kde skript končí chybou).
+- **Ověření bez ROM:** `tests/pico/make_rd_fake_roms.py` vyrobí syntetickou sadu (náhodné
+  vlny, IC18 se strukturou zón / bloků / řetězců rohů, ukazatele křivek), zapíše ji
+  rozházeně (inverzní permutace) a pustí na ni **originální skripty beze změny**; host
+  test porovná C++ bajt po bajtu (16 balíčků, 3 banky, obě tabulky – shodné). Pozor:
+  řetězce rohů se generují před tabulkami patchu, jinak je náhodná pozice přepíše.
+  Postup (fake ROM + upstream skript jako orákulum) se hodí pro další převody ROM.
+- Globální ukazatele `rd_*` a statika enginu (`s_rdn_exp_base`) – v paměti je jen jeden
+  nástroj Pico; destruktor ukazatele nuluje.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,
