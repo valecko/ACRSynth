@@ -1,0 +1,121 @@
+#ifndef __WAVESABRECORE_HELPERS_H__
+#define __WAVESABRECORE_HELPERS_H__
+
+#include "StateVariableFilter.h"
+#include "Twister.h"
+#include "SynthDevice.h"
+
+#define _USE_MATH_DEFINES
+#include <math.h>
+
+// ACRSynth: newlib hides the M_* constants in strict -std=c++14 (Circle kernel build)
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+#ifndef M_PI_2
+#define M_PI_2 1.57079632679489661923
+#endif
+#ifndef M_LN2
+#define M_LN2 0.69314718055994530942
+#endif
+#ifndef M_LN10
+#define M_LN10 2.30258509299404568402
+#endif
+
+namespace WaveSabreCore
+{
+	class Helpers
+	{
+	public:
+		static double CurrentSampleRate;
+		static int CurrentTempo;
+		static int RandomSeed;
+
+		static void Init();
+
+		static float RandFloat();
+
+		static double Exp2(double x);
+		static float Exp2F(float x);
+
+		static inline float Exp10F(float x)
+		{
+			const float scale = (float)(M_LN10 / M_LN2);
+			return Exp2F(x * scale);
+		}
+
+		static inline double Pow2(double x)
+		{
+			return x * x;
+		}
+
+		static inline double Pow4(double x)
+		{
+			return Pow2(Pow2(x));
+		}
+
+		static inline float Pow2F(float x)
+		{
+			return x * x;
+		}
+
+		static double FastCos(double x);
+		static double FastSin(double x);
+
+		static double NoteToFreq(double note);
+
+		static double Square135(double phase);
+		static double Square35(double phase);
+
+		static float Mix(float v1, float v2, float mix);
+		static float Clamp(float f, float min, float max);
+
+		static float DbToScalar(float db);
+
+		static float EnvValueToScalar(float value);
+		static float ScalarToEnvValue(float scalar);
+
+		static float VolumeToScalar(float volume);
+		static float ScalarToVolume(float scalar);
+
+		static bool ParamToBoolean(float value);
+		static float BooleanToParam(bool b);
+
+		static float ParamToFrequency(float param);
+		static float FrequencyToParam(float freq);
+
+		static float ParamToQ(float param);
+		static float QToParam(float q);
+
+		static float ParamToDb(float param, float range = 24.0f);
+		static float DbToParam(float db, float range = 24.0f);
+
+		static float ParamToResonance(float param);
+		static float ResonanceToParam(float resonance);
+
+		static StateVariableFilterType ParamToStateVariableFilterType(float param);
+		static float StateVariableFilterTypeToParam(StateVariableFilterType type);
+
+		static int ParamToUnisono(float param);
+		static float UnisonoToParam(int unisono);
+
+		static double ParamToVibratoFreq(float param);
+		static float VibratoFreqToParam(double vf);
+
+		static float PanToScalarLeft(float pan);
+		static float PanToScalarRight(float pan);
+
+		static Spread ParamToSpread(float param);
+		static float SpreadToParam(Spread spread);
+
+		static VoiceMode ParamToVoiceMode(float param);
+		static float VoiceModeToParam(VoiceMode type);
+	private:
+		static const int fastSinTabLog2Size = 9; // size = 512
+		static const int fastSinTabSize = (1 << fastSinTabLog2Size);
+		static const int adjustedFastSinTabSize = fastSinTabSize + 1;
+		static double fastSinTab[adjustedFastSinTabSize];
+	};
+}
+
+#endif

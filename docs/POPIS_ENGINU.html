@@ -83,6 +83,7 @@ v <code>README_ACRSynth.md</code>.</p>
 <li><a href="#e-56"><span class="n">56</span> Prophet-5</a></li>
 <li><a href="#e-57"><span class="n">57</span> Geonkick</a></li>
 <li><a href="#e-58"><span class="n">58</span> ADPCM</a></li>
+<li><a href="#e-59"><span class="n">59</span> Demoscene</a></li>
 <li><a href="#e-49"><span class="n">49</span> Speech</a></li>
 </ol></nav>
 <section id="e-0">
@@ -540,6 +541,13 @@ v <code>README_ACRSynth.md</code>.</p>
 <p>Arkádový lo-fi sampler. Automaty 80. a 90. let hrály řeč, bicí a efekty ze 4bitových ADPCM ROM: OKI MSM6295 má čtyři hlasy a na začátku ROM tabulku frází (8 bajtů na frázi), NEC uPD7759 má v hlavičce ROM tabulku vzorků a rychlost vzorků určují hlavičky bloků, OKI MSM5205 dostával půlbajty přímo od procesoru. Engine hraje tyto ROM dekodéry a logikou čipů z MAME: 12bit ADPCM, původní kmitočty (MSM6295 1 MHz / 132 = 7,6 kHz) a převzorkování držením vzorku, tedy s aliasingem jako DAC bez filtru.</p>
 <p>Čipy s tabulkou dostávají příkazy jako od procesoru hry, polyfonie je víc instancí čipu (MSM6295 po čtyřech hlasech, uPD7759 po jednom). Čipy bez tabulky (MSM5205 / MSM6585, MSM6258, YMZ280B, K053260, Sega PCM) hrají vzorky ze souboru <code>samples.txt</code> nebo úseky ROM mezi výplní. Varianta je sada ROM (podsložka), preset je mapa not: od C1 jedna fráze na klávesu, číslo fráze = číslo noty, jedna fráze chromaticky nebo noty ze <code>samples.txt</code>. Velocity využívá útlum MSM6295 po 3 dB, fráze dohrají do konce jako na automatu (one-shot), s release je Note Off ztlumí.</p>
 <p>Knoby ovládají filtr, takt čipu (výška a rychlost ±1 oktáva), bit crush, uvolnění, náběh, posun frází, banku ROM a frázi presetu Pitched, táhla hlasitost a expression. Ověřeno host testy na PC se syntetickými ROM z vlastních enkodérů ve všech osmi formátech (SNR dekódování 28–37 dB, výška, délka, presety, banky; 32 hlasů asi 2 % jádra PC); skutečné ROM her, poslech a Raspberry Pi 3 zatím neověřeny.</p>
+</section>
+<section id="e-59">
+<h2><span class="n">59</span> Demoscene <code>demoscene</code></h2>
+<p class="meta"><b>Základ:</b> DSP syntezátorů WaveSabre (logicoma) a Tunefish 4 (Brain Control) bez VST a GUI, vlastní MIDI vrstva · <b>Licence:</b> MIT (WaveSabre), GPL-3.0-or-later (Tunefish) · <b>Hlasy:</b> 8 (1–64) · <b>Potřebuje:</b> nic</p>
+<p>Demoscéna skládá hudbu do 64k inter syntezátory, které počítají zvuk až při běhu ze stovek bajtů parametrů. WaveSabre přináší Falcon (dva operátory FM se zpětnou vazbou a unisonem) a Slaughter (tři oscilátory a šum, stavový filtr s obálkou); za syntezátorem hraje řetězec efektů patche (Scissor, Leveller, Crusher, Echo, Smasher, Chamber, Twister, Cathedral). Tunefish 4 skládá zvuk aditivně: spektrum harmonických se přes IFFT převádí na vlnu, následují filtry LP / HP / BP / notch, obálky, LFO, mod matrix a efekty (distorze, delay, chorus, flanger, reverb, formant, EQ). Specimen, Adultery a Thunder z WaveSabre chybí, protože potřebují Windows (ACM, gm.dls).</p>
+<p>Varianta je syntezátor, preset patch: 72 stop Falconu a 123 stop Slaughteru z testovacích projektů WaveSabre (včetně efektů a tempa písně) a 91 továrních patchů Tunefishe; hlasitost presetů vyrovnává tabulka z kalibrace. Program change vybírá patch, CC 0 syntezátor.</p>
+<p>Knoby ovládají osm hlavních parametrů syntezátoru (Falcon míru a poměr FM, zpětné vazby a obálky; Slaughter filtr, oscilátory a obálku; Tunefish filtr, spektrum a obálku), táhla hlasitost, expression, mod wheel, rychlost vibrata / LFO a glide. Ověřeno host testy na PC (všech 286 patchů, ladění, ovládání, zátěž: 8 hlasů průměrně 5–11 % jádra PC); poslech a Raspberry Pi 3 zatím neověřeny, těžké patche mohou Pi přetížit.</p>
 </section>
 <footer>Stav k 2026-12-15. Pokud není uvedeno jinak, enginy jsou ověřené v testech na PC
 a ve Windows verzi, na desce Raspberry Pi 3 zatím ne.</footer>

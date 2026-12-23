@@ -67,6 +67,7 @@ se přepíná tlačítkem nebo SysExem.
 | 56 | **Prophet-5** (`prophet5`) | **Sequential Circuits Prophet-5 rev 3** (1980) a **Six-Trak** (1984) – analogové hlasy **z MAME** (BSD-3) buzené přímo z MIDI bez firmwaru: Prophet-5 se 2 VCO CEM3340, filtrem CEM3320, obálkami CEM3310, poly-mod, LFO a wheel-mod; Six-Trak s čipem CEM3394; unison, glide; model = varianta, patch = preset (11 / 9) | 5 / 6 | nic |
 | 57 | **Geonkick** (`geonkick`) | **perkusní syntéza Geonkick** (Iurie Nistor, GPL-3): DSP Geonkicku 3.9.3 bez GUI – až 9 oscilátorů ve 3 vrstvách s obálkami, FM, filtry a distorzí; perkuse se jednou syntetizují do tabulek a hrají z MIDI (GM mapa, kanál 10, velocity, dusení hi-hatu); 9 kitů ze 102 presetů Geonkicku (CC0 / CC-BY / CC-BY-SA), kit = varianta, perkuse = preset | 32 | nic |
 | 58 | **ADPCM** (`adpcm`) | **arkádový lo-fi sampler** – ADPCM / PCM čipy automatů **z MAME** (BSD-3): **OKI MSM6295** (tabulka frází, 4 hlasy na čip), **NEC uPD7759** (tabulka v hlavičce), **MSM5205 / MSM6258, YMZ280B, K053260, Sega PCM** (vzorky ze `samples.txt`); polyfonie = víc instancí čipu, sada ROM = varianta, mapa not = preset; takt čipu, bit crush, filtr | 1–32 (8) | ROM her |
+| 59 | **Demoscene** (`demoscene`) | **syntezátory z demoscény** (64k intra): **WaveSabre** (logicoma, MIT) **Falcon** (2 operátory FM) a **Slaughter** (subtraktivní) s řetězcem efektů WaveSabre (Smasher, Twister, Crusher, Echo, Leveller, Scissor, Chamber, Cathedral) a **Tunefish 4** (Brain Control, GPL-3: aditivní generátor přes IFFT, filtry, mod matrix, efekty); syntezátor = varianta, patch = preset (72 + 123 stop testovacích projektů WaveSabre, 91 továrních patchů Tunefish) | 8 (1–64) | nic |
 
 Číslo v prvním sloupci je parametr SysExu pro přepnutí enginu (viz níže), název
 v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
@@ -146,7 +147,7 @@ Multitimbrální GM enginy (SoundFont, SC-55, OPL3, …) mají jako preset progr
 kanálu 1; program change na jiném kanálu mění jen zvuk toho kanálu. Enginy
 s nastaveným MIDI kanálem (`…_channel` v `mt32-pi.cfg`) reagují jen na něm.
 
-Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5 → Geonkick → ADPCM (58; 57 = Geonkick).
+Pořadí enginů (číslo = SysEx, od 0): MT-32 → SoundFont (a skupiny `SF …`) → AudioPCI → GZ-70SP → OPL4 → SC-55 → SC-88 → SoundScape → TG100 → XG → Ensoniq → Home Keys → JV-880 → ePiano → Piano → Aeolus → Combo → Hammond → Bristol → CZ-101 → JX10 → MiniSynth → OB-Xd → Open303 → Vector → DX7 → FM Chips → IMFC → OPL3 → TX81Z → Chips → SID → Faust → Guitar → Physical → STK → AMY → Plaits → Granular → Sampler → Tape → Theremin → Csound → Pd → AWE32 → GUS → Paula → LinnDrum → DMX → Speech → SNES → Pico → TR-707 → RZ-1 → MKS-20 → MIDIverb → Prophet-5 → Geonkick → ADPCM → Demoscene (59; 57 = Geonkick).
 **Nedostupné enginy** (chybí ROM nebo SoundFont, selhal start, engine není v tomto
 buildu – JV-880 bez `JV880=1`) se nepřeskakují: dají se
 vybrat, hrají ticho a OLED ukáže `N/A`, důvod (např. `Missing yrw801.rom`) a co je
@@ -175,7 +176,7 @@ také na klávesách 1–4 a na numerické klávesnici 1–4.
 | `F0 7D 00 F7` | restart |
 | `F0 7D 01 xx F7` | sada ROM MT-32 (00 = MT-32 old, 01 = MT-32 new, 02 = CM-32L) |
 | `F0 7D 02 xx F7` | SoundFont číslo `xx` |
-| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`, Geonkick = `39`, ADPCM = `3A`) |
+| `F0 7D 03 xx F7` | přepnout engine `xx` (MT-32 = `00`, SoundFont = `01`, AudioPCI = `02`, GZ-70SP = `03`, OPL4 = `04`, SC-55 = `05`, SC-88 = `06`, SoundScape = `07`, TG100 = `08`, XG = `09`, Ensoniq = `0A`, Home Keys = `0B`, JV-880 = `0C`, ePiano = `0D`, Piano = `0E`, Aeolus = `0F`, Combo = `10`, Hammond = `11`, Bristol = `12`, CZ-101 = `13`, JX10 = `14`, MiniSynth = `15`, OB-Xd = `16`, Open303 = `17`, Vector = `18`, DX7 = `19`, FM Chips = `1A`, IMFC = `1B`, OPL3 = `1C`, TX81Z = `1D`, Chips = `1E`, SID = `1F`, Faust = `20`, Guitar = `21`, Physical = `22`, STK = `23`, AMY = `24`, Plaits = `25`, Granular = `26`, Sampler = `27`, Tape = `28`, Theremin = `29`, Csound = `2A`, Pd = `2B`, AWE32 = `2C`, GUS = `2D`, Paula = `2E`, LinnDrum = `2F`, DMX = `30`, Speech = `31`, SNES = `32`, Pico = `33`, TR-707 = `34`, RZ-1 = `35`, MKS-20 = `36`, MIDIverb = `37`, Prophet-5 = `38`, Geonkick = `39`, ADPCM = `3A`, Demoscene = `3B`) |
 | `F0 7D 04 xx F7` | MT-32: prohodit stereo kanály (00/01) |
 
 ### Co platí pro všechny nové enginy
@@ -237,6 +238,9 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Prophet-5 | **cutoff** (CC 74), **rezonance** (CC 71), **obálka filtru** (CC 79), náběh / pokles / uvolnění obou obálek (CC 73 / 75 / 72), **poly-mod** osc B (CC 77; Six-Trak modulace filtru VCO), glide (CC 5) – střed = patch | F1 hlasitost, F2 expression, F3 mod wheel (CC 1), F4 šum (CC 78), F5 rychlost LFO (CC 76), F6 rozladění osc B (CC 94; Six-Trak rozladění unisonu) |
 | Geonkick | vybraná perkuse: **ladění** (CC 102, ±12 půltónů), **délka** (CC 103), **tón** (CC 104, střed = vypnuto, níž LP, výš HP), **drive** (CC 105), úroveň (CC 106), panorama (CC 107); ladění kitu (CC 108), **výběr perkuse** (CC 109) | **hlasitost skupin** (CC 110–117): kopák, virbl, tleskání / rim, hi-hat, tomy, činely, perkuse, ostatní; F9 master (CC 118) |
 | ADPCM | **filtr** (CC 74, 127 = vypnutý), **takt čipu** (CC 76, výška a rychlost ±1 oktáva), **bit crush** (CC 77), uvolnění (CC 72, 0 = one-shot), náběh (CC 73), posun frází (CC 102), banka ROM (CC 103), fráze presetu Pitched (CC 104) | F1 hlasitost, F2 expression |
+| Demoscene: Falcon | **míra FM** (CC 102), **poměr modulátoru** (CC 103), zpětná vazba modulátoru / nosné (CC 104 / 105), **pokles modulátoru** (CC 106), náběh (CC 107), uvolnění (CC 108), rozladění unisona (CC 109) | F1 hlasitost, F2 expression, F3 mod wheel (vibrato), F4 rychlost vibrata (CC 76), F5 glide (CC 5) |
+| Demoscene: Slaughter | **cutoff** (CC 102), **rezonance** (CC 103), **obálka filtru** (CC 104), pokles obálky filtru (CC 105), vlna osc. 1 (CC 106), úroveň osc. 2 (CC 107), náběh (CC 108), uvolnění (CC 109) | F1 hlasitost, F2 expression, F3 mod wheel (vibrato), F4 rychlost vibrata (CC 76), F5 glide (CC 5) |
+| Demoscene: Tunefish 4 | **LP cutoff** (CC 102), **LP rezonance** (CC 103), **šířka pásma** (CC 104), **počet harmonických** (CC 105), tlumení (CC 106), drive (CC 107), náběh / uvolnění obálky 1 (CC 108 / 109) | F1 hlasitost, F2 expression, F3 mod wheel (zdroj mod matrix), F4 rychlost LFO 1 (CC 76), F5 glide (CC 5) |
 | Pico: M1 | **cutoff**, **VDF EG intensity**, **náběh**, **uvolnění** (posun kolem hodnoty programu, střed = beze změny; jen režim programu), joystick +Y (vibrato, CC 1), joystick −Y (VDF MG, CC 2), rotary pomalu / rychle (CC 65) | F1 hlasitost |
 | Pico: Solina | **crescendo** (CC 73), **sustain** (CC 72), **hloubka ensemble** (CC 93, 0 = ensemble vypnutý), rychlost ensemble (CC 76), hloubka tremola (CC 92), **tón** (CC 74, střed = originál), šíře sterea (CC 94), phaser (CC 95, 0 = vypnutý) | **úrovně registrů** Contrabass, Cello, Viola, Violin, Trumpet, Horn (CC 102–107), F7 Bass Volume (CC 108), F8 expression, F9 hlasitost |
 | Pico: Prophet VS | **vektor X / Y** (joystick, CC 16 / 17, střed = 64), **cutoff** (CC 74), **rezonance** (CC 71), hloubka obálky filtru (CC 79), náběh (CC 73), doznění (CC 72), čas obálky mixu (CC 18); knoby 3–8 posouvají parametry programu (střed = beze změny) | F1 hlasitost, F2 mod wheel, F3 chorus (CC 93), F4 rychlost LFO (CC 76), F5 glide (CC 5) |
@@ -4048,6 +4052,58 @@ C4 = originál), 4 *Sample map* (noty ze `samples.txt`, jen když je mají).
 > **odhad Pi 3 ~5 % při 8 hlasech, ~20 % při 32**. **Neověřeno: skutečné ROM
 > her, poslech, Windows exe, Pi 3** (viz `TODO_ADPCM.md`, podrobnosti
 > `README_ADPCM.md`).
+
+## 59 · Demoscene (WaveSabre a Tunefish 4)
+
+**Co to je:** syntezátory, kterými demoscéna skládá hudbu do 64k inter –
+zvuk se počítá až při běhu, ze stovek bajtů parametrů. Engine přebírá **jen
+DSP** (bez VST, GUI a Win32):
+- **WaveSabre** (logicoma, MIT, commit `9245fb8`): **Falcon** (2 operátory FM
+  se zpětnou vazbou, unisono) a **Slaughter** (3 oscilátory + šum, stavový
+  filtr s obálkou). Za syntezátorem hraje **řetězec efektů patche** (Scissor,
+  Leveller, Crusher, Echo, Smasher, Chamber, Twister, Cathedral). Specimen
+  (vzorky GSM přes Windows ACM), Adultery (Windows `gm.dls`) a Thunder chybí –
+  potřebují Windows.
+- **Tunefish 4** (Brain Control, GPL-3, commit `7e48ce8`): aditivní spektrum
+  převedené IFFT na vlnu, LP / HP / BP / notch filtry, 2 obálky, 2 LFO, mod
+  matrix, efekty (distorze, delay, chorus, flanger, reverb, formant, EQ).
+
+**Potřebuje:** nic, patche jsou vestavěné.
+
+**Tlačítka:** varianta = **syntezátor** (Falcon, Slaughter, Tunefish 4),
+preset = **patch**: Falcon 72 a Slaughter 123 stop testovacích projektů
+WaveSabre (MIT; název stopy, u obecných názvů píseň + číslo), Tunefish 91
+továrních patchů (bez „INIT“). Názvy jsou původní (i hrubé, např. „Sex Arp“).
+
+**Hraní:**
+- Strop hlasů `voices` (výchozí **8**, unisono se počítá), při přetečení se
+  krade nejstarší hlas. WaveSabre nemá citlivost na velocity (jako originál),
+  Tunefish ano (podle patche).
+- Hlasitost presetů je vyrovnaná tabulkou zisků z kalibrace host testu.
+- Program change = patch, **CC 0** (bank select 0–2) = syntezátor pro další
+  program change. Pitch bend ±2 půltóny, sustain CC 64.
+- Mod wheel: WaveSabre přidá vibrato (až půl tónu), Tunefish je zdroj mod
+  matrix. CC 76 rychlost vibrata / LFO 1, CC 5 glide (WaveSabre jen v mono
+  patchích).
+
+**Displej:** patch, pod ním syntezátor, číslo patche a hrající hlasy / strop.
+
+**MIDI:** note on/off, program change, pitch bend, CC 0, 1, 5, 7, 11, 64, 76,
+102–109, 120, 121, 123; kanál `channel` (0 = všechny).
+
+**Nastavení:** `[demoscene] gain` (1,0), `synth` (1 Falcon, 2 Slaughter,
+3 Tunefish 4), `preset` (1–123), `voices` (0 = výchozí 8, 1–64), `channel` (0).
+
+**Výběr enginu SysExem:** `F0 7D 03 3B F7` (číslo 59).
+
+> **Stav (2026-12-23):** ověřeno host testem `tests/demoscene` (všech 286
+> patchů: ne-ticho, NaN, ladění f0, zátěž; ovládání) a kontrolou překladu pro
+> Pi. Zátěž na PC (1 jádro i5-3570) při 8 hlasech: průměr Falcon ~11 %,
+> Slaughter ~7 %, Tunefish ~5 %, nejhorší patche ~25–28 % → **odhad Pi 3
+> (×10) průměrně 50–110 %, těžké patche přetíží** – na desce změřit (log
+> „Render load“) a případně snížit `voices`. **Neověřeno:
+> poslech, Windows exe, Pi 3** (viz `TODO_DEMOSCENE.md`, podrobnosti
+> `README_DEMOSCENE.md`).
 
 ---
 

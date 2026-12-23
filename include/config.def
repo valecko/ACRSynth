@@ -520,6 +520,14 @@ CFG(filter,			int,				AdpcmFilter,				0						)
 CFG(release,			int,				AdpcmRelease,				0						)
 END_SECTION
 
+BEGIN_SECTION(demoscene)
+CFG(gain,			float,				DemosceneGain,				1.0f						)
+CFG(synth,			int,				DemosceneSynth,				1						)
+CFG(preset,			int,				DemoscenePreset,			1						)
+CFG(voices,			int,				DemosceneVoices,			0						)
+CFG(channel,			int,				DemosceneChannel,			0						)
+END_SECTION
+
 BEGIN_SECTION(speech)
 CFG(gain,			float,				SpeechGain,				1.0f						)
 CFG(channel,			int,				SpeechChannel,				0						)

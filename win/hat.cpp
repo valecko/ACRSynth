@@ -82,6 +82,7 @@
 #include "synth/prophet5synth.h"
 #include "synth/geonkicksynth.h"
 #include "synth/adpcmsynth.h"
+#include "synth/demoscenesynth.h"
 #include "synth/speechsynth.h"
 #include "synth/snessynth.h"
 #include "synth/dexedsynth.h"
@@ -247,6 +248,7 @@ namespace
 		CProphet5Synth* m_pProphet5Synth = nullptr;
 		CGeonkickSynth* m_pGeonkickSynth = nullptr;
 		CAdpcmSynth* m_pAdpcmSynth = nullptr;
+		CDemosceneSynth* m_pDemosceneSynth = nullptr;
 		CSpeechSynth* m_pSpeechSynth = nullptr;
 		CSnesSynth* m_pSnesSynth = nullptr;
 #ifdef ACRSYNTH_JV880
@@ -365,6 +367,7 @@ namespace
 		m_pProphet5Synth = InitEngine(TSynth::Prophet5, new CProphet5Synth(nRate), "Prophet-5");
 		m_pGeonkickSynth = InitEngine(TSynth::Geonkick, new CGeonkickSynth(nRate), "Geonkick");
 		m_pAdpcmSynth = InitEngine(TSynth::Adpcm, new CAdpcmSynth(nRate), "ADPCM");
+		m_pDemosceneSynth = InitEngine(TSynth::Demoscene, new CDemosceneSynth(nRate), "Demoscene");
 		m_pSpeechSynth = InitEngine(TSynth::Speech, new CSpeechSynth(nRate), "Speech");
 		m_pSnesSynth = InitEngine(TSynth::SNES, new CSnesSynth(nRate), "SNES");
 #ifdef ACRSYNTH_JV880
@@ -457,6 +460,7 @@ namespace
 		m_Panel.AddEngine(TSynth::Prophet5, m_pProphet5Synth, "Prophet-5");
 		m_Panel.AddEngine(TSynth::Geonkick, m_pGeonkickSynth, "Geonkick");
 		m_Panel.AddEngine(TSynth::Adpcm, m_pAdpcmSynth, "ADPCM");
+		m_Panel.AddEngine(TSynth::Demoscene, m_pDemosceneSynth, "Demoscene");
 		m_Panel.AddEngine(TSynth::Speech, m_pSpeechSynth, "Speech");
 		m_Panel.AddEngine(TSynth::SNES, m_pSnesSynth, "SNES");
 		m_Panel.AddPlannedEngines();
@@ -526,6 +530,7 @@ namespace
 			case TSynth::Prophet5: return m_pProphet5Synth;
 			case TSynth::Geonkick: return m_pGeonkickSynth;
 			case TSynth::Adpcm: return m_pAdpcmSynth;
+			case TSynth::Demoscene: return m_pDemosceneSynth;
 			case TSynth::Speech: return m_pSpeechSynth;
 			case TSynth::SNES: return m_pSnesSynth;
 #ifdef ACRSYNTH_JV880
@@ -594,6 +599,7 @@ namespace
 		if (p == m_pProphet5Synth) return "Prophet-5";
 		if (p == m_pGeonkickSynth) return "Geonkick";
 		if (p == m_pAdpcmSynth) return "ADPCM";
+		if (p == m_pDemosceneSynth) return "Demoscene";
 		if (p == m_pSpeechSynth) return "Speech";
 		if (p == m_pSnesSynth) return "SNES";
 #ifdef ACRSYNTH_JV880
@@ -644,7 +650,7 @@ namespace
 		CSynthBase* const All[] = {m_pMT32Synth, m_pSoundFontSynth, m_pHammondSynth, m_pDexedSynth, m_pOPL3Synth, m_pMiniSynthSynth,
 		                           m_pOpen303Synth, m_pPlaitsSynth, m_pAmySynth, m_pPhysicalSynth, m_pEPianoSynth, m_pStkSynth,
 		                           m_pAeolusSynth, m_pJX10Synth, m_pObxdSynth, m_pPianoSynth, m_pImfcSynth,
-		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pPicoSynth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pProphet5Synth, m_pGeonkickSynth, m_pAdpcmSynth, m_pSpeechSynth, m_pSnesSynth
+		                           m_pSC55Synth, m_pSoundScapeSynth, m_pOPL4Synth, m_pSidSynth, m_pChipsSynth, m_pThereminSynth, m_pSamplerSynth, m_pAudioPCISynth, m_pFMChipsSynth, m_pGranularSynth, m_pVectorSynth, m_pFaustSynth, m_pTapeSynth, m_pBristolSynth, m_pTX81ZSynth, m_pCZ101Synth, m_pGZ70SPSynth, m_pXGSynth, m_pTG100Synth, m_pPdSynth, m_pComboSynth, m_pHomeKeysSynth, m_pEnsoniqSynth, m_pSC88Synth, m_pGuitarSynth, m_pCsoundSynth, m_pAWE32Synth, m_pGUSSynth, m_pPaulaSynth, m_pLinnDrumSynth, m_pDmxSynth, m_pPicoSynth, m_pTR707Synth, m_pRZ1Synth, m_pMKS20Synth, m_pMidiverbSynth, m_pProphet5Synth, m_pGeonkickSynth, m_pAdpcmSynth, m_pDemosceneSynth, m_pSpeechSynth, m_pSnesSynth
 #ifdef ACRSYNTH_JV880
 		                           , m_pJV880Synth
 #endif

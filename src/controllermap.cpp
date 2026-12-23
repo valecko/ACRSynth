@@ -12,6 +12,7 @@
 
 #include "controllermap.h"
 #include "synth/picoinstrument.h"
+#include "synth/demoscene/demoscenecore.h"
 
 namespace
 {
@@ -470,6 +471,13 @@ namespace
 		 {CC(74, "Filter"), CC(76, "Chip rate"), CC(77, "Bit crush"), CC(72, "Release"), CC(73, "Attack"),
 		  CC(102, "Phrase shift"), CC(103, "ROM bank"), CC(104, "Pitched phrase")},
 		 {CC(7, "Volume"), CC(11, "Expression"), N, N, N, N, N, N, N}},
+
+		// 59 Demoscene: profil syntezátoru je v DemosceneProfiles níž; tento platí
+		// jen bez vybraného syntezátoru (knoby CC 102-109, význam podle syntezátoru)
+		{TSynth::Demoscene,
+		 {CC(102, "Knob 1"), CC(103, "Knob 2"), CC(104, "Knob 3"), CC(105, "Knob 4"),
+		  CC(106, "Knob 5"), CC(107, "Knob 6"), CC(108, "Knob 7"), CC(109, "Knob 8")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(76, "LFO rate"), CC(5, "Glide"), N, N, N, N}},
 	};
 
 	#undef GM_MIXER_FADERS
@@ -580,6 +588,44 @@ namespace
 	              "every Pico instrument (TPicoInstrument) needs a knob/fader profile in controllermap.cpp");
 }
 
+namespace
+{
+	// 59 Demoscene: profily syntezátorů (nVariant = CDemosceneCore::TVariant,
+	// CDemosceneSynth ho vrací v GetControllerProfile). Knoby = CC 102-109 jádra
+	// (demoscenecore.cpp, tabulka Knobs), táhla = hlasitost, expression, mod wheel
+	// (vibrato), rychlost vibrata / LFO 1 a glide
+	#define DEMOSCENE_FADERS \
+		{CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(76, "LFO rate"), CC(5, "Glide"), N, N, N, N}
+
+	const CControllerMap::TProfile DemosceneProfiles[] = {
+		// WaveSabre Falcon (2 operátory FM)
+		{TSynth::Demoscene,
+		 {CC(102, "FM amount"), CC(103, "Mod ratio"), CC(104, "Mod feedback"), CC(105, "Car feedback"),
+		  CC(106, "Mod decay"), CC(107, "Attack"), CC(108, "Release"), CC(109, "Unison detune")},
+		 DEMOSCENE_FADERS,
+		 static_cast<int>(CDemosceneCore::Falcon)},
+
+		// WaveSabre Slaughter (subtraktivní)
+		{TSynth::Demoscene,
+		 {CC(102, "Cutoff"), CC(103, "Resonance"), CC(104, "Filter env"), CC(105, "Filter decay"),
+		  CC(106, "Osc1 wave"), CC(107, "Osc2 level"), CC(108, "Attack"), CC(109, "Release")},
+		 DEMOSCENE_FADERS,
+		 static_cast<int>(CDemosceneCore::Slaughter)},
+
+		// Tunefish 4 (aditivní generátor, filtry)
+		{TSynth::Demoscene,
+		 {CC(102, "LP cutoff"), CC(103, "LP resonance"), CC(104, "Bandwidth"), CC(105, "Harmonics"),
+		  CC(106, "Damp"), CC(107, "Drive"), CC(108, "Env1 attack"), CC(109, "Env1 release")},
+		 DEMOSCENE_FADERS,
+		 static_cast<int>(CDemosceneCore::Tunefish)},
+	};
+
+	#undef DEMOSCENE_FADERS
+
+	static_assert(sizeof(DemosceneProfiles) / sizeof(DemosceneProfiles[0]) == CDemosceneCore::VariantCount,
+	              "every Demoscene synthesizer (CDemosceneCore::TVariant) needs a knob/fader profile in controllermap.cpp");
+}
+
 CControllerMap::CControllerMap()
 	: m_bEnabled(true),
 	  m_nFirstKnobCC(20),
@@ -601,6 +647,10 @@ const CControllerMap::TProfile* CControllerMap::GetProfile(TSynth Engine, int nV
 {
 	if (Engine == TSynth::Pico)
 		for (const auto& Profile : PicoProfiles)
+			if (Profile.nVariant == nVariant)
+				return &Profile;
+	if (Engine == TSynth::Demoscene)
+		for (const auto& Profile : DemosceneProfiles)
 			if (Profile.nVariant == nVariant)
 				return &Profile;
 	for (const auto& Profile : Profiles)

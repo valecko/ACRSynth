@@ -57,5 +57,6 @@
 "55":"Alesis MIDIverb reverb / delay (DSP from MAME) fed by a built-in synth",
 "56":"Sequential Circuits Prophet-5 and Six-Trak analog voices from MAME (CEM3340, CEM3320, CEM3310, CEM3394) played from MIDI without firmware",
 "57":"Percussion synthesis with the Geonkick DSP: 9 kits of kicks, snares, hi-hats, toms and bells rendered from oscillators and envelopes, no samples",
-"58":"Arcade lo-fi sampler: ADPCM / PCM sample chips of arcade boards from MAME (OKI MSM6295, NEC uPD7759, MSM5205, YMZ280B, K053260, Sega PCM) playing your own sample ROMs"
+"58":"Arcade lo-fi sampler: ADPCM / PCM sample chips of arcade boards from MAME (OKI MSM6295, NEC uPD7759, MSM5205, YMZ280B, K053260, Sega PCM) playing your own sample ROMs",
+"59":"Synthesizers of the demoscene (64k intros): WaveSabre Falcon (FM) and Slaughter (subtractive) with the WaveSabre effects, and the additive Tunefish 4, 286 built-in patches"
 }

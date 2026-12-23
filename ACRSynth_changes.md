@@ -72,6 +72,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
 | `[geonkick]` | nová sekce: `gain` (1,0), `kit` (1–9, výchozí 1), `channel` (0–16, výchozí 10); `default_synth = geonkick` | 2026-12-23 |
 | `[adpcm]` | nová sekce: `gain` (1,0), `path` (`adpcm`, složka sad ROM na SD), `set` (podsložka po startu), `preset` (1–4, mapa not), `voices` (1–32, 8), `channel` (0), `interpolate` (0 / 1), `filter` (Hz, 0 = vypnutý), `release` (0–127, 0 = one-shot); `default_synth = adpcm`; složka `adpcm/<sada>/` se `set.txt` a `samples.txt` (viz `sdcard/adpcm/README.txt`) | 2026-12-23 |
+| `[demoscene]` | nová sekce: `gain` (1,0), `synth` (1–3: Falcon, Slaughter, Tunefish 4), `preset` (1–123), `voices` (0 = výchozí 8, 1–64), `channel` (0 = všechny); `default_synth = demoscene` | 2026-12-23 |
 
 ## SysEx
 
@@ -91,7 +92,8 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `F0 7D 03 33 F7` | engine **Pico** (D-50, M1, Solina; nástroj = varianta) místo D-50; `F0 7D 03 38 F7` (M1) a `F0 7D 03 39 F7` (Solina) už nic nevyberou, poslední engine je MIDIverb `37` | 2026-12-21 |
 | `F0 7D 03 38 F7` | nový engine **Prophet-5** (56, Prophet-5 a Six-Trak z MAME) | 2026-12-22 |
 | `F0 7D 03 39 F7` | nový engine **Geonkick** (57, perkusní syntéza) | 2026-12-23 |
-| `F0 7D 03 3A F7` | nový engine **ADPCM** (58, arkádové ADPCM / PCM čipy z MAME; 57 = Geonkick); poslední engine. MIDI: noty = fráze podle presetu, CC 72–74, 76, 77, 102–104 (viz `README_ADPCM.md`) | 2026-12-23 |
+| `F0 7D 03 3A F7` | nový engine **ADPCM** (58, arkádové ADPCM / PCM čipy z MAME; 57 = Geonkick). MIDI: noty = fráze podle presetu, CC 72–74, 76, 77, 102–104 (viz `README_ADPCM.md`) | 2026-12-23 |
+| `F0 7D 03 3B F7` | nový engine **Demoscene** (59, WaveSabre Falcon / Slaughter a Tunefish 4); poslední engine. MIDI: CC 0 = syntezátor, program change = patch, CC 1, 5, 64, 76, 102–109 (viz `README_DEMOSCENE.md`) | 2026-12-23 |
 
 ## Tlačítka
 
@@ -675,6 +677,19 @@ tleskání / rim, hi-hat, tomy, činely, perkuse, ostatní), 118 master; GM / GS
 reset. Knoby K1–K8 → CC 102–109, táhla F1–F9 → CC 110–118. Varianta = kit,
 preset = perkuse. SysEx `F0 7D 03 39 F7` (číslo 57).
 `README_ACRSynth.md`, kapitola 57 (2026-12-23).
+
+## MIDI v enginu Demoscene
+
+Syntezátory z demoscény (WaveSabre Falcon / Slaughter, Tunefish 4). Note
+on/off (WaveSabre bez velocity), program change = patch zvoleného
+syntezátoru, CC 0 (bank select 0–2) = syntezátor pro další program change,
+CC 1 mod wheel (WaveSabre vibrato, Tunefish mod matrix), CC 5 glide, CC 7,
+11, CC 64 sustain, CC 76 rychlost vibrata / LFO 1, CC 102–109 osm parametrů
+syntezátoru, CC 120, 121, 123, pitch bend ±2 půltóny, GM / GS reset; kanál
+`[demoscene] channel` (0 = všechny). Knoby K1–K8 → CC 102–109 (profil podle
+syntezátoru), táhla F1–F5 → CC 7, 11, 1, 76, 5. Varianta = syntezátor,
+preset = patch. SysEx `F0 7D 03 3B F7` (číslo 59).
+`README_ACRSynth.md`, kapitola 59 (2026-12-23).
 
 ## MIDI v enginu Prophet-5
 

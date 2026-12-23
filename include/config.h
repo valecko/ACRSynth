@@ -94,7 +94,8 @@ public:
 		ENUM(MIDIverb, midiverb)    \
 		ENUM(Prophet5, prophet5)    \
 		ENUM(Geonkick, geonkick)    \
-		ENUM(Adpcm, adpcm)
+		ENUM(Adpcm, adpcm)          \
+		ENUM(Demoscene, demoscene)
 
 	#define ENUM_AUDIOOUTPUTDEVICE(ENUM) \
 		ENUM(PWM, pwm)                   \

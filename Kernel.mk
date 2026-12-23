@@ -269,6 +269,34 @@ OBJS		:=	src/config.o \
 			src/synth/adpcm/adpcmchips.o \
 			src/synth/adpcm/adpcmcore.o \
 			src/synth/adpcmsynth.o \
+			src/synth/demoscene/wavesabre/AllPass.o \
+			src/synth/demoscene/wavesabre/AllPassDelay.o \
+			src/synth/demoscene/wavesabre/BiquadFilter.o \
+			src/synth/demoscene/wavesabre/Cathedral.o \
+			src/synth/demoscene/wavesabre/Chamber.o \
+			src/synth/demoscene/wavesabre/Comb.o \
+			src/synth/demoscene/wavesabre/Crusher.o \
+			src/synth/demoscene/wavesabre/DelayBuffer.o \
+			src/synth/demoscene/wavesabre/Device.o \
+			src/synth/demoscene/wavesabre/Echo.o \
+			src/synth/demoscene/wavesabre/Envelope.o \
+			src/synth/demoscene/wavesabre/Falcon.o \
+			src/synth/demoscene/wavesabre/Helpers.o \
+			src/synth/demoscene/wavesabre/Leveller.o \
+			src/synth/demoscene/wavesabre/ResampleBuffer.o \
+			src/synth/demoscene/wavesabre/Scissor.o \
+			src/synth/demoscene/wavesabre/Slaughter.o \
+			src/synth/demoscene/wavesabre/Smasher.o \
+			src/synth/demoscene/wavesabre/StateVariableFilter.o \
+			src/synth/demoscene/wavesabre/SynthDevice.o \
+			src/synth/demoscene/wavesabre/Twister.o \
+			src/synth/demoscene/tunefish/runtime/runtime.o \
+			src/synth/demoscene/tunefish/runtime/random.o \
+			src/synth/demoscene/tunefish/runtime/simd.o \
+			src/synth/demoscene/tunefish/synth/tf4.o \
+			src/synth/demoscene/tunefish/synth/tf4fx.o \
+			src/synth/demoscene/demoscenecore.o \
+			src/synth/demoscenesynth.o \
 			src/synth/speech/chipsp0256.o \
 			src/synth/speech/chipvotrax.o \
 			src/synth/speech/chiptms5220.o \
@@ -384,6 +412,10 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/geonkick/*.d src/synth/geonkick/*.o \
 			src/synth/geonkick/dsp/*.d src/synth/geonkick/dsp/*.o \
 			src/synth/adpcm/*.d src/synth/adpcm/*.o \
+			src/synth/demoscene/*.d src/synth/demoscene/*.o \
+			src/synth/demoscene/wavesabre/*.d src/synth/demoscene/wavesabre/*.o \
+			src/synth/demoscene/tunefish/runtime/*.d src/synth/demoscene/tunefish/runtime/*.o \
+			src/synth/demoscene/tunefish/synth/*.d src/synth/demoscene/tunefish/synth/*.o \
 			src/synth/speech/*.d src/synth/speech/*.o \
 			src/synth/snes/*.d src/synth/snes/*.o \
 			src/synth/m1/*.d src/synth/m1/*.o \
@@ -807,6 +839,12 @@ src/synth/gus/gf1/gf1.o src/synth/gus/gf1/gf1.d: CFLAGS += -w
 # ACRSynth patches: no threads, glibc rand_r range, bezier without pow) -w
 GEONKICK_DSP_OBJS :=	$(filter src/synth/geonkick/dsp/%,$(OBJS))
 $(GEONKICK_DSP_OBJS) $(GEONKICK_DSP_OBJS:.o=.d): CFLAGS += -w
+# Demoscene: WaveSabre (MIT) and Tunefish 4 (GPL-3.0+), taken C++ code with
+# ACRSynth patches (voice stealing, scalar SIMD, no MXCSR / clock) -w;
+# WaveSabre includes its headers as <WaveSabreCore/...>
+DEMOSCENE_TAKEN_OBJS :=	$(filter src/synth/demoscene/wavesabre/% src/synth/demoscene/tunefish/%,$(OBJS))
+$(DEMOSCENE_TAKEN_OBJS) $(DEMOSCENE_TAKEN_OBJS:.o=.d): CFLAGS += -w
+$(DEMOSCENE_TAKEN_OBJS) $(DEMOSCENE_TAKEN_OBJS:.o=.d): CPPFLAGS += -I src/synth/demoscene/wavesabre
 # SNES: S-DSP of blargg snes_spc 0.9.0 (SPC_DSP.cpp, taken code without changes) -w
 src/synth/snes/snesdsp.o src/synth/snes/snesdsp.d: CFLAGS += -w
 # SID: reSIDfp (libresidfp 1.3.0) copied into src/synth/sid/residfp (headers in

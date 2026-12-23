@@ -87,9 +87,10 @@ enum class TSynth
 	Prophet5,  // 56 // Prophet-5 a Six-Trak (MAME)
 	Geonkick,  // 57 // perkusní syntéza Geonkick
 	Adpcm,     // 58 // ADPCM/PCM čipy z MAME (57 = Geonkick, jiná větev)
+	Demoscene, // 59 // WaveSabre Falcon / Slaughter a Tunefish 4
 };
 
 // ACRSynth: poslední engine (počet enginů = LastSynth + 1)
-constexpr TSynth LastSynth = TSynth::Adpcm;
+constexpr TSynth LastSynth = TSynth::Demoscene;
 
 #endif
