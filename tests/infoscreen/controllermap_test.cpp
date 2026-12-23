@@ -370,6 +370,43 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, static_cast<int>(TPicoInstrument::Solina)) && nMessage == CCMessage(0, 102, 80),
 	      "Pico Solina fader 1 -> CC 102 (got %08X)", nMessage);
 
+	// Physical: Elements / Rings (varianta 0 / 1) mají profil enginu (knob 1 -> CC 71),
+	// Warps (2): knob 1 -> CC 102 (algoritmus), knob 8 -> CC 72 (doznění), táhlo 3 -> CC 108;
+	// Tides (3): knob 5 -> CC 106 (režim výstupů), táhlo 4 -> CC 111 (oktáva), táhlo 7 volné
+	CHECK(CControllerMap::GetProfile(TSynth::Physical, 0) == CControllerMap::GetProfile(TSynth::Physical), "Physical Elements profile");
+	CHECK(CControllerMap::GetProfile(TSynth::Physical, 1) == CControllerMap::GetProfile(TSynth::Physical), "Physical Rings profile");
+	nMessage = CCMessage(0, 20, 40);
+	CHECK(Map.Translate(TSynth::Physical, nMessage, 1) && nMessage == CCMessage(0, 71, 40), "Rings knob 1 -> CC 71 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 20, 40);
+	CHECK(Map.Translate(TSynth::Physical, nMessage, 2) && nMessage == CCMessage(0, 102, 40), "Warps knob 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 90);
+	CHECK(Map.Translate(TSynth::Physical, nMessage, 2) && nMessage == CCMessage(0, 72, 90), "Warps knob 8 -> CC 72 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 72, 64);
+	CHECK(Map.Translate(TSynth::Physical, nMessage, 2) && nMessage == CCMessage(0, 108, 64), "Warps fader 3 -> CC 108 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 24, 100);
+	CHECK(Map.Translate(TSynth::Physical, nMessage, 3) && nMessage == CCMessage(0, 106, 100), "Tides knob 5 -> CC 106 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 73, 64);
+	CHECK(Map.Translate(TSynth::Physical, nMessage, 3) && nMessage == CCMessage(0, 111, 64), "Tides fader 4 -> CC 111 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 76, 64);
+	CHECK(!Map.Translate(TSynth::Physical, nMessage, 3), "Tides fader 7 is free");
+	{
+		const char* const PhysicalModuleNames[] = {"Phys Warps", "Phys Tides"};
+		for (int nModule = 2; nModule <= 3; ++nModule)
+		{
+			const CControllerMap::TProfile* pProfile = CControllerMap::GetProfile(TSynth::Physical, nModule);
+			CHECK(pProfile && pProfile->nVariant == nModule, "Physical module %d has no profile", nModule);
+			if (!pProfile)
+				continue;
+			printf("%-11s knobs:", PhysicalModuleNames[nModule - 2]);
+			for (const auto& Target : pProfile->Knobs)
+				printf(" %s;", Target.pName ? Target.pName : "-");
+			printf("\n            faders:");
+			for (const auto& Target : pProfile->Faders)
+				printf(" %s;", Target.pName ? Target.pName : "-");
+			printf("\n");
+		}
+	}
+
 	// TR707 a RZ1: knob 1 -> CC 102 (ladění basu), knob 8 -> CC 109, táhlo 1 -> CC 110
 	// (hlasitost basu), táhlo 9 -> CC 118 (master); kanál zůstává
 	const TSynth DrumEngines[] = {TSynth::TR707, TSynth::RZ1};

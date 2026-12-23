@@ -51,6 +51,8 @@ OBJS		:=	src/config.o \
 			src/synth/plaitssynth.o \
 			src/synth/physical/physicalcore.o \
 			src/synth/physical/ringspart.o \
+			src/synth/physical/warpsvoice.o \
+			src/synth/physical/tidesvoice.o \
 			src/synth/physicalsynth.o \
 			src/synth/epiano/epianocore.o \
 			src/synth/epianosynth.o \
@@ -472,10 +474,12 @@ PLAITS_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/plaits/dsp/*.cc $(
 OBJS		+=	$(PLAITS_OBJS)
 EXTRACLEAN	+=	$(PLAITS_OBJS) $(PLAITS_OBJS:.o=.d)
 
-# Elements and Rings (Mutable Instruments) for the Physical engine: same eurorack
-# repository and stmlib objects as Plaits, same flags
-PHYSICAL_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/elements/dsp/*.cc $(EURORACKHOME)/rings/dsp/*.cc)) \
-			$(EURORACKHOME)/elements/resources.o $(EURORACKHOME)/rings/resources.o
+# Elements, Rings, Warps and Tides 2 (Mutable Instruments) for the Physical engine:
+# same eurorack repository and stmlib objects as Plaits, same flags
+PHYSICAL_OBJS	:=	$(patsubst %.cc,%.o,$(wildcard $(EURORACKHOME)/elements/dsp/*.cc $(EURORACKHOME)/rings/dsp/*.cc \
+			$(EURORACKHOME)/warps/dsp/*.cc)) \
+			$(EURORACKHOME)/elements/resources.o $(EURORACKHOME)/rings/resources.o $(EURORACKHOME)/warps/resources.o \
+			$(EURORACKHOME)/tides2/poly_slope_generator.o $(EURORACKHOME)/tides2/resources.o
 OBJS		+=	$(PHYSICAL_OBJS)
 EXTRACLEAN	+=	$(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d)
 
@@ -734,7 +738,9 @@ src/synth/plaits/plaitscore.o src/synth/plaits/plaitscore.d: CPPFLAGS += -includ
 $(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d): CFLAGS += -w $(PLAITS_FLAGS)
 $(PHYSICAL_OBJS) $(PHYSICAL_OBJS:.o=.d): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
 PHYSICAL_CORE	:=	src/synth/physical/physicalcore.o src/synth/physical/physicalcore.d \
-			src/synth/physical/ringspart.o src/synth/physical/ringspart.d
+			src/synth/physical/ringspart.o src/synth/physical/ringspart.d \
+			src/synth/physical/warpsvoice.o src/synth/physical/warpsvoice.d \
+			src/synth/physical/tidesvoice.o src/synth/physical/tidesvoice.d
 $(PHYSICAL_CORE): CFLAGS += $(PLAITS_FLAGS) -Wno-unused-local-typedefs
 $(PHYSICAL_CORE): CPPFLAGS += -include include/plaitscompat/plaits_prefix.h
 $(BEADS_OBJS) $(BEADS_OBJS:.o=.d): CFLAGS += -w $(PLAITS_FLAGS)

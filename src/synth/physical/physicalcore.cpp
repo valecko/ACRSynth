@@ -1,7 +1,8 @@
 //
 // physicalcore.cpp
 //
-// ACRSynth: physical modelling engine (Mutable Instruments Elements + Rings).
+// ACRSynth: physical modelling engine (Mutable Instruments Elements + Rings,
+// with Warps and Tides as further modules).
 // See physicalcore.h.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
@@ -25,6 +26,8 @@
 #include "elements/resources.h"
 #include "stmlib/dsp/dsp.h"
 #include "synth/physical/ringspart.h"
+#include "synth/physical/tidesvoice.h"
+#include "synth/physical/warpsvoice.h"
 
 namespace
 {
@@ -101,6 +104,115 @@ namespace
 
 	constexpr int RingsChords = 11;
 
+	// Warps presets: carrier 0 = own saw into input 1, 1-3 = internal oscillator
+	// (cross-modulation sine / triangle / saw, vocoder saw / pulse / noise).
+	// Algorithm: 0 xfade, 0.125 fold, 0.25 analog ring, 0.375 digital ring, 0.5 xor,
+	// 0.625 comparator, >= 0.725 vocoder.
+	struct TWarpsPreset
+	{
+		const char* Name;
+		float Algorithm, Timbre, Level1, Level2;
+		int Carrier;
+		CWarpsVoice::TWave Wave;
+		float Semitones, Detune;
+		float Attack, Decay, Sustain, Release;
+		float Gain;
+	};
+
+	constexpr unsigned WarpsModels = CPhysicalCore::FirstTidesModel - CPhysicalCore::FirstWarpsModel;
+	const TWarpsPreset WarpsPresets[WarpsModels] = {
+		// Name          Algo    Timbre Lvl1   Lvl2   Car Modulator wave           Semi   Cents  Att     Dec   Sus   Rel   Gain
+		{"Xfade Pad",    0.06f,  0.50f, 0.00f, 0.70f, 3, CWarpsVoice::WaveSaw,      7.0f,  8.0f, 0.400f, 1.0f, 0.8f, 0.9f, 2.2f},
+		{"Wavefolder",   0.125f, 0.45f, 0.00f, 0.80f, 2, CWarpsVoice::WaveSine,     0.0f,  0.0f, 0.005f, 0.6f, 0.4f, 0.3f, 1.3f},
+		{"Ring Bell",    0.25f,  0.30f, 0.00f, 0.80f, 1, CWarpsVoice::WaveSine,    14.0f, 31.0f, 0.002f, 1.8f, 0.0f, 1.5f, 1.0f},
+		{"Diode Ring",   0.25f,  0.70f, 0.00f, 0.70f, 3, CWarpsVoice::WaveTriangle, 7.0f,  0.0f, 0.010f, 0.8f, 0.6f, 0.4f, 1.5f},
+		{"Digital Ring", 0.375f, 0.50f, 0.00f, 0.80f, 1, CWarpsVoice::WaveSquare, -12.0f,  0.0f, 0.005f, 0.5f, 0.5f, 0.3f, 1.0f},
+		{"XOR Grit",     0.50f,  0.60f, 0.00f, 0.80f, 3, CWarpsVoice::WaveSquare,   5.0f,  0.0f, 0.005f, 0.4f, 0.7f, 0.2f, 1.05f},
+		{"Comparator",   0.625f, 0.40f, 0.00f, 0.80f, 2, CWarpsVoice::WaveSaw,     12.0f,  5.0f, 0.005f, 0.5f, 0.6f, 0.3f, 1.5f},
+		{"Vocoder Saw",  0.80f,  0.50f, 0.00f, 0.80f, 1, CWarpsVoice::WaveSquare,   0.0f,  0.0f, 0.020f, 0.5f, 0.8f, 0.4f, 1.3f},
+		{"Whisper",      0.95f,  0.55f, 0.00f, 0.80f, 3, CWarpsVoice::WaveSaw,      0.0f,  0.0f, 0.050f, 0.5f, 0.8f, 0.6f, 5.0f},
+		{"Dual Osc",     0.03f,  0.40f, 0.70f, 0.70f, 0, CWarpsVoice::WaveSaw,      0.0f,  7.0f, 0.010f, 0.6f, 0.8f, 0.4f, 2.6f},
+		{"FM Fold",      0.13f,  0.35f, 0.60f, 0.60f, 1, CWarpsVoice::WaveSine,    12.0f,  0.0f, 0.003f, 0.9f, 0.3f, 0.5f, 1.4f},
+		{"Noise Ring",   0.25f,  0.50f, 0.00f, 0.60f, 1, CWarpsVoice::WaveNoise,    0.0f,  0.0f, 0.002f, 0.3f, 0.0f, 0.3f, 1.6f},
+	};
+
+	// Tides presets. Output mode: 0 gates (level = shift), 1 amplitude (shift pans
+	// between outputs), 2 slope / phase (shift = phase offsets), 3 frequency (shift
+	// = ratio set). Envelope: AD (one-shot), AR (gate), loop (tremolo).
+	enum
+	{
+		OutGates,
+		OutAmplitude,
+		OutPhase,
+		OutFrequency
+	};
+
+	struct TTidesPreset
+	{
+		const char* Name;
+		float Shape, Slope, Smoothness, Shift;
+		int OutputMode;
+		CTidesVoice::TEnvelopeMode Envelope;
+		float EnvelopeTime, EnvelopeSlope, EnvelopeShape;
+		int Octave;
+		float Width;
+		float Gain;
+	};
+
+	constexpr unsigned TidesModels = CPhysicalCore::Models - CPhysicalCore::FirstTidesModel;
+	const TTidesPreset TidesPresets[TidesModels] = {
+		// Name          Shape  Slope  Smooth Shift  Output        Envelope                  Time   ESlope EShape Oct Width  Gain
+		{"Ramp Lead",    0.30f, 0.95f, 0.50f, 1.00f, OutGates,     CTidesVoice::EnvelopeAR,   0.30f, 0.05f, 0.50f, 0, 0.30f, 0.5f},
+		{"Soft Tri",     0.50f, 0.50f, 0.30f, 1.00f, OutGates,     CTidesVoice::EnvelopeAR,   0.60f, 0.20f, 0.50f, 0, 0.30f, 0.55f},
+		{"Fold Pluck",   0.40f, 0.50f, 0.85f, 1.00f, OutGates,     CTidesVoice::EnvelopeAD,   0.80f, 0.02f, 0.30f, 0, 0.40f, 0.6f},
+		{"Phase Chorus", 0.25f, 0.80f, 0.45f, 0.60f, OutPhase,     CTidesVoice::EnvelopeAR,   1.20f, 0.30f, 0.50f, 0, 1.00f, 0.6f},
+		{"Ratio Chord",  0.20f, 0.50f, 0.40f, 0.70f, OutFrequency, CTidesVoice::EnvelopeAR,   2.00f, 0.40f, 0.50f, 0, 0.90f, 0.9f},
+		{"Harm Bell",    0.10f, 0.50f, 0.60f, 0.90f, OutFrequency, CTidesVoice::EnvelopeAD,   3.00f, 0.01f, 0.20f, 0, 0.80f, 0.8f},
+		{"Pan Sweep",    0.50f, 0.70f, 0.50f, 0.50f, OutAmplitude, CTidesVoice::EnvelopeAR,   0.80f, 0.30f, 0.50f, 0, 1.00f, 3.5f},
+		{"Square Bass",  0.00f, 0.50f, 0.45f, 0.60f, OutGates,     CTidesVoice::EnvelopeAD,   0.60f, 0.02f, 0.40f, -1, 0.00f, 1.7f},
+		{"Tremolo",      0.60f, 0.40f, 0.50f, 1.00f, OutGates,     CTidesVoice::EnvelopeLoop, 0.18f, 0.50f, 0.50f, 0, 0.40f, 0.55f},
+		{"Slow Swell",   0.35f, 0.60f, 0.55f, 0.40f, OutPhase,     CTidesVoice::EnvelopeAR,   4.00f, 0.75f, 0.60f, 0, 1.00f, 0.65f},
+		{"Sub Smooth",   0.00f, 0.50f, 0.15f, 1.00f, OutGates,     CTidesVoice::EnvelopeAR,   0.30f, 0.10f, 0.50f, -2, 0.00f, 1.9f},
+		{"Shape Morph",  0.90f, 0.30f, 0.50f, 0.40f, OutFrequency, CTidesVoice::EnvelopeAR,   1.00f, 0.25f, 0.50f, 0, 0.70f, 0.6f},
+	};
+
+	// Several Warps / Tides voices are summed (the wrapper soft-limits the result)
+	constexpr float WarpsVoiceGain = 0.5f;
+	constexpr float TidesVoiceGain = 0.5f;
+	constexpr float TidesDCCoefficient = 0.002f; // ~15 Hz high-pass at 48 kHz
+
+	// CC 0..127 -> time: 1 ms ... 10 s (Warps ADSR), 2 ms ... 10 s (Tides envelope)
+	inline float WarpsTime(float nNorm) { return 0.001f * powf(10000.0f, nNorm); }
+	inline float TidesTime(float nNorm) { return 0.002f * powf(5000.0f, nNorm); }
+	inline int Step(float nNorm, int nSteps) { return std::min(static_cast<int>(nNorm * nSteps), nSteps - 1); }
+
+	// Voice for a note (Warps / Tides): 1. voice playing this note, 2. free voice,
+	// 3. oldest released voice, 4. oldest voice
+	template <class TVoice, class TState>
+	int FindVoice(TVoice* const* ppVoices, TState* pStates, unsigned nVoices, uint8_t nNote)
+	{
+		int nIndex = -1;
+		for (unsigned i = 0; i < nVoices && nIndex < 0; ++i)
+			if (pStates[i].Note == nNote && ppVoices[i]->IsBusy())
+				nIndex = i;
+		for (unsigned i = 0; i < nVoices && nIndex < 0; ++i)
+			if (!ppVoices[i]->IsBusy())
+				nIndex = i;
+		for (int nPass = 0; nPass < 2 && nIndex < 0; ++nPass)
+		{
+			uint32_t nOldest = UINT32_MAX;
+			for (unsigned i = 0; i < nVoices; ++i)
+			{
+				if ((nPass == 1 || pStates[i].Note == NoNote) && pStates[i].Age < nOldest)
+				{
+					nOldest = pStates[i].Age;
+					nIndex = i;
+				}
+			}
+		}
+		return nIndex;
+	}
+
 	// The decaying modal filters produce denormal numbers, which are very slow on
 	// x86 (and Circle leaves FPCR.FZ off): flush them to zero on the rendering core
 	inline void EnableFlushToZero()
@@ -153,7 +265,19 @@ CPhysicalCore::CPhysicalCore()
 	  m_PendingNotes{},
 	  m_nPendingNotes(0),
 	  m_nRingsNote(60),
-	  m_nRingsSilentBlocks(RingsSilentBlocksIdle)
+	  m_nRingsSilentBlocks(RingsSilentBlocksIdle),
+	  m_ModuleOut{0},
+	  m_nModuleFrames(0),
+	  m_nModuleOffset(0),
+	  m_Warps{},
+	  m_pWarpsVoices{},
+	  m_WarpsNotes{},
+	  m_nWarpsVoices(0),
+	  m_Tides{},
+	  m_pTidesVoices{},
+	  m_TidesNotes{},
+	  m_nTidesVoices(0),
+	  m_TidesDC{0}
 {
 }
 
@@ -165,11 +289,32 @@ CPhysicalCore::~CPhysicalCore()
 	delete m_pElementsReverb;
 	delete[] m_pElementsReverbBuffer;
 	delete m_pRingsPart;
+	for (CWarpsVoice* pVoice : m_pWarpsVoices)
+		delete pVoice;
+	for (CTidesVoice* pVoice : m_pTidesVoices)
+		delete pVoice;
 }
 
-bool CPhysicalCore::Initialize(unsigned nElementsVoices, unsigned nRingsPolyphony)
+bool CPhysicalCore::Initialize(unsigned nElementsVoices, unsigned nRingsPolyphony, unsigned nWarpsVoices, unsigned nTidesVoices)
 {
 	m_nElementsVoices = std::max(1u, std::min(nElementsVoices, MaxElementsVoices));
+	m_nWarpsVoices = std::max(1u, std::min(nWarpsVoices, unsigned{MaxWarpsVoices}));
+	m_nTidesVoices = std::max(1u, std::min(nTidesVoices, unsigned{MaxTidesVoices}));
+
+	for (unsigned i = 0; i < m_nWarpsVoices; ++i)
+	{
+		m_pWarpsVoices[i] = new (std::nothrow) CWarpsVoice;
+		if (!m_pWarpsVoices[i] || !m_pWarpsVoices[i]->Initialize(static_cast<float>(SampleRate)))
+			return false;
+		m_WarpsNotes[i].Note = NoNote;
+	}
+	for (unsigned i = 0; i < m_nTidesVoices; ++i)
+	{
+		m_pTidesVoices[i] = new (std::nothrow) CTidesVoice;
+		if (!m_pTidesVoices[i] || !m_pTidesVoices[i]->Initialize(static_cast<float>(SampleRate)))
+			return false;
+		m_TidesNotes[i].Note = NoNote;
+	}
 
 	m_pElementsPatch = new (std::nothrow) elements::Patch;
 	m_pElementsReverb = new (std::nothrow) elements::Reverb;
@@ -184,9 +329,13 @@ bool CPhysicalCore::Initialize(unsigned nElementsVoices, unsigned nRingsPolyphon
 	for (unsigned i = 0; i < m_nElementsVoices; ++i)
 	{
 		TElementsVoice& Voice = m_ElementsVoices[i];
-		Voice.pVoice = new (std::nothrow) elements::Voice;
-		if (!Voice.pVoice)
+		// elements::Voice::Init() does not initialize the tube (tube_.Init() is never
+		// called; the module's RAM is zeroed): construct it in zeroed memory
+		void* pMemory = ::operator new(sizeof(elements::Voice), std::nothrow);
+		if (!pMemory)
 			return false;
+		memset(pMemory, 0, sizeof(elements::Voice));
+		Voice.pVoice = new (pMemory) elements::Voice;
 		Voice.pVoice->Init();
 		Voice.Note = NoNote;
 	}
@@ -209,17 +358,83 @@ const char* CPhysicalCore::GetModelName(unsigned nModel)
 {
 	if (nModel < FirstRingsModel)
 		return ElementsPresets[nModel].Name;
-	if (nModel < Models)
+	if (nModel < FirstWarpsModel)
 		return RingsPresets[nModel - FirstRingsModel].Name;
+	if (nModel < FirstTidesModel)
+		return WarpsPresets[nModel - FirstWarpsModel].Name;
+	if (nModel < Models)
+		return TidesPresets[nModel - FirstTidesModel].Name;
 	return "?";
+}
+
+CPhysicalCore::TModule CPhysicalCore::GetModule(unsigned nModel)
+{
+	if (nModel < FirstRingsModel)
+		return ModuleElements;
+	if (nModel < FirstWarpsModel)
+		return ModuleRings;
+	if (nModel < FirstTidesModel)
+		return ModuleWarps;
+	return ModuleTides;
+}
+
+const char* CPhysicalCore::GetModuleName(TModule Module)
+{
+	static const char* const Names[Modules] = {"Elements", "Rings", "Warps", "Tides"};
+	return Module < Modules ? Names[Module] : "?";
+}
+
+unsigned CPhysicalCore::GetModuleFirstModel(TModule Module)
+{
+	static const unsigned First[Modules + 1] = {0, FirstRingsModel, FirstWarpsModel, FirstTidesModel, Models};
+	return First[Module < Modules ? Module : Modules];
+}
+
+unsigned CPhysicalCore::GetModuleModelCount(TModule Module)
+{
+	return Module < Modules ? GetModuleFirstModel(static_cast<TModule>(Module + 1)) - GetModuleFirstModel(Module) : 0;
+}
+
+void CPhysicalCore::KillModuleVoices()
+{
+	for (unsigned i = 0; i < m_nWarpsVoices; ++i)
+	{
+		m_pWarpsVoices[i]->Kill();
+		m_WarpsNotes[i].Note = NoNote;
+		m_WarpsNotes[i].Sustained = false;
+	}
+	for (unsigned i = 0; i < m_nTidesVoices; ++i)
+	{
+		m_pTidesVoices[i]->Kill();
+		m_TidesNotes[i].Note = NoNote;
+		m_TidesNotes[i].Sustained = false;
+	}
+	m_nModuleFrames = 0;
+	m_nModuleOffset = 0;
+	m_TidesDC[0] = m_TidesDC[1] = 0.0f;
 }
 
 void CPhysicalCore::SetModel(unsigned nModel)
 {
 	AllNotesOff();
+	const TModule PreviousModule = GetModule();
 	m_nModel = nModel % Models;
+	if (GetModule() != PreviousModule)
+		KillModuleVoices();
 
-	if (m_nModel < FirstRingsModel)
+	if (GetModule() == ModuleWarps)
+	{
+		const TWarpsPreset& Preset = WarpsPresets[m_nModel - FirstWarpsModel];
+		m_Warps = {Preset.Algorithm, Preset.Timbre, Preset.Level1, Preset.Level2, Preset.Carrier, Preset.Wave,
+		           Preset.Semitones, Preset.Detune, Preset.Attack, Preset.Decay, Preset.Sustain, Preset.Release};
+	}
+	else if (GetModule() == ModuleTides)
+	{
+		const TTidesPreset& Preset = TidesPresets[m_nModel - FirstTidesModel];
+		m_Tides = {Preset.Shape, Preset.Slope, Preset.Smoothness, Preset.Shift, Preset.OutputMode, Preset.Envelope,
+		           Preset.EnvelopeTime, Preset.EnvelopeSlope, Preset.EnvelopeShape, Preset.Octave, Preset.Width};
+	}
+	else if (m_nModel < FirstRingsModel)
 	{
 		const TElementsPreset& Preset = ElementsPresets[m_nModel];
 		m_Parameters = {Preset.Geometry, Preset.Brightness, Preset.Damping, Preset.Position, Preset.Timbre, Preset.Space};
@@ -247,6 +462,22 @@ void CPhysicalCore::NoteOn(uint8_t nNote, uint8_t nVelocity)
 		// Each note-on strums the next string; extra notes of a chord wait one block each
 		if (m_nPendingNotes < sizeof(m_PendingNotes))
 			m_PendingNotes[m_nPendingNotes++] = nNote;
+		return;
+	}
+
+	const float nStrength = nVelocity / 127.0f;
+	if (GetModule() == ModuleWarps)
+	{
+		const int nIndex = FindVoice(m_pWarpsVoices, m_WarpsNotes, m_nWarpsVoices, nNote);
+		m_WarpsNotes[nIndex] = {nNote, static_cast<float>(nNote), false, m_nAgeCounter++};
+		m_pWarpsVoices[nIndex]->NoteOn(nStrength);
+		return;
+	}
+	if (GetModule() == ModuleTides)
+	{
+		const int nIndex = FindVoice(m_pTidesVoices, m_TidesNotes, m_nTidesVoices, nNote);
+		m_TidesNotes[nIndex] = {nNote, static_cast<float>(nNote), false, m_nAgeCounter++};
+		m_pTidesVoices[nIndex]->NoteOn(nStrength);
 		return;
 	}
 
@@ -285,6 +516,36 @@ void CPhysicalCore::NoteOn(uint8_t nNote, uint8_t nVelocity)
 
 void CPhysicalCore::NoteOff(uint8_t nNote)
 {
+	// Warps / Tides voices (sustain pedal: released later)
+	for (unsigned i = 0; i < m_nWarpsVoices; ++i)
+	{
+		TNoteState& State = m_WarpsNotes[i];
+		if (State.Note != nNote || State.Sustained)
+			continue;
+		if (m_bSustain)
+			State.Sustained = true;
+		else
+		{
+			m_pWarpsVoices[i]->NoteOff();
+			State.Note = NoNote;
+			State.Age = m_nAgeCounter++;
+		}
+	}
+	for (unsigned i = 0; i < m_nTidesVoices; ++i)
+	{
+		TNoteState& State = m_TidesNotes[i];
+		if (State.Note != nNote || State.Sustained)
+			continue;
+		if (m_bSustain)
+			State.Sustained = true;
+		else
+		{
+			m_pTidesVoices[i]->NoteOff();
+			State.Note = NoNote;
+			State.Age = m_nAgeCounter++;
+		}
+	}
+
 	// Rings has no gate: strings ring out (damping sets the decay)
 	for (unsigned i = 0; i < m_nElementsVoices; ++i)
 	{
@@ -305,6 +566,23 @@ void CPhysicalCore::NoteOff(uint8_t nNote)
 
 void CPhysicalCore::ReleaseSustained()
 {
+	for (unsigned i = 0; i < m_nWarpsVoices; ++i)
+	{
+		if (m_WarpsNotes[i].Sustained)
+		{
+			m_WarpsNotes[i] = {NoNote, m_WarpsNotes[i].Pitch, false, m_nAgeCounter++};
+			m_pWarpsVoices[i]->NoteOff();
+		}
+	}
+	for (unsigned i = 0; i < m_nTidesVoices; ++i)
+	{
+		if (m_TidesNotes[i].Sustained)
+		{
+			m_TidesNotes[i] = {NoNote, m_TidesNotes[i].Pitch, false, m_nAgeCounter++};
+			m_pTidesVoices[i]->NoteOff();
+		}
+	}
+
 	for (unsigned i = 0; i < m_nElementsVoices; ++i)
 	{
 		TElementsVoice& Voice = m_ElementsVoices[i];
@@ -328,11 +606,70 @@ void CPhysicalCore::AllNotesOff()
 		m_ElementsVoices[i].Sustained = false;
 		m_ElementsVoices[i].Note = NoNote;
 	}
+	for (unsigned i = 0; i < m_nWarpsVoices; ++i)
+	{
+		m_pWarpsVoices[i]->NoteOff();
+		m_WarpsNotes[i].Note = NoNote;
+		m_WarpsNotes[i].Sustained = false;
+	}
+	for (unsigned i = 0; i < m_nTidesVoices; ++i)
+	{
+		m_pTidesVoices[i]->NoteOff();
+		m_TidesNotes[i].Note = NoNote;
+		m_TidesNotes[i].Sustained = false;
+	}
+}
+
+bool CPhysicalCore::WarpsControlChange(uint8_t nController, float nNorm)
+{
+	switch (nController)
+	{
+		case 102: m_Warps.Algorithm = nNorm; break;
+		case 103: m_Warps.Timbre = nNorm; break;
+		case 104: m_Warps.Level1 = nNorm; break;
+		case 105: m_Warps.Level2 = nNorm; break;
+		case 106: m_Warps.Semitones = static_cast<float>(static_cast<int>(nNorm * 48.0f + 0.5f) - 24); break;
+		case 107: m_Warps.ModulatorWave = Step(nNorm, CWarpsVoice::WaveCount); break;
+		case 108: m_Warps.CarrierShape = Step(nNorm, CWarpsVoice::CarrierShapes); break;
+		case 109: m_Warps.Detune = -50.0f + 100.0f * nNorm; break;
+		case 110: m_Warps.Sustain = nNorm; break;
+		case 72: m_Warps.Release = WarpsTime(nNorm); break;
+		case 73: m_Warps.Attack = WarpsTime(nNorm); break;
+		case 75: m_Warps.Decay = WarpsTime(nNorm); break;
+		default: return false;
+	}
+	return true;
+}
+
+bool CPhysicalCore::TidesControlChange(uint8_t nController, float nNorm)
+{
+	switch (nController)
+	{
+		case 102: m_Tides.Shape = nNorm; break;
+		case 103: m_Tides.Slope = nNorm; break;
+		case 104: m_Tides.Smoothness = nNorm; break;
+		case 105: m_Tides.Shift = nNorm; break;
+		case 106: m_Tides.OutputMode = Step(nNorm, CTidesVoice::OutputModes); break;
+		case 107: m_Tides.EnvelopeMode = Step(nNorm, CTidesVoice::EnvelopeModes); break;
+		case 108: m_Tides.EnvelopeTime = TidesTime(nNorm); break;
+		case 109: m_Tides.EnvelopeSlope = nNorm; break;
+		case 110: m_Tides.EnvelopeShape = nNorm; break;
+		case 111: m_Tides.Octave = static_cast<int>(nNorm * 4.0f + 0.5f) - 2; break;
+		case 112: m_Tides.Width = nNorm; break;
+		default: return false;
+	}
+	return true;
 }
 
 void CPhysicalCore::ControlChange(uint8_t nController, uint8_t nValue)
 {
 	const float nNorm = nValue / 127.0f;
+
+	// Warps / Tides parameters (their CC 72 / 73 differ from Elements / Rings)
+	if (GetModule() == ModuleWarps && WarpsControlChange(nController, nNorm))
+		return;
+	if (GetModule() == ModuleTides && TidesControlChange(nController, nNorm))
+		return;
 
 	switch (nController)
 	{
@@ -603,11 +940,96 @@ void CPhysicalCore::RenderRingsBlock()
 		++m_nRingsSilentBlocks;
 }
 
+void CPhysicalCore::RenderWarpsBlock()
+{
+	constexpr size_t N = CWarpsVoice::BlockFrames;
+	static_assert(N <= MaxModuleBlockFrames, "m_ModuleOut too small for Warps");
+
+	const TWarpsPreset& Preset = WarpsPresets[m_nModel - FirstWarpsModel];
+	const CWarpsVoice::TParameters Parameters = {m_Warps.Algorithm, m_Warps.Timbre, m_Warps.Level1, m_Warps.Level2,
+	                                             m_Warps.CarrierShape, m_Warps.ModulatorWave,
+	                                             m_Warps.Semitones + m_Warps.Detune * 0.01f,
+	                                             m_Warps.Attack, m_Warps.Decay, m_Warps.Sustain, m_Warps.Release};
+	const float nModulation = GetModulation(N);
+
+	std::fill(m_ModuleOut, m_ModuleOut + N * 2, 0.0f);
+	for (unsigned v = 0; v < m_nWarpsVoices; ++v)
+	{
+		CWarpsVoice& Voice = *m_pWarpsVoices[v];
+		if (!Voice.IsBusy())
+			continue;
+
+		float Mono[N] = {0};
+		Voice.Process(Parameters, m_WarpsNotes[v].Pitch + nModulation, WarpsVoiceGain * Preset.Gain, Mono);
+
+		// Voices alternately slightly left / right
+		const float nPan = (v & 1) ? 0.6f : 0.4f;
+		for (size_t i = 0; i < N; ++i)
+		{
+			m_ModuleOut[i * 2] += Mono[i] * (1.0f - nPan);
+			m_ModuleOut[i * 2 + 1] += Mono[i] * nPan;
+		}
+	}
+	m_nModuleFrames = N;
+}
+
+void CPhysicalCore::RenderTidesBlock()
+{
+	constexpr size_t N = CTidesVoice::BlockFrames;
+	static_assert(N <= MaxModuleBlockFrames, "m_ModuleOut too small for Tides");
+
+	const TTidesPreset& Preset = TidesPresets[m_nModel - FirstTidesModel];
+	const CTidesVoice::TParameters Parameters = {m_Tides.Shape, m_Tides.Slope, m_Tides.Smoothness, m_Tides.Shift,
+	                                             m_Tides.OutputMode, m_Tides.EnvelopeMode, m_Tides.EnvelopeTime,
+	                                             m_Tides.EnvelopeSlope, m_Tides.EnvelopeShape, m_Tides.Width};
+	const float nModulation = GetModulation(N) + 12.0f * m_Tides.Octave;
+
+	float Left[N] = {0}, Right[N] = {0};
+	for (unsigned v = 0; v < m_nTidesVoices; ++v)
+	{
+		CTidesVoice& Voice = *m_pTidesVoices[v];
+		if (!Voice.IsBusy())
+			continue;
+
+		const float nPitch = std::max(-60.0f, std::min(m_TidesNotes[v].Pitch + nModulation - 69.0f, 66.0f));
+		Voice.Process(Parameters, 440.0f * powf(2.0f, nPitch / 12.0f), TidesVoiceGain * Preset.Gain, Left, Right);
+	}
+
+	// DC blocker (gate outputs and unipolar shapes)
+	for (size_t i = 0; i < N; ++i)
+	{
+		m_TidesDC[0] += (Left[i] - m_TidesDC[0]) * TidesDCCoefficient;
+		m_TidesDC[1] += (Right[i] - m_TidesDC[1]) * TidesDCCoefficient;
+		m_ModuleOut[i * 2] = Left[i] - m_TidesDC[0];
+		m_ModuleOut[i * 2 + 1] = Right[i] - m_TidesDC[1];
+	}
+	m_nModuleFrames = N;
+}
+
 void CPhysicalCore::Render(float* pOutBuffer, size_t nFrames)
 {
 	EnableFlushToZero();
 
-	if (IsRingsModel())
+	if (GetModule() == ModuleWarps || GetModule() == ModuleTides)
+	{
+		size_t nWritten = 0;
+		while (nWritten < nFrames)
+		{
+			if (m_nModuleOffset >= m_nModuleFrames)
+			{
+				if (GetModule() == ModuleWarps)
+					RenderWarpsBlock();
+				else
+					RenderTidesBlock();
+				m_nModuleOffset = 0;
+			}
+			const size_t nCount = std::min(nFrames - nWritten, m_nModuleFrames - m_nModuleOffset);
+			memcpy(pOutBuffer + nWritten * 2, m_ModuleOut + m_nModuleOffset * 2, nCount * 2 * sizeof(float));
+			nWritten += nCount;
+			m_nModuleOffset += nCount;
+		}
+	}
+	else if (IsRingsModel())
 	{
 		size_t nWritten = 0;
 		while (nWritten < nFrames)
@@ -626,7 +1048,7 @@ void CPhysicalCore::Render(float* pOutBuffer, size_t nFrames)
 	else
 		RenderElements48k(pOutBuffer, nFrames);
 
-	const float nGain = m_nVolume * m_nExpression * (IsRingsModel() ? 1.0f : ElementsOutputGain);
+	const float nGain = m_nVolume * m_nExpression * (GetModule() == ModuleElements ? ElementsOutputGain : 1.0f);
 	for (size_t i = 0; i < nFrames * 2; ++i)
 		pOutBuffer[i] *= nGain;
 }
@@ -637,6 +1059,21 @@ unsigned CPhysicalCore::GetActiveVoices() const
 		return m_nRingsSilentBlocks < RingsSilentBlocksIdle ? m_pRingsPart->GetPolyphony() : 0;
 
 	unsigned nCount = 0;
+	if (GetModule() == ModuleWarps)
+	{
+		for (unsigned i = 0; i < m_nWarpsVoices; ++i)
+			if (m_pWarpsVoices[i]->IsBusy())
+				++nCount;
+		return nCount;
+	}
+	if (GetModule() == ModuleTides)
+	{
+		for (unsigned i = 0; i < m_nTidesVoices; ++i)
+			if (m_pTidesVoices[i]->IsBusy())
+				++nCount;
+		return nCount;
+	}
+
 	for (unsigned i = 0; i < m_nElementsVoices; ++i)
 		if (m_ElementsVoices[i].Busy)
 			++nCount;

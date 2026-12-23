@@ -18,7 +18,7 @@ se přepíná tlačítkem nebo SysExem.
 | 7 | **Plaits** (`plaits`) | makrooscilátor Mutable Instruments, 24 modelů | 4 | nic |
 | 8 | **AMY** (`amy`) | Juno-6 + DX7 + GM bicí v jedné knihovně | 6 + 6 | nic |
 | 9 | **JV-880** (`jv880`) | emulace Roland JV-880 (Mini-JV880) – **jen lokální build** | 28 | ROM Roland na SD |
-| 10 | **Physical** (`physical`) | fyzikální modely: smyčec, dech, úder, struny (Mutable Instruments Elements + Rings) | 4 | nic |
+| 10 | **Physical** (`physical`) | fyzikální modely: smyčec, dech, úder, struny (Mutable Instruments Elements + Rings), meta-modulátor Warps a oscilátor Tides | 4 | nic |
 | 11 | **ePiano** (`epiano`) | elektrické piano Fender Rhodes (vzorky, podle mda ePiano) | 16 | nic |
 | 12 | **STK** (`stk`) | 20 nástrojů Synthesis ToolKitu: dechy, smyčec, struny, marimba, FM piana a varhany, chrastítka | 8 | nic |
 | 13 | **Aeolus** (`aeolus`) | syntetizované píšťalové varhany (Aeolus): manuál + pedál, 18 rejstříků, 11 registrací | bez omezení | nic |
@@ -206,7 +206,9 @@ na 2,5 s (např. „K1 Cutoff 96“).
 | Plaits | harmonics, timbre, morph, decay, barva LPG | hlasitost, expression |
 | AMY | cutoff, rezonance (Juno, kanál 1) | hlasitost |
 | JV-880 | modulace, panorama, dozvuk, chorus, expression | hlasitost kanálů 1–8, F9 bicí |
-| Physical | geometrie, jas, tlumení, poloha, barva budiče, prostor, vibrato, tlak | hlasitost, expression |
+| Physical (Elements, Rings) | geometrie, jas, tlumení, poloha, barva budiče, prostor, vibrato, tlak | hlasitost, expression |
+| Physical: Warps | **algoritmus** (CC 102), **timbre** (CC 103), **level 1** (CC 104, vybuzení nosné / hloubka FM), **level 2** (CC 105, vybuzení modulátoru), **ladění modulátoru** (CC 106, −24…+24 půltónů), **vlna modulátoru** (CC 107), náběh (CC 73), doznění (CC 72) | F1 hlasitost, F2 expression, F3 nosná (CC 108), F4 rozladění modulátoru (CC 109), F5 pokles (CC 75), F6 držení (CC 110), F7 vibrato (CC 1) |
+| Physical: Tides | **shape** (CC 102), **slope** (CC 103), **smoothness** (CC 104), **shift** (CC 105), **režim výstupů** (CC 106), **režim obálky** AD / AR / smyčka (CC 107), **čas obálky** (CC 108), **sklon obálky** (CC 109) | F1 hlasitost, F2 expression, F3 tvar obálky (CC 110), F4 oktáva (CC 111), F5 stereo šíře (CC 112), F6 vibrato (CC 1) |
 | ePiano | výšky, tvrdost, doznívání, uvolnění, režim tremolo/autopan, rychlost LFO, overdrive, hloubka modulace | hlasitost, expression |
 | STK | parametr A–D (CC 70–73 podle nástroje), vibrato, dech | hlasitost, expression |
 | Aeolus | swell, dozvuk, tremulant, spojka pedálu, Principal 4', Quint 2 2/3', Krumhorn 8', pedál Octave 8' | rejstříky Principal 8', Rohrflöte 8', Gemshorn 8', Flute 4', Octave 2', Mixtur, Trumpet 8', Oboe 8', pedál Subbass 16' (nad polovinou zapnuto) |
@@ -2191,17 +2193,20 @@ nejhlubší struny, akord zopakovaný do 350 ms jde nahoru.
 
 ---
 
-## 34 · Physical (Elements + Rings)
+## 34 · Physical (Elements + Rings + Warps + Tides)
 
 **Co to je:** fyzikální modelování – zvuk vzniká tak, že **budič** (smyčec, dech,
 úder, drnknutí) rozkmitá **rezonátor** (struna, deska, trubice, zvon). Odpovídá
 oscilátorům Brass / Reed / Bowed / Plucked String syntezátorů Korg MOSS (Z1,
-Prophecy) a enginu STR-1 Korg Kronos. Jádro tvoří dva moduly Mutable
-Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–12).
+Prophecy) a enginu STR-1 Korg Kronos. Jádro tvoří moduly Mutable
+Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–12),
+k nim od 2026-12-23 **Warps** (meta-modulátor, modely 13–24) a **Tides 2**
+(generátor sklonů jako oscilátor, modely 25–36). Moduly jsou **varianty** enginu
+(tlačítko 1), modely jejich presety.
 
 **Potřebuje:** nic. `sample_rate = 48000` (výchozí).
 
-**Modely** (program change 0–11 nebo tlačítka 3/4):
+**Modely Elements a Rings** (program change 0–11 nebo tlačítka 3/4):
 
 | # | Model | Modul | Jak hraje |
 |---|---|---|---|
@@ -2222,7 +2227,7 @@ Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–1
 
 | Zpráva | Funkce |
 |---|---|
-| program change 0–11 | model (přepnutí vrátí parametry na hodnoty modelu) |
+| program change 0–35 | model napříč moduly (přepnutí vrátí parametry na hodnoty modelu) |
 | velocity | síla úderu / smyčce (Elements) |
 | CC 71 | geometrie rezonátoru (Elements: materiál od struny po zvon; Rings: struktura / akord) |
 | CC 74 | jas |
@@ -2236,15 +2241,89 @@ Instruments (licence MIT): **Elements** (modely 1–6) a **Rings** (modely 7–1
 | CC 64 | sustain (Elements) |
 | pitch bend | ± `pitch_bend_range` půltónů |
 
-**Tlačítka 3/4** (dříve tlačítko 2): další model. **Displej:** číslo a název modelu, modul (Elements /
-Rings), počet znějících hlasů a úroveň.
+**Warps** (meta-modulátor): modul zpracovává dva audio vstupy. Každý hlas má
+vlastní `warps::Modulator` a dva oscilátory: **nosnou** (vnitřní oscilátor Warps
+laděný podle noty – sinus / trojúhelník / pila, ve vocoderu pila / puls / šum –
+nebo vlastní pila do vstupu 1) a **modulátor** (sinus, trojúhelník, pila,
+obdélník nebo šum, transponovaný proti notě) do vstupu 2. **Algoritmus** (CC 102)
+plynule prochází prolínání → wavefolder → analogový (diodový) ring →
+digitální ring → XOR → komparátor → vocoder (od ~0,73, dál delší doznění pásem).
+Level 1 je u vnitřní nosné hloubka FM z modulátoru, u vlastní nosné její
+vybuzení. Hlasitost hlasu řídí obálka ADSR (Warps VCA nemá). Velocity = hlasitost.
+
+| # | Model | Algoritmus | Nosná / modulátor |
+|---|---|---|---|
+| 13 | Xfade Pad | prolínání | pila / pila +7 |
+| 14 | Wavefolder | wavefolder | trojúhelník / sinus |
+| 15 | Ring Bell | analogový ring | sinus / sinus +14 a 31 c (zvon) |
+| 16 | Diode Ring | analogový ring | pila / trojúhelník +7 |
+| 17 | Digital Ring | digitální ring | sinus / obdélník −12 |
+| 18 | XOR Grit | XOR | pila / obdélník +5 |
+| 19 | Comparator | komparátor | trojúhelník / pila +12 |
+| 20 | Vocoder Saw | vocoder | pila / obdélník |
+| 21 | Whisper | vocoder (dlouhé pásmo) | šum / pila |
+| 22 | Dual Osc | prolínání | vlastní pila / pila +7 c |
+| 23 | FM Fold | wavefolder + FM | sinus / sinus +12 |
+| 24 | Noise Ring | analogový ring | sinus / šum |
+
+**Tides** (Tides 2, generátor sklonů): každý hlas jsou dva Tides propojené jako
+v racku – **oscilátor** (smyčková rampa, rozsah audio, frekvence podle noty; 4
+výstupy smíchané do sterea) a **obálka** (druhý Tides v režimu AD = one-shot,
+AR = drží s klávesou, nebo smyčka = tremolo; rozsah control, počítaná na 1/8
+vzorkovací frekvence) jako VCA. **Režim výstupů** (CC 106) mění význam shiftu
+(CC 105): *gates* – úroveň tvarovaného výstupu, další výstupy trojúhelník / pila
+a pulzy konce náběhu / doběhu; *amplitude* – shift posouvá vlnu mezi výstupy
+(panoramování); *slope / phase* – fázové posuny výstupů 2–4 (chorus); *frequency*
+– sady poměrů frekvencí výstupů (akordy, harmonické). V AR se note-off během
+náběhu odloží, dokud náběh nedoběhne (Tides by jinak skočil na vrchol obálky).
+
+| # | Model | Výstupy | Obálka |
+|---|---|---|---|
+| 25 | Ramp Lead | gates, pila | AR krátká |
+| 26 | Soft Tri | gates, trojúhelník s dolní propustí | AR |
+| 27 | Fold Pluck | gates, wavefolder | AD (drnk) |
+| 28 | Phase Chorus | slope / phase | AR |
+| 29 | Ratio Chord | frequency (akord) | AR pomalá |
+| 30 | Harm Bell | frequency (harmonické) | AD dlouhá |
+| 31 | Pan Sweep | amplitude | AR |
+| 32 | Square Bass | gates, o oktávu níž | AD |
+| 33 | Tremolo | gates | smyčka (tremolo) |
+| 34 | Slow Swell | slope / phase | AR, náběh 3 s |
+| 35 | Sub Smooth | gates, o 2 oktávy níž | AR |
+| 36 | Shape Morph | frequency | AR |
+
+| CC | Warps | Tides |
+|---|---|---|
+| 102 | algoritmus | shape (tvar vlny) |
+| 103 | timbre (parametr algoritmu; vocoder: posun formantů) | slope (rampa → trojúhelník → pila) |
+| 104 | level 1 (vybuzení vlastní nosné / hloubka FM vnitřní nosné) | smoothness (< 64 dolní propust, > 64 wavefolder) |
+| 105 | level 2 (vybuzení modulátoru) | shift (podle režimu výstupů) |
+| 106 | ladění modulátoru −24…+24 půltónů | režim výstupů: gates / amplitude / slope-phase / frequency |
+| 107 | vlna modulátoru: sinus / trojúhelník / pila / obdélník / šum | obálka: AD / AR / smyčka |
+| 108 | nosná: vlastní pila / vnitřní 1–3 | čas obálky 2 ms – 10 s |
+| 109 | rozladění modulátoru ±50 centů | sklon obálky (náběh vs. doběh) |
+| 110 | držení (sustain) | tvar obálky |
+| 111 | – | oktáva −2…+2 |
+| 112 | – | stereo šíře výstupů |
+| 73 / 75 / 72 | náběh / pokles / doznění (1 ms – 10 s) | – |
+
+CC 1 (vibrato), 7, 11, 64 (sustain) a pitch bend platí pro všechny moduly.
+Knoby a táhla mají u Warps a Tides vlastní profil (tabulka „Knoby a táhla“).
+
+**Tlačítka:** 1 volí engine, modul (Elements, Rings, Warps, Tides) a model;
+3/4 další / předchozí model modulu. **Displej:** číslo a název modelu, modul,
+počet znějících hlasů a úroveň.
 
 **Nastavení:** `[physical] gain` (1,0), `channel`, `polyphony` (hlasy Elements,
-4), `rings_polyphony` (struny Rings, 1–4), `model` (1–12), `pitch_bend_range` (2).
+4), `rings_polyphony` (struny Rings, 1–4), `warps_polyphony` (hlasy Warps, 1–8, 4),
+`tides_polyphony` (hlasy Tides, 1–12, 6), `model` (1–36), `pitch_bend_range` (2).
 
 > **Výkon:** na PC se 4 hlasy nejvýš 0,05 s CPU na 1 s zvuku (Reed Brass),
-> ostatní modely 0,01–0,04 s. Na Pi 3 zatím neověřeno – engine každých 10 s hry
-> zapisuje do logu zátěž („Render load …“); kdyby nestíhal, sniž `polyphony`.
+> ostatní modely 0,01–0,04 s. Warps se 4 hlasy 0,026–0,031 s (vocoder 0,049 s),
+> Tides se 6 hlasy 0,013–0,027 s (host test 2026-12-23). Na Pi 3 zatím neověřeno
+> (bývá zhruba 10× pomalejší než PC, vocoder Warps je nejtěžší) – engine každých
+> 10 s hry zapisuje do logu zátěž („Render load …“); kdyby nestíhal, sniž
+> `polyphony`, `warps_polyphony` nebo `tides_polyphony`.
 
 ## 35 · STK (Synthesis ToolKit)
 
