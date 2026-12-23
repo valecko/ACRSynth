@@ -50,6 +50,8 @@ Hry a stroje u čipů jsou z paměti, **neověřeno**. Podrobný přehled všech
 
 **a) Bez ROM nebo s RAM vzorků – hrají i bez dat z her**
 
+*Stav 2026-12-23:* MSM5232, X1-010 (vlnový režim), ES5503, RF5C164 a K005289 jsou varianty enginu 30 Chips.
+
 | Čip | Co | Kde | Závěr |
 |---|---|---|---|
 | **X1-010** (20) | Seta, 16 kanálů: vlnová tabulka 128 B + obálka, nebo 8bit PCM | arkády Seta | **varianta Chips** v režimu vlnové tabulky (vgsound_emu / MAME); PCM jen se vzorky |

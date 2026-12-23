@@ -1,6 +1,9 @@
 # TODO – Chips (8bitové zvukové čipy z ACRComp)
 
 ## bugs / neověřeno
+- (2026-12-23) **Arkádové čipy (MSM5232, X1-010, ES5503 DOC, RF5C164, K005289) neověřeny
+  na Pi 3 ani poslechem** (WAV `out\chips-test\chips_*.wav` ve worktree); zátěž MSM5232
+  na PC ~15 ms CPU na 1 s → odhad Pi 3 až ~20 % jádra, změřit.
 - (2026-12-09) **Pi 3 neověřeno** (kernel se nestavěl): překlad toolchainem
   aarch64-none-elf (čipy používají `std::vector` – POKEY, NES), zátěž z logu
   („Render load …“), zvuk všech 9 čipů, OLED, přepínání čipů tlačítkem 1.
@@ -55,17 +58,29 @@
 - (2026-12-09) Stereo i u dalších čipů: AY ABC / ACB (pevné rozložení kanálů),
   Game Boy NR51 (tvrdé L / P podle CC 10), SN76489 Game Gear.
 - (2026-12-09) HuC6280 DDA a SCC vzorky bicích (PCM jako v PC Engine hrách).
-- (2026-12-21) Další čipy podle vgmrips (`docs/RESERSE_DALSI_ENGINY.md`, oddíl 3a): MSM5232
+- ~~(2026-12-21) Další čipy podle vgmrips (`docs/RESERSE_DALSI_ENGINY.md`, oddíl 3a): MSM5232
   (8 hlasů, varhanní stopy, bez ROM), X1-010 v režimu vlnové tabulky (vgsound_emu / MAME), ES5503
   (vlny z RAM), RF5C68/RF5C164 (8 kanálů PCM, vzorky z SF2/WAV do 64 KB RAM jako u SNES), K005289.
-  OKIM6295, uPD7759 a další ADPCM čipy patří do samostatného enginu „arkádový sampler“.
+  OKIM6295, uPD7759 a další ADPCM čipy patří do samostatného enginu „arkádový sampler“.~~
+  **Zrealizováno 2026-12-23** (varianty MSM5232, X1-010, ES5503 DOC, RF5C164, K005289; RF5C164
+  zatím s vygenerovanými smyčkami vln, ne vzorky z SF2 / WAV).
+- (2026-12-23) RF5C164: vlastní vzorky (SF2 / WAV převedené při načtení do 64 KB RAM,
+  znaménko + velikost, smyčky) jako u SNES – teď jen vygenerované vlny a šum.
+- (2026-12-23) X1-010 režim PCM a ES5503 delší vlny / vzorky (Mirage) – potřebují data;
+  ES5503 lineární hlasitost místo měřené křivky IIGS (MAME 3.1), bez režimu sync / AM.
+- (2026-12-23) MSM5232: dynamika (velocity) by šla jen přes výběr registrace nebo
+  externí útlum skupin (na deskách Taito odpory / VCA); výška jen po půltónech.
 
 ## optimalization
+- (2026-12-23) MSM5232 počítá obálky a stopy na takt / 16 (132 kHz) jako MAME; šlo by
+  počítat obálky jen každý 16. vzorek nebo tóny po událostech (jako ostatní čipy).
 - (2026-12-09) Na PC 2–6 ms CPU na 1 s; nejdražší SAA1099 a HuC6280 (6 kanálů,
   průměrování po taktech). Na Pi 3 odhad do 10 %, změřit.
 
 ## deník
 
+- 2026-12-23: přidáno 5 arkádových čipů bez ROM podle MAME (MSM5232, X1-010, ES5503 DOC,
+  RF5C164, K005289), položka z 2026-12-21 zrealizována.
 - 2026-12-20: přidáno 7 čipů bez ROM (NES+VRC6, NES+N163, NES+FDS, NES+MMC5,
   WonderSwan, Virtual Boy, Atari Lynx), větev `claude/chips-more-470279`.
 - 2026-12-09: sloučeno s větví SID do main (zástupné `TSynth::Sid` a prázdný profil nahrazeny).

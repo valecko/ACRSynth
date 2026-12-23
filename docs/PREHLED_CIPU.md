@@ -38,7 +38,7 @@ Sloupec **ACRSynth**: číslo a název enginu, kde čip už je; „návrh“ odk
 | **Game Boy DMG** (259) | Nintendo, 1989 | 2 obdélníky (jeden se sweepem), 1 vlnový kanál 32×4 bit, šum | Game Boy, GB Color | 30 Chips |
 | Mikey (5) | Epyx / Atari, 1989 | 4 kanály z posuvných registrů (LFSR) – obdélníky i „kovové“ zvuky | Atari Lynx | 30 Chips |
 | PC Speaker (6) | IBM, 1981 | 1 obdélník z časovače 8253, 1 bit | IBM PC a kompatibilní | plán v Chips |
-| **MSM5232** (1) | OKI, ~1983 | 8 hlasů tónového generátoru se stopami 2′/4′/8′/16′ a obálkami – zvuk elektronických varhan | arkády Taito | **návrh** (Chips) |
+| **MSM5232** (1) | OKI, ~1983 | 8 hlasů tónového generátoru se stopami 2′/4′/8′/16′ a obálkami – zvuk elektronických varhan | arkády Taito | 30 Chips (MSM5232) |
 
 ## 2 · Vlnová tabulka
 
@@ -49,11 +49,11 @@ Sloupec **ACRSynth**: číslo a název enginu, kde čip už je; „návrh“ odk
 | SCC-I K052539 (12 + 9) | Konami, 1988 | SCC se samostatnou vlnou pro všech 5 kanálů | Snatcher, SD Snatcher (Sound Cartridge) | 30 Chips (port SCC+) |
 | FDS (28) | Nintendo, 1986 | 1 kanál, vlna 64×6 bit + modulační jednotka | Famicom Disk System | 30 Chips (NES+FDS) |
 | N163 (rozšíření NES) | Namco, ~1990 | 1–8 kanálů vlnových tabulek ze 128 B RAM | cartridge Namco (Megami Tensei II, Rolling Thunder) | 30 Chips (NES+N163) |
-| **K005289** (2) | Konami, 1985 | 2 kanály, 32krokové vlny ze 4bit PROM | Bubble System (Gradius, TwinBee arkády) | **návrh** (Chips) |
+| **K005289** (2) | Konami, 1985 | 2 kanály, 32krokové vlny ze 4bit PROM | Bubble System (Gradius, TwinBee arkády) | 30 Chips (K005289) |
 | WonderSwan (15 + 1) | Bandai, 1999 | 4 kanály vln 32×4 bit, sweep, šum, PCM hlas | WonderSwan / Color | 30 Chips |
 | VSU-VUE (18) | Nintendo, 1995 | 5 vlnových kanálů 32×6 bit + šum, sweep a modulace | Virtual Boy | 30 Chips |
-| **X1-010** (20) | Seta, ~1987 | 16 kanálů: vlna 128 B + obálka, nebo 8bit PCM z ROM | arkády Seta / Allumer | **návrh** (Chips, vlnový režim) |
-| **ES5503 DOC** (11) | Ensoniq, 1986 | 32 oscilátorů, vlny libovolné délky ze 64–128 KB RAM | Apple IIGS, Ensoniq Mirage, ESQ-1 | **návrh** (Chips) |
+| **X1-010** (20) | Seta, ~1987 | 16 kanálů: vlna 128 B + obálka, nebo 8bit PCM z ROM | arkády Seta / Allumer | 30 Chips (X1-010, vlnový režim) |
+| **ES5503 DOC** (11) | Ensoniq, 1986 | 32 oscilátorů, vlny libovolné délky ze 64–128 KB RAM | Apple IIGS, Ensoniq Mirage, ESQ-1 | 30 Chips (ES5503 DOC) |
 
 ## 3 · FM
 
@@ -93,7 +93,7 @@ RAM čipy (RF5C68, SNES S-DSP) jdou krmit vlastními vzorky přímo.
 | **MSM5205** (11) | OKI, ~1983 | 1 kanál 4bit ADPCM, data posílá CPU | arkády 80. let (Double Dragon) | **návrh** (sampler) |
 | **OKIM6258 / MSM6258** (152 + 15) | OKI, ~1987 | 1 kanál 4bit ADPCM | Sharp X68000, arkády | **návrh** (sampler) |
 | **uPD7759** (19) | NEC, ~1987 | 1 kanál ADPCM, vlastní řazení vzorků z ROM nebo proud dat | Sega System 16 (hlasy), Sega Pico | **návrh** (sampler) |
-| **RF5C68 / RF5C164** (43 / 17) | Ricoh, ~1989 / 1991 | 8 kanálů 8bit PCM z 64 KB RAM, smyčky, stereo | FM Towns, Sega System 18, Mega-CD (RF5C164) | **návrh** (Chips nebo sampler, vzorky do RAM) |
+| **RF5C68 / RF5C164** (43 / 17) | Ricoh, ~1989 / 1991 | 8 kanálů 8bit PCM z 64 KB RAM, smyčky, stereo | FM Towns, Sega System 18, Mega-CD (RF5C164) | 30 Chips (RF5C164, vygenerované vlny) |
 | **SegaPCM** (21) | Sega, ~1985 | 16 kanálů 8bit PCM z ROM | Out Run, Space Harrier, After Burner | **návrh** (sampler) |
 | YMW258 MultiPCM (10) | Yamaha / Sega, ~1992 | 28 kanálů PCM z ROM | Sega Model 1 (Virtua Racing) | ne (velká ROM nástrojů) |
 | **C140 / C219** (29 / 11) | Namco, 1987 / ~1992 | 24 / 16 kanálů 8bit PCM (C219 s kompandingem) | Namco System 2, NA-1/NA-2 | **návrh** (sampler) |

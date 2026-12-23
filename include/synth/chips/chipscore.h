@@ -42,11 +42,16 @@ public:
 		WonderSwan,
 		VirtualBoy,
 		Lynx,
+		Msm5232,    // OKI MSM5232 (arkády Taito)
+		X1010,      // Seta X1-010
+		Es5503,     // Ensoniq ES5503 DOC (Apple IIGS)
+		Rf5c164,    // Ricoh RF5C164 / RF5C68 (Mega-CD, FM Towns)
+		K005289,    // Konami 005289 (Bubble System)
 		ChipCount
 	};
 
-	static constexpr unsigned MaxChannels = 12;
-	static constexpr unsigned MaxPresets = 28;
+	static constexpr unsigned MaxChannels = 16;
+	static constexpr unsigned MaxPresets = 36;
 	static constexpr unsigned ControlRate = 240; // takty MIDI vrstvy za sekundu
 
 	struct TPreset;
@@ -171,6 +176,11 @@ private:
 	void ApplyWS(unsigned nChannel, const TOut& Out);
 	void ApplyVsu(unsigned nChannel, const TOut& Out);
 	void ApplyLynx(unsigned nChannel, const TOut& Out);
+	void ApplyMsm(unsigned nChannel, const TOut& Out);
+	void ApplyX1010(unsigned nChannel, const TOut& Out);
+	void ApplyEs5503(unsigned nChannel, const TOut& Out);
+	void ApplyRf5c(unsigned nChannel, const TOut& Out);
+	void ApplyK005289(unsigned nChannel, const TOut& Out);
 	bool IsNes() const { return m_nChip == NesApu || (m_nChip >= NesVrc6 && m_nChip <= NesMmc5); }
 	void Write(uint32_t nReg, uint8_t nValue);
 	void WriteIfChanged(uint32_t nReg, uint8_t nValue);

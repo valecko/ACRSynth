@@ -597,6 +597,19 @@
     začíná resetem čítače, |counter × gain| ≤ 1024, jinak se posune ladění).
     Nové barvy `TPulse6`, `TPulse37`, `TFmBell` přidány za `TDrums` (pořadí
     starých presetů beze změny), `MaxChannels` 12, `MaxPresets` 28.
+  - Arkádové čipy (2026-12-23) z MAME commit 148ff819: `ChipMsm5232` (port
+    `msm5232.cpp`, GPL-2.0+, vlastní soubor kvůli licenci; obálky a stopy na
+    takt / 16, průměr na výstup, stopy obou skupin do mono), `ChipArcade`
+    (přepsané podle BSD-3 zdrojů: `ChipX1010` jen vlnový režim, `ChipEs5503`
+    zjednodušené kolo oscilátorů bez slotů a přerušení a s lineární hlasitostí,
+    `ChipRf5c164` s vlastní plochou mapou registrů místo výběru kanálu / banky,
+    `ChipK005289` s PROM v reg 0x1000). RAM vln (ES5503, RF5C164 64 KB) plní
+    `ChipInit` pevnou sadou `ArcadeWaves` + šum; X1-010 hlasitost / panorama =
+    první bajt obálky kanálu (krok obálky 0). MSM5232: registrace a obálka jsou
+    společné skupině 4 hlasů (`MsmVoices`, `Supports` pustí jinou barvu jen do
+    skupiny bez znějících hlasů), výška jen po půltónech, nejnižší zapnutá stopa
+    = zahraná nota, `AllSoundOff` čip resetuje (obálka kondenzátoru doznívá).
+    `MaxChannels` 16, `MaxPresets` 36.
   - Poučení: souběžné podsessiony – vlastní worktree a Docker svazek
     `mt32pi-work-chips` (kopie `hammond/external` a `win/build-munt` ze svazku
     `mt32pi-work` připojeného jen pro čtení), výstupy do `out\` worktree.

@@ -32,7 +32,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[soundscape]` | nová sekce: `gain` (1,0), `rom_path` (`soundscape`: `ensoniq.2m`, `scope.cod`, `sndscape.co0`–`co4` / `sndscape.cod`) | 2026-12-09 |
 | `[opl4]` | nová sekce: `gain` (1,0), `rom_path` (`opl4`: `yrw801.rom`, 2 MB) | 2026-12-09 |
 | `[sid]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `model` (`6581` / `8580`), `program` (1–9), `pitch_bend_range` (2) | 2026-12-09 |
-| `[chips]` | nová sekce: `gain` (1,0), `chip` (`ay8910`, `ym2149`, `sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`, `vrc6`, `n163`, `fds`, `mmc5`, `wonderswan`, `virtualboy`, `lynx`) | 2026-12-09 / 2026-12-20 |
+| `[chips]` | nová sekce: `gain` (1,0), `chip` (`ay8910`, `ym2149`, `sn76489`, `saa1099`, `pokey`, `nes`, `gameboy`, `scc`, `huc6280`, `vrc6`, `n163`, `fds`, `mmc5`, `wonderswan`, `virtualboy`, `lynx`, `msm5232`, `x1010`, `es5503`, `rf5c164`, `k005289`) | 2026-12-09 / 2026-12-20 / 2026-12-23 |
 | `[theremin]` | nová sekce: `gain` (1,0), `channel` (0 = omni), `program` (1–12), `pitch_bend_range` (2, max 48) | 2026-12-09 |
 | `[sampler]` | nová sekce: `gain` (1,0), `path` (`sampler`: obrazy Akai / E-mu `.iso`, `.img`, `.hda`, `.bin`, `.e4b`, `.e3b`, `.e3x`, `.esi`), `max_memory` (192 MB na program), `midi_channel` (0 = všechny) | 2026-12-09 |
 | `[audiopci]` | nová sekce: `gain` (1,0), `path` (`audiopci`: banky ECW `eapci2m/4m/8m.ecw` ovladače AudioPCI) | 2026-12-09 |
@@ -238,11 +238,12 @@ noty (GM rozložení). Knoby: CC 74, 71, 70, 80, 73, 75, 79, 72; táhla CC 7, 11
 
 8bitové zvukové čipy (AY-3-8910, YM2149, SN76489, SAA1099, POKEY, NES APU, Game
 Boy, Konami SCC, HuC6280; od 2026-12-20 i NES+VRC6, NES+N163, NES+FDS, NES+MMC5,
-WonderSwan, Virtual Boy, Atari Lynx) s MIDI vrstvou: každý kanál vlastní nástroj (program
+WonderSwan, Virtual Boy, Atari Lynx; od 2026-12-23 MSM5232, X1-010, ES5503 DOC, RF5C164,
+K005289) s MIDI vrstvou: každý kanál vlastní nástroj (program
 change v rozsahu presetů čipu), kanál 10 bicí na šumu (NES i vzorek DMC). Zpracuje
-note on/off, pitch bend (±2), CC 1 (vibrato), 7, 10 (SAA1099, HuC6280, WonderSwan, Virtual Boy, Lynx), 11, 64,
-120, 121, 123, system reset; SysEx se ignoruje. Varianta = čip, preset = nástroj
-na kanálu 1. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10.
+note on/off, pitch bend (±2), CC 1 (vibrato), 7, 10 (SAA1099, HuC6280, WonderSwan, Virtual Boy, Lynx, X1-010, RF5C164), 11, 64,
+120, 121, 123, system reset; SysEx se ignoruje (MSM5232: bez dynamiky, CC 120 resetuje
+čip). Varianta = čip, preset = nástroj na kanálu 1. Knoby: CC 1, 10, 11, 64; táhla hlasitost kanálů 1–8 a 10.
 `README_ACRSynth.md`, kapitola 22.
 ## MIDI v enginu Theremin
 
