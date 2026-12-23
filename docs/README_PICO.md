@@ -1,4 +1,4 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
@@ -9,7 +9,8 @@ a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
 (PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880) a od 2026-12-23
 **Roland Juno-60** (PicoFaceJ6), **Yamaha reface DX** (PicoFaceDX), **Yamaha reface CP** (PicoFaceCP), **Oberheim OB-X**
 (PicoFaceOB, port OB-Xf), **Yamaha reface YC** (PicoFaceYC), **Mellotron M400S** (PicoFaceMT, pásky
-ze stejných sad WAV jako engine Tape) a **Roland MKS-20 / MK-80** (PicoFaceRD, ROM ze složky enginu MKS-20); přidány postupem z oddílu „Přidání nástroje“.
+ze stejných sad WAV jako engine Tape) **Roland MKS-20 / MK-80** (PicoFaceRD, ROM ze složky enginu MKS-20) a **Moog Minimoog
+Model D** (PicoFaceMD); přidány postupem z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -33,13 +34,13 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
   a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
-  „JV-880 Internal“; Juno-60, reface CP, reface YC, Mellotron a RD nemají podvarianty (reface DX: banky „reface DX Factory“ a „reface DX <soubor .syx>“) (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“ / „Mellotron“ / „RD“); po výběru OB-X
+  „JV-880 Internal“; Juno-60, reface CP, reface YC, Mellotron, RD a Minimoog nemají podvarianty (reface DX: banky „reface DX Factory“ a „reface DX <soubor .syx>“) (jediná varianta „Juno-60“ / „reface CP“ / „reface YC“ / „Mellotron“ / „RD“ / „Minimoog“); po výběru OB-X
   „OB-X Atmospheres“ … „OB-X Winds“ (18 kategorií továrních patchů OB-Xf). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
@@ -73,7 +74,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface DX / reface CP / OB-X / reface YC / Mellotron / RD).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface DX / reface CP / OB-X / reface YC / Mellotron / RD / Minimoog).
 
 ## Rozhraní nástroje
 
@@ -158,6 +159,7 @@ uvolnění paměti).
 | `refaceyc_gain` | 1,0 | reface YC (omni, 16 hlasů, bez dat na SD) |
 | `mellotron_gain`, `mellotron_path` | 1,0 / `tape` | Mellotron (omni, 16 hlasů, pásky = sady WAV enginu Tape ve stejné složce) |
 | `rd_gain`, `rd_path` | 1,0 / `mks20` | RD (omni, 16 / 10 hlasů, ROM MKS-20 / MK-80 enginu MKS-20 ve stejné složce) |
+| `minimoog_gain` | 1,0 | Minimoog (omni, mono, bez dat na SD) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -167,7 +169,7 @@ zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 (`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
 (ROM JV-880, sdílené s enginem JV-880), `refacecp/` (sady vzorků reface CP, ze
 snapshotu kolekce je tam dá `tools/install_banks.py`), `tape/` (pásky Mellotronu, tytéž sady
-jako engine Tape, `tools/install_banks.py`), `mks20/` (ROM MKS-20 / MK-80 pro RD, sdílené s enginem MKS-20); Solina, Juno-60, OB-X a reface YC žádná nepotřebují.
+jako engine Tape, `tools/install_banks.py`), `mks20/` (ROM MKS-20 / MK-80 pro RD, sdílené s enginem MKS-20); Solina, Juno-60, OB-X, reface YC a Minimoog žádná nepotřebují.
 
 ## Soubory
 
@@ -188,11 +190,17 @@ jako engine Tape, `tools/install_banks.py`), `mks20/` (ROM MKS-20 / MK-80 pro RD
   + `src/synth/refaceyc/picofaceyc/` (engine, header-only), `src/synth/mellotronsynth.cpp`
   + `src/synth/mellotron/picofacemt/` (engine, cvaknutí klávesy; pásky ze SD),
   `src/synth/rdpicosynth.cpp` + `src/synth/rdpicodata.cpp` (převod ROM) + `src/synth/rd/picofacerd/`
-  (engine a efekty), referenční skripty převodu `tools/rd_extract/`.
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron a RD), `tests/d50/`, `tests/refacedx/`, `tests/m1/`,
+  (engine a efekty), referenční skripty převodu `tools/rd_extract/`, `src/synth/minimoogsynth.cpp`
+  + `src/synth/minimoog/picofacemd/` (engine).
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD a Minimoog), `tests/d50/`, `tests/refacedx/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
 ## Stav (2026-12-23)
+
+2026-12-23 přidán Minimoog (PicoFaceMD): host test `tests/pico/pico_minimoog_test.cpp`
+(Pico, 25 presetů, ladění přes převzorkování, sledování kláves, mono s prioritou nejnižší
+noty, bend, sustain, CC, úrovně, WAV, zátěž), aarch64 + newlib, `controllermap_test`.
+**Neověřeno:** poslech (proti Bristolu), Windows a Pi build, zátěž na Pi 3.
 
 2026-12-23 přidán RD (PicoFaceRD): host test `tests/pico/pico_rd_test.cpp` (bez ROM
 nedostupný nástroj; se syntetickou sadou z `tests/pico/make_rd_fake_roms.py` převod
@@ -1434,4 +1442,78 @@ phaseru (110 / 111), F4 filtr DAC (109), F5 ladění (94), F9 hlasitost (7).
 - Oba čtou **tytéž ROM ze stejné složky** `mks20/`; engine 54 zůstává beze změny
   (jen čtecí gettery v jeho `SoundChip`).
 - **S ROM porovnat poslechem** a změřit zátěž na desce – viz `TODO_PICO.md`.
+
+## Minimoog – Moog Minimoog Model D (PicoFaceMD)
+
+Nástroj `minimoog` (2026-12-23). **Moog Minimoog Model D** (1970) je monofonní
+analogový syntezátor. PicoFaceMD (Michi71) ho skládá podle manuálu a schématu
+po sekcích panelu: tři oscilátory (rozsah LO–2', 6 tvarů, polyBLEP), šum bílý /
+růžový, **přebuzený mixér** s cestou zpětné vazby (výstup zpět na vstup jako
+u originálu), **tranzistorový ladder** 24 dB/okt (Krajeski / Huovilainen, saturace
+uvnitř smyčky), dva generátory kontury (attack / decay / sustain, přepínač Decay),
+glide, modulační mix osc 3 ↔ šum, drift, výstupní stupeň a tón A-440. Navíc
+volitelné efekty (chorus, delay, reverb; tovární presety je mají vypnuté).
+
+### Soubory a původ
+
+- Engine: `src/synth/minimoog/picofacemd/` – PicoFaceMD z PicoVintageSynthCollection
+  (Michi71, GPL-3.0-or-later, commit 523cf0d): `include/moog/*.h` (osc, ladder, env,
+  dsp, voice, params, presets, fx, defs) a `src/moog.cpp`, `moog_voice.cpp`,
+  `moog_params.cpp`, `moog_presets.cpp`, `moog_fx.cpp`, `LICENSE`. Ladder je
+  z BelaMiniMoogEmulation (autor bez autorských práv). Beze změny; most
+  `MD_Synth_Bridge.cpp` a `MD_Midi.cpp` jsou přepsané v obalu, GUI nepřevzato.
+- Překlad s `-DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64` (jako Solina), C++17, `-w`.
+- Obal: `include/synth/minimoogsynth.h`, `src/synth/minimoogsynth.cpp`
+  (`CMinimoogSynth`). Engine běží na **44,1 kHz** (zpožďovací linky efektů jsou
+  dimenzované na `SAMPLING_RATE`), převzorkování na výstup Hermite jako reface YC.
+  Žádná data na SD.
+
+### Varianty, presety a hraní
+
+- Bez variant. **Preset = panel** (25 továrních: Fat Bass, Lead Solo, Taurus Bass,
+  Brass, Funk Bass, Flute, Whistle, String Pad, Hard Lead, Wobble Bass, Vibrato Lead,
+  Percussion, Snare, Wind, Organ, Clav, Sub Bass, Growl Bass, Reso Sweep, Bell, Space
+  Drone, Trumpet, Detune Stack, Sixth Source, Shine On); program change mod 25.
+- **Omni, mono:** zní **nejnižší** držená klávesa, kontury se při legatu znovu
+  nespouštějí (single trigger, jako originál); velocity se ignoruje (gate).
+  Celý rozsah MIDI not. Pitch bend v rozsahu ovladače Bend (výchozí ±2).
+- CC = tabulka panelu PicoFaceMD (`moog_params.cpp`): 3 tune, 5 glide, 65 glide
+  zap., 9 mod mix, 1 mod kolo, 14 osc mod, 15 osc 3 kbd, 20 bend; 21–28 rozsahy,
+  tvary a ladění osc 1–3; 29 / 30 / 31 / 85 / 86 hlasitosti osc 1–3, šumu a zpětné
+  vazby, 102–107 jejich zapnutí a barva šumu; 74 cutoff, 71 emphasis, 87 contour,
+  108–110 modulace filtru a sledování klávesnice, 88–90 kontura filtru, 73 / 75 / 76
+  kontura hlasitosti, 111 decay; 7 hlasitost, 112 A-440; 70 drive, 77 drift, 78 tón,
+  113–115 priorita, trigger, oktáva; 116 / 117 sloty efektů, 12 / 13 / 93 / 16
+  chorus, 17 / 18 / 19 / 79 delay, 80 / 81 / 91 / 82 reverb. 64 sustain, 120 / 123,
+  121 reset ovladačů.
+
+### Knoby a táhla
+
+Knoby: K1 cutoff (74), K2 emphasis (71), K3 contour (87), K4–K6 kontura filtru
+attack / decay / sustain (88–90), K7 glide (5), K8 drive (70). Táhla: F1–F3
+hlasitost osc 1–3 (29–31), F4 šum (85), F5–F7 kontura hlasitosti attack / decay /
+sustain (73 / 75 / 76), F8 mod mix (9), F9 hlasitost (7).
+
+### Úrovně, zátěž a RAM
+
+- Nota C3 1 s všech 25 presetů: min 0,14 (Sixth Source), **medián 0,44**, max 0,60
+  bez zeslabení (výstupní stupeň enginu už omezuje) → `OutputGain` 1,0.
+- RAM: **259 kB** (objekt `Moog` s linkami efektů), žádná data.
+- CPU na PC (s na 1 s zvuku, 48 kHz, dva běhy): Fat Bass 0,011–0,015, Shine On (s efekty) 0,015–0,016;
+  engine běží stále (jeden hlas, 2× převzorkování uvnitř), klid ≈ nota. Odhad Pi 3
+  (×10) **~10–15 % jádra**.
+
+### Porovnání s Minimoogem v Bristolu (18)
+
+- **Bristol** (engine 18, varianta Minimoog): převzaté jádro Bristolu (oscilátory,
+  filtr Huovilainen, obálky) a jeho panel; 60 pamětí bez jmen (`Mini 0`–`Mini 99`),
+  priorita **vyšší** noty a nové spuštění obálek u každé noty, velocity,
+  CC jen pro hlavní ovladače (cutoff, rezonance, kontura, obálka VCA, osc 3, glide).
+  Zátěž mono 7–16 ms na 1 s zvuku na PC.
+- **Minimoog (PicoFaceMD)**: novější model podle manuálu – priorita **nejnižší**
+  noty a single trigger jako originál, přebuzený mixér a zpětná vazba, saturace ve
+  smyčce ladderu, drift, 25 pojmenovaných presetů, **každý ovladač panelu na
+  vlastním CC**, volitelné efekty. Zátěž podobná (~11–16 ms).
+- **Při poslechu porovnat** oba – viz `TODO_PICO.md`.
+
 

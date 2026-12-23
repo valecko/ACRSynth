@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron a RD.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD a Minimoog.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,9 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, refac
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: Minimoog (PicoFaceMD) přidán jako třináctý nástroj (`CMinimoogSynth`, Model D mono
+  podle manuálu, 25 presetů, engine na 44,1 kHz s převzorkováním, CC pro každý ovladač panelu,
+  klíč `[pico] minimoog_gain`, profil knobů, host test `pico_minimoog_test`). Bristol beze změny.
 - 2026-12-23: RD (PicoFaceRD) přidán jako dvanáctý nástroj (`CRDPicoSynth`, ROM MKS-20 / MK-80
   ze složky `mks20/` enginu MKS-20 (54), převod za běhu v C++ `CRDPicoData` místo skriptů
   `tools/rd_extract` – ověřen bajt po bajtu na syntetické sadě ROM; patch = preset, 20 / 32 kHz
@@ -464,3 +467,20 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, refac
 ### optimalization
 - (2026-12-23) Balíček patche stavět mimo zámek zvuku (jako načítání bank M1), případně všech
   16 předem (~0,6 MB).
+
+## Minimoog (PicoFaceMD)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17), OLED a menu ve Windows.
+- (2026-12-23) **Pi 3:** zátěž (PC 0,011–0,015 s na 1 s zvuku, s efekty 0,016 → odhad ~10–15 % jádra;
+  engine počítá i v klidu – jeden hlas s 2× převzorkováním a šumem výstupního stupně).
+- (2026-12-23) **Poslech:** porovnat s Minimoogem v **Bristolu (18)** (priorita nejnižší / vyšší
+  noty, single trigger / retrigger, přebuzení mixéru, ladder), úrovně presetů (Sixth Source 0,14).
+
+### new features
+- (2026-12-23) Velocity (originál nemá; Bristol ano) – volitelně na konturu hlasitosti.
+- (2026-12-23) Uložení upraveného panelu (PicoFaceMD ukládá „settings record“ do flash).
+
+### optimalization
+- (2026-12-23) Engine na kmitočtu výstupu bez převzorkování by šel jen s většími linkami efektů
+  (`kLen` podle `SAMPLING_RATE`, patch převzatého kódu) – dnes Hermite 44,1 → 48 kHz.

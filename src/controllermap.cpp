@@ -594,6 +594,17 @@ namespace
 		 {CC(95, "Phaser"), CC(110, "Phaser rate"), CC(111, "Phaser depth"), CC(109, "DAC filter"), CC(94, "Tune"), N,
 		  N, N, CC(7, "Volume")},
 		 static_cast<int>(TPicoInstrument::RD)},
+
+		// Minimoog (PicoFaceMD, Model D): CC podle tabulky panelu moog_params.cpp – knoby
+		// filtr (cutoff, emphasis, contour, kontura filtru A / D / S), glide a drive,
+		// táhla hlasitosti mixéru (osc 1-3, šum), kontura hlasitosti A / D / S,
+		// modulation mix a hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Emphasis"), CC(87, "Contour"), CC(88, "Filt attack"), CC(89, "Filt decay"),
+		  CC(90, "Filt sustain"), CC(5, "Glide"), CC(70, "Drive")},
+		 {CC(29, "Osc 1"), CC(30, "Osc 2"), CC(31, "Osc 3"), CC(85, "Noise"), CC(73, "Attack"), CC(75, "Decay"),
+		  CC(76, "Sustain"), CC(9, "Mod mix"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::Minimoog)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

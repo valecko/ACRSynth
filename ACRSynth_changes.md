@@ -70,6 +70,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[pico]` | nástroj reface YC (PicoFaceYC): `instrument` navíc `refaceyc`, nový klíč `refaceyc_gain` (1,0) | 2026-12-23 |
 | `[pico]` | nástroj Mellotron (PicoFaceMT): `instrument` navíc `mellotron`, nové klíče `mellotron_gain` (1,0), `mellotron_path` (`tape`, sady WAV enginu Tape) | 2026-12-23 |
 | `[pico]` | nástroj RD (PicoFaceRD): `instrument` navíc `rd`, nové klíče `rd_gain` (1,0), `rd_path` (`mks20`, ROM enginu MKS-20) | 2026-12-23 |
+| `[pico]` | nástroj Minimoog (PicoFaceMD): `instrument` navíc `minimoog`, nový klíč `minimoog_gain` (1,0) | 2026-12-23 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 | `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
 | `[geonkick]` | nová sekce: `gain` (1,0), `kit` (1–9, výchozí 1), `channel` (0–16, výchozí 10); `default_synth = geonkick` | 2026-12-23 |
@@ -119,6 +120,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1, 3/4 | Pico: nástroj **reface YC** (bez variant, preset = registrace, 14); knoby K1–K8 CC 80, 79, 77, 111, 112, 19, 18, 91; táhla F1–F9 = stopy 16' … 1' CC 102–110 | 2026-12-23 |
 | 1, 3/4 | Pico: nástroj **Mellotron** (bez variant, preset = pásek na stopě A, 10); knoby K1–K8 CC 3, 74, 71, 12, 13, 73, 72, 75; táhla F1–F7 CC 14, 15, 16, 76, 77, 79, 78, F9 CC 7 | 2026-12-23 |
 | 1, 3/4 | Pico: nástroj **RD** (bez variant, preset = patch MKS-20 / MK-80, 8 nebo 16); knoby K1–K8 CC 106, 107, 93, 102, 103, 92, 104, 105; táhla F1–F5 CC 95, 110, 111, 109, 94, F9 CC 7 | 2026-12-23 |
+| 1, 3/4 | Pico: nástroj **Minimoog** (bez variant, preset = panel, 25); knoby K1–K8 CC 74, 71, 87, 88, 89, 90, 5, 70; táhla F1–F9 CC 29, 30, 31, 85, 73, 75, 76, 9, 7 | 2026-12-23 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
@@ -570,7 +572,7 @@ Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
 
-## Engine Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD)
+## Engine Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog)
 
 Od 2026-12-21 jsou D-50, M1 a Solina **nástroje enginu Pico** (51, SysEx
 `F0 7D 03 33 F7`, `default_synth = pico`): varianta = nástroj, MIDI, SysEx
@@ -631,6 +633,12 @@ note on/off (mimo 21–108 o oktávy dovnitř), pitch bend ±2, CC 64, **CC podl
 (92 / 93 / 95 tremolo / chorus / phaser zap., 94 ladění, 102–111 efekty, 108 hlasitost, 121,
 123) a navíc ACRSynth 7 hlasitost a 120. **Program change 0–15 = patch** (MKS-20 0–7, MK-80
 8–15). Bez variant, SysEx ne.
+
+Od 2026-12-23 třináctý nástroj **Minimoog** (PicoFaceMD, mono): omni, note on/off (celý
+rozsah, priorita nejnižší noty, velocity se ignoruje), pitch bend podle ovladače Bend (±2),
+**CC podle tabulky panelu PicoFaceMD** (každý ovladač vlastní CC: 1, 3, 5, 7, 9, 12–31, 65,
+70, 71, 73–82, 85–91, 93, 102–117), 64, 120 / 121 / 123. **Program change 0–24 = preset.**
+Bez variant, SysEx ne.
 
 ## MIDI v enginu D-50
 

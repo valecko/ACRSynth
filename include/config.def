@@ -462,6 +462,7 @@ CFG(mellotron_gain,		float,				PicoMellotronGain,			1.0f						)
 CFG(mellotron_path,		CString,			PicoMellotronPath,			"tape"						)
 CFG(rd_gain,			float,				PicoRDGain,				1.0f						)
 CFG(rd_path,			CString,			PicoRDPath,				"mks20"						)
+CFG(minimoog_gain,		float,				PicoMinimoogGain,			1.0f						)
 END_SECTION
 
 BEGIN_SECTION(tr707)

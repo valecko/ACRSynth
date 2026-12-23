@@ -20,12 +20,14 @@
 # 10) pico_rd_test: CPicoSynth se skutečným RD (obal, PicoFaceRD, převod ROM přes jádro MKS-20); bez ROM
 #     jen chybějící ROM, se syntetickou sadou (/rdfake = výstup tests/pico/make_rd_fake_roms.py:
 #     roms + ref) shoda převodu v C++ s originálními skripty tools/rd_extract, presety, MIDI, zátěž
+# 11) pico_minimoog_test: CPicoSynth se skutečným Minimoogem (obal, PicoFaceMD) a nástroj přímo:
+#     ladění přes převzorkování, mono, bend, sustain, CC, úrovně 25 presetů, zátěž; WAV do /out/minimoog
 # Ostatní skutečné nástroje mají vlastní testy: tests/d50, tests/m1, tests/solina, tests/prophetvs.
 #   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] [-v "<složka refacecp>:/sets:ro"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
 # (svazek mt32pi-work je potřeba jen pro pico_vs_test: hlavičky munt a inih kvůli config.h)
 set -e
 B=/tmp/picotest
-mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc $B/mt $B/rd
+mkdir -p $B/vs $B/jv $B/juno $B/dx $B/cp $B/obx $B/yc $B/mt $B/rd $B/md
 F="-O2 -std=gnu++14 -I /src/win/shim -I /src/include -Wall -Wextra -Wno-unused-parameter"
 g++ $F -Werror -c /src/src/synth/picosynth.cpp -o $B/picosynth.o
 g++ $F -c /src/src/midimonitor.cpp -o $B/midimonitor.o
@@ -144,6 +146,15 @@ if [ -d /work/hammond/build-munt/include ]; then
         OUT=; if [ -d /out ]; then mkdir -p /out/rd; OUT=/out/rd; fi
         $B/pico_rd_test /rdfake/roms /rdfake/ref $OUT
     fi
+
+    MD=/src/src/synth/minimoog/picofacemd
+    MDF="-std=gnu++17 -I $MD/include -DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64"
+    for f in moog moog_fx moog_params moog_presets moog_voice; do g++ -O2 $MDF -w -c $MD/src/$f.cpp -o $B/md/$f.o; done
+    g++ $FV $MDF -Werror -c /src/src/synth/minimoogsynth.cpp -o $B/md/minimoogsynth.o
+    g++ $FV $MDF -Wno-mismatched-new-delete -c /src/tests/pico/pico_minimoog_test.cpp -o $B/md/pico_minimoog_test.o
+    g++ $B/picosynth.o $B/midimonitor.o $B/md/*.o -lm -o $B/pico_minimoog_test
+    OUT=; if [ -d /out ]; then mkdir -p /out/minimoog; OUT=/out/minimoog; fi
+    $B/pico_minimoog_test $OUT
 else
     echo "pico_vs_test SKIPPED: mount the mt32pi-work volume (-v mt32pi-work:/work)"
     exit 1

@@ -1,4 +1,4 @@
-# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD – PicoVintageSynthCollection)
+# TESTS – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, reface YC, Mellotron, RD, Minimoog – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21. Testy enginu Pico jsou hned níž, testy jader
 nástrojů (dřívější deníky `TESTS_D50.md`, `TESTS_M1.md`, `TESTS_SOLINA.md`,
@@ -11,7 +11,7 @@ JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž)
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 47 záznamů: OK 34, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 7, ZASTARALÉ 3.
+Celkem 49 záznamů: OK 36, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 7, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -62,8 +62,46 @@ Celkem 47 záznamů: OK 34, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 7, ZASTARALÉ 
 | 2026-12-23 22-00-00 make_rd_fake_roms.py – syntetická sada ROM MKS-20 / MK-80 a reference skriptů tools/rd_extract | NÁSTROJ | ano | Win | PICO, RD, MKS20, ROM, KONVERTOR |
 | 2026-12-23 22-05-00 pico_rd_test – RD v enginu Pico, převod ROM v C++ proti skriptům, MIDI, zátěž | OK | ano | Docker | PICO, RD, MKS20, ROM, ZÁTĚŽ |
 | 2026-12-23 22-10-00 regrese aarch64, newlib a controllermap po přidání RD do Pico | OK | ano | Docker | PICO, RD, AARCH64, CONTROLLERMAP |
+| 2026-12-23 23-00-00 pico_minimoog_test – Minimoog v enginu Pico, ladění, mono, CC, úrovně, zátěž | OK | ano | Docker | PICO, MINIMOOG, MONO, ZÁTĚŽ |
+| 2026-12-23 23-05-00 regrese aarch64, newlib a controllermap po přidání Minimoogu do Pico | OK | ano | Docker | PICO, MINIMOOG, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-23 23-00-00 pico_minimoog_test – Minimoog v enginu Pico, ladění, mono, CC, úrovně, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, MINIMOOG, MONO, ZÁTĚŽ
+
+`tests/pico/pico_minimoog_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_rd_test` (engine PicoFaceMD s `-DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64`);
+WAV jen s `/out` (`out\pico_wav\minimoog\`). Příkaz jako u `pico_rd_test`.
+
+Výsledek 2026-12-23: **ALL OK**, ostatní testy Pico ALL OK (12 binárek).
+- Pico: start Fat Bass, 25 presetů, preset 24 Shine On, nota přes Pico, na haldě
+  **259 kB**, po přepnutí zpět halda na výchozí hodnotě, preset obnoven.
+- Tón A-440 (CC 112) přes převzorkování 44,1 → 48 kHz: **440,37 Hz** (korelace 1,000);
+  Lead Solo A3 222,2 / A4 444,4 Hz, poměr **2,000** (rozlišení po celých vzorcích).
+- Mono, priorita nejnižší noty: C3 131,5 Hz; C4 pak C3 i C3 pak C4 = 131,5 Hz. První běh
+  selhal (145,9 Hz): Lead Solo má glide, měřilo se během klouzání → test vypne CC 65.
+- Pitch bend +max: poměr **1,119** (+2 půltóny). První běh 0,995: `AllSoundOff` v testu
+  (`Moog::resetVoices`) nuluje bend → test ho posílá až po notě.
+- CC 74 = cutoff 0 / 1, CC 70 = drive, PC 26 mod 25 = preset 1; sustain: pod pedálem
+  0,22, po uvolnění ticho.
+- Nota C3 1 s všech 25 presetů: min 0,136 (Sixth Source), **medián 0,443**, max 0,597
+  bez zeslabení → `OutputGain` 1,0.
+- Zátěž (s CPU na 1 s zvuku, 48 kHz; dva běhy): Fat Bass klid 0,011–0,015, nota
+  0,011–0,012; Shine On 0,015–0,016 → odhad Pi 3 (×10) ~10–15 % jádra.
+- WAV: Fat Bass, Lead Solo, Taurus Bass, Brass, Reso Sweep (fráze 8 not).
+
+## 2026-12-23 23-05-00 regrese aarch64, newlib a controllermap po přidání Minimoogu do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, MINIMOOG, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově PicoFaceMD s `-w`, `minimoogsynth.cpp` s `-Werror`):
+  **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh moog moog_fx moog_params moog_presets moog_voice
+  minimoogsynth`: `cosf`, `exp2f`, `expf`, `fabsf`, `log2f`, `sinf`, `tanhf`, `snprintf`,
+  `strncpy` v newlib; „MISSING“ jen vlastní tabulky `kMoogParams` / `moogPrograms`,
+  `memset` a `_Unwind_Resume` – v pořádku.
+- `controllermap_test`: **OK**, profil „Pico Minimoog“, K1 → CC 74, K8 → CC 70,
+  F1 → CC 29, F9 → CC 7.
 
 ## 2026-12-23 22-00-00 make_rd_fake_roms.py – syntetická sada ROM MKS-20 / MK-80 a reference skriptů tools/rd_extract
 - Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: PICO, RD, MKS20, ROM, KONVERTOR

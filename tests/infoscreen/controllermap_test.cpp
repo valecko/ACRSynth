@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface DX", "Pico reface CP", "Pico OB-X", "Pico reface YC", "Pico Mellotron", "Pico RD"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface DX", "Pico reface CP", "Pico OB-X", "Pico reface YC", "Pico Mellotron", "Pico RD", "Pico Minimoog"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -606,6 +606,17 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, RDP) && nMessage == CCMessage(0, 94, 64), "RD fader 5 -> CC 94 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Pico, nMessage, RDP) && nMessage == CCMessage(0, 7, 90), "RD fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico Minimoog: knob 1 -> CC 74 (cutoff), knob 8 -> CC 70 (drive), táhlo 1 -> CC 29 (osc 1), táhlo 9 -> CC 7
+	const int MDP = static_cast<int>(TPicoInstrument::Minimoog);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MDP) && nMessage == CCMessage(0, 74, 30), "Minimoog knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MDP) && nMessage == CCMessage(0, 70, 100), "Minimoog knob 8 -> CC 70 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MDP) && nMessage == CCMessage(0, 29, 64), "Minimoog fader 1 -> CC 29 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, MDP) && nMessage == CCMessage(0, 7, 90), "Minimoog fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

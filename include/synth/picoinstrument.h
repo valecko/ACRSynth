@@ -28,6 +28,7 @@ enum class TPicoInstrument : unsigned
 	RefaceYC, // Yamaha reface YC (PicoFaceYC)
 	Mellotron, // Mellotron M400S tapes (PicoFaceMT)
 	RD, // Roland MKS-20 / MK-80 SA piano (PicoFaceRD)
+	Minimoog, // Moog Minimoog Model D (PicoFaceMD)
 	Count
 };
 

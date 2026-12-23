@@ -2365,6 +2365,20 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - Globální ukazatele `rd_*` a statika enginu (`s_rdn_exp_base`) – v paměti je jen jeden
   nástroj Pico; destruktor ukazatele nuluje.
 
+## Minimoog – nástroj enginu Pico, PicoFaceMD (2026-12-23)
+
+- Třináctý nástroj Pico: `CMinimoogSynth` (`src/synth/minimoogsynth.cpp`) nad `Moog`
+  z PicoFaceMD (`src/synth/minimoog/picofacemd/`, C++17, `-w`, beze změny). Most
+  `MD_Synth_Bridge.cpp` / `MD_Midi.cpp` přepsaný v obalu (CC přes
+  `Moog::processMidiController`, který zná tabulku panelu i 64 / 120 / 121 / 123).
+- `-DMOOG_HOST_BUILD -DSAMPLES_PER_BUFFER=64`: bez hlavičky `audio_subsystem.h` z Pico SDK.
+- **Pevný kmitočet 44,1 kHz:** `setSampleRate` by šel, ale zpožďovací linky efektů mají
+  délku `kLen` z konstanty `SAMPLING_RATE`; obal proto drží engine na 44,1 kHz
+  a převzorkuje Hermitem (jako reface YC).
+- `Moog::resetVoices` (all sound off) nuluje i pitch bend – host test proto posílá bend
+  až po notě.
+- Jména tříd `Moog*` se nekříží: STK má `stk::Moog` v namespace, Bristol je C.
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,
