@@ -22,6 +22,7 @@ enum class TPicoInstrument : unsigned
 	ProphetVS, // Sequential Prophet VS (PicoFaceVS)
 	JV880,  // Roland JV-880 (PicoFaceJV)
 	Juno60, // Roland Juno-60 / Juno-6 (PicoFaceJ6)
+	RefaceCP, // Yamaha reface CP (PicoFaceCP)
 	Count
 };
 

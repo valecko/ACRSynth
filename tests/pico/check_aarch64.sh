@@ -32,6 +32,11 @@ for f in juno juno_fx juno_params juno_presets; do
     aarch64-none-elf-g++ $F -std=gnu++17 -w -I $U -c $U/juno/$f.cpp -o $B/$f.o
 done
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $U -c /src/src/synth/juno60synth.cpp -o $B/juno60synth.o
+# reface CP jako v Kernel.mk (C++17, engine převzatý kód s -w, Rd I z mda-lv2 přes -idirafter)
+C=/src/src/synth/refacecp/picofacecp
+CI="-I $C/include -I $C/effects"
+aarch64-none-elf-g++ $F -std=gnu++17 -w $CI -idirafter /work/hammond/external/mda-lv2/src -c $C/src/mdaEPiano.cpp -o $B/mdaEPiano.o
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror $CI -c /src/src/synth/refacecpsynth.cpp -o $B/refacecpsynth.o
 # M1 jako v Kernel.mk (include root PicoFaceM1)
 aarch64-none-elf-g++ $F $W -Werror -I /src/src/synth/m1/picofacem1 -c /src/src/synth/m1synth.cpp -o $B/m1synth.o
 for f in controllermap panel config; do

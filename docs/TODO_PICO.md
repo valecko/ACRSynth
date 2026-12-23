@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60 – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880 a Juno-60.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60 a reface CP.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,11 @@ D-50, M1, Solina, Prophet VS, JV-880 a Juno-60.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: reface CP (PicoFaceCP) přidán jako sedmý nástroj (`CRefaceCPSynth`
+  nad mda-EPiano a řetězcem efektů PicoFaceCP, 16 presetů = 6 typů piana
+  + 10 kombinací efektů, 64 hlasů, klíče `[pico] refacecp_gain / refacecp_path /
+  refacecp_voices`, profil knobů, host test `pico_refacecp_test`). Rd I z mda-lv2,
+  sady Rd II–CP (neznámý původ nahrávek) jen na SD kartu přes `install_banks.py`.
 - 2026-12-23: Juno-60 (PicoFaceJ6) přidán jako šestý nástroj (`CJuno60Synth`
   přímo nad enginem, bez ROM, 6 hlasů, 56 továrních patchů, klíč
   `[pico] juno60_gain`, profil knobů, host test `pico_juno_test`). Zadání znělo
@@ -270,3 +275,49 @@ D-50, M1, Solina, Prophet VS, JV-880 a Juno-60.
 ### recommended
 - (2026-12-23) Velocity Juno ignoruje (originál nemá); případně volba citlivosti
   VCA / VCF na velocity, jako mají novější klony.
+
+## reface CP (PicoFaceCP)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17, `mdaEPianoData.h` z mda-lv2 přes
+  `-idirafter`, efekty v `namespace picofacecp`), OLED a menu ve Windows; kernel
+  naroste o ~0,85 MB (druhá kopie dat Rd I vedle enginu ePiano).
+- (2026-12-23) **Sady na kartě:** `tools/install_banks.py` (hlavní session) zapíše
+  `out\sdcard\refacecp\` a `out\win\refacecp\`; ověřit načtení na Pi (3 MB ze SD,
+  doba přepnutí na reface CP) a log „5/5 sample sets“. `win/build_win.sh` kopíruje jen
+  vyjmenované složky `sdcard/` – `refacecp/README.txt` (stejně jako `tape/`) do
+  `out\win\` nedá; doplnit seznam.
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~35 % jádra při 64 hlasech s chorusem, delayem
+  a dozvukem (PC 0,033 s na 1 s zvuku), běžně ~10 %; ověřit na desce, případně snížit
+  `refacecp_voices`.
+- (2026-12-23) **Poslech:** porovnat s enginem **ePiano** (mda-EPiano; Rd I jsou stejné
+  vzorky, ePiano má vlastní tremolo / autopan a overdrive mda, reface CP řetězec
+  efektů PicoFaceCP) – Rd I čistě, s tremolem a s drive; zapsat rozdíly.
+- (2026-12-23) **Clavinet:** vzorky A3, A4, D5 aj. mají silnou složku o oktávu níž
+  (špičky na 1,5 × f0, `tests/pico/check_refacecp_data.py`); je v datech PicoFaceCP.
+  Poslechem posoudit, jestli je to chyba nahrávky (pak sadu Clv opravit nebo vynechat
+  dotčené keygroupy).
+- (2026-12-23) **Licence sad Rd II–CP:** původ nahrávek nezná ani autor kolekce;
+  zůstávají jen na vlastní kartě (ne do gitu ani do releasu). Pokud by se sady
+  měly šířit, nahradit je nahrávkami s jasnou licencí (formát v
+  `tools/cp_sampleprep/README.md` kolekce, převod `make_refacecp_sets.py`).
+
+### new features
+- (2026-12-23) **Toy piano** (typ reface CP, v PicoFaceCP nahrazený akustickým pianem):
+  sada z volně šiřitelných nahrávek jako sedmý typ.
+- (2026-12-23) SysEx reface CP (blok TG 30 00 00, bulk dump) – PicoFaceCP ho umí
+  (`midi_reface.cpp`), obal ho nepřevzal.
+- (2026-12-23) Uložení vlastního zvuku (typ + efekty + parametry mda) jako preset na
+  SD kartu.
+
+### recommended
+- (2026-12-23) Data Rd I jsou v kernelu dvakrát (`static short epianoData[]` v
+  `epianocore.cpp` a v `mdaEPiano.cpp`); sdílet jednu kopii (crossfade dělají oba
+  stejně) ušetří ~0,85 MB obrazu.
+- (2026-12-23) Hlasitost presetů: Wr Drive a Wurli Trem / Piano Hall jsou nejhlasitější
+  (špička akordu 0,74–0,93), Clv Phaser nejtišší (0,17); případně vyrovnat
+  hlasitostí v presetu (`setVolume` řetězce).
+
+### optimalization
+- (2026-12-23) Engine převádí výstup na int16 před řetězcem efektů (jako PicoFaceCP);
+  float cesta by ušetřila převod a 16bitové zaokrouhlení (patch `mdaEPiano::process`).

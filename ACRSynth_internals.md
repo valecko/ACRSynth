@@ -2228,6 +2228,35 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - Test jasu filtru: poměr první diference k úrovni při zavřeném filtru ovládne
   šum výstupu – měřit absolutní energii vysokých kmitočtů a vypnout obálku VCF.
 
+## reface CP – nástroj enginu Pico, PicoFaceCP (2026-12-23)
+
+- Sedmý nástroj Pico: `CRefaceCPSynth` (`src/synth/refacecpsynth.cpp`) nad
+  `mdaEPiano` a `RefaceCpChain` z PicoFaceCP (`src/synth/refacecp/picofacecp/`),
+  hlavička obalu jen s dopřednými deklaracemi. `mdaEPiano::process` počítá pevně
+  16 vzorků (`SAMPLES_PER_BUFFER` host buildu) jako int16 (R, L) – obal bufferuje
+  bloky po 16 (`static_assert(I2S_BUFFER_WORDS == 16)`), převede na float a pustí
+  řetězec efektů.
+- **Kolize ODR s Aeolem:** Aeolus má globální `class Reverb` s neinline
+  `Reverb::init(float)`, PicoFaceCP `class Reverb` s inline metodami stejných jmen –
+  linker by mohl jednu z nich nahradit druhou (bez chyby). Efekty PicoFaceCP
+  jsou proto v `namespace picofacecp` (patch `ACRSynth:` v každém `effects/*.h`
+  kromě `cp_hot.h`). **Poučení:** u převzatého kódu s obecnými jmény tříd
+  (`Reverb`, `Chorus`, `Delay`, `Filter`…) hledat kolize ve všech enginech
+  (`grep -rn "class Reverb"` přes `src`, `include`, `external`).
+- **Data Rd I:** `mdaEPianoData.h` z mda-lv2 (`-idirafter $(MDALV2HOME)/src`, aby
+  `#include "mdaEPiano.h"` vzal hlavičku PicoFaceCP, ne mda-lv2); crossfade smyček
+  dělá konstruktor jednou (statický příznak), jako mda-lv2 / engine ePiano.
+  Data jsou tak v kernelu podruhé (ePiano má svou `static` kopii) – viz TODO.
+- **Sady Rd II–CP ze SD:** `mdaInstruments[6]` (globální tabulka PicoFaceCP)
+  plní obal po načtení souborů `RCPS` (verze 1, keygroupy 5 × i32 {root, high,
+  pos, end, loop}, vzorky i16 32 kHz); chybějící sada má `data = nullptr`
+  a `setInstrument` hraje Rd I. Destruktor tabulku vyprázdní. Formát vyrábí
+  `tests/pico/make_refacecp_sets.py`, do gitu jdou jen skripty (licence nahrávek).
+- **Délky bufferů** byly pro 44,1 kHz: chorus 1024 → 2048, delay 22080 → 48002
+  (500 ms při 96 kHz), comby / allpassy dozvuku 1700 / 600 → 3600 / 1300; řetězec
+  efektů pak zabírá 345 kB. Engine potřebuje C++17 (`-std=gnu++17`), mda soubory
+  `-w` (staré varování).
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

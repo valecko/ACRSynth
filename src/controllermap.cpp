@@ -535,6 +535,16 @@ namespace
 		 {CC(3, "LFO rate"), CC(9, "LFO delay"), CC(22, "DCO LFO"), CC(23, "PWM"), CC(28, "Sub level"),
 		  CC(29, "Noise"), CC(85, "VCF LFO"), CC(30, "HPF"), CC(7, "Volume")},
 		 static_cast<int>(TPicoInstrument::Juno60)},
+
+		// reface CP (PicoFaceCP): CC podle reface CP; knoby = typ piana (6 zón) a hloubky
+		// efektů, táhla 1-3 = přepínače efektů (vypnuto / A / B), čas delaye, pak
+		// parametry mda-EPiano (CC navíc ACRSynth: treble, hardness, decay, release), F9 = hlasitost
+		{TSynth::Pico,
+		 {CC(80, "Type"), CC(81, "Drive"), CC(18, "Trem/wah depth"), CC(19, "Trem/wah rate"), CC(86, "Chorus depth"),
+		  CC(87, "Chorus speed"), CC(89, "Delay depth"), CC(91, "Reverb")},
+		 {CC(17, "Trem/wah mode"), CC(85, "Chorus/phaser"), CC(88, "Delay mode"), CC(90, "Delay time"), CC(74, "Treble"),
+		  CC(71, "Hardness"), CC(75, "Decay"), CC(72, "Release"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::RefaceCP)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

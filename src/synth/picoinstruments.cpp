@@ -13,6 +13,7 @@
 #include "config.h"
 #include "synth/d50synth.h"
 #include "synth/juno60synth.h"
+#include "synth/refacecpsynth.h"
 #include "synth/jvpicosynth.h"
 #include "synth/m1synth.h"
 #include "synth/picosynth.h"
@@ -32,6 +33,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
 	{"Juno-60", "juno60", nullptr, Create<CJuno60Synth>},
+	{"reface CP", "refacecp", nullptr, Create<CRefaceCPSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)

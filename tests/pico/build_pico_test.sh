@@ -6,12 +6,15 @@
 #     jen chybějící ROM, s ROM uživatele v /roms (jen ke čtení) i přepínání a presety
 #  4) pico_juno_test: CPicoSynth se skutečným Juno-60 (obal, PicoFaceJ6) a nástroj přímo:
 #     presety, 6 hlasů, knoby, úrovně 56 patchů, zátěž CPU; WAV do /out, je-li připojená
+#  5) pico_refacecp_test: CPicoSynth se skutečným reface CP (obal, PicoFaceCP, Rd I z mda-lv2)
+#     a nástroj přímo: bez sad na kartě jen Rd I, se sadami (/sets = složka refacecp
+#     z tests/pico/make_refacecp_sets.py) všech 6 typů, presety, efekty, úrovně, zátěž; WAV do /out/refacecp
 # Ostatní skutečné nástroje mají vlastní testy: tests/d50, tests/m1, tests/solina, tests/prophetvs.
-#   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
+#   docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work [-v "D:\Sources\CPP\ACRSynth\archive\roms\jv880:/roms:ro"] [-v "<repozitář>\out\juno60:/out"] [-v "<složka refacecp>:/sets:ro"] mt32pi-build sh /src/tests/pico/build_pico_test.sh
 # (svazek mt32pi-work je potřeba jen pro pico_vs_test: hlavičky munt a inih kvůli config.h)
 set -e
 B=/tmp/picotest
-mkdir -p $B/vs $B/jv $B/juno
+mkdir -p $B/vs $B/jv $B/juno $B/cp
 F="-O2 -std=gnu++14 -I /src/win/shim -I /src/include -Wall -Wextra -Wno-unused-parameter"
 g++ $F -Werror -c /src/src/synth/picosynth.cpp -o $B/picosynth.o
 g++ $F -c /src/src/midimonitor.cpp -o $B/midimonitor.o
@@ -46,6 +49,18 @@ if [ -d /work/hammond/build-munt/include ]; then
     g++ $FV -Wno-mismatched-new-delete -c /src/tests/pico/pico_juno_test.cpp -o $B/juno/pico_juno_test.o
     g++ $B/picosynth.o $B/midimonitor.o $B/juno/*.o -lm -o $B/pico_juno_test
     if [ -d /out ]; then $B/pico_juno_test /out; else $B/pico_juno_test; fi
+
+    C=/src/src/synth/refacecp/picofacecp
+    CI="-I $C/include -I $C/effects"
+    g++ -O2 -std=gnu++17 -w $CI -idirafter $W/external/mda-lv2/src -c $C/src/mdaEPiano.cpp -o $B/cp/mdaEPiano.o
+    g++ $FV -std=gnu++17 -Werror $CI -c /src/src/synth/refacecpsynth.cpp -o $B/cp/refacecpsynth.o
+    g++ $FV -std=gnu++17 -Wno-mismatched-new-delete -c /src/tests/pico/pico_refacecp_test.cpp -o $B/cp/pico_refacecp_test.o
+    g++ $B/picosynth.o $B/midimonitor.o $B/cp/*.o -lm -o $B/pico_refacecp_test
+    $B/pico_refacecp_test
+    if [ -d /sets ]; then
+        OUT=; if [ -d /out ]; then mkdir -p /out/refacecp; OUT=/out/refacecp; fi
+        $B/pico_refacecp_test /sets $OUT
+    fi
 else
     echo "pico_vs_test SKIPPED: mount the mt32pi-work volume (-v mt32pi-work:/work)"
     exit 1

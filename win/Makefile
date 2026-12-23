@@ -129,7 +129,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   $(addprefix src/synth/solina/picofacesm/solina/,solina.cpp solina_ensemble.cpp solina_keyboard.cpp solina_phaser.cpp solina_registers.cpp) \
 		   src/synth/prophetvssynth.cpp src/synth/prophetvs/prophetvscore.cpp src/synth/prophetvs/picofacevs/provs_engine.cpp \
 		   src/synth/jvpicosynth.cpp src/synth/jvpico/jvpicocore.cpp src/synth/jvpico/picofacejv/jv_engine/jv_engine.cpp \
-		   src/synth/juno60synth.cpp $(addprefix src/synth/juno60/picofacej6/juno/,juno.cpp juno_fx.cpp juno_params.cpp juno_presets.cpp)
+		   src/synth/juno60synth.cpp $(addprefix src/synth/juno60/picofacej6/juno/,juno.cpp juno_fx.cpp juno_params.cpp juno_presets.cpp) \
+		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -271,6 +272,10 @@ $(OBJ)/core/src/synth/jvpico/picofacejv/jv_engine/jv_engine.o: XFLAGS := -w -I $
 # Juno-60 (Pico): PicoFaceJ6 needs C++17 (include root "juno/...", engine without warnings)
 $(OBJ)/core/src/synth/juno60synth.o: XFLAGS := -std=gnu++17 -I $(SRC)/src/synth/juno60/picofacej6
 $(addprefix $(OBJ)/core/src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_params.o juno_presets.o): XFLAGS := -std=gnu++17 -w -I $(SRC)/src/synth/juno60/picofacej6
+# reface CP (Pico): PicoFaceCP needs C++17; Rd I samples from mda-lv2 (-idirafter: it has its own mdaEPiano.h)
+REFACECP_FLAGS	:= -std=gnu++17 -I $(SRC)/src/synth/refacecp/picofacecp/include -I $(SRC)/src/synth/refacecp/picofacecp/effects
+$(OBJ)/core/src/synth/refacecpsynth.o: XFLAGS := $(REFACECP_FLAGS)
+$(OBJ)/core/src/synth/refacecp/picofacecp/src/mdaEPiano.o: XFLAGS := $(REFACECP_FLAGS) -w -idirafter $(EXT)/mda-lv2/src
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)

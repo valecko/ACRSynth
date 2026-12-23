@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface CP"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -521,6 +521,20 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 30, 60), "Juno fader 8 -> CC 30 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Pico, nMessage, J6) && nMessage == CCMessage(0, 7, 90), "Juno fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico reface CP: knob 1 -> CC 80 (typ), knob 8 -> CC 91 (dozvuk), táhlo 1 -> CC 17
+	// (trem/wah), táhlo 5 -> CC 74 (treble), táhlo 9 -> CC 7
+	const int CP = static_cast<int>(TPicoInstrument::RefaceCP);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 80, 30), "reface CP knob 1 -> CC 80 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 91, 100), "reface CP knob 8 -> CC 91 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 17, 64), "reface CP fader 1 -> CC 17 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 74, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 74, 90), "reface CP fader 5 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 7, 90), "reface CP fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

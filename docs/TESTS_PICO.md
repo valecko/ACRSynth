@@ -11,7 +11,7 @@ JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž)
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 29 záznamů: OK 19, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 3.
+Celkem 33 záznamů: OK 21, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -44,8 +44,86 @@ Celkem 29 záznamů: OK 19, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 4, ZASTARALÉ 
 | 2026-12-22 20-20-00 regrese aarch64 a controllermap po přidání JV-880 do Pico | OK | ano | Docker | PICO, JV880, AARCH64, CONTROLLERMAP |
 | 2026-12-23 11-00-00 pico_juno_test – Juno-60 v enginu Pico, presety, hlasy, úrovně, WAV, zátěž | OK | ano | Docker | PICO, JUNO60, PRESETY, PAMĚŤ, ZÁTĚŽ |
 | 2026-12-23 11-10-00 regrese aarch64, newlib a controllermap po přidání Juno-60 do Pico | OK | ano | Docker | PICO, JUNO60, AARCH64, CONTROLLERMAP |
+| 2026-12-23 13-20-00 make_refacecp_sets.py – sady vzorků reface CP na SD kartu | NÁSTROJ | ano | Win | PICO, REFACECP, SD, VZORKY |
+| 2026-12-23 13-25-00 check_refacecp_data.py – data Rd I a sad reface CP | NÁSTROJ | ano | Win | PICO, REFACECP, VZORKY, MDA |
+| 2026-12-23 13-30-00 pico_refacecp_test – reface CP v enginu Pico, typy, efekty, úrovně, WAV, zátěž | OK | ano | Docker | PICO, REFACECP, PRESETY, EFEKTY, ZÁTĚŽ |
+| 2026-12-23 13-35-00 regrese aarch64, newlib a controllermap po přidání reface CP do Pico | OK | ano | Docker | PICO, REFACECP, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-23 13-30-00 pico_refacecp_test – reface CP v enginu Pico, typy, efekty, úrovně, WAV, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACECP, PRESETY, EFEKTY, ZÁTĚŽ
+
+`tests/pico/pico_refacecp_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_juno_test` dvakrát: bez sad (jen Rd I) a s připojenou složkou sad `/sets`
+(výstup `make_refacecp_sets.py`); WAV jen s připojenou složkou `/out` (do `/out/refacecp`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "<repozitář>\out\refacecp_sd\refacecp:/sets:ro" -v "<repozitář>\out\pico_wav:/out" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK** v obou bězích.
+- V Pico (falešný nástroj + skutečný `CRefaceCPSynth`): přepnutí, varianta „reface CP“,
+  16 presetů (0–5 = typy Rd I … CP), profil knobů = index, nota přes Pico, na haldě
+  **352 kB** bez sad / **3,39 MB** se sadami, po návratu i po zrušení enginu halda
+  přesně na výchozí hodnotě, preset obnoven.
+- Bez sad: log „0 of 5 sample sets found“, presety a CC 80 typů 1–5 hrají Rd I.
+  Se sadami: 5/5 sad, každý typ hraje svou sadu (CC 80 v 6 zónách).
+- Ladění A4 (velocity 64, autokorelace): Rd I 439,14 Hz (−3,4 c, náhodné rozladění
+  mda), Rd II −5,6 c, Wr −9,6 c, Piano −8,3 c, CP −10,1 c; **Clv** periodický až na
+  219,19 Hz (−6,4 c) – vzorky mají složku o oktávu níž (data, viz `check_refacecp_data.py`).
+- 70 not → **64 hlasů** (`refacecp_voices`), po note off žádný hlas a ticho; velocity
+  30 / 120: RMS 0,012 / 0,082; sustain drží notu 1 s, po uvolnění pedálu dozní.
+- Efekty (Rd I): rozdíl L−R suchý 0,000 / chorus 0,888 / tremolo pan 1,273; RMS po
+  note off suchý 0,00001, dozvuk 0,098, digitální delay 0,033, analogový 0,031;
+  drive 127: činitel výkyvu 2,36 → 1,60 (RMS 0,07 → 0,43); CC 74 treble 0 → 127
+  energie VF 0,0029 → 0,0046; CC 11 = 32 sníží RMS 0,062 → 0,016, CC 121 vrátí.
+- Akord C-E-G-C 2 s všech 16 presetů: bez NaN, se sadami špičky 0,165 (Clv Phaser)
+  – medián 0,349 – 0,931 (Wr Drive), jen Rd I 0,216–0,925; bez clippingu, gain 1,0.
+- WAV se sadami (`out\pico_wav\refacecp\cp_00_Rd_I.wav` … `cp_15_Clv_Phaser.wav`):
+  fráze 7 not s pedálem, velocity 60–114, doznění 3 s.
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, Space Rd: chorus, delay, dozvuk): ticho 0,0045,
+  1 hlas 0,005, **64 hlasů 0,033** (32 hlasů 0,015) → odhad Pi 3 (×10) **~35 % jádra**.
+- První běhy: test drive měřil podíl VF (diference / RMS), který se saturací sinusu
+  nemění → nahrazen činitelem výkyvu; detektor výšky 300–600 Hz našel u clavinetu
+  316 Hz → rozsah ±1,5 půltónu, kontrola autokorelace a periodicita o oktávu níž.
+- Stejný běh: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM), `pico_juno_test` ALL OK.
+
+## 2026-12-23 13-35-00 regrese aarch64, newlib a controllermap po přidání reface CP do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACECP, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově `mdaEPiano.cpp` s `-std=gnu++17 -w` a
+  `-idirafter` mda-lv2, `refacecpsynth.cpp` s `-Werror`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh mdaEPiano refacecpsynth`: `exp2f`, `expf`, `fabsf`,
+  `lrintf`, `powf`, `sinf`, `sqrtf`, `tanhf`, `snprintf`, `sprintf`, `strcat`, `strcpy`,
+  `strncpy` … v newlib; „MISSING“ jen `memcpy` / `memset` (Circle), `_Unwind_Resume`,
+  `f_open` / `f_read` / `f_close` (FatFs) a `mdaInstruments` (obal) – v pořádku.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**, profil
+  „Pico reface CP“ (Type, Drive, Trem/wah depth, Trem/wah rate, Chorus depth, Chorus
+  speed, Delay depth, Reverb), Translate K1 → 80, K8 → 91, F1 → 17, F5 → 74, F9 → 7.
+- Kolize jmen: `grep` přes `src`, `include` a `external` ve svazku – globální
+  `class Reverb` má Aeolus (`aeolus/source/reverb.h`, neinline `Reverb::init(float)`),
+  proto jsou efekty PicoFaceCP v `namespace picofacecp`.
+
+## 2026-12-23 13-20-00 make_refacecp_sets.py – sady vzorků reface CP na SD kartu
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: PICO, REFACECP, SD, VZORKY
+
+`tests/pico/make_refacecp_sets.py <ZIP snapshotu PicoVintageSynthCollection> <složka refacecp>`
+čte `instruments/PicoFaceCP/include/{Rd_II,Wr,Clv,Pno,CP}{Data,Keygroups}.h` přímo ze
+ZIPu a zapíše `Rd_II.bin` … `CP.bin` (hlavička `RCPS`, keygroupy 5 × i32, vzorky i16,
+32 kHz, beze změny). Volá ho `tools/install_banks.py` pro `out\sdcard` a `out\win`.
+Výsledek 2026-12-23: Rd II 57 keygroup / 442 405 vzorků, Wr 33 / 323 042, Clv 36 /
+345 842, Pno 42 / 143 125, CP 42 / 261 433 (sedí s hlavičkami), celkem 3 035 994 B.
+
+## 2026-12-23 13-25-00 check_refacecp_data.py – data Rd I a sad reface CP
+- Stav: **NÁSTROJ** · Opakovat: ano · Prostředí: Win · Klíče: PICO, REFACECP, VZORKY, MDA
+
+`tests/pico/check_refacecp_data.py <mda-lv2 src> <PicoFaceCP include> [<složka sad>]`.
+Výsledek 2026-12-23: předpečená data Rd I PicoFaceCP = `mdaEPianoData.h` z mda-lv2
+(731 rozdílů) + crossfade smyček mda → 2 vzorky ±1 LSB – proto engine bere data
+z mda-lv2 a crossfade dělá konstruktor. Sady: kořeny keygroup a výška surových vzorků
+(Rd II, Wr, Piano, CP do ±7 c); clavinet má u A3, A4, D5, G5 silnou složku na
+1,5 × f0 (základ o oktávu níž) – zapsáno v TODO k poslechu.
 
 ## 2026-12-23 11-00-00 pico_juno_test – Juno-60 v enginu Pico, presety, hlasy, úrovně, WAV, zátěž
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, JUNO60, PRESETY, PAMĚŤ, ZÁTĚŽ

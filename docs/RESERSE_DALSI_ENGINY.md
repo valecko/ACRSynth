@@ -106,7 +106,7 @@ originálů v README nejsou. Licence jednotlivých složek je třeba ověřit v 
 | Složka | Originál | Původ kódu / licence | Data | Pro ACRSynth |
 |---|---|---|---|---|
 | PicoFaceYC | Yamaha reface YC (varhany s táhly) | vlastní engine (koncepty z OpenB3, bez kódu) – GPL-3 | žádná | malá hodnota (máme Hammond, Combo); případně jako **varianta Combo** |
-| PicoFaceCP | Yamaha reface CP (el. piano) | mda-EPiano (GPL-3+) | vestavěné vzorky (zkrácené na 4 MB) | máme ePiano (mda) – jen nové sady vzorků / modely reface jako **varianty ePiana** |
+| PicoFaceCP | Yamaha reface CP (el. piano) | mda-EPiano (GPL-3+) | vestavěné vzorky (zkrácené na 4 MB) | **hotovo 2026-12-23** jako nástroj enginu Pico (51) „reface CP“: 6 typů, řetězec efektů, 16 presetů; Rd I z mda-lv2, sady Rd II–CP (neznámý původ nahrávek) jen na SD přes `install_banks.py` |
 | PicoFaceDX | Yamaha reface DX (4 op FM) | port emulace pro ESP32 – licence převzatého projektu **ověřit** | žádná | středně nová (máme DX7, TX81Z); případně **varianta TX81Z** nebo nový engine |
 | PicoFaceJ6 | Roland Juno-6 | tabulka patchů a škálování z junox (GPL-3) | žádná | **hotovo 2026-12-23** jako nástroj Juno-60 enginu Pico (51): PicoFaceJ6 je Juno-60 (Juno-6 s pamětí), 6 hlasů, 56 továrních patchů, bez ROM, na PC ~0,02 s CPU na 1 s při 6 hlasech (odhad Pi 3 ~20 % jádra); při poslechu porovnat s Junem v Bristolu a AMY |
 | PicoFaceMD | Minimoog Model D | ladder filtr z BelaMiniMoogEmulation (bez copyrightu) | žádná | máme Minimoog v Bristolu; porovnat, jinak nic |

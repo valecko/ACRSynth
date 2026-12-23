@@ -7,6 +7,9 @@ WOPL banks are converted to DMX .op2 with wopl2op2.py on the way.
 
 The CC BY 4.0 Mellotron tapes of PicoFaceMT (archive/src/picovintage) become
 the default sets of the Tape engine (tape/<set>/) via tests/tape/make_ccby_sets.py.
+The five sample sets of PicoFaceCP (same snapshot) go to refacecp/ for the reface CP
+instrument of the Pico engine via tests/pico/make_refacecp_sets.py (own use only,
+see sdcard/refacecp/README.txt).
 
 Usage: python tools/install_banks.py [target ...]   (default: out/sdcard out/win)
 """
@@ -78,6 +81,8 @@ def install(target):
     if PICOVINTAGE.exists():
         subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "tape" / "make_ccby_sets.py"), str(PICOVINTAGE),
                         str(target / "tape")], check=True)
+        subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "pico" / "make_refacecp_sets.py"), str(PICOVINTAGE),
+                        str(target / "refacecp")], check=True)
     else:
         print(f"  missing {PICOVINTAGE}")
 

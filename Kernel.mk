@@ -296,6 +296,8 @@ OBJS		:=	src/config.o \
 			src/synth/juno60/picofacej6/juno/juno_params.o \
 			src/synth/juno60/picofacej6/juno/juno_presets.o \
 			src/synth/juno60synth.o \
+			src/synth/refacecp/picofacecp/src/mdaEPiano.o \
+			src/synth/refacecpsynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -384,6 +386,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/jvpico/*.d src/synth/jvpico/*.o \
 			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
 			src/synth/juno60/picofacej6/juno/*.d src/synth/juno60/picofacej6/juno/*.o \
+			src/synth/refacecp/picofacecp/src/*.d src/synth/refacecp/picofacecp/src/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -646,6 +649,12 @@ $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d) src/synth/jvpico/jvpicocore.o 
 JUNO60_ENGINE_OBJS	:=	$(addprefix src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_params.o juno_presets.o)
 $(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(JUNO60_ENGINE_OBJS) $(JUNO60_ENGINE_OBJS:.o=.d) src/synth/juno60synth.o src/synth/juno60synth.d: CPPFLAGS += -std=gnu++17 -I src/synth/juno60/picofacej6
+# reface CP (Pico): engine PicoFaceCP (third-party code, C++17); Rd I samples = mda-lv2
+# mdaEPianoData.h (-idirafter: mda-lv2 has its own mdaEPiano.h)
+REFACECP_INCLUDES	:=	-I src/synth/refacecp/picofacecp/include -I src/synth/refacecp/picofacecp/effects
+src/synth/refacecp/picofacecp/src/mdaEPiano.o src/synth/refacecp/picofacecp/src/mdaEPiano.d: CFLAGS += -w
+src/synth/refacecp/picofacecp/src/mdaEPiano.o src/synth/refacecp/picofacecp/src/mdaEPiano.d: CPPFLAGS += -std=gnu++17 $(REFACECP_INCLUDES) -idirafter $(MDALV2HOME)/src
+src/synth/refacecpsynth.o src/synth/refacecpsynth.d: CPPFLAGS += -std=gnu++17 $(REFACECP_INCLUDES)
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)
