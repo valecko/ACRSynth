@@ -525,6 +525,17 @@ namespace
 		  CC(91, "Reverb"), CC(93, "Chorus"), CC(5, "Porta time")},
 		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Modulation"), N, N, N, N, N, N},
 		 static_cast<int>(TPicoInstrument::JV880)},
+
+		// reface DX (PicoFaceDX, 4 operátory FM): knoby 1-4 = výstupní úroveň OP1-4,
+		// 5-8 = zpětná vazba OP1-4 ± (64 = žádná, nahoru pila, dolů obdélník, jako
+		// táhla reface DX); táhla = hlasitost, expression, mod wheel, algoritmus 1-12,
+		// čas portamenta a hrubé ladění OP1-4 (poměr 0,5-31, od další noty)
+		{TSynth::Pico,
+		 {CC(85, "OP1 level"), CC(102, "OP2 level"), CC(108, "OP3 level"), CC(114, "OP4 level"),
+		  CC(12, "OP1 feedback"), CC(13, "OP2 feedback"), CC(14, "OP3 feedback"), CC(15, "OP4 feedback")},
+		 {CC(7, "Volume"), CC(11, "Expression"), CC(1, "Mod wheel"), CC(80, "Algorithm"), CC(5, "Porta time"),
+		  CC(16, "OP1 freq"), CC(17, "OP2 freq"), CC(18, "OP3 freq"), CC(19, "OP4 freq")},
+		 static_cast<int>(TPicoInstrument::RefaceDX)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

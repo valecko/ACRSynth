@@ -203,6 +203,11 @@ if [ -d /src/sdcard/prophetvs ]; then
     mkdir -p $OUT/prophetvs
     cp -rn /src/sdcard/prophetvs/. $OUT/prophetvs/
 fi
+# Pico (reface DX): README and the user's .syx voice banks ($OUT/refacedx, never in git)
+if [ -d /src/sdcard/refacedx ]; then
+    mkdir -p $OUT/refacedx
+    cp -rn /src/sdcard/refacedx/. $OUT/refacedx/
+fi
 # Granular: the user's WAV files ($OUT/granular, never in git; tests/granular writes test WAVs there)
 if [ -d /src/sdcard/granular ]; then
     mkdir -p $OUT/granular

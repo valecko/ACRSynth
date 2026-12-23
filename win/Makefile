@@ -128,7 +128,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/solinasynth.cpp src/synth/solina/solinacore.cpp src/synth/picosynth.cpp src/synth/picoinstruments.cpp \
 		   $(addprefix src/synth/solina/picofacesm/solina/,solina.cpp solina_ensemble.cpp solina_keyboard.cpp solina_phaser.cpp solina_registers.cpp) \
 		   src/synth/prophetvssynth.cpp src/synth/prophetvs/prophetvscore.cpp src/synth/prophetvs/picofacevs/provs_engine.cpp \
-		   src/synth/jvpicosynth.cpp src/synth/jvpico/jvpicocore.cpp src/synth/jvpico/picofacejv/jv_engine/jv_engine.cpp
+		   src/synth/jvpicosynth.cpp src/synth/jvpico/jvpicocore.cpp src/synth/jvpico/picofacejv/jv_engine/jv_engine.cpp \
+		   src/synth/refacedxsynth.cpp src/synth/refacedx/refacedxcore.cpp src/synth/refacedx/picofacedx/presets.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -267,6 +268,9 @@ $(OBJ)/core/src/synth/prophetvs/picofacevs/provs_engine.o: XFLAGS := -std=gnu++1
 # JV-880 (Pico): PicoFaceJV (include root "jv_engine/...", engine without warnings)
 $(OBJ)/core/src/synth/jvpico/jvpicocore.o: XFLAGS := -I $(SRC)/src/synth/jvpico/picofacejv
 $(OBJ)/core/src/synth/jvpico/picofacejv/jv_engine/jv_engine.o: XFLAGS := -w -I $(SRC)/src/synth/jvpico/picofacejv
+# reface DX (Pico): PicoFaceDX is header-only C++17 (include root "dx_engine/...")
+$(OBJ)/core/src/synth/refacedx/refacedxcore.o: XFLAGS := -std=gnu++17 -isystem $(SRC)/src/synth/refacedx/picofacedx
+$(OBJ)/core/src/synth/refacedx/picofacedx/presets.o: XFLAGS := -std=gnu++17 -w -isystem $(SRC)/src/synth/refacedx/picofacedx
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)

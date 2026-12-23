@@ -21,6 +21,7 @@ enum class TPicoInstrument : unsigned
 	Solina, // ARP / Eminent Solina String Ensemble (PicoFaceSM)
 	ProphetVS, // Sequential Prophet VS (PicoFaceVS)
 	JV880,  // Roland JV-880 (PicoFaceJV)
+	RefaceDX, // Yamaha reface DX (PicoFaceDX)
 	Count
 };
 

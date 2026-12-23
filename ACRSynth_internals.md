@@ -2208,6 +2208,37 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   `std::string` delší než 15 znaků alokuje na haldě – v testu s počítadlem paměti
   mezi dvěma měřeními haldy použít `char[]`.
 
+## reface DX – nástroj enginu Pico, PicoFaceDX (2026-12-23)
+
+- Šestý nástroj Pico: `CRefaceDXSynth` (`src/synth/refacedxsynth.cpp`, obal jako
+  Prophet VS) → `CRefaceDXCore` (`src/synth/refacedx/refacedxcore.cpp`, bez Circle)
+  → `RDX_Synth` + `DX_FXHost` z PicoFaceDX (`src/synth/refacedx/picofacedx/`,
+  header-only, C++17, include root `dx_engine/…`). Z firmwaru se nebere GUI, IPC,
+  persistence ani `DX_Synth_Bridge` (jádro dělá totéž: bloky 64, `updateCache`,
+  efekty).
+- **Patche (`ACRSynth:`):** `RDX_Constants.h` bez `__attribute__((section(".time_critical.*")))`
+  (RP2350 RAM; v PE/COFF MinGW a Circle zbytečné), `presets.{h,cpp}` bez funkcí IPC.
+- **Pořadí hlaviček:** `RDX_Synth.h` musí být před `DX_FXHost.h` – jen ta přinese
+  `dx_engine_config.h` (`SAMPLE_RATE`, `DMA_BUFFER_LEN`).
+- **`-fbuiltin` na Pi:** tabulky `RDX_Constants.h` jsou `constexpr` přes `powf` /
+  `expf`; Circle překládá s `-ffreestanding` (= `-fno-builtin`), GCC pak volání
+  nespočítá a `constexpr` selže. Cílové `CPPFLAGS += -fbuiltin` v `Kernel.mk`
+  (za `-ffreestanding` z `CFLAGS`) to vrátí; MinGW i host build jsou hosted.
+- **44,1 kHz + převzorkování:** `SAMPLE_RATE` je makro použité v konstantách
+  (`DIV_SAMPLE_RATE`), délkách linek efektů a scratch bufferu reverbu – změna na
+  48 kHz by přetekla `FX_SCRATCH_FLOATS`. Engine proto běží na 44,1 kHz a jádro
+  převzorkuje (Kaiser 32 tapů jako JV-880 Pico).
+- **Globální stav:** engine drží patch a ovladače v `RDX_State::getState()`
+  (statická instance) – smí existovat jen jeden `CRefaceDXCore` naráz (Pico tak
+  funguje). `Initialize` stav ovladačů vrátí na výchozí (jinak by po návratu
+  k nástroji zůstal např. sustain).
+- CC ACRSynth 12–15 (zpětná vazba ± jedním knobem: velikost CC 86… a typ CC 87…)
+  a 16–19 (hrubé ladění 0–127 → 0–31) – CC reface DX zapisují hodnoty Data List
+  přímo do patche, knob přes celý rozsah by u ladění skončil na poměru 127.
+- Zátěž: efekty jsou levné (~1 ms / s na PC), cenu dělají hlasy (8 × 4 operátory
+  ~33 ms / s); po note-off hlasy s dlouhým release běží dál (proto „naprázdno“
+  po padu stojí skoro jako hraní).
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

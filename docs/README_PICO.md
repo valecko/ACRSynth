@@ -7,7 +7,8 @@ Jeden engine s nástroji kolekce
 **Korg M1** (PicoFaceM1), **ARP / Eminent Solina String Ensemble** (PicoFaceSM)
 a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
 (PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880); oba přidány postupem
-z oddílu „Přidání nástroje“.
+z oddílu „Přidání nástroje“. Od 2026-12-23 **Yamaha reface DX** (PicoFaceDX,
+oddíl „reface DX“ na konci).
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -31,7 +32,7 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, reface DX). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
@@ -69,7 +70,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / reface DX).
 
 ## Rozhraní nástroje
 
@@ -93,6 +94,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
+	{"reface DX", "refacedx", nullptr, Create<CRefaceDXSynth>},
 };
 ```
 
@@ -139,12 +141,13 @@ uvolnění paměti).
 
 | Klíč | Výchozí | Význam |
 |---|---|---|
-| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880` |
+| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880`, `refacedx` |
 | `d50_gain`, `d50_path`, `d50_channel`, `d50_voices` | 1,0 / `d50` / 0 / 16 | D-50 (dříve `[d50]`) |
 | `m1_gain`, `m1_path`, `m1_voices` | 1,0 / `m1` / 16 | M1 (dříve `[m1]`) |
 | `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` | 1,0 / 0 / 1 / 3 | Solina (dříve `[solina]`) |
 | `prophetvs_gain`, `prophetvs_path` | 1,0 / `prophetvs` | Prophet VS (omni, banky `.syx` ve složce) |
 | `jv880_gain`, `jv880_path`, `jv880_voices` | 1,0 / `jv880` / 28 | JV-880 (omni, ROM ze stejné složky jako engine JV-880) |
+| `refacedx_gain`, `refacedx_path` | 1,0 / `refacedx` | reface DX (omni, hlasy `.syx` ve složce) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -165,7 +168,8 @@ zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 - Nástroje: `src/synth/d50synth.cpp` + `src/synth/d50/`, `src/synth/m1synth.cpp`
   + `src/synth/m1/`, `src/synth/solinasynth.cpp` + `src/synth/solina/`,
   `src/synth/prophetvssynth.cpp` + `src/synth/prophetvs/`,
-  `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`.
+  `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`, `src/synth/refacedxsynth.cpp` +
+  `src/synth/refacedx/`.
 - Testy: `tests/pico/` (Pico, i se skutečným Prophet VS a JV-880), `tests/d50/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
@@ -778,3 +782,109 @@ při plné polyfonii a ~50× naprázdno**. Zátěž na Pi 3 **neověřena**.
 - Proti PicoFaceJV: 28 hlasů místo 24, ovládání MIDI a knoby místo panelu
   (bez stránek VELO / TUNE / VOICES – hlasy z cfg `jv880_voices`), ROM ze SD
   karty místo `.incbin` ve firmwaru, výstup převzorkovaný na 48 kHz.
+
+## reface DX – Yamaha reface DX (PicoFaceDX)
+
+Nástroj `refacedx` (2026-12-23). Yamaha reface DX (2015): 4operátorová FM se
+**12 algoritmy**, **zpětnou vazbou na každém operátoru** (kladná = pila, záporná =
+obdélník), pitch EG, LFO, mono / poly / legato, 8 hlasů a dva sloty efektů
+(distortion, touch wah, chorus, flanger, phaser, delay, reverb). Engine
+**PicoFaceDX** (Michi71) bez ROM; tovární banka 32 hlasů je jeho součástí.
+TX81Z (engine 28, ymfm OPZ) reface DX neumí – jiné algoritmy a zpětná vazba.
+
+### Původ a licence
+
+- PicoFaceDX je port projektu
+  [copych/RDX-Reface-DX-emu](https://github.com/copych/RDX-Reface-DX-emu) (ESP32 /
+  Arduino, commit `c37c7f7` z 21. 9. 2026). **Ten projekt nemá žádnou licenci**
+  (GitHub `license: null`, bez `LICENSE`, soubory bez hlaviček; ověřeno 2026-12-23).
+  PicoFaceDX ho vydává pod GPL-3.0-or-later s poznámkou „copyright is shared with
+  its authors“ a v tabulce licencí kolekce uvádí „see that project“.
+- 32 továrních hlasů (`presets.cpp`) jsou tovární hlasy Yamaha převedené
+  z továrních `.syx` referenčního projektu.
+- **Rozhodnutí uživatele 2026-12-23:** převzít i s presety přes nejasnou licenci
+  (riziko zapsané v `THIRD_PARTY.md` a `TODO_PICO.md`).
+
+### Soubory
+
+| Soubor | Co dělá |
+|---|---|
+| `src/synth/refacedx/picofacedx/dx_engine/*.h`, `ram_hot.h` | engine PicoFaceDX (header-only, C++17; `RDX_Synth`, `RDX_Voice`, `RDX_Operator`, obálky, LFO, `DX_FXHost` a `fx_*.h`) |
+| `src/synth/refacedx/picofacedx/presets.{h,cpp}` | tabulka 32 továrních hlasů |
+| `src/synth/refacedx/picofacedx/LICENSE` | GPL-3.0 kolekce |
+| `src/synth/refacedx/refacedxcore.cpp`, `include/synth/refacedx/refacedxcore.h` | `CRefaceDXCore`: engine a efekty, banky `.syx`, MIDI, převzorkování 44,1 kHz → výstup (bez Circle, host test) |
+| `src/synth/refacedxsynth.cpp`, `include/synth/refacedxsynth.h` | `CRefaceDXSynth`: obal pro Pico (varianty, presety, gain, limiter, OLED, zátěž do logu) |
+| `sdcard/refacedx/README.txt` | složka na hlasy `.syx` uživatele |
+| `tests/refacedx/`, `tests/pico/pico_dx_test.cpp` | host test jádra (WAV), kontrola aarch64, test v enginu Pico |
+
+Úpravy převzatého kódu (anotované `ACRSynth:`): v `RDX_Constants.h` odstraněné
+atributy sekcí `.time_critical.*` (RP2350, RAM místo flash), v `presets.{h,cpp}`
+odstraněné funkce IPC firmwaru (`preset_apply`, `preset_stage` …). Ostatní
+(GUI, ovladač, IPC, persistence, `DX_Synth_Bridge`) se nepřebírá.
+
+Překlad: jádro a `presets.cpp` s `-std=gnu++17 -isystem src/synth/refacedx/picofacedx`;
+na Pi navíc **`-fbuiltin`** – tabulky `RDX_Constants.h` jsou `constexpr` nad
+`powf` / `expf` a `-ffreestanding` z Circle by je nespočítal při překladu.
+Obal je C++14 bez hlaviček enginu.
+
+### Jádro
+
+- Engine je pevně na **44,1 kHz** (`SAMPLE_RATE`, `DIV_SAMPLE_RATE` v konstantách,
+  bloky po 64 vzorcích kvůli LFO), proto se nemění: jádro ho volá po blocích 64
+  (`updateCache`, `renderAudioBlock`, `DX_FXHost::process` jako
+  `DX_Synth_Bridge::fill_buffer_i32`) a **převzorkuje 44,1 kHz → výstup** (Kaiser
+  32 tapů jako JV-880 Pico). Soft clip a hlasitost dělá obal.
+- Stav enginu je globální (`RDX_State::getState()` – jeden nástroj v paměti, jak to
+  Pico dělá); `Initialize` vrátí ovladače (sustain, pitch bend, hlasitost) na výchozí.
+- Flush-to-zero na vlákně renderu (PicoFaceDX ho zapíná při startu RP2350).
+- Halda ~260 kB (efekty 2 × 96 kB, banka 128 hlasů, převzorkovač).
+
+### Banky a presety
+
+- **Varianty:** „Factory“ (32 továrních hlasů, PC 0–31) a každý soubor `*.syx` ze
+  složky `[pico] refacedx_path` (seřazeně, max. 64). Soubor = bulk dump hlasů
+  reface DX (hlavička `05 0E`, common `05 30` 38 B, operátory `05 31 0–3` 28 B,
+  patička `05 0F`), jeden nebo víc hlasů (max. 128); hlas platí jen s common
+  a všemi 4 operátory, zprávy se špatným kontrolním součtem se přeskočí. Soubor
+  bez platného hlasu → chyba v logu a banka zůstane. Uložené hlasy ze Soundmonda
+  tak jdou přímo.
+- **Preset** = hlas, název „1-1 DigiChord“ (banka-číslo jako na reface DX,
+  po 8). Program change vybírá hlas aktuální banky.
+- SysEx po MIDI (editor, Soundmondo) se zatím nepřijímá – TODO.
+
+### MIDI a knoby
+
+- Omni. Noty, pitch bend (rozsah z hlasu), program change a CC reface DX přímo
+  do `RDX_Synth::processCC`: `1` mod wheel (vibrato), `5` / `65` portamento, `7`
+  hlasitost, `11` expression, `64` sustain, `80` algoritmus (0–127 → 1–12), `85–90`
+  / `102–107` / `108–113` / `114–119` úroveň, zpětná vazba, typ, režim, hrubé a
+  jemné ladění OP1–4 (hodnoty jako v Data List), `120`, `123`; `121` reset
+  ovladačů (jako `midi_reface.cpp`). Brána „MIDI control“ reface DX se nepoužívá
+  (CC operátorů platí vždy).
+- CC ACRSynth pro knoby klávesnice: **12–15** zpětná vazba OP1–4 jako táhlo
+  reface DX (64 = žádná, nahoru pila 0–127, dolů obdélník), **16–19** hrubé
+  ladění OP1–4 přes celý rozsah knobu (0–127 → poměr 0,5 / 1–31). Ladění se
+  projeví od další noty (engine počítá frekvenci při note-on).
+- Profil: knoby **K1–K4 = úroveň OP1–4** (`CC 85 / 102 / 108 / 114`), **K5–K8 =
+  zpětná vazba OP1–4 ±** (`CC 12–15`); táhla F1 hlasitost, F2 expression, F3 mod
+  wheel, **F4 algoritmus** (`CC 80`), F5 čas portamenta, **F6–F9 ladění OP1–4**
+  (`CC 16–19`). Odpovídá čtyřem táhlům reface DX (frekvence, úroveň, zpětná vazba)
+  a volbě algoritmu.
+
+### Úrovně a zátěž (host test `tests/refacedx`, PC, výstup 48 kHz)
+
+- Akord 4 not (velocity 100) přes 32 továrních hlasů: špička 0,20–1,39 (FM se
+  zpětnou vazbou a velocity jde nad 1, jako v PicoFaceDX, který má soft clip
+  od 0,9). Obal dává **`OutputGain` 0,7** a měkký limiter (koleno 0,75).
+- CPU na 1 s výstupu: 8 hlasů × 4 operátory ~0,033 s, naprázdno 0,003–0,004 s
+  (převzorkování), jeden efekt ~0,001 s; tovární hlasy s 8 notami průměrně
+  0,028 s, nejvíc ~0,04 s. **Odhad Pi 3 (×10): ~35–40 % jednoho jádra při 8
+  hlasech** – neověřeno.
+
+### Rozdíly proti reface DX / PicoFaceDX
+
+- Bez panelu (enkodéry, OLED, menu), bez persistence, bez SysEx (parametry,
+  bulk dump, identity), bez master tune / transpose ze SYSTEM bloku.
+- Výstup převzorkovaný z 44,1 kHz; omezovač obalu místo soft clipu PicoFaceDX.
+- Vysoké tóny se silnou zpětnou vazbou šumí (aliasing FM bez omezení pásma) –
+  stejně jako PicoFaceDX a referenční projekt.

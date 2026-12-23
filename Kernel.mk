@@ -291,6 +291,9 @@ OBJS		:=	src/config.o \
 			src/synth/jvpico/picofacejv/jv_engine/jv_engine.o \
 			src/synth/jvpico/jvpicocore.o \
 			src/synth/jvpicosynth.o \
+			src/synth/refacedx/picofacedx/presets.o \
+			src/synth/refacedx/refacedxcore.o \
+			src/synth/refacedxsynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -378,6 +381,8 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/prophetvs/picofacevs/*.d src/synth/prophetvs/picofacevs/*.o \
 			src/synth/jvpico/*.d src/synth/jvpico/*.o \
 			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
+			src/synth/refacedx/*.d src/synth/refacedx/*.o \
+			src/synth/refacedx/picofacedx/*.d src/synth/refacedx/picofacedx/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -636,6 +641,12 @@ $(PROPHETVS_ENGINE_OBJS) $(PROPHETVS_ENGINE_OBJS:.o=.d) src/synth/prophetvs/prop
 JVPICO_ENGINE_OBJS	:=	src/synth/jvpico/picofacejv/jv_engine/jv_engine.o
 $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d): CFLAGS += -w
 $(JVPICO_ENGINE_OBJS) $(JVPICO_ENGINE_OBJS:.o=.d) src/synth/jvpico/jvpicocore.o src/synth/jvpico/jvpicocore.d: CPPFLAGS += -I src/synth/jvpico/picofacejv
+# reface DX (Pico): engine PicoFaceDX (third-party header-only code, C++17, include root
+# "dx_engine/..."); presets.cpp = factory voice table. -fbuiltin: its lookup tables are
+# constexpr over powf / expf, which -ffreestanding would not fold at compile time
+REFACEDX_OBJS	:=	src/synth/refacedx/picofacedx/presets.o src/synth/refacedx/refacedxcore.o
+$(REFACEDX_OBJS) $(REFACEDX_OBJS:.o=.d): CPPFLAGS += -std=gnu++17 -fbuiltin -isystem src/synth/refacedx/picofacedx
+src/synth/refacedx/picofacedx/presets.o: CFLAGS += -w
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)

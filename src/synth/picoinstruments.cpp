@@ -16,6 +16,7 @@
 #include "synth/m1synth.h"
 #include "synth/picosynth.h"
 #include "synth/prophetvssynth.h"
+#include "synth/refacedxsynth.h"
 #include "synth/solinasynth.h"
 
 namespace
@@ -30,6 +31,7 @@ const TPicoInstrumentInfo PicoInstruments[PicoInstrumentCount] = {
 	{"Solina", "solina", nullptr, Create<CSolinaSynth>},
 	{"Prophet VS", "prophetvs", nullptr, Create<CProphetVSSynth>},
 	{"JV-880", "jv880", "JV-880 ROMs -> jv880/", Create<CJVPicoSynth>},
+	{"reface DX", "refacedx", nullptr, Create<CRefaceDXSynth>},
 };
 
 CPicoSynth::CPicoSynth(unsigned nSampleRate)

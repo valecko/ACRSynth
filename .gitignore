@@ -207,3 +207,7 @@ sdcard/ensoniq/*
 !sdcard/prophetvs/
 sdcard/prophetvs/*
 !sdcard/prophetvs/README.txt
+# Pico (reface DX): .syx voice banks of the user
+!sdcard/refacedx/
+sdcard/refacedx/*
+!sdcard/refacedx/README.txt
