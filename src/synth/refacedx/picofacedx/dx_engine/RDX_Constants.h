@@ -59,7 +59,8 @@ constexpr float AEG_LEVEL[192] = {
 
 constexpr inline float mapLevel(float level) {
     // 48 dB range
-    return powf(10.0f, -((127 - level) * 48.0f) / (20.0f * 127.0f)) - 0.003981071705533f; 
+    // ACRSynth: __builtin_powf so that MinGW also folds it in a constant expression
+    return __builtin_powf(10.0f, -((127 - level) * 48.0f) / (20.0f * 127.0f)) - 0.003981071705533f; 
 
     // polynomial approximation
     float level2 = level * level;

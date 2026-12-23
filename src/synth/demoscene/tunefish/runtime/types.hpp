@@ -29,7 +29,7 @@
 #define eACRSYNTH
 #endif
 
-#ifndef _WIN32
+#ifndef _MSC_VER // ACRSynth: MinGW needs it too
 #include <inttypes.h>
 #endif
 
@@ -42,7 +42,8 @@
 #define eSTRINGIFY(x)           eSTRINGIFY_DEF(x)
 
 // visual c++ specific stuff
-#ifdef _WIN32
+// ACRSynth: MSVC-only block (MinGW defines _WIN32 but has no __forceinline / __int64 here)
+#ifdef _MSC_VER
 #define eFASTCALL               __fastcall
 #define eFORCEINLINE            __forceinline
 #define eINLINE                 __inline
@@ -74,7 +75,7 @@ typedef short                   eS16;
 typedef unsigned int            eU32;
 typedef int                     eS32;
 typedef float                   eF32;
-#ifdef _WIN32
+#ifdef _MSC_VER // ACRSynth: see above
 typedef unsigned __int64        eU64;
 typedef signed __int64          eS64;
 #else
