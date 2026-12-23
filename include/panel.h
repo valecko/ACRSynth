@@ -126,7 +126,7 @@ private:
 
 	// Kreslení malým písmem 6x8 (graficky) a stránky
 	static void DrawText(CLCD& LCD, int nX, int nY, const char* pText, bool bInverted, unsigned nScaleY = 1, int nMaxX = 128);
-	void DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent);
+	void DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks);
 	void DrawChannelsPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks);
 	void DrawCharacterLCD(CLCD& LCD, CSynthBase* pCurrent);
 

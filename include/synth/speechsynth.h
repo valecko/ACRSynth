@@ -61,6 +61,9 @@ public:
 	virtual void GetVariantName(char* pBuffer, size_t nSize) const override;
 	virtual bool SetVariant(size_t nIndex) override;
 
+	// Chybějící volitelná ROM (OLED, info displej)
+	virtual const char* GetOptionalRomNote(const char*& pNeed) const override;
+
 	virtual size_t GetPresetCount() const override;
 	virtual size_t GetPresetIndex() const override;
 	virtual void GetPresetName(char* pBuffer, size_t nSize) const override;

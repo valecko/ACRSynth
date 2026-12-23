@@ -45,6 +45,8 @@ public:
 		int nPresetIndex = -1;
 		const char* pUnavailableReason = nullptr; // nedostupný engine (CPanel): důvod
 		const char* pUnavailableNeed = nullptr;   // a co je potřeba
+		const char* pOptionalRomNote = nullptr;   // chybí volitelná ROM (CSynthBase::GetOptionalRomNote)
+		const char* pOptionalRomNeed = nullptr;   // a co kam nahrát
 	};
 
 	CInfoScreen();
@@ -85,6 +87,7 @@ private:
 	void DrawOutputMeters(unsigned nTicks);
 	void DrawChannels(unsigned nTicks);
 	void DrawUnavailable(const TStatus& Status);
+	void DrawOptionalRom(const TStatus& Status);
 	void DrawKeyboard();
 	void DrawLog(unsigned nTicks);
 	void DrawFooter(const TStatus& Status, unsigned nTicks);

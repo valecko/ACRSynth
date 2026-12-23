@@ -20,7 +20,11 @@ KIND = {"emulace":"emulation","vzorky":"samples","varhany":"organ","čip":"chip"
 NEEDS = {"nic":"nothing","nic (.syx)":"nothing (.syx)","obrazy":"disk images","banky ECW":"ECW banks",
  "sady WAV":"WAV sets","patche .pat":"GUS patches (.pat)",
  "moduly .mod":"MOD modules (.mod)","PCM ROM":"PCM ROM",
- "nic (D-50, M1: ROM)":"nothing (D-50, M1: ROM)"}
+ "nic (D-50, M1: ROM)":"nothing (D-50, M1: ROM)",
+ "ROM volitelně (rytmus YM2608)":"ROM optional (YM2608 rhythm)",
+ "SF2; ROM volitelně (AWE32.RAW)":"SF2; ROM optional (AWE32.RAW)",
+ "ROM volitelně (SP0256-AL2, SC-01-A; TMS, MEA bez ROM)":"ROM optional (SP0256-AL2, SC-01-A; TMS, MEA without ROM)",
+ "ROM volitelně (D-50, M1, JV-880, RD; reface CP: sady vzorků; Mellotron: pásky sad Tape)":"ROM optional (D-50, M1, JV-880, RD; reface CP: sample sets; Mellotron: Tape sets)"}
 VOICES = {"vše":"all","všechny klávesy":"all keys","podle patche":"per patch","podle .csd":"per .csd",
  "6 strun (12)":"6 strings (12)","32 částí":"32 parts"}
 
@@ -29,12 +33,13 @@ def parse_engines():
     en = json.loads((ROOT / "engines_en.json").read_text(encoding="utf-8"))
     rows = []
     for m in re.finditer(r"<tr><td class=\"n\">(\d+)</td><td class=\"e\">(.*?)<code>(.*?)</code></td>"
-                         r"<td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td(?: class=\"r(?:om)?\")?>(.*?)</td></tr>", src, re.S):
+                         r"<td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td(?: class=\"r(?:om(?:opt)?)?\")?>(.*?)</td></tr>", src, re.S):
         n, name, ident, kind, desc, voices, needs = m.groups()
         strip = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
         kind, desc, voices, needs = map(strip, (kind, desc, voices, needs))
         rom = "ROM" in needs or "ECW" in needs
-        rows.append(dict(n=int(n), name=html.unescape(name), id=ident, rom=rom,
+        romopt = "volitelně" in needs  # ROM není povinná, engine hraje i bez ní
+        rows.append(dict(n=int(n), name=html.unescape(name), id=ident, rom=rom, romopt=romopt,
             cs=dict(kind=kind, desc=desc, voices=voices, needs=needs),
             en=dict(kind=KIND.get(kind, kind), desc=en[n], voices=VOICES.get(voices, voices),
                     needs="ROM" if needs == "ROM" else NEEDS.get(needs, needs))))
@@ -58,7 +63,7 @@ T = {
    "<b>Program change</b> changes the preset. Knobs (CC 20-27) and faders (CC 70-78) control the engine parameters.",
    "An engine can be selected by SysEx <code>F0 7D 03 xx F7</code> (xx = engine number in hex). The engine at power-on is set by <code>default_synth</code> in <code>mt32-pi.cfg</code>.",
    "Windows version: keys 1-4 and arrows."],
- eng_h="Sound engines", eng_p="Engines marked <span class=\"rom\">ROM</span> need ROMs or other non-distributable data that you copy to the SD card (or the Windows folder) yourself. Without them the engine stays in the menu with a short note on what is missing.",
+ eng_h="Sound engines", eng_p="Engines marked <span class=\"rom\">ROM</span> need ROMs or other non-distributable data that you copy to the SD card (or the Windows folder) yourself. Without them the engine stays in the menu with a short note on what is missing. Engines marked <span class=\"romopt\">ROM optional</span> play without ROMs and can do more with them.",
  cols=["#","Engine","Type","What it is","Voices","Needs"], lic="Licensed under GPLv2+ like the projects it builds on (mt32-pi, setBfree, Munt, FluidSynth and others).",
  upd="Generated",
  e=dict(back="All engines", what="What it does", origin="Where it comes from", ctl="Controls", knobs="Knobs (CC 20-27)",
@@ -82,7 +87,7 @@ T = {
    "<b>Program change</b> mění preset. Knoby (CC 20-27) a táhla (CC 70-78) ovládají parametry enginu.",
    "Engine lze přepnout SysExem <code>F0 7D 03 xx F7</code> (xx = číslo enginu hexadecimálně). Po zapnutí ho určuje <code>default_synth</code> v <code>mt32-pi.cfg</code>.",
    "Windows verze: klávesy 1-4 a šipky."],
- eng_h="Zvukové enginy", eng_p="Enginy označené <span class=\"rom\">ROM</span> potřebují ROM nebo jiná nešiřitelná data, která si uživatel nahraje na SD kartu (nebo do složky ve Windows) sám. Bez nich engine zůstane v menu s krátkým důvodem.",
+ eng_h="Zvukové enginy", eng_p="Enginy označené <span class=\"rom\">ROM</span> potřebují ROM nebo jiná nešiřitelná data, která si uživatel nahraje na SD kartu (nebo do složky ve Windows) sám. Bez nich engine zůstane v menu s krátkým důvodem. Enginy označené <span class=\"romopt\">ROM volitelně</span> hrají i bez ROM, s ROM umí víc.",
  cols=["#","Engine","Druh","Co to je","Hlasy","Potřebuje"], lic="Licence GPLv2+ jako projekty, na kterých staví (mt32-pi, setBfree, Munt, FluidSynth a další).",
  upd="Vygenerováno",
  e=dict(back="Všechny enginy", what="Co dělá", origin="Z čeho vznikl", ctl="Ovládání", knobs="Knoby (CC 20-27)",
@@ -134,7 +139,7 @@ nav .brand{font-weight:700;font-size:1.2rem;margin-right:auto;text-decoration:no
 .btn.p{background:var(--accent);color:var(--bg)}h2{font-size:1.5rem;margin:2.5rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.2rem}
 table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{background:var(--head);font-size:.8rem}td.n{color:var(--muted);text-align:right;width:2.5rem}td.e{font-weight:600;white-space:nowrap}
-td.e code{display:block;font-weight:400;color:var(--muted);font-size:.78rem}.rom{color:var(--rom);font-weight:600}
+td.e code{display:block;font-weight:400;color:var(--muted);font-size:.78rem}.rom{color:var(--rom);font-weight:600}.romopt{color:var(--rom);font-style:italic}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}figure{margin:0}.gal img{height:190px;object-fit:cover}.gal img[src$=".svg"]{height:auto}figure img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}figcaption{font-size:.8rem;color:var(--muted)}
 h1 small{color:var(--muted);font-weight:400}.lead2{font-size:1.1rem;color:var(--muted)}h3{margin:1.2rem 0 .3rem}.pn{display:flex;justify-content:space-between;margin-top:2rem}
 #cb{position:fixed;left:0;right:0;bottom:0;background:var(--head);border-top:1px solid var(--line);padding:.7rem 1rem;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center;z-index:9}#cb[hidden]{display:none}#cb button{padding:.35rem .9rem;border-radius:6px;border:1px solid var(--accent);background:var(--bg);color:var(--fg);cursor:pointer}#cb-y{background:var(--accent)!important;color:var(--bg)!important}
@@ -204,7 +209,7 @@ def page(lang, rows):
     trs = "".join(
         f'<tr><td class="n">{r["n"]}</td><td class="e">{(f'<a href="engines/{r["id"]}.html">' + html.escape(r["name"]) + '</a>') if has_page(r) else html.escape(r["name"])}<code>{r["id"]}</code></td>'
         f'<td>{html.escape(r[lang]["kind"])}</td><td>{html.escape(r[lang]["desc"])}</td><td>{html.escape(r[lang]["voices"])}</td>'
-        f'<td{" class=rom" if r["rom"] else ""}>{html.escape(r[lang]["needs"])}</td></tr>' for r in rows)
+        f'<td{" class=romopt" if r["romopt"] else " class=rom" if r["rom"] else ""}>{html.escape(r[lang]["needs"])}</td></tr>' for r in rows)
     th = "".join(f"<th>{c}</th>" for c in t["cols"])
     ctl = "".join(f"<li>{c}</li>" for c in t["ctl"])
     if version:

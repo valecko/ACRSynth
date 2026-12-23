@@ -28,6 +28,9 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface DX, reface CP, OB-X, refac
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: opraveno – `MaxInstruments` (8) ořezával tabulku 13 nástrojů, OB-X, reface YC,
+  Mellotron, RD a Minimoog nebyly v menu; nově 16 a `static_assert`. Nástroj bez dat ukazuje
+  poznámku a co kam nahrát i na spodním řádku OLED a na informačním displeji.
 - 2026-12-23: Minimoog (PicoFaceMD) přidán jako třináctý nástroj (`CMinimoogSynth`, Model D mono
   podle manuálu, 25 presetů, engine na 44,1 kHz s převzorkováním, CC pro každý ovladač panelu,
   klíč `[pico] minimoog_gain`, profil knobů, host test `pico_minimoog_test`). Bristol beze změny.

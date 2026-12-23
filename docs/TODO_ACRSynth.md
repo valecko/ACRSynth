@@ -67,6 +67,10 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
 
 ## bugs
 
+- **Poznámka o chybějící volitelné ROM ověřit v aplikaci** (2026-12-23): OLED
+  (střídání spodního řádku po 2 s) a pruh na informačním displeji u FM Chips
+  (YM2608), AWE32, Speech a Pico (D-50 / M1 / JV-880 / RD / Mellotron bez dat).
+  Přeloženo pro aarch64 po souborech, Windows build ani deska zatím ne.
 - **Jednotné presety ověřit na Pi** (2026-12-11): program change bez přechodné
   hlášky ve všech enginech, MT-32 presety (patch části 1, tlačítka 3/4,
   program change na kanál 2), Windows šipky ověřit v aplikaci (build
@@ -223,3 +227,5 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   kolize symbolů a `KERNEL_MAX_SIZE` (8 → 24 MB). `out\sdcard` připraveno, na desce neověřeno.
 - 2026-12-18: engine OPL3 – varianty čipů Creative CQM (Nuked CQM) a ESS ESFM (ESFMu, režim OPL3),
   kopie jader z 86Box `397e850f`. Host test (3 čipy) a Windows build OK; na desce neověřeno.
+- 2026-12-23: chybějící volitelná ROM je vidět na OLED a informačním displeji
+  (`GetOptionalRomNote`), sekce „ROM a data enginů“ v README_ACRSynth.md.

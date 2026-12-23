@@ -82,13 +82,18 @@ public:
 	// Profil knobů a táhel = vybraný nástroj (CControllerMap)
 	virtual int GetControllerProfile() const override { return static_cast<int>(m_nInstrument); }
 
+	// Nástroj bez svých dat (ROM, pásky): důvod a co nahrát a kam (OLED, info displej)
+	virtual const char* GetOptionalRomNote(const char*& pNeed) const override;
+
 	// Vybraný nástroj (index v tabulce) a jestli běží (false = chybí ROM apod.)
 	size_t GetInstrument() const { return m_nInstrument; }
 	bool IsInstrumentReady() const { return m_pInstrument != nullptr; }
 	bool SelectInstrument(size_t nIndex);
 
 private:
-	static constexpr size_t MaxInstruments = 8;
+	// Rezerva nad PicoInstrumentCount (dřív 8 – nástroje od 9. dál nebyly v menu)
+	static constexpr size_t MaxInstruments = 16;
+	static_assert(PicoInstrumentCount <= MaxInstruments, "MaxInstruments too small");
 
 	struct TState
 	{

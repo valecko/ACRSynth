@@ -358,7 +358,7 @@ void CPanel::DrawText(CLCD& LCD, int nX, int nY, const char* pText, bool bInvert
 	}
 }
 
-void CPanel::DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent)
+void CPanel::DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
 {
 	const int nWidth = LCD.Width();
 	char Buffer[48];
@@ -424,8 +424,22 @@ void CPanel::DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent)
 		snprintf(Buffer, sizeof(Buffer), "3/4: %s %u/%u", pLabel, static_cast<unsigned>(nIndex + 1), static_cast<unsigned>(nCount));
 	else
 		snprintf(Buffer, sizeof(Buffer), "3/4: %s", pLabel);
+
+	// Chybí volitelná ROM: spodní řádek se po 2 s střídá – pozice, poznámka
+	// (inverzně, aby byla vidět) a co kam nahrát
+	const char* pNeed = nullptr;
+	const char* pNote = pCurrent->GetOptionalRomNote(pNeed);
+	const unsigned nPhase = pNote ? (nTicks / Utility::MillisToTicks(2000)) % (pNeed ? 3 : 2) : 0;
 	if (LCD.Height() >= 32)
-		DrawText(LCD, 1, 24, Buffer, false);
+	{
+		if (nPhase == 1)
+		{
+			LCD.DrawFilledRect(0, 24, static_cast<u8>(Utility::Min(static_cast<int>(strlen(pNote)) * 6 + 1, nWidth - 1)), 31);
+			DrawText(LCD, 1, 24, pNote, true, 1, nWidth);
+		}
+		else
+			DrawText(LCD, 1, 24, nPhase == 2 ? pNeed : Buffer, false, 1, nWidth);
+	}
 }
 
 void CPanel::DrawUnavailablePage(CLCD& LCD, const TEngine& Engine)
@@ -529,5 +543,5 @@ void CPanel::Draw(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
 	else if (m_DisplayMode == TDisplayMode::Channels)
 		DrawChannelsPage(LCD, pCurrent, nTicks);
 	else
-		DrawEnginePresetPage(LCD, pCurrent);
+		DrawEnginePresetPage(LCD, pCurrent, nTicks);
 }

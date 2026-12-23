@@ -430,6 +430,16 @@ void CAwe32Synth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 	}
 }
 
+// Bez ROM hrají jen banky s vlastními vzorky (GM ROM karty chybí)
+const char* CAwe32Synth::GetOptionalRomNote(const char*& pNeed) const
+{
+	pNeed = nullptr;
+	if (!m_pCore || m_pCore->HasRom())
+		return nullptr;
+	pNeed = "AWE32.RAW -> awe32/";
+	return "No AWE32 GM ROM";
+}
+
 size_t CAwe32Synth::GetVariantCount() const
 {
 	return m_nBanks;

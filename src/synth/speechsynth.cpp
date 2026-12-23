@@ -350,6 +350,20 @@ void CSpeechSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 	}
 }
 
+// Čipy SP0256-AL2 a SC-01-A hrají jen s ROM (ostatní čipy ROM nepotřebují)
+const char* CSpeechSynth::GetOptionalRomNote(const char*& pNeed) const
+{
+	pNeed = nullptr;
+	if (!m_pCore)
+		return nullptr;
+	const bool bSP0256 = m_pCore->IsChipAvailable(CSpeechCore::ChipSP0256);
+	const bool bVotrax = m_pCore->IsChipAvailable(CSpeechCore::ChipVotrax);
+	if (bSP0256 && bVotrax)
+		return nullptr;
+	pNeed = "ROMs -> speech/";
+	return !bSP0256 && !bVotrax ? "No SP0256/SC-01 ROM" : !bSP0256 ? "No SP0256-AL2 ROM" : "No SC-01-A ROM";
+}
+
 size_t CSpeechSynth::GetVariantCount() const
 {
 	return m_Variants.size();

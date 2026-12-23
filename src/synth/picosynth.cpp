@@ -242,6 +242,18 @@ const char* CPicoSynth::GetNeed() const
 	return pNeed ? pNeed : pError ? pError : "Not available";
 }
 
+const char* CPicoSynth::GetOptionalRomNote(const char*& pNeed) const
+{
+	// Čte se bez zámku (UI jádro): jen index a ukazatel, texty jsou literály
+	const size_t nInstrument = m_nInstrument;
+	pNeed = nullptr;
+	if (m_pInstrument)
+		return nullptr;
+	pNeed = m_pInstruments[nInstrument].pNeed;
+	const char* pError = m_States[nInstrument].pError;
+	return pError ? pError : "Instrument N/A";
+}
+
 // Nedostupný nástroj má jeden „preset“ s textem, co nahrát a kam (OLED)
 size_t CPicoSynth::GetPresetCount() const
 {

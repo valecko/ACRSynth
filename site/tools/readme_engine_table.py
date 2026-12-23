@@ -4,12 +4,17 @@ and site/engines_en.json. Replaces the text between the markers <!-- ENGINES:STA
 import html, json, pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NEEDS = {"nic": "-", "nic (.syx)": "- (optional .syx)", "ROM": "ROM", "obrazy": "disk images", "banky ECW": "ECW banks",
-         "sady WAV": "WAV sets", ".sf2": ".sf2"}
+         "sady WAV": "WAV sets", ".sf2": ".sf2", "patche .pat": "GUS patches (.pat)", "moduly .mod": "MOD modules (.mod)",
+         # volitelná ROM (engine hraje i bez ní)
+         "ROM volitelně (rytmus YM2608)": "ROM optional (YM2608 rhythm)",
+         "SF2; ROM volitelně (AWE32.RAW)": ".sf2; ROM optional (AWE32.RAW)",
+         "ROM volitelně (SP0256-AL2, SC-01-A; TMS, MEA bez ROM)": "ROM optional (SP0256-AL2, SC-01-A; TMS, MEA without ROM)",
+         "ROM volitelně (D-50, M1, JV-880, RD; reface CP: sady vzorků; Mellotron: pásky sad Tape)": "ROM optional (D-50, M1, JV-880, RD; reface CP: sample sets; Mellotron: Tape sets)"}
 src = (ROOT / "docs" / "PREHLED_ENGINU.html").read_text(encoding="utf-8")
 en = json.loads((ROOT / "site" / "engines_en.json").read_text(encoding="utf-8"))
 strip = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
 rows = []
-for m in re.finditer(r'<tr><td class="n">(\d+)</td><td class="e">(.*?)<code>(.*?)</code></td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td(?: class="r(?:om)?")?>(.*?)</td></tr>', src, re.S):
+for m in re.finditer(r'<tr><td class="n">(\d+)</td><td class="e">(.*?)<code>(.*?)</code></td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td(?: class="r(?:om(?:opt)?)?")?>(.*?)</td></tr>', src, re.S):
     n, name, ident, kind, desc, voices, needs = m.groups()
     needs = strip(needs)
     rows.append(f"| {n} | [{html.unescape(name)}](https://synth.acrnet.eu/en/engines/{ident}.html) | {en[n].replace('|', '/')} | {NEEDS.get(needs, needs)} |")

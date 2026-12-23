@@ -56,7 +56,7 @@ Only one engine runs at a time and it gets the whole CPU and all of the RAM. Eng
 | 23 | [Open303](https://synth.acrnet.eu/en/engines/open303.html) | TB-303 style bass synthesizer | - |
 | 24 | [Vector](https://synth.acrnet.eu/en/engines/vector.html) | Prophet VS / Wavestation style wave sequencing | - |
 | 25 | [DX7](https://synth.acrnet.eu/en/engines/dexed.html) | Yamaha DX7, 6 operators (Synth_Dexed) | - (optional .syx) |
-| 26 | [FM Chips](https://synth.acrnet.eu/en/engines/fmchips.html) | Yamaha FM chips: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610, YM3526, YMF271 | - |
+| 26 | [FM Chips](https://synth.acrnet.eu/en/engines/fmchips.html) | Yamaha FM chips: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610, YM3526, YMF271 | ROM optional (YM2608 rhythm) |
 | 27 | [IMFC](https://synth.acrnet.eu/en/engines/imfc.html) | IBM Music Feature Card / Yamaha FB-01 (Sierra games) | - |
 | 28 | [OPL3](https://synth.acrnet.eu/en/engines/opl3.html) | General MIDI on the Yamaha OPL3 - AdLib / Sound Blaster (ymfm) | - |
 | 29 | [TX81Z](https://synth.acrnet.eu/en/engines/tx81z.html) | Yamaha TX81Z / DX11 (OPZ) and FB-01 (OPP) | - (optional .syx) |
@@ -74,6 +74,22 @@ Only one engine runs at a time and it gets the whole CPU and all of the RAM. Eng
 | 41 | [Theremin](https://synth.acrnet.eu/en/engines/theremin.html) | Monophonic theremin with glissando and vibrato | - |
 | 42 | [Csound](https://synth.acrnet.eu/en/engines/csound.html) | Instruments written in Csound 7 (.csd files from the SD card), 5 demos | - |
 | 43 | [Pd](https://synth.acrnet.eu/en/engines/pd.html) | Pure Data patches loaded from the SD card (libpd), 4 demo patches | - |
+| 44 | [AWE32](https://synth.acrnet.eu/en/engines/awe32.html) | General MIDI on the E-mu EMU8000 chip (Sound Blaster AWE32 / AWE64) with SoundFonts | .sf2; ROM optional (AWE32.RAW) |
+| 45 | [GUS](https://synth.acrnet.eu/en/engines/gus.html) | General MIDI on the GF1 chip (Gravis UltraSound) with Gravis .pat patches | GUS patches (.pat) |
+| 46 | [Paula](https://synth.acrnet.eu/en/engines/paula.html) | Amiga Paula chip playing samples from MOD (ProTracker) modules | MOD modules (.mod) |
+| 47 | [LinnDrum](https://synth.acrnet.eu/en/engines/linndrum.html) | Linn LM-2 LinnDrum drum machine (MAME sound circuits) with the GM drum map | ROM |
+| 48 | [DMX](https://synth.acrnet.eu/en/engines/dmx.html) | Oberheim DMX drum machine (MAME sound circuits) with the GM drum map | ROM |
+| 49 | [Speech](https://synth.acrnet.eu/en/engines/speech.html) | Speech chips of the early 80s (SP0256, Votrax, TMS5220, TMS5100, MEA 8000) singing from MIDI: each note sings the next syllable of a phrase | ROM optional (SP0256-AL2, SC-01-A; TMS, MEA without ROM) |
+| 50 | [SNES](https://synth.acrnet.eu/en/engines/snes.html) | The S-DSP sound chip of the Super Nintendo as a General MIDI module: 8 voices of BRR samples in 64 KB, ADSR envelopes, noise and the famous echo | - |
+| 51 | [Pico](https://synth.acrnet.eu/en/engines/pico.html) | PicoVintageSynthCollection instruments in one engine: ARP Solina string machine, Roland D-50 LA synthesis, Korg M1, Sequential Prophet VS vector synthesis, a light Roland JV-880, the Roland Juno-60, Yamaha reface DX 4-operator FM, the Yamaha reface CP, the Oberheim OB-X, the Yamaha reface YC, the Mellotron M400S, the Roland MKS-20 / MK-80 SA piano and the Moog Minimoog Model D (PicoFaceSM, PicoFaceD5, PicoFaceM1, PicoFaceVS, PicoFaceJV, PicoFaceJ6, PicoFaceDX, PicoFaceCP, PicoFaceOB, PicoFaceYC, PicoFaceMT, PicoFaceRD, PicoFaceMD) | ROM optional (D-50, M1, JV-880, RD; reface CP: sample sets; Mellotron: Tape sets) |
+| 52 | [TR-707](https://synth.acrnet.eu/en/engines/tr707.html) | The Roland TR-707 drum machine (1985): its sound circuits ported from MAME, played from MIDI | ROM |
+| 53 | [RZ-1](https://synth.acrnet.eu/en/engines/rz1.html) | The Casio RZ-1 sampling drum machine (1986): two uPD934G PCM chips from MAME, played from MIDI, with own samples from WAV files | ROM |
+| 54 | [MKS-20](https://synth.acrnet.eu/en/engines/mks20.html) | The Roland MKS-20 / RD-1000 SA piano (and the Rhodes MK-80) emulated from the original ROMs: original firmware on an emulated CPU driving the SA sound chip | ROM |
+| 55 | [MIDIverb](https://synth.acrnet.eu/en/engines/midiverb.html) | Alesis MIDIverb reverb / delay (DSP from MAME) fed by a built-in synth | ROM |
+| 56 | [Prophet-5](https://synth.acrnet.eu/en/engines/prophet5.html) | Sequential Circuits Prophet-5 and Six-Trak analog voices from MAME (CEM3340, CEM3320, CEM3310, CEM3394) played from MIDI without firmware | - |
+| 57 | [Geonkick](https://synth.acrnet.eu/en/engines/geonkick.html) | Percussion synthesis with the Geonkick DSP: 9 kits of kicks, snares, hi-hats, toms and bells rendered from oscillators and envelopes, no samples | - |
+| 58 | [ADPCM](https://synth.acrnet.eu/en/engines/adpcm.html) | Arcade lo-fi sampler: ADPCM / PCM sample chips of arcade boards from MAME (OKI MSM6295, NEC uPD7759, MSM5205, YMZ280B, K053260, Sega PCM) playing your own sample ROMs | ROM |
+| 59 | [Demoscene](https://synth.acrnet.eu/en/engines/demoscene.html) | Synthesizers of the demoscene (64k intros): WaveSabre Falcon (FM) and Slaughter (subtractive) with the WaveSabre effects, and the additive Tunefish 4, 286 built-in patches | - |
 <!-- ENGINES:END -->
 
 Each engine has its own page on the [website](https://synth.acrnet.eu/) (controls, variants, ROMs, credits); Czech overview: [docs/PREHLED_ENGINU.html](docs/PREHLED_ENGINU.html).

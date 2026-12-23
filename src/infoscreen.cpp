@@ -352,6 +352,18 @@ void CInfoScreen::DrawUnavailable(const TStatus& Status)
 	DrawText(nX0 + 8, nY0 + 38, Line, ColorWarn);
 }
 
+// Pruh přes horní okraj sloupců kanálů: engine hraje, ale chybí mu volitelná ROM
+void CInfoScreen::DrawOptionalRom(const TStatus& Status)
+{
+	constexpr int nX0 = 6, nY0 = 94, nW = Width - 12, nH = 11;
+	FillRect(nX0, nY0, nW, nH, ColorPanel);
+	FrameRect(nX0, nY0, nW, nH, ColorWarn);
+	char Line[64];
+	snprintf(Line, sizeof(Line), "ROM optional: %s%s%s", Status.pOptionalRomNote, Status.pOptionalRomNeed ? ", " : "",
+	         Status.pOptionalRomNeed ? Status.pOptionalRomNeed : "");
+	DrawText(nX0 + 3, nY0 + 2, Line, ColorWarn);
+}
+
 void CInfoScreen::DrawChannels(unsigned nTicks)
 {
 	float Levels[16], Peaks[16];
@@ -588,6 +600,8 @@ void CInfoScreen::Render(u16* pPixels, unsigned nPitch, const TStatus& Status, u
 		DrawUnavailable(Status);
 	else
 		DrawChannels(nTicks);
+	if (Status.pOptionalRomNote && !Status.pUnavailableReason)
+		DrawOptionalRom(Status);
 	DrawControl(Status, nTicks);
 	DrawKeyboard();
 	DrawLog(nTicks);

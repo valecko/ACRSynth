@@ -19,6 +19,7 @@
   td.e code { font-weight: 400; color: var(--muted); font-size: .8rem; display: block; }
   td.r { white-space: nowrap; }
   .rom { color: #a3460a; }
+  .romopt { color: #a3460a; font-style: italic; }
   code { font: .85em ui-monospace, Consolas, monospace; }
   ul { padding-left: 1.2rem; }
   footer { margin-top: 2rem; color: var(--muted); font-size: .8rem; }
@@ -39,6 +40,7 @@ jeden engine, celkem 42. Delší popis enginů je v <a href="POPIS_ENGINU.html">
 </ul>
 
 <h2>Enginy</h2>
+<p>Sloupec <b>Potřebuje</b>: <span class="rom">ROM</span> = engine bez vlastních ROM nehraje (zůstane v menu jako nedostupný); <span class="romopt">ROM volitelně</span> = hraje i bez ROM, s ROM umí víc. Soubory a složky na SD jsou v <code>README_ACRSynth.md</code>, sekce „ROM a data enginů“.</p>
 <table>
 <thead><tr><th class="n">#</th><th>Engine</th><th>Druh</th><th>Co to je</th><th>Hlasy</th><th>Potřebuje</th></tr></thead>
 <tbody>
@@ -68,7 +70,7 @@ jeden engine, celkem 42. Delší popis enginů je v <a href="POPIS_ENGINU.html">
 <tr><td class="n">23</td><td class="e">Open303<code>open303</code></td><td>analog</td><td>basový syntezátor TB-303</td><td>1</td><td>nic</td></tr>
 <tr><td class="n">24</td><td class="e">Vector<code>vector</code></td><td>vektorová</td><td>Prophet VS / Wavestation, wave sequencing</td><td>8</td><td>nic</td></tr>
 <tr><td class="n">25</td><td class="e">DX7<code>dexed</code></td><td>FM</td><td>Yamaha DX7, 6 operátorů (Synth_Dexed)</td><td>16</td><td>nic (<code>.syx</code>)</td></tr>
-<tr><td class="n">26</td><td class="e">FM Chips<code>fmchips</code></td><td>čip</td><td>FM čipy Yamaha: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610, YM3526, YMF271</td><td>3–12</td><td>nic</td></tr>
+<tr><td class="n">26</td><td class="e">FM Chips<code>fmchips</code></td><td>čip</td><td>FM čipy Yamaha: YM2612, YM2151, YM2413, YM2203, YM2608, Y8950, YM2610, YM3526, YMF271</td><td>3–12</td><td class="romopt">ROM volitelně (rytmus YM2608)</td></tr>
 <tr><td class="n">27</td><td class="e">IMFC<code>imfc</code></td><td>emulace</td><td>IBM Music Feature Card / Yamaha FB-01 (hry Sierra)</td><td>8</td><td>nic</td></tr>
 <tr><td class="n">28</td><td class="e">OPL3<code>opl3</code></td><td>čip</td><td>General MIDI na Yamaha OPL3 – AdLib / Sound Blaster (ymfm)</td><td>18</td><td>nic</td></tr>
 <tr><td class="n">29</td><td class="e">TX81Z<code>tx81z</code></td><td>FM</td><td>Yamaha TX81Z / DX11 (OPZ) a FB-01 (OPP)</td><td>8</td><td>nic (<code>.syx</code>)</td></tr>
@@ -86,14 +88,14 @@ jeden engine, celkem 42. Delší popis enginů je v <a href="POPIS_ENGINU.html">
 <tr><td class="n">41</td><td class="e">Theremin<code>theremin</code></td><td>vlastní DSP</td><td>monofonní theremin s glissandem a vibratem</td><td>1</td><td>nic</td></tr>
 <tr><td class="n">42</td><td class="e">Csound<code>csound</code></td><td>programovatelný</td><td>nástroje v jazyce Csound 7 (soubory .csd ze SD), 5 demo nástrojů</td><td>podle .csd</td><td>nic</td></tr>
 <tr><td class="n">43</td><td class="e">Pd<code>pd</code></td><td>programovatelný</td><td>patche Pure Data ze SD (libpd), 4 demo patche</td><td>podle patche</td><td>nic</td></tr>
-<tr><td class="n">44</td><td class="e">AWE32<code>awe32</code></td><td>vzorky</td><td>GM na čipu E-mu EMU8000 (Sound Blaster AWE32 / AWE64) se SoundFonty</td><td>32</td><td class="rom">SF2 / ROM</td></tr>
+<tr><td class="n">44</td><td class="e">AWE32<code>awe32</code></td><td>vzorky</td><td>GM na čipu E-mu EMU8000 (Sound Blaster AWE32 / AWE64) se SoundFonty</td><td>32</td><td class="romopt">SF2; ROM volitelně (AWE32.RAW)</td></tr>
 <tr><td class="n">45</td><td class="e">GUS<code>gus</code></td><td>vzorky</td><td>GM na čipu GF1 (Gravis UltraSound) s patchi Gravis .pat</td><td>14–32</td><td class="rom">patche .pat</td></tr>
 <tr><td class="n">46</td><td class="e">Paula<code>paula</code></td><td>čip</td><td>vzorky z modulů MOD (ProTracker) na čipu Amiga Paula</td><td>4–16</td><td class="rom">moduly .mod</td></tr>
 <tr><td class="n">47</td><td class="e">LinnDrum<code>linndrum</code></td><td>emulace</td><td>bicí automat Linn LM-2 LinnDrum (zvukové obvody z MAME), GM mapa bicích</td><td>10</td><td class="rom">ROM</td></tr>
 <tr><td class="n">48</td><td class="e">DMX<code>dmx</code></td><td>emulace</td><td>bicí automat Oberheim DMX (zvukové obvody z MAME), GM mapa bicích</td><td>8</td><td class="rom">ROM</td></tr>
-<tr><td class="n">49</td><td class="e">Speech<code>speech</code></td><td>čip</td><td>řečové čipy SP0256, Votrax, TMS5220/5100, MEA 8000 zpívají z MIDI po slabikách</td><td>1</td><td class="rom">ROM SP0256-AL2, SC-01-A (TMS, MEA bez)</td></tr>
+<tr><td class="n">49</td><td class="e">Speech<code>speech</code></td><td>čip</td><td>řečové čipy SP0256, Votrax, TMS5220/5100, MEA 8000 zpívají z MIDI po slabikách</td><td>1</td><td class="romopt">ROM volitelně (SP0256-AL2, SC-01-A; TMS, MEA bez ROM)</td></tr>
 <tr><td class="n">50</td><td class="e">SNES<code>snes</code></td><td>čip</td><td>Zvukový čip S-DSP ze Super Nintenda jako GM modul: 8 hlasů se vzorky BRR v 64 KB, obálky ADSR, šum a slavné echo</td><td>8</td><td>nic</td></tr>
-<tr><td class="n">51</td><td class="e">Pico<code>pico</code></td><td>vzorky</td><td>Nástroje z PicoVintageSynthCollection v jednom enginu, varianta = nástroj: ARP Solina (dělička, ensemble; PicoFaceSM), Roland D-50 (LA syntéza; PicoFaceD5), Korg M1 (PCM, 33 efektů; PicoFaceM1), Sequential Prophet VS (vektorová syntéza; PicoFaceVS) lehký Roland JV-880 (PCM z ROM bez emulace CPU; PicoFaceJV), Roland Juno-60 (analogový polysyntezátor; PicoFaceJ6), Yamaha reface DX (4operátorové FM; PicoFaceDX) Yamaha reface CP (vzorky mda-EPiano, 6 typů piana a efekty; PicoFaceCP) Oberheim OB-X (port OB-Xf; PicoFaceOB), Yamaha reface YC (combo varhany se 9 stopami a rotary; PicoFaceYC) Mellotron M400S (smyčkované pásky, 3 stopy; PicoFaceMT), Roland MKS-20 / MK-80 (SA piano z ROM; PicoFaceRD) a Moog Minimoog Model D (mono podle manuálu; PicoFaceMD)</td><td>6–64</td><td class="rom">nic (D-50, M1, JV-880, RD: ROM; reface CP: sady vzorků; Mellotron: pásky sad Tape)</td></tr>
+<tr><td class="n">51</td><td class="e">Pico<code>pico</code></td><td>vzorky</td><td>Nástroje z PicoVintageSynthCollection v jednom enginu, varianta = nástroj: ARP Solina (dělička, ensemble; PicoFaceSM), Roland D-50 (LA syntéza; PicoFaceD5), Korg M1 (PCM, 33 efektů; PicoFaceM1), Sequential Prophet VS (vektorová syntéza; PicoFaceVS) lehký Roland JV-880 (PCM z ROM bez emulace CPU; PicoFaceJV), Roland Juno-60 (analogový polysyntezátor; PicoFaceJ6), Yamaha reface DX (4operátorové FM; PicoFaceDX) Yamaha reface CP (vzorky mda-EPiano, 6 typů piana a efekty; PicoFaceCP) Oberheim OB-X (port OB-Xf; PicoFaceOB), Yamaha reface YC (combo varhany se 9 stopami a rotary; PicoFaceYC) Mellotron M400S (smyčkované pásky, 3 stopy; PicoFaceMT), Roland MKS-20 / MK-80 (SA piano z ROM; PicoFaceRD) a Moog Minimoog Model D (mono podle manuálu; PicoFaceMD)</td><td>6–64</td><td class="romopt">ROM volitelně (D-50, M1, JV-880, RD; reface CP: sady vzorků; Mellotron: pásky sad Tape)</td></tr>
 <tr><td class="n">52</td><td class="e">TR-707<code>tr707</code></td><td>emulace</td><td>Bicí automat Roland TR-707 (1985): zvukové obvody převzaté z MAME, hraný z MIDI</td><td>10</td><td class="rom">ROM</td></tr>
 <tr><td class="n">53</td><td class="e">RZ-1<code>rz1</code></td><td>emulace</td><td>Samplovací bicí automat Casio RZ-1 (1986): dva PCM čipy uPD934G z MAME, hraný z MIDI, s vlastními vzorky z WAV</td><td>8</td><td class="rom">ROM</td></tr>
 <tr><td class="n">54</td><td class="e">MKS-20<code>mks20</code></td><td>emulace</td><td>Pianový modul Roland MKS-20 / RD-1000 se syntézou SA (a Rhodes MK-80) emulovaný z originálních ROM: původní firmware na emulovaném procesoru řídí zvukový čip SA</td><td>16</td><td class="rom">ROM</td></tr>

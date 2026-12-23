@@ -330,6 +330,19 @@ void CFMChipsSynth::UpdateLCD(CLCD& LCD, unsigned int nTicks)
 	}
 }
 
+// Bicí YM2608 (a YM2610 bez vlastní sady) potřebují ROM rytmu, jinak hrají FM + SSG
+const char* CFMChipsSynth::GetOptionalRomNote(const char*& pNeed) const
+{
+	pNeed = nullptr;
+	if (!m_pCore || m_pCore->HasRhythmRom())
+		return nullptr;
+	const unsigned nChip = m_pCore->GetChip();
+	if (nChip != CFMChipsCore::YM2608 && !(nChip == CFMChipsCore::YM2610 && !m_pCore->HasAdpcmASet()))
+		return nullptr;
+	pNeed = "ROM -> fmchips/";
+	return "No YM2608 rhythm ROM";
+}
+
 size_t CFMChipsSynth::GetVariantCount() const
 {
 	return m_pCore ? static_cast<size_t>(CFMChipsCore::ChipCount) : 0;

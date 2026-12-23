@@ -82,6 +82,13 @@ public:
 	// the host before deleting the engine (CPanel::SetInitError).
 	const char* GetInitError() const { return m_pInitError; }
 
+	// ACRSynth: optional ROM that the engine's current part could use but did not
+	// find (the engine plays without it). Returns a short note (string literal,
+	// max. 21 chars for the OLED, e.g. "No YM2608 rhythm ROM") and sets pNeed to
+	// what to copy where (e.g. "ROM -> fmchips/"); nullptr = nothing missing.
+	// Shown by CPanel (OLED) and CInfoScreen; read from the UI core, no locks.
+	virtual const char* GetOptionalRomNote(const char*& pNeed) const { pNeed = nullptr; return nullptr; }
+
 	// ACRSynth: placeholder of an engine that is not available (CPanel)
 	virtual bool IsUnavailable() const { return false; }
 

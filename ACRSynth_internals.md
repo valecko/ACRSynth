@@ -1897,6 +1897,22 @@
 - **Nový engine:** při selhání nastavit `m_pInitError` a s ROM doplnit řádek do
   `CPanel::NeedFor`; když byl v plánovaných, odebrat ho z `AddPlannedEngines`.
 
+## Chybějící volitelná ROM (2026-12-23)
+
+- `CSynthBase::GetOptionalRomNote(pNeed)`: engine, který hraje i bez ROM, vrací
+  krátkou poznámku (literál, max. 21 znaků) a co kam nahrát; `nullptr` = nic
+  nechybí. Čte se z UI jádra bez zámku. Implementují FM Chips (rytmus YM2608 jen
+  u YM2608 / YM2610 bez vlastní sady), AWE32 (`AWE32.RAW`), Speech (SP0256-AL2,
+  SC-01-A) a Pico (nástroj bez dat: důvod z `GetInitError` a `pNeed` z tabulky).
+- OLED: spodní řádek `CPanel::DrawEnginePresetPage` se po 2 s střídá – pozice
+  „3/4: …“, poznámka inverzně, co kam nahrát. Informační displej:
+  `TStatus::pOptionalRomNote/Need` → `CInfoScreen::DrawOptionalRom` (žlutý pruh
+  přes horní okraj sloupců kanálů).
+- Oprava: `CPicoSynth::MaxInstruments` byl 8 a konstruktor tabulku tiše ořízl –
+  OB-X, reface YC, Mellotron, RD a Minimoog nebyly v menu. Teď 16 + `static_assert`.
+- **Nový engine s volitelnou ROM:** přepsat `GetOptionalRomNote` a doplnit
+  tabulku „ROM a data enginů“ v `docs/README_ACRSynth.md`.
+
 ## Číslování enginů (2026-12-17)
 - Číslo enginu = hodnota `TSynth` (`include/synth/synth.h`) = SysEx `F0 7D 03 xx F7`; 0 MT-32 a 1 SoundFont
   zůstávají jako v mt32-pi. Enginy jsou seřazené podle druhu a ve skupině podle abecedy.

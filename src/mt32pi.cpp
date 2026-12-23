@@ -2348,6 +2348,7 @@ void CMT32Pi::UpdateInfoScreen(unsigned nTicks)
 	Status.pVariant = Variant;
 	Status.pPreset = Preset;
 	m_Panel.GetUnavailable(pCurrent, Status.pUnavailableReason, Status.pUnavailableNeed);
+	Status.pOptionalRomNote = pCurrent->GetOptionalRomNote(Status.pOptionalRomNeed);
 
 	// Obsah OLED (jen grafické SSD1306 / SH1106; znakové LCD se nezrcadlí)
 	if (m_pLCD && m_pLCD->GetType() == CLCD::TType::Graphical)

@@ -791,6 +791,7 @@ namespace
 		Status.pVariant = Variant;
 		Status.pPreset = Preset;
 		m_Panel.GetUnavailable(pCurrent, Status.pUnavailableReason, Status.pUnavailableNeed);
+		Status.pOptionalRomNote = pCurrent->GetOptionalRomNote(Status.pOptionalRomNeed);
 		m_InfoScreen.Render(pPixels, CInfoScreen::Width, Status, CTimer::GetClockTicks());
 	}
 

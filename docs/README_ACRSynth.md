@@ -76,6 +76,63 @@ v závorce je hodnota `default_synth` v `mt32-pi.cfg`.
 > WAV), **na desce Pi 3 zatím ne**. Kernel z commitu `b5d1172` (Plaits) na desku
 > nedávat – překračoval limit velikosti Circle, opraveno v `9d6fb05`.
 
+## ROM a data enginů
+
+ROM nejsou volně šiřitelné, a proto **nejsou na SD kartě ani v repozitáři**. Každý si
+je nahraje sám z vlastního přístroje. Přesné názvy souborů a kontrolní součty jsou
+v `README.txt` v příslušné složce na SD kartě. Ve Windows se stejné složky kladou
+vedle `ACRSynth.exe`. Engine bez potřebných souborů zůstane v menu jako nedostupný a
+na OLED napíše, co a kam nahrát (např. `ROMs -> sc55/`).
+
+Engine s **volitelnou** ROM hraje i bez ní, ale chybějící ROM je vidět také: spodní
+řádek OLED se po 2 s střídá mezi pozicí („3/4: Preset 1/16“), poznámkou inverzně
+(např. `No YM2608 rhythm ROM`) a tím, co kam nahrát (`ROM -> fmchips/`). Na
+informačním displeji je nad sloupci kanálů žlutý pruh `ROM optional: …`. U FM Chips
+se poznámka ukazuje jen u čipů, které ROM používají (YM2608, YM2610), u Pico jen u
+nástroje bez svých dat.
+
+**ROM povinná** – bez ROM engine nehraje:
+
+| # | Engine | Složka na SD | Co nahrát |
+|---|---|---|---|
+| 0 | MT-32 | `mt32/` | control a PCM ROM MT-32 / CM-32L (názvy libovolné) |
+| 2 | AudioPCI | `audiopci/` | banky `eapci*.ecw` z ovladače karty (nejsou to ROM, ale také nešiřitelné) |
+| 3 | GZ-70SP | `gz70sp/` | `romsxgm.bin` (softsynth Casio SW-10) |
+| 4 | OPL4 | `opl4/` | `yrw801.rom` |
+| 5 | SC-55 | `sc55/` | ROM SC-55 / mk2 / CM-300 |
+| 6 | SC-88 | `sc88/` | firmware a 4 vlnové ROM SC-88 / SC-88Pro (jen Windows) |
+| 7 | SoundScape | `soundscape/` | `ensoniq.2m` a kód procesoru z ovladače |
+| 8 | TG100 | `tg100/` | firmware a vlnová ROM |
+| 9 | XG | `xg/` | firmware DB50XG / MU10 / MU50 a vlnová ROM |
+| 10 | Ensoniq | `ensoniq/<model>/` | firmware a vlnové ROM VFX / VFX-SD / SD-1 |
+| 11 | Home Keys | `homekeys/` | ROM kláves Casio / Yamaha |
+| 12 | JV-880 | `jv880/` | `jv880_rom1.bin`, `jv880_rom2.bin`, 2 vlnové ROM (`jv880_nvram.bin` volitelně) |
+| 47 | LinnDrum | `linndrum/` | vzorkové EPROM |
+| 48 | DMX | `dmx/` | vzorkové EPROM |
+| 52 | TR-707 | `tr707/` | 4 ROM hlasů |
+| 53 | RZ-1 | `rz1/` | 2 ROM zvuků |
+| 54 | MKS-20 | `mks20/` | program CPU a vlnové ROM MKS-20 (a MK-80) |
+| 55 | MIDIverb | `midiverb/` | ROM mikrokódu DSP (`.u51`) |
+| 58 | ADPCM | `adpcm/<sada>/` | zvukové ROM automatů |
+
+**ROM volitelná** – engine hraje i bez ROM, s ROM umí víc:
+
+| # | Engine | Složka na SD | Co ROM přidá |
+|---|---|---|---|
+| 26 | FM Chips | `fmchips/` | `ym2608_adpcm_rom.bin`: bicí z vnitřní ROM rytmu YM2608 (bez ní FM / šum) |
+| 44 | AWE32 | `awe32/` | `AWE32.RAW`: GM ROM karty pro banky se vzorky v ROM (SoundFont `.sf2` je potřeba vždy) |
+| 49 | Speech | `speech/` | `sp0256-al2.bin` a `sc01a.bin`: čipy SP0256-AL2 a Votrax SC-01-A (TMS5220, TMS5100 a MEA 8000 hrají bez ROM) |
+| 51 | Pico | `d50/`, `m1/`, `jv880/`, `mks20/` | nástroje D-50 (PCM ROM), M1 (ROM a preload), JV-880 (stejné ROM jako engine 12) a RD (stejné ROM jako engine 54); ostatní nástroje hrají bez ROM |
+
+**Vlastní data, ne ROM** – engine potřebuje soubory uživatele, ale nejde o ROM:
+SoundFont (`.sf2` v `soundfonts/`), Sampler (obrazy CD / disků v `sampler/`), GUS
+(patche `.pat` v `gus/`), Paula (moduly `.mod` v `paula/`), Pico reface CP (sady
+vzorků v `refacecp/`). Volitelně banky `.syx` (DX7, TX81Z, CZ-101, D-50, M1,
+reface DX), WAV (Granular, Tape) a SoundFonty (SNES). Tape a Pico Mellotron mají
+přibalené pásky Mellotronu pod licencí CC BY 4.0 (`tools/install_banks.py`).
+
+Ostatní enginy nepotřebují žádné soubory.
+
 ## Ukázky zvuků
 
 `out/demo/` (vytváří `tests/demo/build_demo.sh`, spojuje `tests/demo/concat_demo.py`):
