@@ -11,7 +11,7 @@ JV-880. Juno-60 nemá vlastní jádro: celý ho testuje `pico_juno_test` (níž)
 
 Stav: **OK** prošel · **CHYBA** ukazuje otevřenou chybu · **ČÁSTEČNĚ** část neověřena · **MĚŘENÍ** výkon/paměť (srovnávací hodnoty) · **DIAGNOSTIKA** jednorázové hledání příčiny · **NÁSTROJ** pomocný skript · **ZASTARALÉ** už neplatí. Opakovat: **ano** = vhodný jako regresní test.
 
-Celkem 33 záznamů: OK 21, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
+Celkem 35 záznamů: OK 23, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 3.
 
 | Test | Stav | Opakovat | Prostředí | Klíče |
 |---|---|---|---|---|
@@ -48,8 +48,57 @@ Celkem 33 záznamů: OK 21, ČÁSTEČNĚ 1, MĚŘENÍ 2, NÁSTROJ 6, ZASTARALÉ 
 | 2026-12-23 13-25-00 check_refacecp_data.py – data Rd I a sad reface CP | NÁSTROJ | ano | Win | PICO, REFACECP, VZORKY, MDA |
 | 2026-12-23 13-30-00 pico_refacecp_test – reface CP v enginu Pico, typy, efekty, úrovně, WAV, zátěž | OK | ano | Docker | PICO, REFACECP, PRESETY, EFEKTY, ZÁTĚŽ |
 | 2026-12-23 13-35-00 regrese aarch64, newlib a controllermap po přidání reface CP do Pico | OK | ano | Docker | PICO, REFACECP, AARCH64, CONTROLLERMAP |
+| 2026-12-23 16-00-00 pico_obx_test – OB-X v enginu Pico, kategorie, patche, hlasy, zátěž | OK | ano | Docker | PICO, OBX, PRESETY, ZÁTĚŽ, POLYFONIE |
+| 2026-12-23 16-05-00 regrese aarch64, newlib a controllermap po přidání OB-X do Pico | OK | ano | Docker | PICO, OBX, AARCH64, CONTROLLERMAP |
 
 <!-- INDEX:END -->
+
+## 2026-12-23 16-00-00 pico_obx_test – OB-X v enginu Pico, kategorie, patche, hlasy, zátěž
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, OBX, PRESETY, ZÁTĚŽ, POLYFONIE
+
+`tests/pico/pico_obx_test.cpp`, spouští ho `tests/pico/build_pico_test.sh` po
+`pico_refacecp_test`; WAV jen s připojenou složkou `/out` (do `/out/obx`), potom
+stejný test přeložený s `PICOFACEOB_MAX_VOICES` 6 / 12 / 16 jen se zátěží (`--cpu`):
+
+```powershell
+docker run --rm -v "<repozitář>:/src:ro" -v mt32pi-work:/work -v "<repozitář>\out\pico_wav:/out" mt32pi-build sh /src/tests/pico/build_pico_test.sh
+```
+
+Výsledek 2026-12-23: **ALL OK**.
+- V Pico (falešný nástroj + skutečný `CObxPicoSynth`): přepnutí, varianty „OB-X
+  Atmospheres“ … „OB-X Winds“ (18), 351 patchů s názvy, start „OB-X Brass“,
+  profil knobů = index, nota přes Pico, na haldě **43 kB**, po návratu i po
+  zrušení enginu halda přesně na výchozí hodnotě, preset obnoven.
+- Nástroj přímo (48 kHz): A4 = **439,84 Hz** (jen pila osc 1, slop 0), pitch bend
+  nahoru 493,89 Hz (2 půltóny); 10 not → **8 hlasů**; po note off ticho; sustain
+  drží (0,034) a po uvolnění ticho; CC 74 30 → 110 energie VF 0,00014 → 0,00031;
+  CC 11 = 32: 0,032 → 0,008, CC 121 vrátí; banka 1 + program 10 = patch 138
+  („Keys“ / Accordion 2), program mimo tabulku se ignoruje.
+- Akord C-E-G-C 2 s všech 351 patchů: bez NaN; před zeslabením medián špiček 0,85
+  (řada v limiteru) → obal ×0,4: min 0,008 (JX E. Piano 1, pomalý náběh), medián
+  0,357, max 0,999 (Expanded, v limiteru).
+- WAV (`out\pico_wav\obx\`): `obx_Brass_Stabs`, `obx__32_Rez_Bass`,
+  `obx_Bouncing_Phaser`, `obx_Tenor_Sax` (fráze 6 not, doznění).
+- Zátěž (s CPU na 1 s zvuku, 48 kHz, Accented): ticho 0,001, 1 hlas 0,007–0,010,
+  **6 hlasů 0,035, 8 hlasů 0,048**, 12 hlasů 0,079, 16 hlasů 0,138 → výchozí 8 hlasů
+  (největší OB-X), odhad Pi 3 (×10) ~50 % jádra.
+- První běh: sustain kontroloval úroveň 0,05 před zeslabením výstupu → práh 0,01.
+- Stejný běh: `pico_test`, `pico_vs_test`, `pico_jv_test` (bez ROM), `pico_juno_test`,
+  `pico_refacecp_test` (bez sad) ALL OK.
+
+## 2026-12-23 16-05-00 regrese aarch64, newlib a controllermap po přidání OB-X do Pico
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, OBX, AARCH64, CONTROLLERMAP
+
+- `tests/pico/check_aarch64.sh` (nově `OB_Engine.cpp` s `-std=gnu++17 -w`
+  a `obxpicosynth.cpp` s `-Werror`): **aarch64 OK**.
+- `tests/pico/check_newlib_syms.sh OB_Engine obxpicosynth`: `abs`, `fabsf`, `floorf`,
+  `logf`, `rand`, `snprintf`, `sqrt`, `strcmp`, `tanhf` v newlib; „MISSING“ jen
+  `memset` (Circle) a `_Unwind_Resume` – v pořádku.
+- `tests/infoscreen/build_infoscreen_test.sh` (`controllermap_test`): **OK**, profil
+  „Pico OB-X“ (Cutoff, Resonance, Filter env, Filter decay, Attack, Release, Detune,
+  LFO rate), Translate K1 → 74, K3 → 115, K8 → 92, F1 → 102, F9 → 7.
+- Kolize jmen: OB-Xd má `juce::Random` / `juce::jmax` (`include/obxdcompat/obxd_juce.h`)
+  stejných jmen jako shim PicoFaceOB → celý PicoFaceOB v `namespace picofaceob`.
 
 ## 2026-12-23 13-30-00 pico_refacecp_test – reface CP v enginu Pico, typy, efekty, úrovně, WAV, zátěž
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: PICO, REFACECP, PRESETY, EFEKTY, ZÁTĚŽ

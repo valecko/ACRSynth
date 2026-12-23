@@ -130,7 +130,8 @@ CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/synth/prophetvssynth.cpp src/synth/prophetvs/prophetvscore.cpp src/synth/prophetvs/picofacevs/provs_engine.cpp \
 		   src/synth/jvpicosynth.cpp src/synth/jvpico/jvpicocore.cpp src/synth/jvpico/picofacejv/jv_engine/jv_engine.cpp \
 		   src/synth/juno60synth.cpp $(addprefix src/synth/juno60/picofacej6/juno/,juno.cpp juno_fx.cpp juno_params.cpp juno_presets.cpp) \
-		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp
+		   src/synth/refacecpsynth.cpp src/synth/refacecp/picofacecp/src/mdaEPiano.cpp \
+		   src/synth/obxpicosynth.cpp src/synth/obx/picofaceob/src/OB_Engine.cpp
 # Bristol: host, headless GUI and memories (C) + copy of the bristol sources (upstream/*.c)
 BRISTOLC	:= $(addprefix src/synth/bristol/,bristolhost.c bristolgui.c bristolmemories.c) \
 		   $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/bristol/upstream/*.c))
@@ -276,6 +277,9 @@ $(addprefix $(OBJ)/core/src/synth/juno60/picofacej6/juno/,juno.o juno_fx.o juno_
 REFACECP_FLAGS	:= -std=gnu++17 -I $(SRC)/src/synth/refacecp/picofacecp/include -I $(SRC)/src/synth/refacecp/picofacecp/effects
 $(OBJ)/core/src/synth/refacecpsynth.o: XFLAGS := $(REFACECP_FLAGS)
 $(OBJ)/core/src/synth/refacecp/picofacecp/src/mdaEPiano.o: XFLAGS := $(REFACECP_FLAGS) -w -idirafter $(EXT)/mda-lv2/src
+# OB-X (Pico): PicoFaceOB (port of OB-Xf) needs C++17, engine without warnings
+$(OBJ)/core/src/synth/obxpicosynth.o: XFLAGS := -std=gnu++17 -I $(SRC)/src/synth/obx/picofaceob/include
+$(OBJ)/core/src/synth/obx/picofaceob/src/OB_Engine.o: XFLAGS := -std=gnu++17 -w -I $(SRC)/src/synth/obx/picofaceob/include
 
 $(OBJ)/core/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)

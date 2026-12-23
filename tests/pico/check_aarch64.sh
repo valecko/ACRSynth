@@ -37,6 +37,10 @@ C=/src/src/synth/refacecp/picofacecp
 CI="-I $C/include -I $C/effects"
 aarch64-none-elf-g++ $F -std=gnu++17 -w $CI -idirafter /work/hammond/external/mda-lv2/src -c $C/src/mdaEPiano.cpp -o $B/mdaEPiano.o
 aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror $CI -c /src/src/synth/refacecpsynth.cpp -o $B/refacecpsynth.o
+# OB-X jako v Kernel.mk (C++17, engine PicoFaceOB převzatý kód s -w)
+O=/src/src/synth/obx/picofaceob
+aarch64-none-elf-g++ $F -std=gnu++17 -w -I $O/include -c $O/src/OB_Engine.cpp -o $B/OB_Engine.o
+aarch64-none-elf-g++ $F -std=gnu++17 $W -Werror -I $O/include -c /src/src/synth/obxpicosynth.cpp -o $B/obxpicosynth.o
 # M1 jako v Kernel.mk (include root PicoFaceM1)
 aarch64-none-elf-g++ $F $W -Werror -I /src/src/synth/m1/picofacem1 -c /src/src/synth/m1synth.cpp -o $B/m1synth.o
 for f in controllermap panel config; do

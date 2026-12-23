@@ -2257,6 +2257,23 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   efektů pak zabírá 345 kB. Engine potřebuje C++17 (`-std=gnu++17`), mda soubory
   `-w` (staré varování).
 
+## OB-X – nástroj enginu Pico, PicoFaceOB / OB-Xf (2026-12-23)
+
+- Osmý nástroj Pico: `CObxPicoSynth` (`src/synth/obxpicosynth.cpp`) přímo nad
+  `OB_Engine` z PicoFaceOB (`src/synth/obx/picofaceob/`), hlavička obalu jen
+  s dopřednou deklarací. Engine mono, obal kopíruje na oba kanály, ×0,4 (patche
+  OB-Xf jsou hlasité) a měkký limiter.
+- **Kolize ODR s OB-Xd:** `include/obxdcompat/obxd_juce.h` má `juce::Random`,
+  `juce::jmax`, `juce::jlimit` s jinými těly než shim `ObxfPort.h`; obě jsou inline
+  → linker by nechal jednu verzi pro oba enginy bez chyby. Celý PicoFaceOB (každý
+  header za include, `OB_Engine.cpp`) je proto v `namespace picofaceob`. Stejné
+  poučení jako reface CP / Aeolus: převzatý kód s obecnými jmény zabalit.
+- Varianty = 18 kategorií `obPresetCategories` (okna do ploché tabulky 351 patchů),
+  program change jako PicoFaceOB (CC 32 × 128 + program, CC 0 ignorován).
+- Polyfonie: `MAX_VOICES` je `constexpr` (pole hlasů) → makro
+  `PICOFACEOB_MAX_VOICES` (výchozí 8); host test měří 6 / 12 / 16 překladem s jinou
+  hodnotou. 8 hlasů na PC 0,048 s/s (Pi 3 odhad ~50 %).
+
 ## Geonkick – perkusní syntéza, engine 57 (2026-12-23)
 
 - `CGeonkickSynth` (`src/synth/geonkicksynth.cpp`, vzor Prophet-5: limiter,

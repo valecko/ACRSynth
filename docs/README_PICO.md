@@ -1,4 +1,4 @@
-# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP)
+# Pico – nástroje PicoVintageSynthCollection (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X)
 
 Engine **51** (`TSynth::Pico`, `default_synth = pico`, SysEx `F0 7D 03 33 F7`).
 Jeden engine s nástroji kolekce
@@ -7,8 +7,8 @@ Jeden engine s nástroji kolekce
 **Korg M1** (PicoFaceM1), **ARP / Eminent Solina String Ensemble** (PicoFaceSM)
 a od 2026-12-22 **Sequential Prophet VS** (PicoFaceVS) a **Roland JV-880**
 (PicoFaceJV, lehčí alternativa k emulaci v enginu JV-880) a od 2026-12-23
-**Roland Juno-60** (PicoFaceJ6) a **Yamaha reface CP** (PicoFaceCP); přidány postupem z oddílu
-„Přidání nástroje“.
+**Roland Juno-60** (PicoFaceJ6), **Yamaha reface CP** (PicoFaceCP) a **Oberheim OB-X**
+(PicoFaceOB, port OB-Xf); přidány postupem z oddílu „Přidání nástroje“.
 
 Do 2026-12-21 to byly samostatné enginy D-50 (51), M1 (56) a Solina (57).
 Rozhodnutí uživatele 2026-12-21: jeden engine, souvislé přečíslování – Pico
@@ -32,13 +32,14 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 
 ### Varianty a presety
 
-- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP). **Vybraný
+- **Varianta = nástroj** v pořadí tabulky (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X). **Vybraný
   nástroj je rozvinutý** do svých dosavadních variant: při hrající Solině jsou
   varianty „D-50“, „M1“, „Solina“, „Solina String Machine“, „Solina Phaser“,
   „Solina Mono 1974“, „Prophet VS“; po výběru M1 „D-50“, „M1 Factory“,
   „M1 <banka .syx>“…, „Solina“, „Prophet VS“; po výběru VS „Prophet VS ACRSynth“
   a „Prophet VS <soubor .syx>“…; po výběru JV-880 „JV-880 Preset A“, „JV-880 Preset B“,
-  „JV-880 Internal“; Juno-60 a reface CP nemají podvarianty (jediná varianta „Juno-60“ / „reface CP“). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
+  „JV-880 Internal“; Juno-60 a reface CP nemají podvarianty (jediná varianta „Juno-60“ / „reface CP“); po výběru OB-X
+  „OB-X Atmospheres“ … „OB-X Winds“ (18 kategorií továrních patchů OB-Xf). Název je „<nástroj> <varianta nástroje>“, bez zdvojení („Solina
   Phaser“, ne „Solina Solina Phaser“).
 - **Proč takto:** nástroje × jejich varianty jako pevný seznam by vyžadoval
   znát banky D-50 a M1 bez inicializace (čtení SD karty a ROM všech nástrojů při
@@ -49,7 +50,7 @@ zabírá 51, TR-707 52, RZ-1 53, MKS-20 54, MIDIverb 55 zůstaly, 56 a 57 zmizel
 - **Preset = program vybraného nástroje** (patch D-50 1–64, program / kombinace
   M1 P00–P99 / C00–C99, registrace Soliny 1–10, program VS „NN NAME“, patch
   JV-880 „A11 A.Piano 1“, patch Juno-60 „11 Strings 1“, typ piana nebo kombinace efektů
-  reface CP „Rd I“ / „Wurli Trem“).
+  reface CP „Rd I“ / „Wurli Trem“, patch OB-X „Brass Stabs“).
 - Návrat k dříve hranému nástroji obnoví jeho **poslední variantu a preset**
   (jen do dalšího startu).
 - **Nedostupný nástroj** (chybí ROM) zůstává ve variantách: po výběru hraje
@@ -71,7 +72,7 @@ jsou v `controllermap.cpp` v poli `PicoProfiles` (static_assert na
 `PicoInstrumentCount`), hlavní tabulka má dál jeden profil na `TSynth`
 (static_assert na `LastSynth + 1`); profil enginu Pico (obecné CC syntezátoru)
 platí jen pro nástroj bez vlastního řádku. Přiřazení je v `README_ACRSynth.md`,
-tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface CP).
+tabulka „Knoby a táhla MIDI klávesnice“ (řádky Pico: D-50 / M1 / Solina / Prophet VS / JV-880 / Juno-60 / reface CP / OB-X).
 
 ## Rozhraní nástroje
 
@@ -142,7 +143,7 @@ uvolnění paměti).
 
 | Klíč | Výchozí | Význam |
 |---|---|---|
-| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880`, `juno60`, `refacecp` |
+| `instrument` | `solina` | nástroj po startu: `solina`, `d50`, `m1`, `prophetvs`, `jv880`, `juno60`, `refacecp`, `obx` |
 | `d50_gain`, `d50_path`, `d50_channel`, `d50_voices` | 1,0 / `d50` / 0 / 16 | D-50 (dříve `[d50]`) |
 | `m1_gain`, `m1_path`, `m1_voices` | 1,0 / `m1` / 16 | M1 (dříve `[m1]`) |
 | `solina_gain`, `solina_channel`, `solina_variant`, `solina_preset` | 1,0 / 0 / 1 / 3 | Solina (dříve `[solina]`) |
@@ -150,6 +151,7 @@ uvolnění paměti).
 | `jv880_gain`, `jv880_path`, `jv880_voices` | 1,0 / `jv880` / 28 | JV-880 (omni, ROM ze stejné složky jako engine JV-880) |
 | `juno60_gain` | 1,0 | Juno-60 (omni, 6 hlasů, bez dat na SD) |
 | `refacecp_gain`, `refacecp_path`, `refacecp_voices` | 1,0 / `refacecp` / 64 | reface CP (omni, sady vzorků Rd II–CP ve složce, bez nich jen Rd I) |
+| `obx_gain` | 1,0 | OB-X (omni, 8 hlasů, bez dat na SD) |
 
 Staré sekce `[d50]`, `[m1]`, `[solina]` se **nečtou** (jednodušší než záložní
 čtení; uživatel je neměl v `config\mt32-pi.cfg` změněné). `default_synth = d50 |
@@ -158,7 +160,7 @@ uvedený v souboru později má přednost). Data na SD kartě zůstala kvůli
 zpětné kompatibilitě, kde byla: `d50/` (PCM ROM, banky `.syx`), `m1/`
 (`m1rom.bin`, banky `.syx`), `prophetvs/` (volitelné banky `.syx` VS), `jv880/`
 (ROM JV-880, sdílené s enginem JV-880), `refacecp/` (sady vzorků reface CP, ze
-snapshotu kolekce je tam dá `tools/install_banks.py`); Solina a Juno-60 žádná nepotřebují.
+snapshotu kolekce je tam dá `tools/install_banks.py`); Solina, Juno-60 a OB-X žádná nepotřebují.
 
 ## Soubory
 
@@ -173,11 +175,19 @@ snapshotu kolekce je tam dá `tools/install_banks.py`); Solina a Juno-60 žádn�
   `src/synth/prophetvssynth.cpp` + `src/synth/prophetvs/`,
   `src/synth/jvpicosynth.cpp` + `src/synth/jvpico/`, `src/synth/juno60synth.cpp`
   + `src/synth/juno60/picofacej6/` (engine), `src/synth/refacecpsynth.cpp`
-  + `src/synth/refacecp/picofacecp/` (engine a efekty).
-- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60 a reface CP), `tests/d50/`, `tests/m1/`,
+  + `src/synth/refacecp/picofacecp/` (engine a efekty), `src/synth/obxpicosynth.cpp`
+  + `src/synth/obx/picofaceob/` (engine).
+- Testy: `tests/pico/` (Pico, i se skutečným Prophet VS, JV-880, Juno-60, reface CP a OB-X), `tests/d50/`, `tests/m1/`,
   `tests/solina/`, `tests/prophetvs/`, `tests/jvpico/` (jádra nástrojů), deník `docs/TESTS_PICO.md`.
 
 ## Stav (2026-12-23)
+
+2026-12-23 přidán OB-X: host test `tests/pico/pico_obx_test.cpp` (skutečný
+`CObxPicoSynth` v Pico: přepnutí, 18 kategorií = varianty, 351 patchů, uvolnění
+paměti; nástroj přímo: ladění, pitch bend, 8 hlasů, sustain, knoby, banka + program,
+úrovně všech patchů, WAV, zátěž 6/8/12/16 hlasů), aarch64 (C++17, newlib),
+`controllermap_test` s profilem OB-X.
+**Neověřeno:** Windows a Pi build, poslech (proti enginu OB-Xd), zátěž na Pi 3.
 
 2026-12-23 přidán reface CP: host test `tests/pico/pico_refacecp_test.cpp` bez sad
 na kartě (jen Rd I) i se sadami z archivu (skutečný `CRefaceCPSynth` v Pico:
@@ -974,3 +984,80 @@ F5 treble (74), F6 hardness (71), F7 decay (75), F8 release (72), F9 hlasitost (
   (48 kHz) místo 44,1 kHz, předzesílení (pre-gain) zůstává 1,0.
 - **Při poslechu porovnat** s enginem **ePiano** (mda-EPiano, Rd I jsou stejné
   vzorky) – viz `TODO_PICO.md`.
+
+## OB-X – Oberheim OB-X (PicoFaceOB, OB-Xf)
+
+Nástroj `obx` (2026-12-23). Oberheim **OB-X** (1979) je polyfonní analogový
+syntezátor se 4, 6 nebo 8 hlasovými kartami: na hlas dva oscilátory (pila,
+obdélník s PWM, sync, křížová modulace), 2pólový filtr (stavová proměnná),
+obálky filtru a VCA, společné LFO a „slop“ – rozptyl ladění a parametrů mezi
+hlasy. PicoFaceOB je port hlasu **OB-Xf** (Surge Synth Team, nástupce OB-Xd)
+s vlastní alokací hlasů a parametry podle `SynthEngine` OB-Xf. Engine **OB-Xd**
+(22) zůstává samostatný a beze změny.
+
+### Soubory a původ
+
+- Engine: `src/synth/obx/picofaceob/` – PicoFaceOB z PicoVintageSynthCollection
+  (Michi71, GPL-3.0-or-later, commit 523cf0d): `include/obxf/*.h` (soubory OB-Xf
+  s původní hlavičkou © Surge Synth Team / OB-Xd, GPL-3.0-or-later, a blokem
+  „PORTED FOR PicoFaceOB“), `ObxfPort.h` (náhrady JUCE a rychlé `tan` / `atan` /
+  `exp2`), `OB_Engine.h/.cpp` (alokace hlasů, parametry, render), `ob_params.h`
+  (49 parametrů s CC), `ob_presets.h` (351 továrních patchů); bez UI, IPC a úložiště.
+- **Patche:** `ob_presets.h` vygeneroval autor kolekce nástrojem
+  `tools/ob_fxp_to_presets/` z továrních patchů OB-Xf (`.fxp` v repozitáři OB-Xf;
+  podle hlavičky „largely CC0“, autor a licence u každého patche v `.fxp`); 137
+  z 488 vynechal (dvě LFO, ladění, transpozice). Šíří se jako součást GPL kolekce,
+  jednotlivé licence `.fxp` neověřeny (OB-Xf nestažen, viz `TODO_PICO.md`).
+- Úpravy (označené `ACRSynth:`): vše v **`namespace picofaceob`** – OB-Xd má
+  vlastní `juce::Random`, `juce::jmax` a třídy hlasu stejných jmen, linker by
+  jinak spojil cizí inline funkce (ODR); `MAX_VOICES` z makra
+  `PICOFACEOB_MAX_VOICES`, výchozí **8** (PicoFaceOB 6).
+- Engine potřebuje **C++17** (inline proměnné v `ob_params.h` / `ob_presets.h`).
+- Obal: `include/synth/obxpicosynth.h`, `src/synth/obxpicosynth.cpp`
+  (`CObxPicoSynth`; engine běží přímo na výstupním kmitočtu, mono výstup na oba
+  kanály, zeslabení 0,4, měkký limiter).
+
+### Varianty, presety a hraní
+
+- **Varianta = kategorie** továrních patchů OB-Xf (18: Atmospheres, Basses, Bells,
+  Brass, Drums, FX, Guitars, Keys, Leads, Mallets, Organs, Pads, Percussion,
+  Plucks, Soundscapes, Strings, Voices, Winds), **preset = patch** (název až 15
+  znaků z OB-Xf). Start: první patch kategorie Brass („Accented“).
+- Program change jako PicoFaceOB: patch = banka (CC 32) × 128 + program v celé
+  tabulce 351 patchů (CC 0 se ignoruje), kategorie se nastaví podle patche.
+- **Omni**, velocity, 8 hlasů (kradení nejtiššího uvolněného, jinak round robin),
+  pitch bend ±2 (CC 85 přepne na ±12, jako přepínač Narrow / Broad), CC 1 vibrato
+  navíc k LFO, CC 64 sustain, CC 7 hlasitost a CC 11 expression obalu, CC 120 /
+  121 / 123. Ostatní CC podle tabulky `ob_params.h`: osc 102–113, 70, 84, 24, 25,
+  75; filtr 74, 71, 114–118, 27–29; obálka filtru 76–79, 20–23; VCA 73, 80, 81, 72;
+  LFO 92–95, 119, 26; portamento 5, slop 86, hlasitost patche 87. SysEx ne.
+
+### Knoby a táhla
+
+K1 cutoff (74), K2 rezonance (71), K3 obálka filtru (115, střed = 0, bipolární),
+K4 decay filtru (77), K5 attack (73), K6 release (72), K7 rozladění osc 2 (104),
+K8 rychlost LFO (92); táhla F1 / F2 úroveň osc 1 / 2 (102 / 103), F3 šum (111),
+F4 šířka pulzu (70), F5 multimode (117), F6 LFO → výška (94), F7 LFO → cutoff
+(119), F8 portamento (5), F9 hlasitost (7).
+
+### Úrovně, zátěž a RAM
+
+- Akord C-E-G-C (velocity 100, 2 s) všech 351 patchů: patche OB-Xf jsou hlasité
+  (bez zeslabení medián špiček 0,85, řada v limiteru) → obal ×0,4: medián 0,36,
+  max 1,0 v limiteru (Expanded), min 0,008 (JX E. Piano 1); bez NaN.
+- RAM: objekt engine **43 kB** (8 hlasů), tabulka patchů 69 kB v kernelu.
+- CPU na PC (s na 1 s zvuku, 48 kHz, Accented): ticho 0,001, 1 hlas 0,007–0,010,
+  **6 hlasů 0,035, 8 hlasů 0,048**, 12 hlasů 0,079, 16 hlasů 0,14; odhad Pi 3 (×10)
+  **~50 % jádra** při 8 hlasech. PicoFaceOB naměřil na RP2350 74 % při 6 hlasech
+  (44,1 kHz). Při přetížení na Pi snížit `PICOFACEOB_MAX_VOICES` na 6.
+
+### Rozdíly proti OB-X / PicoFaceOB / OB-Xf
+
+- Proti OB-X: mono výstup (originál má panoramu hlasů), bez programátoru
+  a pamětí OB-X (tovární patche OB-Xf), filtr navíc 4pólový / Xpander (OB-Xa / OB-8).
+- Proti PicoFaceOB: 8 hlasů místo 6, ovládání MIDI a knoby místo enkodérů,
+  výstup na kmitočtu hostitele (48 kHz) místo 44,1 kHz, kategorie jako varianty.
+- Proti OB-Xf: bez modulační matice, unisona, panoramy, druhého LFO, MPE,
+  převzorkování a ladicích tabulek (viz README PicoFaceOB).
+- **Při poslechu porovnat** s enginem **OB-Xd** (22; předchůdce OB-Xf, 6–8 hlasů,
+  vlastní programy) – viz `TODO_PICO.md`.

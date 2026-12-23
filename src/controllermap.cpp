@@ -545,6 +545,15 @@ namespace
 		 {CC(17, "Trem/wah mode"), CC(85, "Chorus/phaser"), CC(88, "Delay mode"), CC(90, "Delay time"), CC(74, "Treble"),
 		  CC(71, "Hardness"), CC(75, "Decay"), CC(72, "Release"), CC(7, "Volume")},
 		 static_cast<int>(TPicoInstrument::RefaceCP)},
+
+		// OB-X (PicoFaceOB, OB-Xf): CC tabulky ob_params.h; knoby = filtr, obálky a LFO,
+		// táhla = mix oscilátorů, šum, šířka pulzu, multimode, hloubky LFO, portamento, hlasitost
+		{TSynth::Pico,
+		 {CC(74, "Cutoff"), CC(71, "Resonance"), CC(115, "Filter env"), CC(77, "Filter decay"), CC(73, "Attack"),
+		  CC(72, "Release"), CC(104, "Detune"), CC(92, "LFO rate")},
+		 {CC(102, "Osc 1"), CC(103, "Osc 2"), CC(111, "Noise"), CC(70, "Pulse width"), CC(117, "Multimode"),
+		  CC(94, "LFO pitch"), CC(119, "LFO cutoff"), CC(5, "Portamento"), CC(7, "Volume")},
+		 static_cast<int>(TPicoInstrument::ObX)},
 	};
 
 	static_assert(sizeof(PicoProfiles) / sizeof(PicoProfiles[0]) == PicoInstrumentCount,

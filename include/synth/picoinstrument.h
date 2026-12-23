@@ -23,6 +23,7 @@ enum class TPicoInstrument : unsigned
 	JV880,  // Roland JV-880 (PicoFaceJV)
 	Juno60, // Roland Juno-60 / Juno-6 (PicoFaceJ6)
 	RefaceCP, // Yamaha reface CP (PicoFaceCP)
+	ObX,      // Oberheim OB-X (PicoFaceOB, OB-Xf)
 	Count
 };
 

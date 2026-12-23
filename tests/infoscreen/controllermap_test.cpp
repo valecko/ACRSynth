@@ -53,7 +53,7 @@ int main()
 	}
 
 	// Pico: profil pro každý nástroj (TPicoInstrument), bez profilu -> profil enginu
-	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface CP"};
+	const char* const PicoInstrumentNames[] = {"Pico D-50", "Pico M1", "Pico Solina", "Pico VS", "Pico JV-880", "Pico Juno-60", "Pico reface CP", "Pico OB-X"};
 	static_assert(sizeof(PicoInstrumentNames) / sizeof(PicoInstrumentNames[0]) == PicoInstrumentCount, "names of Pico instruments");
 	for (unsigned i = 0; i < PicoInstrumentCount; ++i)
 	{
@@ -535,6 +535,20 @@ int main()
 	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 74, 90), "reface CP fader 5 -> CC 74 (got %08X)", nMessage);
 	nMessage = CCMessage(0, 78, 90);
 	CHECK(Map.Translate(TSynth::Pico, nMessage, CP) && nMessage == CCMessage(0, 7, 90), "reface CP fader 9 -> CC 7 (got %08X)", nMessage);
+
+	// Pico OB-X: knob 1 -> CC 74 (cutoff), knob 3 -> CC 115 (obálka filtru), knob 8 -> CC 92
+	// (rychlost LFO), táhlo 1 -> CC 102 (osc 1), táhlo 9 -> CC 7
+	const int OBX = static_cast<int>(TPicoInstrument::ObX);
+	nMessage = CCMessage(0, 20, 30);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 74, 30), "OB-X knob 1 -> CC 74 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 22, 50);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 115, 50), "OB-X knob 3 -> CC 115 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 27, 100);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 92, 100), "OB-X knob 8 -> CC 92 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 70, 64);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 102, 64), "OB-X fader 1 -> CC 102 (got %08X)", nMessage);
+	nMessage = CCMessage(0, 78, 90);
+	CHECK(Map.Translate(TSynth::Pico, nMessage, OBX) && nMessage == CCMessage(0, 7, 90), "OB-X fader 9 -> CC 7 (got %08X)", nMessage);
 
 	// Guitar: knob 1 -> CC 102 (tělo), knob 8 -> CC 108 (zkreslení), táhlo 1 -> CC 7,
 	// táhlo 2 -> CC 109 (tón), táhlo 9 -> CC 11 (expression)

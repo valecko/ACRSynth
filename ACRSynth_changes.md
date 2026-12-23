@@ -65,6 +65,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | `[pico]` | nástroj JV-880 (PicoFaceJV): `instrument` navíc `jv880`, nové klíče `jv880_gain` (1,0), `jv880_path` (`jv880`, složka ROM JV-880 na SD, sdílená s enginem JV-880) a `jv880_voices` (1–28, 28) | 2026-12-22 |
 | `[pico]` | nástroj Juno-60 (PicoFaceJ6): `instrument` navíc `juno60`, nový klíč `juno60_gain` (1,0) | 2026-12-23 |
 | `[pico]` | nástroj reface CP (PicoFaceCP): `instrument` navíc `refacecp`, nové klíče `refacecp_gain` (1,0), `refacecp_path` (`refacecp`, sady vzorků Rd II–CP), `refacecp_voices` (1–96, 64) | 2026-12-23 |
+| `[pico]` | nástroj OB-X (PicoFaceOB): `instrument` navíc `obx`, nový klíč `obx_gain` (1,0) | 2026-12-23 |
 | `[system] default_synth` | nová hodnota `pico`; hodnoty `d50`, `m1` a `solina` dál fungují: vyberou `pico` a nastaví `[pico] instrument` (pozdější `[pico] instrument` má přednost) | 2026-12-21 |
 | `[prophet5]` | nová sekce: `gain` (1,0), `model` (`prophet5` / `sixtrak`), `preset` (1–11), `oversample` (1 / 2, výchozí 1); `default_synth = prophet5` | 2026-12-22 |
 | `[geonkick]` | nová sekce: `gain` (1,0), `kit` (1–9, výchozí 1), `channel` (0–16, výchozí 10); `default_synth = geonkick` | 2026-12-23 |
@@ -109,6 +110,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | 1, 3/4 | Pico: nástroj **JV-880** (varianty „JV-880 Preset A / Preset B / Internal“, preset = patch „A11 …“); knoby K1–K8 CC 74, 71, 73, 75, 72, 91, 93, 5; táhla F1–F3 CC 7, 11, 1 | 2026-12-22 |
 | 1, 3/4 | Pico: nástroj **Juno-60** (bez podvariant, preset = tovární patch „11 Strings 1“ … „78 Synth Drum“); knoby K1–K8 CC 74, 71, 31, 73, 75, 76, 72, 93; táhla F1–F9 CC 3, 9, 22, 23, 28, 29, 85, 30, 7 | 2026-12-23 |
 | 1, 3/4 | Pico: nástroj **reface CP** (bez podvariant, 16 presetů: 6 typů piana „Rd I“ … „CP“ a kombinace efektů); knoby K1–K8 CC 80, 81, 18, 19, 86, 87, 89, 91; táhla F1–F9 CC 17, 85, 88, 90, 74, 71, 75, 72, 7 | 2026-12-23 |
+| 1, 3/4 | Pico: nástroj **OB-X** (varianty = 18 kategorií patchů OB-Xf, preset = patch, 351); knoby K1–K8 CC 74, 71, 115, 77, 73, 72, 104, 92; táhla F1–F9 CC 102, 103, 111, 70, 117, 94, 119, 5, 7 | 2026-12-23 |
 | Windows | šipky: → = tlačítko 1, ← = tlačítko 1 opačně, ↓ / ↑ = tlačítka 3 / 4 (na hatu není) | 2026-12-11 |
 | Windows | engine SoundFont (FluidSynth) i ve Windows: skupiny `SF …`, varianty a presety jako na Pi, SysEx `F0 7D 02 xx F7` přepne SoundFont (dřív hláška `No SoundFont on Windows`) | 2026-12-15 |
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
@@ -560,7 +562,7 @@ Varianta = sada EPROM (jedna), preset = kit. Nová sekce `[dmx]` (`gain`,
 `path`, `channel`, `preset`), SysEx `F0 7D 03 30 F7`; `default_synth = dmx`.
 `README_ACRSynth.md`, kapitola 48 (2026-12-20).
 
-## Engine Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP)
+## Engine Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X)
 
 Od 2026-12-21 jsou D-50, M1 a Solina **nástroje enginu Pico** (51, SysEx
 `F0 7D 03 33 F7`, `default_synth = pico`): varianta = nástroj, MIDI, SysEx
@@ -596,6 +598,12 @@ hloubka tremola / wah, 7, 11, 64 / 66 sustain, 67 soft pedál, 120 / 121 / 123,
 **CC panelu reface CP** (80 typ, 81 drive, 17 / 85 / 88 přepínače efektů, 18 / 19,
 86 / 87, 89 / 90 hloubky a rychlosti, 91 dozvuk) a navíc **74 treble, 71 hardness,
 75 decay, 72 release** (parametry mda). SysEx reface CP ne, bez variant.
+
+Od 2026-12-23 osmý nástroj **OB-X** (PicoFaceOB, port OB-Xf, 8 hlasů): omni, note
+on/off s velocity, pitch bend (±2, CC 85 = ±12), **program change = banka (CC 32)
+× 128 + program** přes 351 patchů, CC 1 vibrato, 7, 11, 64, 120 / 121 / 123 a **CC
+parametrů z tabulky PicoFaceOB** (`ob_params.h`: 5, 20–29, 70–81, 84, 86, 87, 92–95,
+102–119). Varianta = kategorie patchů. SysEx ne.
 
 ## MIDI v enginu D-50
 

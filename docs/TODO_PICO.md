@@ -1,7 +1,7 @@
-# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP – PicoVintageSynthCollection)
+# TODO – Pico (D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP, OB-X – PicoVintageSynthCollection)
 
 Engine Pico (51) od 2026-12-21; dřívější TODO nástrojů jsou níž v oddílech
-D-50, M1, Solina, Prophet VS, JV-880, Juno-60 a reface CP.
+D-50, M1, Solina, Prophet VS, JV-880, Juno-60, reface CP a OB-X.
 
 ## Pico – bugs / neověřeno
 - (2026-12-21) **Windows build a exe:** přepínání nástrojů tlačítky 1/3/4,
@@ -28,6 +28,9 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60 a reface CP.
   skriptem z ACRComp jen pro tento deník).
 
 ## Pico – deník
+- 2026-12-23: OB-X (PicoFaceOB, port OB-Xf) přidán jako osmý nástroj (`CObxPicoSynth`,
+  namespace `picofaceob` kvůli OB-Xd, 8 hlasů, varianty = 18 kategorií, 351 patchů OB-Xf,
+  klíč `[pico] obx_gain`, profil knobů, host test `pico_obx_test`). Engine OB-Xd beze změny.
 - 2026-12-23: reface CP (PicoFaceCP) přidán jako sedmý nástroj (`CRefaceCPSynth`
   nad mda-EPiano a řetězcem efektů PicoFaceCP, 16 presetů = 6 typů piana
   + 10 kombinací efektů, 64 hlasů, klíče `[pico] refacecp_gain / refacecp_path /
@@ -321,3 +324,24 @@ D-50, M1, Solina, Prophet VS, JV-880, Juno-60 a reface CP.
 ### optimalization
 - (2026-12-23) Engine převádí výstup na int16 před řetězcem efektů (jako PicoFaceCP);
   float cesta by ušetřila převod a 16bitové zaokrouhlení (patch `mdaEPiano::process`).
+
+## OB-X (PicoFaceOB, OB-Xf)
+
+### bugs / neověřeno
+- (2026-12-23) **Windows a Pi build** (engine C++17 v `namespace picofaceob`), OLED
+  a menu ve Windows (varianty = 18 kategorií).
+- (2026-12-23) **Zátěž na Pi 3:** odhad ~50 % jádra při 8 hlasech (PC 0,048 s na
+  1 s zvuku); při přetížení `PICOFACEOB_MAX_VOICES` 6 (0,035) v `Kernel.mk`.
+- (2026-12-23) **Poslech:** porovnat s enginem **OB-Xd** (22) – stejné typy zvuků
+  (brass, pad, bass, lead), filtr a rezonance, slop; zapsat rozdíly.
+- (2026-12-23) **Licence patchů:** `ob_presets.h` je převod továrních `.fxp` OB-Xf
+  („largely CC0“, licence u každého patche v `.fxp`); ověřit ve stažení OB-Xf
+  (stažení zatím neschváleno), případně vyřadit patche s nevhodnou licencí.
+- (2026-12-23) Patche jsou různě hlasité (akord: 0,008 JX E. Piano 1 … 1,0 v limiteru);
+  případně normalizace hlasitostí v tabulce.
+
+### new features
+- (2026-12-23) Stereo: panorama hlasů jako OB-X (engine dnes sčítá do mona).
+- (2026-12-23) Druhé LFO a modulační matice OB-Xf (PicoFaceOB je vynechal kvůli CPU
+  RP2350; Pi 3 by je zvládl) – 137 patchů OB-Xf, které autor vyřadil.
+- (2026-12-23) Uložení vlastního zvuku (49 parametrů) jako patch na SD kartu.

@@ -298,6 +298,8 @@ OBJS		:=	src/config.o \
 			src/synth/juno60synth.o \
 			src/synth/refacecp/picofacecp/src/mdaEPiano.o \
 			src/synth/refacecpsynth.o \
+			src/synth/obx/picofaceob/src/OB_Engine.o \
+			src/synth/obxpicosynth.o \
 			src/synth/solina/picofacesm/solina/solina.o \
 			src/synth/solina/picofacesm/solina/solina_ensemble.o \
 			src/synth/solina/picofacesm/solina/solina_keyboard.o \
@@ -387,6 +389,7 @@ EXTRACLEAN	+=	src/*.d src/*.o \
 			src/synth/jvpico/picofacejv/jv_engine/*.d src/synth/jvpico/picofacejv/jv_engine/*.o \
 			src/synth/juno60/picofacej6/juno/*.d src/synth/juno60/picofacej6/juno/*.o \
 			src/synth/refacecp/picofacecp/src/*.d src/synth/refacecp/picofacecp/src/*.o \
+			src/synth/obx/picofaceob/src/*.d src/synth/obx/picofaceob/src/*.o \
 			src/synth/bristol/upstream/*.d src/synth/bristol/upstream/*.o \
 			src/synth/amy/*.d src/synth/amy/*.o
 
@@ -655,6 +658,9 @@ REFACECP_INCLUDES	:=	-I src/synth/refacecp/picofacecp/include -I src/synth/refac
 src/synth/refacecp/picofacecp/src/mdaEPiano.o src/synth/refacecp/picofacecp/src/mdaEPiano.d: CFLAGS += -w
 src/synth/refacecp/picofacecp/src/mdaEPiano.o src/synth/refacecp/picofacecp/src/mdaEPiano.d: CPPFLAGS += -std=gnu++17 $(REFACECP_INCLUDES) -idirafter $(MDALV2HOME)/src
 src/synth/refacecpsynth.o src/synth/refacecpsynth.d: CPPFLAGS += -std=gnu++17 $(REFACECP_INCLUDES)
+# OB-X (Pico): engine PicoFaceOB (port of OB-Xf, third-party code, C++17, namespace picofaceob)
+src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d: CFLAGS += -w
+src/synth/obx/picofaceob/src/OB_Engine.o src/synth/obx/picofaceob/src/OB_Engine.d src/synth/obxpicosynth.o src/synth/obxpicosynth.d: CPPFLAGS += -std=gnu++17 -I src/synth/obx/picofaceob/include
 # Solina: DSP PicoFaceSM (third-party code, include root "solina/...", host build
 # switch instead of the Pico audio subsystem)
 SOLINA_DSP_OBJS	:=	$(addprefix src/synth/solina/picofacesm/solina/,solina.o solina_ensemble.o solina_keyboard.o solina_phaser.o solina_registers.o)
