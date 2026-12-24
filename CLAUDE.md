@@ -17,10 +17,12 @@
   tabulky „Knoby a táhla MIDI klávesnice“ v `docs\README_ACRSynth.md` a ověřit host
   testem `tests\infoscreen` (static_assert hlídá počet profilů podle `TSynth`).
 - **Tlačítka a OLED:** tlačítko 1 volí engine / variantu / preset, 3/4 dolů / nahoru,
-  2 stránku OLED (`CPanel`, `src\panel.cpp`). **Každý nový engine** musí
+  2 přehrávač MIDI souborů (`CMIDIPlayer`; složka → soubor → spustit / pauza)
+  (`CPanel`, `src\panel.cpp`). **Každý nový engine** musí
   implementovat v `CSynthBase` metody `GetVariant…/SetVariant` (banka, SoundFont,
   režim; jinak počet 0) a `GetPreset…/SetPreset` (program s názvem), přidat se do
-  `m_Panel.AddEngine` v `src\mt32pi.cpp` a `win\hat.cpp`. OLED vždy ukazuje
+  `m_Panel.AddEngine` v `src\mt32pi.cpp` a `win\hat.cpp`; engine s jedním zvukem pro
+  všechny MIDI kanály patří i do `CPanel::IsSinglePart`. OLED vždy ukazuje
   název presetu; maximální úroveň výstupu je jen na informačním displeji.
   Nedostupný engine zůstává v menu: při selhání `Initialize()` nastav
   `m_pInitError` (krátký důvod, max. 21 znaků) a engine s ROM doplň do

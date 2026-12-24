@@ -23,6 +23,7 @@ OBJS		:=	src/config.o \
 			src/main.o \
 			src/midimonitor.o \
 			src/midiparser.o \
+			src/midiplayer.o \
 			src/mt32pi.o \
 			src/net/applemidi.o \
 			src/net/ftpdaemon.o \

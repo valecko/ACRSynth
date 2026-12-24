@@ -57,6 +57,7 @@
 #include "panel.h"
 #include "lcd/ui.h"
 #include "midiparser.h"
+#include "midiplayer.h"
 #include "net/applemidi.h"
 #include "net/ftpdaemon.h"
 #include "net/udpmidi.h"
@@ -130,7 +131,7 @@
 
 //#define MONITOR_TEMPERATURE
 
-class CMT32Pi : CMultiCoreSupport, CPower, CMIDIParser, CAppleMIDIHandler, CUDPMIDIHandler, CPanel::IHost
+class CMT32Pi : CMultiCoreSupport, CPower, CMIDIParser, CAppleMIDIHandler, CUDPMIDIHandler, CPanel::IHost, CMIDIPlayer::IHost
 {
 public:
 	CMT32Pi(CI2CMaster* pI2CMaster, CSPIMaster* pSPIMaster, CInterruptSystem* pInterrupt, CGPIOManager* pGPIOManager, CSerialDevice* pSerialDevice, CUSBHCIDevice* pUSBHCI);
@@ -244,6 +245,8 @@ private:
 	const char* CurrentEngineName(unsigned& nNumber) const;
 	TSynth CurrentSynthID() const;
 	virtual void PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth) override;
+	virtual void PlayerShortMessage(u32 nMessage) override;
+	virtual void PlayerSysExMessage(const u8* pData, size_t nSize) override;
 	void AudioTask();
 
 	void UpdateUSB(bool bStartup = false);
@@ -302,6 +305,7 @@ private:
 	CInfoScreen* m_pInfoScreen;
 	CControllerMap m_ControllerMap;
 	CPanel m_Panel;
+	CMIDIPlayer m_MIDIPlayer; // ACRSynth: MIDI files from midi/ (button 2)
 	CBcmFrameBuffer* m_pInfoFrameBuffer;
 	u16* m_pInfoPixels;
 	unsigned m_nInfoUpdateTime;

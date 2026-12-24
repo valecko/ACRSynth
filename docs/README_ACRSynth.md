@@ -194,7 +194,7 @@ Windows.
 | Tlačítko | Funkce |
 |---|---|
 | 1 | co se vybírá: **engine → varianta → preset** → engine (varianta / preset se přeskočí, když je engine nemá) |
-| 2 | stránka OLED: **engine + preset** / **MIDI kanály** |
+| 2 | **přehrávač MIDI souborů**: výběr složky → výběr souboru → spustit / pauza → složka … (tlačítko 1 se vrátí k enginům) |
 | 3 / 4 | **dolů / nahoru** (předchozí / další) ve vybíraném seznamu; preset opakuje při držení |
 
 **Program change** (MIDI) ve všech enginech jen změní preset: OLED ukáže nový
@@ -218,13 +218,40 @@ jinak CC 7 / táhlo F1).
 
 **OLED** (hlavní displej) ukazuje vždy název presetu. Stránka *engine + preset*:
 nahoře engine a varianta, uprostřed číslo a název presetu, dole co mění tlačítka
-3/4 a pozice („3/4: Preset 12/32“); vybírané pole je inverzní. Stránka *MIDI
-kanály*: preset a pod ním aktivita 16 kanálů. Ve Windows verzi jsou tlačítka
+3/4 a pozice („3/4: Preset 12/32“); vybírané pole je inverzní. Ve Windows verzi jsou tlačítka
 také na klávesách 1–4 a na numerické klávesnici 1–4.
 
 > Popisy „Displej:“ u jednotlivých enginů níže platí pro jejich vlastní stránku,
 > kterou na OLED od 2026-12-08 nahradila společná stránka engine + preset (vlastní
 > stránky enginů, např. táhla Hammondu, zatím nejsou vidět).
+
+### Přehrávač MIDI souborů (tlačítko 2)
+
+Soubory patří do složek `midi/<složka>/` na SD kartě (Windows: vedle EXE) nebo na
+USB disku; soubory přímo v `midi/` jsou v seznamu jako složka `midi/`. Přípony
+`.mid`, `.midi`, `.kar`, `.rmi` (SMF formát 0 a 1), max. 8 MB, 128 složek po 512 souborech.
+
+| Stisk tlačítka 2 | Tlačítka 3 / 4 | OLED |
+|---|---|---|
+| 1. | předchozí / další **složka** | složka inverzně, pod ní první soubor |
+| 2. | předchozí / další **soubor** | soubor inverzně |
+| 3. | **3 = spustit, 4 = pauza** (4 podruhé = na začátek) | stav a čas, soubor |
+| 4. | znovu složka | |
+
+- Asi **5 s po spuštění** se místo stránky přehrávače ukáže jméno souboru a
+  **sloupce 16 MIDI kanálů**. Stisk 3 / 4 vrátí na 5 s stránku přehrávače.
+- Hraje **engine vybraný tlačítkem 1**. Tlačítko 1 se z přehrávače vrátí na stránku
+  enginu a skladba hraje dál, takže lze engine, variantu i preset měnit za hraní.
+  Nový engine dostane programy a ovladače kanálů, které skladba do té doby poslala.
+- Při hraní jde vybrat jiný soubor; starý hraje, dokud se nový nespustí tlačítkem 3.
+  Na konci skladby se přehrávání zastaví.
+- **Multitimbrální enginy** (MT-32, SoundFont, SC-55, XG, OPL3 …) dostanou celý
+  soubor. **Enginy s jedním zvukem** (piana, varhany, analogy, DX7, Pico …) hrají
+  noty všech kanálů kromě bicích (10) **vybraným presetem**: program change,
+  hlasitosti a ostatní CC ze souboru se jim neposílají, jen bend, modulace, pedál
+  a aftertouch.
+- CC ze souboru nejsou knoby a táhla klávesnice (převod `CControllerMap` se vynechá)
+  a vlastní SysEx `F0 7D` ze souboru se neprovede. Živá hra z klávesnice funguje i při přehrávání.
 
 ### Vlastní SysEx (`F0 7D …`)
 

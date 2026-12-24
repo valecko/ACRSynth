@@ -65,6 +65,12 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   inicializují všechny enginy (MT-32, SoundFont, Hammond, DX7, OPL3, MiniSynth, Open303, Plaits, AMY). S dalšími enginy
   to zdržuje start a drží paměť; patří k výběru z menu výše.
 
+- **Přehrávač MIDI souborů – ověřit** (2026-12-24): v okně Windows a na desce (zvuk, plynulost
+  tempa při plné zátěži jader, délka hledání souborů na SD, tlačítka, sloupce po 5 s). Možná
+  rozšíření: automaticky další soubor, opakování, tempo.
+- **Web** (2026-12-24): `site/build_site.py` (sekce Ovládání, všechny jazyky) ještě píše, že
+  tlačítko 2 přepíná stránku OLED – nově otevírá přehrávač MIDI souborů.
+
 ## bugs
 
 - **Poznámka o chybějící volitelné ROM ověřit v aplikaci** (2026-12-23): OLED
@@ -231,3 +237,5 @@ Engine-specifické úkoly patří do `TODO_<ENGINE>.md` (např. `TODO_HAMMOND.md
   (`GetOptionalRomNote`), sekce „ROM a data enginů“ v README_ACRSynth.md.
 - 2026-12-23: opraveno – menu mělo limit 64 položek, s 60 enginy a 7 skupinami SoundFontů
   v něm chyběly Speech a SNES (Windows); `CPanel::MaxEngines` = 128.
+- 2026-12-24: přehrávač MIDI souborů na tlačítku 2 (`CMIDIPlayer`), host test a překlad pro Pi
+  i Windows OK; v aplikaci ani na desce neověřeno.

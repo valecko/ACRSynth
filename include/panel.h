@@ -5,7 +5,8 @@
 //
 //   Tlačítko 1  co se vybírá: engine -> varianta -> preset -> engine
 //               (varianta / preset se přeskočí, když je engine nemá)
-//   Tlačítko 2  stránka OLED: engine + preset / MIDI kanály
+//   Tlačítko 2  přehrávač MIDI souborů: složka -> soubor -> spustit / pauza -> složka
+//               (tlačítko 1 se z něj vrátí k enginům, skladba hraje dál)
 //   Tlačítko 3  o položku dolů (předchozí), tlačítko 4 nahoru (další)
 //
 // Varianta = banka, SoundFont, sada ROM nebo režim enginu, preset = program
@@ -24,6 +25,7 @@
 #include "midimonitor.h"
 #include "synth/synth.h"
 
+class CMIDIPlayer;
 class CSynthBase;
 
 class CPanel
@@ -39,7 +41,15 @@ public:
 	enum class TDisplayMode
 	{
 		EnginePreset,
-		Channels,
+		Player, // přehrávač MIDI souborů; při hraní po 5 s sloupce kanálů
+	};
+
+	// Co mění tlačítka 3/4 na stránce přehrávače (tlačítko 2 dokola)
+	enum class TPlayerField
+	{
+		Folder,
+		File,
+		Playback, // 3 = spustit, 4 = pauza (podruhé na začátek)
 	};
 
 	// Vlastník panelu (CMT32Pi, CHat) přepíná engine sám (AllSoundOff, ukazatel)
@@ -61,6 +71,12 @@ public:
 	~CPanel();
 
 	void SetHost(IHost* pHost) { m_pHost = pHost; }
+
+	// Přehrávač MIDI souborů (vlastní ho CMT32Pi / CHat); nullptr = tlačítko 2 nic nedělá
+	void SetPlayer(CMIDIPlayer* pPlayer) { m_pPlayer = pPlayer; }
+
+	// Posune přehrávání; volat co nejčastěji ze stejného vlákna jako Button()
+	void UpdatePlayer(CSynthBase* pCurrent, unsigned nTicks);
 
 	// Důvod, proč engine selhal v Initialize() (CSynthBase::GetInitError(),
 	// nullptr = neznámý) a případně co je potřeba (nullptr = podle enginu);
@@ -90,7 +106,7 @@ public:
 	// 4 = tlačítko 1 opačným směrem (jen Windows: šipka vlevo)
 	void Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent);
 
-	// Všechny příchozí MIDI zprávy (aktivita kanálů na stránce Channels)
+	// Všechny příchozí MIDI zprávy (sloupce kanálů při přehrávání)
 	void OnShortMessage(u32 nMessage) { m_MIDIMonitor.OnShortMessage(nMessage); }
 
 	// Nakreslí hlavní stránku na OLED / znakový LCD (volá CUserInterface)
@@ -99,6 +115,7 @@ public:
 	TSelectMode GetSelectMode() const { return m_SelectMode; }
 	void SetSelectMode(TSelectMode Mode) { m_SelectMode = Mode; } // selftest
 	TDisplayMode GetDisplayMode() const { return m_DisplayMode; }
+	TPlayerField GetPlayerField() const { return m_PlayerField; }
 
 	// Název a pořadí aktuálního enginu v seznamu (0 = nenalezen)
 	const char* GetEngineName(const CSynthBase* pCurrent) const;
@@ -120,6 +137,9 @@ private:
 	};
 
 	static const char* NeedFor(TSynth Synth);
+	static bool IsSinglePart(TSynth Synth);
+	void PlayerButton(unsigned nIndex, bool bRepeat);
+	bool ShowPlayerChannels(unsigned nTicks);
 	void DrawUnavailablePage(CLCD& LCD, const TEngine& Engine);
 
 	int FindEngine(const CSynthBase* pCurrent) const;
@@ -129,7 +149,10 @@ private:
 	// Kreslení malým písmem 6x8 (graficky) a stránky
 	static void DrawText(CLCD& LCD, int nX, int nY, const char* pText, bool bInverted, unsigned nScaleY = 1, int nMaxX = 128);
 	void DrawEnginePresetPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks);
-	void DrawChannelsPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks);
+	void DrawPlayerPage(CLCD& LCD, unsigned nTicks);
+	void DrawPlayerCharacterLCD(CLCD& LCD);
+	void FormatPlayback(char* pBuffer, size_t nSize) const;
+	void DrawChannelsPage(CLCD& LCD, unsigned nTicks);
 	void DrawCharacterLCD(CLCD& LCD, CSynthBase* pCurrent);
 
 	IHost* m_pHost;
@@ -139,6 +162,10 @@ private:
 	const char* m_InitNeeds[MaxEngines];
 	TSelectMode m_SelectMode;
 	TDisplayMode m_DisplayMode;
+	CMIDIPlayer* m_pPlayer;
+	TPlayerField m_PlayerField;
+	volatile unsigned m_nPlayerTicks; // poslední stisk na stránce přehrávače
+	volatile bool m_bPlayerChannels;  // sloupce kanálů už svítí
 	CMIDIMonitor m_MIDIMonitor;
 };
 

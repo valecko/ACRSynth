@@ -54,7 +54,7 @@ RESIDFP		:= $(patsubst $(SRC)/%,%,$(wildcard $(SRC)/src/synth/sid/residfp/*.cpp)
 CHIPS		:= $(addprefix src/synth/chips/Chip,Arcade.cpp Ay8910.cpp FamicomExp.cpp GbDmg.cpp Handheld.cpp HuC6280.cpp K051649.cpp Msm5232.cpp NesApu.cpp Pokey.cpp Saa1099.cpp Sn76489.cpp)
 CORE		:= win/shim/winshim.cpp win/hat.cpp win/main_win.cpp \
 		   src/soundfontmanager.cpp src/synth/soundfontsynth.cpp \
-		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/rommanager.cpp \
+		   src/config.cpp src/controllermap.cpp src/infoscreen.cpp src/panel.cpp src/midimonitor.cpp src/midiparser.cpp src/midiplayer.cpp src/rommanager.cpp \
 		   src/lcd/ui.cpp src/lcd/drivers/ssd1306.cpp \
 		   src/synth/mt32synth.cpp src/synth/hammondsynth.cpp src/synth/dexedsynth.cpp \
 		   src/synth/opl3synth.cpp src/synth/opl3/oplmidi.cpp \

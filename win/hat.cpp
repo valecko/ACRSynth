@@ -34,6 +34,7 @@
 #include "lcd/drivers/ssd1306.h"
 #include "lcd/ui.h"
 #include "midiparser.h"
+#include "midiplayer.h"
 #include "synth/amysynth.h"
 #include "synth/physicalsynth.h"
 #include "synth/epianosynth.h"
@@ -144,7 +145,7 @@ namespace
 	// ---------------------------------------------------------------------
 	// The device
 	// ---------------------------------------------------------------------
-	class CHat : public CMIDIParser, public CPanel::IHost
+	class CHat : public CMIDIParser, public CPanel::IHost, public CMIDIPlayer::IHost
 	{
 	public:
 		bool Initialize();
@@ -152,6 +153,7 @@ namespace
 		// Tlačítko 1 opačným směrem (šipka vlevo), hat ho nemá
 		void ButtonBack() { m_Panel.Button(4, false, m_pCurrentSynth); }
 		void Render(float* pOutBuffer, size_t nFrames);
+		void UpdatePlayer() { m_Panel.UpdatePlayer(m_pCurrentSynth, CTimer::GetClockTicks()); }
 		void UpdateLCD();
 		void UpdateInfoScreen(u16* pPixels);
 		void SetSelectMode(unsigned nMode)
@@ -260,7 +262,10 @@ namespace
 		CInfoScreen m_InfoScreen;
 		CControllerMap m_ControllerMap;
 		CPanel m_Panel;
+		CMIDIPlayer m_MIDIPlayer;
 		virtual void PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth) override;
+		virtual void PlayerShortMessage(u32 nMessage) override;
+		virtual void PlayerSysExMessage(const u8* pData, size_t nSize) override;
 		TSynth CurrentSynthID() const;
 		unsigned m_nLCDUpdateTime = 0;
 	};
@@ -389,6 +394,8 @@ namespace
 
 		// Pořadí výběru enginu tlačítky 3/4 (jako na Pi)
 		m_Panel.SetHost(this);
+		m_MIDIPlayer.SetHost(this);
+		m_Panel.SetPlayer(&m_MIDIPlayer);
 		m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
 		if (m_pSoundFontSynth)
 		{
@@ -675,6 +682,20 @@ namespace
 		SwitchSynth(Synth, pSynth);
 	}
 
+	// Události MIDI souboru přímo do enginu (jako CMT32Pi: bez CControllerMap a F0 7D)
+	void CHat::PlayerShortMessage(u32 nMessage)
+	{
+		m_InfoScreen.OnShortMessage(nMessage);
+		m_Panel.OnShortMessage(nMessage);
+		m_pCurrentSynth.load()->HandleMIDIShortMessage(nMessage);
+	}
+
+	void CHat::PlayerSysExMessage(const u8* pData, size_t nSize)
+	{
+		m_InfoScreen.OnSysExMessage(pData, nSize);
+		m_pCurrentSynth.load()->HandleMIDISysExMessage(pData, nSize);
+	}
+
 	void CHat::OnShortMessage(u32 nMessage)
 	{
 		if (nMessage == 0xFE) // active sensing
@@ -841,6 +862,12 @@ void Hat::Button(unsigned nIndex, bool bRepeat)
 		pHat->Button(Buttons[nIndex], bRepeat);
 	else if (nIndex == 4)
 		pHat->ButtonBack();
+}
+
+void Hat::UpdatePlayer()
+{
+	std::lock_guard<std::mutex> Lock(pHat->m_MIDIMutex);
+	pHat->UpdatePlayer();
 }
 
 void Hat::Render(float* pOutBuffer, size_t nFrames)

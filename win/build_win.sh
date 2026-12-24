@@ -219,4 +219,9 @@ if [ -d /src/sdcard/tape ]; then
     mkdir -p $OUT/tape
     cp -rn /src/sdcard/tape/. $OUT/tape/
 fi
+# MIDI file player: README and the user's MIDI files ($OUT/midi/<folder>, never in git)
+if [ -d /src/sdcard/midi ]; then
+    mkdir -p $OUT/midi
+    cp -rn /src/sdcard/midi/. $OUT/midi/
+fi
 ls -la $OUT/ACRSynth.exe

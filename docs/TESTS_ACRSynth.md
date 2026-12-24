@@ -3,6 +3,16 @@
 Testy jednotlivých enginů: `TESTS_DEXED.md`, `TESTS_OPL3.md`, `TESTS_MINISYNTH.md`,
 `TESTS_OPEN303.md`, `TESTS_PLAITS.md`, `TESTS_AMY.md`, `TESTS_PHYSICAL.md`, `TESTS_EPIANO.md`, `TESTS_STK.md`, `TESTS_AEOLUS.md`, `TESTS_JX10.md`, `TESTS_OBXD.md`, `TESTS_PIANO.md`, `TESTS_IMFC.md`, `TESTS_SC55.md`, `TESTS_CHIPS.md`, `TESTS_FMCHIPS.md`, `TESTS_GRANULAR.md`, `TESTS_VECTOR.md`, `TESTS_FAUST.md`, `TESTS_TAPE.md`, `TESTS_BRISTOL.md`, `TESTS_TX81Z.md`.
 
+## 2026-12-24 10-41-08 midiplayer_test – přehrávač MIDI souborů
+- Stav: **OK** · Opakovat: ano · Prostředí: Docker · Klíče: MIDIPLAYER, SMF, PANEL, OLED, TLAČÍTKA
+
+`tests/midiplayer/build_midiplayer_test.sh` (`mt32pi-build`, g++ se sanitizery): test si vytvoří
+složky a soubory a přes tlačítka `CPanel` ověří pořadí složek a souborů, časy událostí (tempo,
+running status, SMPTE, SysEx dělený F0/F7), pauzu, sloupce kanálů po 5 s, výměnu enginu za hraní,
+engine s jedním zvukem, zdržení, vadné soubory a všechny useknuté délky souboru. Stránky OLED vypíše.
+Překlad: `check_aarch64.sh` (`mt32pi-build`; midiplayer, panel, mt32pi) a `check_win.sh`
+(`mt32pi-win`; midiplayer, panel, hat, main_win). Obojí OK, aplikace ani deska neověřeny.
+
 ## 2026-12-15 13-50-00 soundfont_render – SoundFont (FluidSynth bez glib) do WAV, Windows build
 - Stav: **OK** · Opakovat: ano · Prostředí: Docker, Win · Klíče: SOUNDFONT, FLUIDSYNTH, WINDOWS, WAV
 

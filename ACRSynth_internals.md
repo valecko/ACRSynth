@@ -2528,3 +2528,22 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
   každou perkusí resetuje → render je deterministický (test porovnává dva rendery).
 - Velocity je lineární (vel/127) jako v Geonkicku, note off se ignoruje,
   přehrává se celá délka. Hi-hat má skupinu dusení (5 ms fade).
+
+## Přehrávač MIDI souborů (2026-12-24)
+
+- `CMIDIPlayer` (`src/midiplayer.cpp`, `include/midiplayer.h`) – seznam složek a
+  souborů, SMF 0/1 za běhu slévaný ze stop, čas v celých číslech (tiky × tempo proti
+  µs × dělení, bez zaokrouhlování). Tlačítka a stránky OLED má `CPanel`
+  (`TDisplayMode::Player`, `TPlayerField`); vlastní ho `CMT32Pi` a `CHat`, události
+  berou přes `CMIDIPlayer::IHost`.
+- **Události souboru nejdou přes `OnShortMessage` / `OnSysExMessage`:** ty převádějí
+  CC 20–27 a 70–78 (knoby klávesnice; soubory běžně používají CC 71–74) a provádějí
+  `F0 7D` (restart).
+- Volání: Pi `MainTask` vedle `UpdateMIDI()`, Windows vlastní vlákno po 2 ms pod
+  `m_MIDIMutex` (časovač okna 16 ms je hrubý). Krok času je nejvýš 100 ms, takže
+  načítání banky skladbu zdrží, ale nepošle zameškané události najednou.
+- Výměnu enginu pozná `Update()` podle ukazatele: starému `AllSoundOff()` (na Pi to
+  `SwitchSynth` nedělá), novému se pošle bank select, program, hlavní CC a bend.
+- `CPanel::IsSinglePart` – enginy s jedním zvukem pro všechny kanály. **Nový engine
+  bez programů po kanálech sem patří**, jinak mu GM soubor přepíše preset a parametry.
+- UI jádro čte jména bez zámku, proto leží v pevných polích, která se nerealokují.

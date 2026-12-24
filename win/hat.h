@@ -30,6 +30,9 @@ namespace Hat
 	// Front panel buttons 1-4 (index 0-3); bRepeat = auto-repeat while held; 4 = button 1 backwards (left arrow, Windows only)
 	void Button(unsigned nIndex, bool bRepeat);
 
+	// MIDI file player: sends the events that are due; call every few ms from its own thread
+	void UpdatePlayer();
+
 	// Interleaved stereo float samples of the current engine, with master volume
 	void Render(float* pOutBuffer, size_t nFrames);
 

@@ -129,6 +129,7 @@ Klíče `mt32-pi.cfg`, SysEx, tlačítka a MIDI CC, které se liší od upstream
 | MIDI | program change ve všech enginech jen mění preset (bez přechodné hlášky na OLED, číslo nad počtem presetů dokola) | 2026-12-11 |
 | 1, 3/4 | nedostupný engine se nepřeskakuje: jde vybrat (ticho), OLED ukáže `N/A`, důvod a co je potřeba; totéž po SysEx přepnutí. Na konci seznamu plánované enginy (`Not implemented yet`) | 2026-12-09 |
 | 2 | Hammond: zobrazí stav; DX7: další banka; OPL3: zobrazí program kanálu 1; MiniSynth: další patch; Open303: další preset; Plaits: další model; AMY: zobrazí patche kanálů 1 a 2; JV-880: PATCH/PERFORM; Physical: další model; ePiano: další program; STK: další nástroj; Aeolus: další registrace; JX10: další program; OB-Xd: další program; Piano: další program | 2026-12-05 / 2026-12-06 |
+| 2 | **přehrávač MIDI souborů** ze složek `midi/<složka>/` (SD, USB): 2 dokola složka → soubor → přehrávání, 3/4 výběr, u přehrávání 3 = spustit, 4 = pauza (podruhé na začátek); po 5 s hraní sloupce 16 kanálů; 1 = zpět k enginům. Ruční přepínání stránky „MIDI kanály“ tlačítkem 2 zaniklo | 2026-12-24 |
 
 ## MIDI CC v enginu DX7
 

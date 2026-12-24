@@ -518,6 +518,8 @@ bool CMT32Pi::Initialize(bool bSerialMIDIAvailable)
 
 	// ACRSynth: pořadí výběru enginu tlačítky 3/4 a hlavní stránka OLED (CPanel)
 	m_Panel.SetHost(this);
+	m_MIDIPlayer.SetHost(this);
+	m_Panel.SetPlayer(&m_MIDIPlayer);
 	m_Panel.AddEngine(TSynth::MT32, m_pMT32Synth, "MT-32");
 	if (m_pSoundFontSynth)
 	{
@@ -2096,6 +2098,9 @@ void CMT32Pi::MainTask()
 		// Process events
 		ProcessEventQueue();
 
+		// ACRSynth: MIDI file player
+		m_Panel.UpdatePlayer(m_pCurrentSynth, CTimer::GetClockTicks());
+
 		const unsigned int nTicks = m_pTimer->GetTicks();
 
 		// Update activity LED
@@ -2303,6 +2308,27 @@ const char* CMT32Pi::CurrentEngineName(unsigned& nNumber) const
 void CMT32Pi::PanelSwitchSynth(TSynth Synth, CSynthBase* pSynth)
 {
 	SwitchSynth(Synth, pSynth);
+}
+
+// ACRSynth: události MIDI souboru. Jdou přímo do enginu: CC 20-27 a 70-78 v
+// souboru nejsou knoby klávesnice a F0 7D ze souboru nesmí přepínat ani restartovat.
+void CMT32Pi::PlayerShortMessage(u32 nMessage)
+{
+	LEDOn();
+	if (m_pInfoScreen)
+		m_pInfoScreen->OnShortMessage(nMessage);
+	m_Panel.OnShortMessage(nMessage);
+	m_pCurrentSynth->HandleMIDIShortMessage(nMessage);
+	Awaken();
+}
+
+void CMT32Pi::PlayerSysExMessage(const u8* pData, size_t nSize)
+{
+	LEDOn();
+	if (m_pInfoScreen)
+		m_pInfoScreen->OnSysExMessage(pData, nSize);
+	m_pCurrentSynth->HandleMIDISysExMessage(pData, nSize);
+	Awaken();
 }
 
 TSynth CMT32Pi::CurrentSynthID() const
@@ -3022,7 +3048,7 @@ void CMT32Pi::ProcessButtonEvent(const TButtonEvent& Event)
 	if (!Event.bPressed)
 		return;
 
-	// ACRSynth: 1 = co se vybírá (engine / varianta / preset), 2 = stránka OLED,
+	// ACRSynth: 1 = co se vybírá (engine / varianta / preset), 2 = přehrávač MIDI souborů,
 	// 3 / 4 = dolů / nahoru (CPanel); hlasitost už tlačítka nemění (enkodér ano)
 	const unsigned nIndex = Event.Button == TButton::Button1   ? 0
 	                        : Event.Button == TButton::Button2 ? 1

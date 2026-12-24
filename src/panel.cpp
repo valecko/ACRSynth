@@ -7,7 +7,10 @@
 //   stránka Engine/preset   řádek 0  engine  varianta  (vybírané pole inverzně)
 //                           8-23     číslo a název presetu dvojnásobnou výškou
 //                           24-31    co mění tlačítka 3/4 a pozice „12/32“
-//   stránka Channels        řádek 0  preset, pod ním sloupce 16 MIDI kanálů
+//   stránka Player          řádek 0  složka, při ovládání stav a čas
+//   (tlačítko 2)            8-23     MIDI soubor dvojnásobnou výškou
+//                           24-31    co dělají tlačítka 3/4
+//                           5 s po spuštění: řádek 0 soubor, pod ním sloupce 16 kanálů
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
@@ -15,13 +18,19 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <circle/timer.h>
+
 #include "lcd/font6x8.h"
+#include "midiplayer.h"
 #include "panel.h"
 #include "synth/synthbase.h"
 #include "utility.h"
 
 namespace
 {
+	// Za jak dlouho po spuštění (nebo stisku při hraní) nahradí stránku přehrávače sloupce
+	constexpr unsigned PlayerChannelsDelayMillis = 5000;
+
 	// Zástupce nedostupného enginu: jde vybrat, hraje ticho, MIDI jen do monitoru
 	class CUnavailableSynth : public CSynthBase
 	{
@@ -55,7 +64,11 @@ CPanel::CPanel()
 	  m_InitErrors{},
 	  m_InitNeeds{},
 	  m_SelectMode(TSelectMode::Preset),
-	  m_DisplayMode(TDisplayMode::EnginePreset)
+	  m_DisplayMode(TDisplayMode::EnginePreset),
+	  m_pPlayer(nullptr),
+	  m_PlayerField(TPlayerField::Folder),
+	  m_nPlayerTicks(0),
+	  m_bPlayerChannels(false)
 {
 }
 
@@ -232,7 +245,11 @@ void CPanel::StepEngine(int nDelta, CSynthBase* pCurrent)
 			if (m_Engines[nNext].pSynth != pCurrent)
 				m_pHost->PanelSwitchSynth(m_Engines[nNext].Synth, m_Engines[nNext].pSynth);
 			if (m_Engines[nNext].nGroup >= 0)
+			{
 				m_Engines[nNext].pSynth->SetGroup(static_cast<size_t>(m_Engines[nNext].nGroup));
+				if (m_pPlayer)
+					m_pPlayer->RequestChase();
+			}
 			return;
 		}
 	}
@@ -242,6 +259,12 @@ void CPanel::Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent)
 {
 	if (!pCurrent)
 		return;
+
+	if (m_DisplayMode == TDisplayMode::Player)
+	{
+		PlayerButton(nIndex, bRepeat);
+		return;
+	}
 
 	switch (nIndex)
 	{
@@ -271,8 +294,15 @@ void CPanel::Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent)
 		}
 
 		case 1:
-			if (!bRepeat)
-				m_DisplayMode = m_DisplayMode == TDisplayMode::EnginePreset ? TDisplayMode::Channels : TDisplayMode::EnginePreset;
+			// Přehrávač MIDI souborů: začíná výběrem složky
+			if (!bRepeat && m_pPlayer)
+			{
+				m_pPlayer->Scan();
+				m_PlayerField = TPlayerField::Folder;
+				m_nPlayerTicks = CTimer::GetClockTicks();
+				m_bPlayerChannels = false;
+				m_DisplayMode = TDisplayMode::Player;
+			}
 			return;
 
 		case 2:
@@ -294,6 +324,8 @@ void CPanel::Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent)
 				{
 					Step(nCount, pCurrent->GetVariantIndex(), nDelta, nNew);
 					pCurrent->SetVariant(nNew);
+					if (m_pPlayer)
+						m_pPlayer->RequestChase();
 				}
 			}
 			else
@@ -310,6 +342,102 @@ void CPanel::Button(unsigned nIndex, bool bRepeat, CSynthBase* pCurrent)
 
 		default:
 			return;
+	}
+}
+
+// Tlačítka na stránce přehrávače: 1 zpět k enginům (hraje dál), 2 další pole,
+// 3/4 krok v seznamu, u přehrávání 3 = spustit, 4 = pauza
+void CPanel::PlayerButton(unsigned nIndex, bool bRepeat)
+{
+	const bool bStep = nIndex == 2 || nIndex == 3;
+	if (bRepeat && !(bStep && m_PlayerField != TPlayerField::Playback))
+		return;
+
+	if (nIndex == 0 || nIndex == 4)
+		m_DisplayMode = TDisplayMode::EnginePreset;
+	else if (nIndex == 1)
+		m_PlayerField = m_PlayerField == TPlayerField::Folder ? TPlayerField::File
+		                : m_PlayerField == TPlayerField::File ? TPlayerField::Playback
+		                                                      : TPlayerField::Folder;
+	else if (bStep)
+	{
+		const int nDelta = nIndex == 2 ? -1 : 1;
+		if (m_PlayerField == TPlayerField::Folder)
+			m_pPlayer->StepFolder(nDelta);
+		else if (m_PlayerField == TPlayerField::File)
+			m_pPlayer->StepFile(nDelta);
+		else if (nIndex == 2)
+			m_pPlayer->Play();
+		else
+			m_pPlayer->Pause();
+	}
+
+	m_nPlayerTicks = CTimer::GetClockTicks();
+	m_bPlayerChannels = false;
+}
+
+void CPanel::UpdatePlayer(CSynthBase* pCurrent, unsigned nTicks)
+{
+	if (m_pPlayer && pCurrent)
+		m_pPlayer->Update(nTicks, pCurrent, IsSinglePart(GetEngineID(pCurrent)));
+}
+
+// Sloupce kanálů: pole Playback, hraje se a od posledního stisku uběhlo 5 s
+bool CPanel::ShowPlayerChannels(unsigned nTicks)
+{
+	if (m_PlayerField != TPlayerField::Playback || m_pPlayer->GetState() != CMIDIPlayer::TState::Playing)
+	{
+		m_bPlayerChannels = false;
+		return false;
+	}
+	// Rozdíl se znaménkem: stisk na jiném jádru může být novější než nTicks
+	if (!m_bPlayerChannels && static_cast<int>(nTicks - m_nPlayerTicks) >= static_cast<int>(Utility::MillisToTicks(PlayerChannelsDelayMillis)))
+		m_bPlayerChannels = true;
+	return m_bPlayerChannels;
+}
+
+// Engine s jedním zvukem pro všechny MIDI kanály: přehrávač mu neposílá bicí,
+// program change ani hlasitosti kanálů (CMIDIPlayer::Update). Nový engine sem
+// patří, když nemá program na každém kanálu zvlášť.
+bool CPanel::IsSinglePart(TSynth Synth)
+{
+	switch (Synth)
+	{
+		case TSynth::Ensoniq:
+		case TSynth::EPiano:
+		case TSynth::Piano:
+		case TSynth::Aeolus:
+		case TSynth::Combo:
+		case TSynth::Hammond:
+		case TSynth::Bristol:
+		case TSynth::CZ101:
+		case TSynth::JX10:
+		case TSynth::MiniSynth:
+		case TSynth::Obxd:
+		case TSynth::Open303:
+		case TSynth::Vector:
+		case TSynth::Dexed:
+		case TSynth::TX81Z:
+		case TSynth::Faust:
+		case TSynth::Guitar:
+		case TSynth::Physical:
+		case TSynth::Stk:
+		case TSynth::Plaits:
+		case TSynth::Granular:
+		case TSynth::Sampler:
+		case TSynth::Tape:
+		case TSynth::Theremin:
+		case TSynth::Csound:
+		case TSynth::Pd:
+		case TSynth::Speech:
+		case TSynth::Pico:
+		case TSynth::MKS20:
+		case TSynth::MIDIverb:
+		case TSynth::Prophet5:
+		case TSynth::Demoscene:
+			return true;
+		default:
+			return false;
 	}
 }
 
@@ -466,11 +594,128 @@ void CPanel::DrawUnavailablePage(CLCD& LCD, const TEngine& Engine)
 	}
 }
 
-void CPanel::DrawChannelsPage(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
+// Text delší než řádek po chvíli odjede doleva a zase se vrátí
+static const char* ScrollText(const char* pText, size_t nChars, unsigned nElapsed)
 {
-	char Buffer[48];
-	FormatPreset(Buffer, sizeof(Buffer), pCurrent);
-	DrawText(LCD, 1, 0, Buffer, false);
+	const size_t nLength = strlen(pText);
+	if (nLength <= nChars)
+		return pText;
+	constexpr unsigned HoldSteps = 6; // 250 ms na znak, 1,5 s stojí na obou koncích
+	const unsigned nExtra = static_cast<unsigned>(nLength - nChars);
+	const unsigned nStep = (nElapsed / Utility::MillisToTicks(250)) % (nExtra + 2 * HoldSteps);
+	return pText + (nStep < HoldSteps ? 0 : Utility::Min(nStep - HoldSteps, nExtra));
+}
+
+// Jméno souboru bez přípony
+static void FormatFileName(char* pBuffer, size_t nSize, const char* pName)
+{
+	snprintf(pBuffer, nSize, "%s", pName);
+	if (char* const pDot = strrchr(pBuffer, '.'))
+		*pDot = '\0';
+}
+
+// Stav a čas „Playing 1:23/3:45“, případně chyba
+void CPanel::FormatPlayback(char* pBuffer, size_t nSize) const
+{
+	if (const char* const pError = m_pPlayer->GetError())
+	{
+		snprintf(pBuffer, nSize, "%s", pError);
+		return;
+	}
+
+	// Vybraný jiný soubor, než je načtený: 3 = spustit vybraný
+	const CMIDIPlayer::TState State = m_pPlayer->IsSelectedLoaded() ? m_pPlayer->GetState() : CMIDIPlayer::TState::Stopped;
+	const char* const pState = State == CMIDIPlayer::TState::Playing ? "Playing" : State == CMIDIPlayer::TState::Paused ? "Paused" : "Stopped";
+	if (State == CMIDIPlayer::TState::Stopped)
+		snprintf(pBuffer, nSize, "%s", pState);
+	else
+	{
+		const unsigned nPosition = m_pPlayer->GetPositionSeconds(), nLength = m_pPlayer->GetLengthSeconds();
+		snprintf(pBuffer, nSize, "%s %u:%02u/%u:%02u", pState, nPosition / 60, nPosition % 60, nLength / 60, nLength % 60);
+	}
+}
+
+void CPanel::DrawPlayerPage(CLCD& LCD, unsigned nTicks)
+{
+	// Řádek 0 složka (při ovládání stav a čas), 8-23 soubor, 24 co dělají 3/4
+	const int nWidth = LCD.Width();
+	const size_t nChars = static_cast<size_t>((nWidth - 1) / 6);
+	const unsigned nElapsed = nTicks - m_nPlayerTicks;
+	char Buffer[256], Hint[32];
+
+	const auto DrawField = [&](int nY, const char* pText, bool bSelected, unsigned nScaleY)
+	{
+		if (bSelected)
+		{
+			pText = ScrollText(pText, nChars, nElapsed);
+			LCD.DrawFilledRect(0, static_cast<u8>(nY), static_cast<u8>(Utility::Min(static_cast<int>(strlen(pText)) * 6 + 1, nWidth - 1)),
+			                   static_cast<u8>(nY + 8 * nScaleY - 1));
+		}
+		DrawText(LCD, 1, nY, pText, bSelected, nScaleY, nWidth);
+	};
+
+	if (m_pPlayer->GetFolderCount() == 0)
+	{
+		DrawField(0, "MIDI player", true, 1);
+		DrawText(LCD, 1, 8, "No MIDI files", false, 1, nWidth);
+		DrawText(LCD, 1, 16, ".mid -> midi/<dir>/", false, 1, nWidth);
+		return;
+	}
+
+	const bool bPlayback = m_PlayerField == TPlayerField::Playback;
+	if (bPlayback)
+		FormatPlayback(Buffer, sizeof(Buffer));
+	else
+		snprintf(Buffer, sizeof(Buffer), "%s", m_pPlayer->GetFolderName());
+	DrawField(0, Buffer, m_PlayerField != TPlayerField::File, 1);
+
+	const unsigned nFiles = m_pPlayer->GetFileCount();
+	if (nFiles)
+		FormatFileName(Buffer, sizeof(Buffer), m_pPlayer->GetFileName());
+	else
+		snprintf(Buffer, sizeof(Buffer), "No MIDI files");
+	DrawField(8, Buffer, m_PlayerField == TPlayerField::File, 2);
+
+	if (LCD.Height() < 32)
+		return;
+	if (bPlayback)
+		snprintf(Hint, sizeof(Hint), "3:Play  4:%s",
+		         m_pPlayer->GetState() == CMIDIPlayer::TState::Paused && m_pPlayer->IsSelectedLoaded() ? "Rewind" : "Pause");
+	else if (m_PlayerField == TPlayerField::Folder)
+		snprintf(Hint, sizeof(Hint), "3/4: Folder %u/%u", m_pPlayer->GetFolderIndex() + 1, m_pPlayer->GetFolderCount());
+	else
+		snprintf(Hint, sizeof(Hint), "3/4: File %u/%u", nFiles ? m_pPlayer->GetFileIndex() + 1 : 0, nFiles);
+	DrawText(LCD, 1, 24, Hint, false, 1, nWidth);
+}
+
+void CPanel::DrawPlayerCharacterLCD(CLCD& LCD)
+{
+	// Znakový LCD: řádek 0 složka nebo stav, řádek 1 soubor; '>' = vybírané pole
+	char Name[256], Line[48];
+	if (m_PlayerField == TPlayerField::Playback)
+		FormatPlayback(Name, sizeof(Name));
+	else
+		snprintf(Name, sizeof(Name), "%s", m_pPlayer->GetFolderCount() ? m_pPlayer->GetFolderName() : "MIDI player");
+	snprintf(Line, sizeof(Line), "%s%.40s", m_PlayerField != TPlayerField::File ? ">" : "", Name);
+	LCD.Print(Line, 0, 0, true, false);
+
+	if (LCD.Height() > 1)
+	{
+		if (m_pPlayer->GetFileCount())
+			FormatFileName(Name, sizeof(Name), m_pPlayer->GetFileName());
+		else
+			snprintf(Name, sizeof(Name), "No MIDI files");
+		snprintf(Line, sizeof(Line), "%s%.40s", m_PlayerField == TPlayerField::File ? ">" : "", Name);
+		LCD.Print(Line, 0, 1, true, false);
+	}
+}
+
+void CPanel::DrawChannelsPage(CLCD& LCD, unsigned nTicks)
+{
+	// Řádek 0: hraný soubor
+	char Buffer[256];
+	FormatFileName(Buffer, sizeof(Buffer), m_pPlayer->GetPlayingName());
+	DrawText(LCD, 1, 0, ScrollText(Buffer, static_cast<size_t>((LCD.Width() - 1) / 6), nTicks - m_nPlayerTicks), false, 1, LCD.Width());
 
 	float Levels[16], Peaks[16];
 	m_MIDIMonitor.GetChannelLevels(nTicks, Levels, Peaks);
@@ -524,7 +769,16 @@ void CPanel::Draw(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
 	const int nIndex = FindEngine(pCurrent);
 	const bool bUnavailable = nIndex >= 0 && m_Engines[nIndex].bPlaceholder;
 
-	if (LCD.GetType() == CLCD::TType::Character)
+	if (m_DisplayMode == TDisplayMode::Player)
+	{
+		if (LCD.GetType() == CLCD::TType::Character)
+			DrawPlayerCharacterLCD(LCD);
+		else if (ShowPlayerChannels(nTicks))
+			DrawChannelsPage(LCD, nTicks);
+		else
+			DrawPlayerPage(LCD, nTicks);
+	}
+	else if (LCD.GetType() == CLCD::TType::Character)
 	{
 		if (bUnavailable)
 		{
@@ -538,10 +792,8 @@ void CPanel::Draw(CLCD& LCD, CSynthBase* pCurrent, unsigned nTicks)
 		else
 			DrawCharacterLCD(LCD, pCurrent);
 	}
-	else if (bUnavailable && m_DisplayMode == TDisplayMode::EnginePreset)
+	else if (bUnavailable)
 		DrawUnavailablePage(LCD, m_Engines[nIndex]);
-	else if (m_DisplayMode == TDisplayMode::Channels)
-		DrawChannelsPage(LCD, pCurrent, nTicks);
 	else
 		DrawEnginePresetPage(LCD, pCurrent, nTicks);
 }

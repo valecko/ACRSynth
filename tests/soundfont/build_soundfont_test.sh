@@ -10,8 +10,9 @@ T=/src/tests/soundfont
 g++ -std=gnu++17 -O2 -Wall -Wextra -I $T/shim -I /src/win/shim -I /src/include \
     $T/soundfontmanager_test.cpp /src/src/soundfontmanager.cpp $T/host_stubs.cpp \
     $T/hostfs_posix.cpp $T/hostfs_dir.cpp -o $B/soundfontmanager_test
-g++ -std=gnu++17 -O2 -Wall -Wextra -I /src/win/shim -I /src/include \
-    $T/panelgroups_test.cpp /src/src/panel.cpp /src/src/midimonitor.cpp \
+g++ -std=gnu++17 -O2 -Wall -Wextra -I $T/shim -I /src/win/shim -I /src/include \
+    $T/panelgroups_test.cpp /src/src/panel.cpp /src/src/midiplayer.cpp /src/src/midimonitor.cpp \
+    $T/host_stubs.cpp $T/hostfs_posix.cpp $T/hostfs_dir.cpp \
     -o $B/panelgroups_test
 $B/soundfontmanager_test
 $B/panelgroups_test

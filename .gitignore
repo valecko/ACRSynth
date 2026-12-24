@@ -214,3 +214,7 @@ sdcard/refacedx/*
 !sdcard/refacecp/
 sdcard/refacecp/*
 !sdcard/refacecp/README.txt
+# MIDI file player: MIDI files of the user
+!sdcard/midi/
+sdcard/midi/*
+!sdcard/midi/README.txt

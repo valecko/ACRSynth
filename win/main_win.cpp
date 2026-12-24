@@ -44,7 +44,7 @@ namespace
 	const COLORREF PixelOffColour = RGB(14, 18, 24);
 	const COLORREF TextColour = RGB(200, 200, 200);
 
-	const char* const ButtonLabels[4] = {"1  Vyber", "2  Displej", "3  Dolu", "4  Nahoru"};
+	const char* const ButtonLabels[4] = {"1  Vyber", "2  MIDI", "3  Dolu", "4  Nahoru"};
 
 	HWND hMainWindow = nullptr;
 	unsigned nDisplayWidth = 128, nDisplayHeight = 32;
@@ -66,6 +66,21 @@ namespace
 	constexpr unsigned AudioFrames = 512;
 	std::atomic<bool> bAudioRunning{false};
 	std::thread AudioThread;
+
+	// Přehrávač MIDI souborů: vlastní vlákno, časovač okna (16 ms) je hrubý
+	std::thread PlayerThread;
+
+	void PlayerThreadMain()
+	{
+		SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
+		timeBeginPeriod(1);
+		while (bAudioRunning)
+		{
+			Hat::UpdatePlayer();
+			Sleep(2);
+		}
+		timeEndPeriod(1);
+	}
 
 	void AudioThreadMain(unsigned nSampleRate)
 	{
@@ -834,6 +849,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR pCommandLine, int nShow
 	OpenMIDIInputs();
 	bAudioRunning = true;
 	AudioThread = std::thread(AudioThreadMain, Hat::GetSampleRate());
+	PlayerThread = std::thread(PlayerThreadMain);
 
 	UpdateStatus();
 	ShowWindow(hMainWindow, nShow);
@@ -850,6 +866,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR pCommandLine, int nShow
 	bAudioRunning = false;
 	if (AudioThread.joinable())
 		AudioThread.join();
+	if (PlayerThread.joinable())
+		PlayerThread.join();
 	Hat::Shutdown();
 	return 0;
 }
