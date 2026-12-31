@@ -151,8 +151,9 @@ bool CSC88Synth::HasModel(TModel Model) const
 
 bool CSC88Synth::Initialize()
 {
-#ifndef _WIN32
-	// Emulace H8/510 + XP potřebuje 1,5–4 jádra Pi 3 (README_SC88.md, „Zátěž“)
+#if !defined(_WIN32) && !defined(ACR_HOST_FATFS)
+	// Emulace H8/510 + XP potřebuje 1,5–4 jádra Pi 3 (README_SC88.md, „Zátěž“); na PC
+	// běží (Windows i hostitelský build přehrávače, ACR_HOST_FATFS z win/shim)
 	m_pInitError = "Too slow for Pi 3";
 	LOGWARN("SC-88 emulation needs a PC (see README_SC88.md)");
 	return false;

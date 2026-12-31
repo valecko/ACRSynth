@@ -2547,3 +2547,43 @@ První plný build našel chyby, které kontrola jednotlivých souborů nezachyt
 - `CPanel::IsSinglePart` – enginy s jedním zvukem pro všechny kanály. **Nový engine
   bez programů po kanálech sem patří**, jinak mu GM soubor přepíše preset a parametry.
 - UI jádro čte jména bez zámku, proto leží v pevných polích, která se nerealokují.
+
+## ACRMidiPlayer – samostatný přehrávač (2026-12-31)
+
+Popis: `docs/README_MIDIPLAYER.md`, otevřené body: `docs/TODO_MIDIPLAYER.md`.
+
+- **Jeden engine najednou:** `CEngineHost` (`player/enginehost.cpp`) vytváří engine až
+  při výběru a starý ruší (`delete`). V ACRSynth se inicializované enginy nikdy neruší,
+  destruktory proto dřív běžely jen po neúspěšném `Initialize()`. Host test
+  `player_core_test` každý z 16 enginů vytvoří a zruší dvakrát.
+- **`CMIDIPlayer` si pamatuje ukazatel na engine** (`m_pLastSynth`, kvůli
+  `AllSoundOff()` při výměně). Před zrušením enginu se proto musí zavolat
+  `Update(nTicks, nullptr, …)` (`CPlayerCore::SelectEngine`): přehrávač starý engine
+  utiší a pustí. Nový engine pak pozná podle ukazatele různého od `nullptr`, i když ho
+  alokátor umístí na stejnou adresu jako starý.
+- **Čas skladby podle vzorků:** `CPlayerCore::Render` posouvá `Update()` umělými
+  tiky po 128 vzorcích (zlomek µs se přenáší). Stejný kód tak hraje do zvukové karty
+  i do souboru a posun (`Seek`) nepotřebuje hodiny.
+- **Nové metody `CMIDIPlayer`** (`PlayFile`, `PlayData`, `Resume`, `Stop`, `Seek`,
+  `SetLoop`) ACRSynth nevolá; `Play()` / `Pause()` / `Update()` se chovají stejně
+  (`tests/midiplayer/build_midiplayer_test.sh`). `Seek` přeskočené události jen
+  zapíše do stavu kanálů (`TMode::Skip`) a nastaví `m_bChase`; zpět se jde přes
+  `ResetChannels()` + `Rewind()`.
+- **`ACR_HOST_FATFS`** (`win/shim/fatfs/ff.h`): makro pro „hostitelský build“ (Windows
+  i POSIX). Enginy, které se ptaly `_WIN32` jen proto, že neběží na Pi
+  (`soundfontsynth.cpp`: halda C a mapování cesty; `sc88synth.cpp`: engine povolen),
+  testují i toto makro. **Nový engine: pro rozdíl Pi × PC používej `ACR_HOST_FATFS`,
+  `_WIN32` jen pro skutečné volání Windows.**
+- **`ACR_SetLogName`** (`winshim.cpp`, `posixshim.cpp`): jméno logu v kořenové složce;
+  výchozí zůstává `ACRSynth.log`.
+- **`CUserInterface`** přehrávač nemá: enginy mají `m_pUI == nullptr` (každé volání si
+  hlídají), `src/lcd/ui.cpp` a `src/panel.cpp` se nelinkují, symboly dodává
+  `player/uistubs.cpp`. Engine, který by `m_pUI` použil bez kontroly, v přehrávači spadne.
+- **`player/posix/posixshim.cpp`** nahrazuje `winshim.cpp` mimo Windows. FAT nerozlišuje
+  velikost písmen a enginy otevírají ROM pevnými jmény, proto shim hledá cestu po
+  složkách bez ohledu na velikost písmen (`ResolveCase`).
+- **`player/Makefile` opisuje seznamy souborů enginů z `win/Makefile`** (stejné cesty
+  objektů `$(OBJ)/core/...` a přepínače, aby se objekty buildů sdílely). Při změně
+  souborů enginu upravit oba.
+- Zkopírovaný kód ACRComp (`player/acrcomp/`) je beze změn; `Win32Display.cpp` potřebuje
+  `-D_WIN32_WINNT=0x0601` (MinGW jinak nezná `SetProcessDPIAware`), řeší Makefile.

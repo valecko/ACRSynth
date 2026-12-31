@@ -72,6 +72,12 @@ Original copyright headers are kept in the sources.
 | [rdpiano](https://github.com/giulioz/rdpiano) librdpiano (Giulio Zausa: HD63701 core derived from MAME m6800, SA sound chip; `mame_utils.h` BSD-3-Clause) and the SpaceD chorus from `rdpiano_juce`; commit `9f32e02`, ACRSynth patches for C++14 and robustness | MKS-20 | GPL-3.0 |
 | [snes_spc](https://github.com/blarggs-audio-libraries/snes_spc) 0.9.0 by Shay Green (blargg): S-DSP (`SPC_DSP.cpp/.h` and `blargg_*.h`, unchanged copy in `src/synth/snes/spc_dsp`) | SNES | LGPL-2.1-or-later |
 
+## Code copied into `player/acrcomp/` (ACRMidiPlayer only)
+
+| Component | Used by | Licence |
+|---|---|---|
+| **ACRComp** (the owner's own project, private repository, commit `b0f7cd692bc392395eb59630e8e00a92d9e789a0`, 2026-12-31): the user interface of its VGM player, unchanged copies of `src/core/Video.h`, `VideoMode.h`, `Font8x12.h`, `TextFonts.h`, `TextModeConfig.h`, `Keyboard.h`, `Display.h`, `FileSys.h/.cpp`, `src/core/osd/UiCanvas`, `FileBrowser`, `OsdMenu`, `TextViewer` (`.h/.cpp`) and `src/platform/win32/Win32Display.h/.cpp`. `player/midiapp.cpp` and `player/main_win.cpp` are written after `src/vgm/VgmApp.cpp` and `src/platform/win32/main_vgm.cpp`. Not copied: QR view, help texts, remote link, sound chips, `Win32Audio` | ACRMidiPlayer (`player/`) | No licence file in ACRComp; copied with the owner's approval for use under the GPL-3.0 of ACRSynth (see `docs/TODO_MIDIPLAYER.md`) |
+
 ## Distributable sample data (SD card, not in the repository)
 
 | Data | Used by | Licence |

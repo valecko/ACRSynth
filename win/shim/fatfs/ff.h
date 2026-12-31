@@ -69,7 +69,13 @@ struct DIR
 };
 
 // Root folder for "SD:" (UTF-8 / ANSI path)
+// FatFs on a host folder (win/shim/winshim.cpp, player/posix/posixshim.cpp): "SD:" paths
+// are mapped by ACR_MapPath; engines test this macro where a host build differs from the Pi
+#define ACR_HOST_FATFS 1
+
 void ACR_SetRootDirectory(const char* pPath);
+// Log file name in the root directory (default "ACRSynth.log"); set before the first log line
+void ACR_SetLogName(const char* pName);
 // Maps a FatFs path to a host path; returns pOut
 const char* ACR_MapPath(const char* pPath, char* pOut, size_t nOutSize);
 

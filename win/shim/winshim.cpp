@@ -74,6 +74,12 @@ namespace
 	std::mutex LogMutex;
 	FILE* pLogFile = nullptr;
 	std::string RootDirectory = ".";
+	std::string LogName = "ACRSynth.log";
+}
+
+void ACR_SetLogName(const char* pName)
+{
+	LogName = pName;
 }
 
 CLogger* CLogger::Get()
@@ -97,7 +103,7 @@ void CLogger::Write(const char* pSource, TLogSeverity Severity, const char* pMes
 
 	std::lock_guard<std::mutex> Lock(LogMutex);
 	if (!pLogFile)
-		pLogFile = fopen((RootDirectory + "\\ACRSynth.log").c_str(), "w");
+		pLogFile = fopen((RootDirectory + "\\" + LogName).c_str(), "w");
 	if (pLogFile)
 	{
 		fputs(Line, pLogFile);
