@@ -129,6 +129,7 @@ int main(int argc, char* argv[])
 		for (int i = 0; i < nCount; ++i)
 		{
 			App.Render(Stereo.data(), static_cast<int>(Stereo.size() / 2));
+			App.WaitLoad(); // načítání enginu běží ve vlákně: test na něj čeká
 			for (s16 nSample : Stereo)
 				if (llabs(nSample) > nPeak)
 					nPeak = llabs(nSample);
@@ -317,6 +318,28 @@ int main(int argc, char* argv[])
 	App.Open(Songs);
 	Frames(2);
 	CHECK(!App.IsPlayerScreen());
+
+	// Načítání enginu ve vlákně: Render dává ticho, klávesy přehrávače se zahodí,
+	// soubor otevřený během načítání se spustí až po něm
+	App.Open(acr::fs::join(Songs, "Alpha.mid"));
+	Frames(2);
+	App.Key(acr::KeyEvent{'e', true, 0});
+	App.Draw();
+	Stereo.assign(Stereo.size(), 1);
+	App.Render(Stereo.data(), static_cast<int>(Stereo.size() / 2)); // spustí vlákno
+	CHECK(App.IsLoading() && Stereo[0] == 0 && Stereo.back() == 0);
+	App.Key(acr::KeyEvent{acr::KeyEscape, true, 0}); // zahozeno
+	App.Open(acr::fs::join(Songs, "beta.MID"));      // odloženo
+	App.Draw();
+	CHECK(App.IsPlayerScreen() && App.GetTrackIndex() == 0 && ScreenHas(Video, "Loading "));
+	App.WaitLoad();
+	CHECK(App.IsLoading()); // výsledek převezme až Render
+	Frames(1);
+	CHECK(!App.IsLoading() && !App.IsBusy() && App.GetTrackIndex() == 1 && Player.GetState() == CMIDIPlayer::TState::Playing);
+	App.Open(Songs);
+	Frames(2);
+	CHECK(!App.IsPlayerScreen());
+
 	Press('m');
 	CHECK(App.IsMenuOpen());
 	Press(acr::KeyEnd), Press(acr::KeyEnter);

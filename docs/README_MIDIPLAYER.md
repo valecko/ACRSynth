@@ -121,6 +121,11 @@ Výstup `out\win\ACRMidiPlayer.exe`.
 Jádro (`CPlayerCore`, `CMidiApp`) nevolá nic z Windows; platforma dodává jen okno,
 klávesy, zvukový výstup a tempo snímků.
 
+Výměna enginu a banky běží ve vlastním vlákně (`std::thread` v `CMidiApp`), aby okno
+při načítání SoundFontu nebo startu emulace nezamrzlo. Během načítání je na obrazovce
+`Loading ...`, zvuk je ticho a klávesy fungují jen v prohlížeči souborů; vybraný
+soubor se spustí po načtení.
+
 ## Zátěž enginů
 
 Změřené hodnoty jsou v `TESTS_MIDIPLAYER.md` (host test `player_core_test`). Emulace

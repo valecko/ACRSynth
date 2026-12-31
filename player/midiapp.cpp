@@ -206,7 +206,8 @@ CMidiApp::CMidiApp(Video& Video, const TConfig& Config)
 	  m_nPendingEngine(-1),
 	  m_nPendingVariant(0),
 	  m_bPendingFallback(false),
-	  m_bPendingDrawn(false)
+	  m_bPendingDrawn(false),
+	  m_LoadState(TLoadState::Idle)
 {
 	m_Core.Initialize();
 
@@ -219,12 +220,28 @@ CMidiApp::CMidiApp(Video& Video, const TConfig& Config)
 	m_Status = std::string("Loading ") + CEngineHost::GetName(m_nPendingEngine) + " ...";
 }
 
+CMidiApp::~CMidiApp()
+{
+	WaitLoad();
+}
+
+void CMidiApp::WaitLoad()
+{
+	if (m_Loader.joinable())
+		m_Loader.join();
+}
+
 // --- soubory a seznam skladeb -----------------------------------------------------
 
 void CMidiApp::Open(const std::string& Path)
 {
 	if (Path.empty())
 		return;
+	if (IsLoading())
+	{
+		m_PendingOpen = Path;
+		return;
+	}
 	if (IsTrack(Path))
 	{
 		m_LastDir = fs::parent(Path);
@@ -382,30 +399,58 @@ void CMidiApp::RequestEngine(int nIndex)
 	m_Status = std::string("Loading ") + CEngineHost::GetName(m_nPendingEngine) + " ...";
 }
 
-// Objednaná výměna enginu / banky, až když je hláška na obrazovce
+// Objednaná výměna enginu / banky, až když je hláška na obrazovce: spustí vlákno
+// načítání a po jeho konci převezme výsledek
 void CMidiApp::DoPending()
 {
+	if (m_LoadState == TLoadState::Running)
+		return;
+
+	if (m_LoadState == TLoadState::Done)
+	{
+		WaitLoad();
+		m_LoadState = TLoadState::Idle;
+		m_nPendingEngine = -1;
+		m_nPendingVariant = 0;
+		m_bPendingFallback = false;
+		m_Status.clear();
+		m_bStaticDirty = true;
+		if (!m_PendingOpen.empty())
+		{
+			const std::string Path = m_PendingOpen;
+			m_PendingOpen.clear();
+			Open(Path);
+		}
+		return;
+	}
+
 	if (!IsBusy() || !m_bPendingDrawn)
 		return;
 
-	if (m_nPendingEngine >= 0)
-	{
-		unsigned nIndex = static_cast<unsigned>(m_nPendingEngine);
-		bool bOK = m_Core.SelectEngine(nIndex);
-		// První výběr: místo nedostupného enginu první další dostupný
-		for (unsigned i = 1; !bOK && m_bPendingFallback && i < CEngineHost::GetCount(); ++i)
-			bOK = m_Core.SelectEngine((nIndex + i) % CEngineHost::GetCount());
-		if (!bOK && m_bPendingFallback)
-			m_Core.SelectEngine(nIndex);
-	}
-	else
-		m_Core.StepVariant(m_nPendingVariant);
+	// Okno helpu / menu čte stav enginu: během načítání ho nenechávat otevřené
+	if (m_pHelp || m_pMenu)
+		CloseOverlay();
 
-	m_nPendingEngine = -1;
-	m_nPendingVariant = 0;
-	m_bPendingFallback = false;
-	m_Status.clear();
-	m_bStaticDirty = true;
+	const int nEngine = m_nPendingEngine;
+	const int nVariant = m_nPendingVariant;
+	const bool bFallback = m_bPendingFallback;
+	m_LoadState = TLoadState::Running;
+	m_Loader = std::thread([this, nEngine, nVariant, bFallback]()
+	{
+		if (nEngine >= 0)
+		{
+			const unsigned nIndex = static_cast<unsigned>(nEngine);
+			bool bOK = m_Core.SelectEngine(nIndex);
+			// První výběr: místo nedostupného enginu první další dostupný
+			for (unsigned i = 1; !bOK && bFallback && i < CEngineHost::GetCount(); ++i)
+				bOK = m_Core.SelectEngine((nIndex + i) % CEngineHost::GetCount());
+			if (!bOK && bFallback)
+				m_Core.SelectEngine(nIndex);
+		}
+		else
+			m_Core.StepVariant(nVariant);
+		m_LoadState = TLoadState::Done;
+	});
 }
 
 // --- help a menu --------------------------------------------------------------------
@@ -541,7 +586,10 @@ bool CMidiApp::OverlayKey(const KeyEvent& Event)
 
 void CMidiApp::Key(const KeyEvent& Event)
 {
-	if (OverlayKey(Event))
+	// Během načítání jen prohlížeč souborů (jádro patří vláknu načítání)
+	if (IsLoading() && (m_Screen != TScreen::Browser || m_pHelp || m_pMenu))
+		return;
+	if (!IsLoading() && OverlayKey(Event))
 		return;
 
 	if (m_Screen == TScreen::Browser)
@@ -556,7 +604,10 @@ void CMidiApp::Key(const KeyEvent& Event)
 		{
 			m_LastDir = m_pBrowser->dir();
 			const std::string Path = m_pBrowser->path(); // kopie: OpenFile prohlížeč zruší
-			OpenFile(Path);
+			if (IsLoading())
+				m_PendingOpen = Path; // otevře se po načtení enginu
+			else
+				OpenFile(Path);
 		}
 		return;
 	}
@@ -617,6 +668,11 @@ void CMidiApp::Key(const KeyEvent& Event)
 void CMidiApp::Render(s16* pStereo, int nFrames)
 {
 	DoPending();
+	if (IsLoading())
+	{
+		memset(pStereo, 0, static_cast<size_t>(nFrames) * 2 * sizeof(s16));
+		return;
+	}
 
 	CMIDIPlayer& Player = m_Core.GetPlayer();
 	const bool bPlaying = Player.GetState() == CMIDIPlayer::TState::Playing;
@@ -649,7 +705,7 @@ void CMidiApp::Draw()
 {
 	// Dávka: do paměti obrazu jen změněné buňky
 	osd::UiCanvas::Batch Batch(m_Canvas);
-	if (m_bTrackEnded)
+	if (m_bTrackEnded && !IsLoading())
 	{
 		m_bTrackEnded = false;
 		NextTrack(1);
@@ -690,6 +746,12 @@ void CMidiApp::Draw()
 	{
 		m_bStaticDirty = false;
 		DrawPlayerStatic();
+	}
+	if (IsLoading())
+	{
+		// Jádro patří vláknu načítání: jen stavový řádek
+		DrawText(1, RowStatus, m_Status, ColYellow, Back, m_Canvas.columns() - 2);
+		return;
 	}
 	DrawPlayerDynamic();
 }

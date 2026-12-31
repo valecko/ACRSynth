@@ -99,9 +99,15 @@ Kontroluje buňky obrazovky a stav aplikace:
   skladby se smyčkou seznamu (pokračuje první), `P` před první skladbou (stop), `S`;
 - F1 (help, hudba hraje dál), F10 (menu), podmenu Engine a výběr SNES, Esc zpět na
   soubory, Esc v prohlížeči aplikaci neukončí, `Open()` se souborem a se složkou,
-  Quit player z menu.
+  Quit player z menu;
+- načítání enginu ve vlákně (doplněno 2026-12-31 odpoledne): po `E` první `Render`
+  spustí vlákno a vrátí ticho, `IsLoading` platí až do dalšího `Render` po konci
+  vlákna, Esc se během načítání zahodí, `Open()` se souborem se odloží a skladba se
+  spustí až po načtení. Smyčka testu po každém `Render` volá `WaitLoad()`, aby
+  počty snímků zůstaly dané.
 
-Běhy: bez ROM (`sdcard/`, 3 enginy z 16 dostupné) i s daty uživatele (15 z 16).
+Běhy: bez ROM (`sdcard/`, 3 enginy z 16 dostupné) i s daty uživatele (15 z 16;
+s vláknem načítání a bankami AWE32 16 z 16).
 Snímky: `out/midiplayer/app_*.txt` (buňky jako text) a `app_*.ppm` (720×400, převod
 řádků přes `Video::renderLine` a paletu jako `Win32Display`); `ppm2png.py` je převede
 na PNG. Prohlédnuto: prohlížeč, přehrávač (OPL3, SNES), chybějící engine, vadný

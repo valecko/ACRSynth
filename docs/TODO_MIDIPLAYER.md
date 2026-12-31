@@ -44,9 +44,6 @@ jednotlivých souborů MinGW; **Windows exe ještě nikdo nesestavil ani nespust
   session. Zdroje enginů (`external/` submoduly, 86Box, Nuked-SC55, Munt, FluidSynth
   se záplatou `patches/fluidsynth-2.3.1-circle.patch`) musí Buildroot dostat jako
   archiv – dnes je klonují skripty `docker/`.
-- 2026-12-31: Výměna enginu a banky ve vlákně (teď blokuje okno i zvuk; u velkého
-  SoundFontu nebo startu emulace sekundy). Stačí vlákno jen pro `CEngineHost::Select`,
-  render mezitím dává ticho.
 - 2026-12-31: Seznam skladeb z více složek, náhodné pořadí, zapamatování poslední
   složky, enginu a hlasitosti (teď se nic neukládá).
 - 2026-12-31: Texty skladby (karaoke `.kar`, meta události 0x01 / 0x05) a název
@@ -111,6 +108,13 @@ jednotlivých souborů MinGW; **Windows exe ještě nikdo nesestavil ani nespust
   stroji retro86 a enginy nad 100 % v seznamu označit (teď jen údaj CPU v hlavičce).
 
 ## Deník
+
+- 2026-12-31: **Výměna enginu a banky ve vlákně** (okno při načítání enginu hlásilo
+  „Neodpovídá“). `CMidiApp::DoPending` pouští `SelectEngine` / `StepVariant` ve
+  `std::thread`; dokud běží (`IsLoading`), `Render` dává ticho, `Draw` kreslí jen
+  stav, klávesy jdou jen do prohlížeče souborů a soubor vybraný nebo přetažený během
+  načítání se otevře až po něm. Host test `player_app_test` prošel (16 enginů z 16),
+  překlad MinGW prošel. **Neověřeno v okně** (čeká na Windows build).
 
 - 2026-12-31: Fáze 1 (jádro bez okna), 2 (obrazovka) a 3 (Windows vrstva, Makefile)
   napsané; host testy `player_core_test` a `player_app_test` procházejí, soubory se

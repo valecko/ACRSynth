@@ -34,8 +34,11 @@
 // Na konci skladby se hraje další ze seznamu.
 //
 // Výměna enginu a banky může trvat sekundy (SoundFont, start emulace přístroje):
-// klávesa ji jen objedná, provede se v Render() až po Draw(), aby byl na
-// obrazovce vidět text „Loading ...“.
+// klávesa ji jen objedná, Render() ji po Draw() (text „Loading ...“ na obrazovce)
+// spustí ve vlastním vlákně, aby smyčka okna běžela dál. Dokud vlákno běží
+// (IsLoading), patří jádro (m_Core) jen jemu: Render() dává ticho, Draw() kreslí
+// jen stav, klávesy fungují jen v prohlížeči souborů a vybraný soubor se otevře
+// až po načtení.
 //
 // This file is part of ACRSynth (mt32-pi fork), GPLv3+.
 //
@@ -43,8 +46,10 @@
 #ifndef _player_midiapp_h
 #define _player_midiapp_h
 
+#include <atomic>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "core/Keyboard.h"
@@ -74,6 +79,7 @@ public:
 
 	// Kořenová složka dat enginů (ACR_SetRootDirectory) musí být nastavená předem
 	CMidiApp(acr::Video& Video, const TConfig& Config);
+	~CMidiApp();
 
 	// Otevře soubor (hned hraje) nebo adresář (prohlížeč)
 	void Open(const std::string& Path);
@@ -95,6 +101,10 @@ public:
 	bool IsHelpOpen() const { return m_pHelp != nullptr; }
 	bool IsMenuOpen() const { return m_pMenu != nullptr; }
 	bool IsBusy() const { return m_nPendingEngine >= 0 || m_nPendingVariant != 0; }
+	// Vlákno načítání běží nebo jeho výsledek ještě nepřevzal Render()
+	bool IsLoading() const { return m_LoadState != TLoadState::Idle; }
+	// Počká na konec vlákna načítání (testy, konec aplikace)
+	void WaitLoad();
 	const std::string& GetStatus() const { return m_Status; }
 	int GetTrackIndex() const { return m_nTrack; }
 	int GetTrackCount() const { return static_cast<int>(m_Tracks.size()); }
@@ -105,6 +115,13 @@ private:
 	{
 		Browser,
 		Player,
+	};
+
+	enum class TLoadState
+	{
+		Idle,
+		Running, // vlákno pracuje s m_Core
+		Done,    // vlákno skončilo, Render() převezme výsledek
 	};
 
 	struct TTrack
@@ -164,6 +181,9 @@ private:
 	int m_nPendingVariant; // 0 = nic, jinak směr
 	bool m_bPendingFallback; // první výběr: nedostupný engine nahradit dalším dostupným
 	bool m_bPendingDrawn;
+	std::thread m_Loader;
+	std::atomic<TLoadState> m_LoadState;
+	std::string m_PendingOpen; // soubor / složka k otevření po načtení
 };
 
 #endif
