@@ -42,8 +42,8 @@ const char SoundFontPath[] = "soundfonts";
 extern "C"
 {
 	// Replacements for fluid_sys.c functions
-#if defined(_WIN32)
-	// ACRSynth: the Windows build (win/) has no zone allocator, use the C heap
+#if defined(_WIN32) || defined(ACR_HOST_FATFS)
+	// ACRSynth: the host builds (win/, player/) have no zone allocator, use the C heap
 	void* fluid_alloc(size_t len) { return malloc(len); }
 	void* fluid_realloc(void* ptr, size_t len) { return realloc(ptr, len); }
 	void fluid_free(void* ptr) { free(ptr); }
@@ -66,7 +66,7 @@ extern "C"
 
 	FILE* fluid_file_open(const char* path, const char** errMsg)
 	{
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(ACR_HOST_FATFS)
 		// ACRSynth: map the "SD:" FatFs path to the folder next to the EXE (win/shim)
 		char HostPath[512];
 		path = ACR_MapPath(path, HostPath, sizeof(HostPath));

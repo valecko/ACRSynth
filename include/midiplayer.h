@@ -55,6 +55,23 @@ public:
 	// Pozastaví; pozastavený vrátí na začátek
 	void Pause();
 
+	// ACRMidiPlayer (player/): soubor mimo seznam složek, hned hraje. PlayFile bere
+	// cestu FatFs ("SD:midi/x.mid"), PlayData obsah souboru (zkopíruje si ho).
+	bool PlayFile(const char* pPath);
+	bool PlayData(const u8* pData, size_t nSize, const char* pName);
+	// Pozastavený nebo zastavený načtený soubor hraje dál od aktuální pozice
+	void Resume();
+	// Ticho a zpět na začátek; soubor zůstává načtený
+	void Stop();
+	// Posun na čas od začátku: přeskočené události se jen zapíší do stavu kanálů
+	// (programy a ovladače pak dostane engine jako po výměně enginu), SysEx se
+	// při posunu vpřed posílá
+	void Seek(u64 nMicros);
+	// Na konci skladby hrát znovu od začátku
+	void SetLoop(bool bLoop) { m_bLoop = bLoop; }
+	bool GetLoop() const { return m_bLoop; }
+	unsigned GetLoopCount() const { return m_nLoops; } // kolikrát se skladba vrátila na začátek
+
 	// Volat co nejčastěji. bSinglePart = engine s jedním zvukem pro všechny
 	// kanály: jen noty, bend, modulace a pedál, bez bicích (kanál 10) a bez
 	// program change, aby zůstal preset vybraný uživatelem.
@@ -74,6 +91,9 @@ public:
 	bool IsSelectedLoaded() const { return m_bSelectedLoaded; }
 	unsigned GetPositionSeconds() const { return m_nPositionSeconds; }
 	unsigned GetLengthSeconds() const { return m_nLengthSeconds; }
+	bool IsLoaded() const { return m_pData != nullptr; }
+	u64 GetPositionMicros() const { return m_nPosition; }
+	u64 GetLengthMicros() const { return m_nLength; }
 	const char* GetError() const { return m_pError; } // max. 21 znaků, nullptr = v pořádku
 
 private:
@@ -108,17 +128,29 @@ private:
 	void BuildPath(char* pBuffer, size_t nSize) const;
 	void UpdateSelectedLoaded();
 
-	bool Load(const char* pPath);
+	// Co dělat s událostí: Scan = jen čas (délka), Skip = stav kanálů (Seek),
+	// SkipSysEx = navíc poslat SysEx, Play = poslat enginu
+	enum class TMode
+	{
+		Scan,
+		Skip,
+		SkipSysEx,
+		Play,
+	};
+
+	bool Load(const char* pPath, const char* pName);
+	bool Parse(const char* pPath, const char* pName, const char* pError);
 	void Unload();
 	const char* ParseHeader();
 	void Rewind();
 	int NextTrack() const;
 	void AdvanceTo(u64 nTick);
-	void ProcessEvent(TTrack& Track, bool bSend);
+	void ProcessEvent(TTrack& Track, TMode Mode);
 	u8 ReadByte(TTrack& Track);
 	u32 ReadVarLen(TTrack& Track);
 	void ReadDelta(TTrack& Track);
 
+	void TrackChannelMessage(u8 nStatus, u8 nData1, u8 nData2);
 	void SendChannelMessage(u8 nStatus, u8 nData1, u8 nData2);
 	void SendFiltered(u8 nStatus, u8 nData1, u8 nData2);
 	void SendSysEx(TTrack& Track, u8 nStatus, u32 nLength);
@@ -151,6 +183,9 @@ private:
 	u64 m_nTickTime; // a její čas
 	u32 m_nTempo;    // µs na čtvrťovou notu
 	u64 m_nPosition; // µs od začátku
+	u64 m_nLength;   // µs
+	bool m_bLoop;
+	unsigned m_nLoops;
 
 	volatile TState m_State;
 	volatile unsigned m_nPositionSeconds, m_nLengthSeconds;

@@ -69,6 +69,9 @@ CMIDIPlayer::CMIDIPlayer()
 	  m_nTickTime(0),
 	  m_nTempo(DefaultTempo),
 	  m_nPosition(0),
+	  m_nLength(0),
+	  m_bLoop(false),
+	  m_nLoops(0),
 	  m_State(TState::Stopped),
 	  m_nPositionSeconds(0),
 	  m_nLengthSeconds(0),
@@ -275,12 +278,7 @@ bool CMIDIPlayer::Play()
 
 	if (m_bSelectedLoaded && m_State == TState::Paused)
 	{
-		// Pauza pustila pedál
-		if (!m_bChase)
-			for (u8 i = 0; i < 16; ++i)
-				if (m_Channels[i].CC[64] != Unknown && m_Channels[i].CC[64])
-					SendFiltered(0xB0 | i, 64, m_Channels[i].CC[64]);
-		m_State = TState::Playing;
+		Resume();
 		return true;
 	}
 
@@ -289,13 +287,114 @@ bool CMIDIPlayer::Play()
 
 	char Path[MaxPath];
 	BuildPath(Path, sizeof(Path));
-	if (!Load(Path))
+	if (!Load(Path, GetFileName()))
 		return false;
 
 	ResetChannels();
 	m_bChase = false;
 	m_State = TState::Playing;
 	return true;
+}
+
+bool CMIDIPlayer::PlayFile(const char* pPath)
+{
+	NotesOff();
+	m_State = TState::Stopped;
+
+	// Jméno = část cesty za posledním oddělovačem
+	const char* pName = pPath;
+	for (const char* p = pPath; *p; ++p)
+		if (*p == '/' || *p == '\\' || *p == ':')
+			pName = p + 1;
+	if (!Load(pPath, pName))
+		return false;
+
+	UpdateSelectedLoaded();
+	ResetChannels();
+	m_bChase = false;
+	m_State = TState::Playing;
+	return true;
+}
+
+bool CMIDIPlayer::PlayData(const u8* pData, size_t nSize, const char* pName)
+{
+	NotesOff();
+	m_State = TState::Stopped;
+	Unload();
+
+	const char* pError = nullptr;
+	if (nSize > MaxFileSize)
+		pError = "File too big";
+	else if (nSize == 0)
+		pError = "Not a MIDI file";
+	else
+	{
+		m_pData = new u8[nSize];
+		m_nSize = nSize;
+		memcpy(m_pData, pData, nSize);
+	}
+	// Cesta, kterou nemůže mít žádný soubor seznamu
+	if (!Parse("<memory>", pName, pError))
+		return false;
+
+	UpdateSelectedLoaded();
+	ResetChannels();
+	m_bChase = false;
+	m_State = TState::Playing;
+	return true;
+}
+
+void CMIDIPlayer::Resume()
+{
+	if (!m_pData || m_State == TState::Playing)
+		return;
+
+	// Pauza pustila pedál
+	if (m_State == TState::Paused && !m_bChase)
+		for (u8 i = 0; i < 16; ++i)
+			if (m_Channels[i].CC[64] != Unknown && m_Channels[i].CC[64])
+				SendFiltered(0xB0 | i, 64, m_Channels[i].CC[64]);
+	m_State = TState::Playing;
+}
+
+void CMIDIPlayer::Stop()
+{
+	NotesOff();
+	Rewind();
+	m_State = TState::Stopped;
+}
+
+void CMIDIPlayer::Seek(u64 nMicros)
+{
+	if (!m_pData)
+		return;
+	if (nMicros > m_nLength)
+		nMicros = m_nLength;
+
+	NotesOff();
+	const bool bForward = nMicros >= m_nPosition;
+	if (!bForward)
+	{
+		// Zpět: stav kanálů se složí znovu od začátku
+		ResetChannels();
+		Rewind();
+	}
+
+	// Události přesně v cílovém čase už zahraje Update()
+	const u64 nTarget = nMicros * m_nDivision;
+	int nTrack;
+	while ((nTrack = NextTrack()) >= 0)
+	{
+		TTrack& Track = m_Tracks[nTrack];
+		if (m_nTickTime + (Track.nTick - m_nTick) * m_nTempo >= nTarget)
+			break;
+		AdvanceTo(Track.nTick);
+		ProcessEvent(Track, bForward ? TMode::SkipSysEx : TMode::Skip);
+	}
+
+	m_nPosition = nMicros;
+	m_nPositionSeconds = static_cast<unsigned>(nMicros / 1000000);
+	m_bChase = true;
 }
 
 void CMIDIPlayer::Pause()
@@ -351,12 +450,17 @@ void CMIDIPlayer::Update(unsigned nTicks, CSynthBase* pSynth, bool bSinglePart)
 		if (m_nTickTime + (Track.nTick - m_nTick) * m_nTempo > nNow)
 			return;
 		AdvanceTo(Track.nTick);
-		ProcessEvent(Track, true);
+		ProcessEvent(Track, TMode::Play);
 	}
 
 	// Konec skladby
 	NotesOff();
 	Rewind();
+	if (m_bLoop)
+	{
+		++m_nLoops;
+		return;
+	}
 	m_State = TState::Stopped;
 }
 
@@ -364,7 +468,7 @@ void CMIDIPlayer::Update(unsigned nTicks, CSynthBase* pSynth, bool bSinglePart)
 // Soubor SMF
 // ---------------------------------------------------------------------------
 
-bool CMIDIPlayer::Load(const char* pPath)
+bool CMIDIPlayer::Load(const char* pPath, const char* pName)
 {
 	Unload();
 
@@ -389,11 +493,16 @@ bool CMIDIPlayer::Load(const char* pPath)
 		UINT nRead = 0;
 		if (!m_pData || f_read(&File, m_pData, nSize, &nRead) != FR_OK || nRead != nSize)
 			pError = "Read error";
-		else
-			pError = ParseHeader();
 	}
 	f_close(&File);
+	return Parse(pPath, pName, pError);
+}
 
+// Soubor je v m_pData (pError = chyba čtení): hlavička, délka, jméno
+bool CMIDIPlayer::Parse(const char* pPath, const char* pName, const char* pError)
+{
+	if (!pError)
+		pError = ParseHeader();
 	if (pError)
 	{
 		LOGERR("\"%s\": %s", pPath, pError);
@@ -408,13 +517,15 @@ bool CMIDIPlayer::Load(const char* pPath)
 	while ((nTrack = NextTrack()) >= 0)
 	{
 		AdvanceTo(m_Tracks[nTrack].nTick);
-		ProcessEvent(m_Tracks[nTrack], false);
+		ProcessEvent(m_Tracks[nTrack], TMode::Scan);
 	}
-	m_nLengthSeconds = static_cast<unsigned>(m_nTickTime / m_nDivision / 1000000);
+	m_nLength = m_nTickTime / m_nDivision;
+	m_nLengthSeconds = static_cast<unsigned>(m_nLength / 1000000);
+	m_nLoops = 0;
 	Rewind();
 
 	snprintf(m_LoadedPath, sizeof(m_LoadedPath), "%s", pPath);
-	snprintf(m_LoadedName, sizeof(m_LoadedName), "%s", GetFileName());
+	snprintf(m_LoadedName, sizeof(m_LoadedName), "%s", pName);
 	m_bSelectedLoaded = true;
 	m_pError = nullptr;
 	LOGNOTE("Loaded \"%s\": %u tracks, %u s", pPath, m_nTracks, static_cast<unsigned>(m_nLengthSeconds));
@@ -427,6 +538,7 @@ void CMIDIPlayer::Unload()
 	m_pData = nullptr;
 	m_nSize = 0;
 	m_nTracks = 0;
+	m_nLength = 0;
 	m_nLengthSeconds = 0;
 	m_nPositionSeconds = 0;
 	m_bSelectedLoaded = false;
@@ -538,7 +650,7 @@ void CMIDIPlayer::ReadDelta(TTrack& Track)
 		Track.nTick += ReadVarLen(Track);
 }
 
-void CMIDIPlayer::ProcessEvent(TTrack& Track, bool bSend)
+void CMIDIPlayer::ProcessEvent(TTrack& Track, TMode Mode)
 {
 	u8 nStatus = ReadByte(Track);
 	if (!Track.bActive)
@@ -570,7 +682,7 @@ void CMIDIPlayer::ProcessEvent(TTrack& Track, bool bSend)
 			Track.bActive = false;
 			return;
 		}
-		if (bSend)
+		if (Mode >= TMode::SkipSysEx)
 			SendSysEx(Track, nStatus, nLength);
 		Track.nPos += nLength;
 	}
@@ -598,8 +710,10 @@ void CMIDIPlayer::ProcessEvent(TTrack& Track, bool bSend)
 		const u8 nData2 = nType == 0xC0 || nType == 0xD0 ? 0 : ReadByte(Track);
 		if (!Track.bActive)
 			return;
-		if (bSend)
+		if (Mode == TMode::Play)
 			SendChannelMessage(nStatus, nData1 & 0x7F, nData2 & 0x7F);
+		else if (Mode != TMode::Scan)
+			TrackChannelMessage(nStatus, nData1 & 0x7F, nData2 & 0x7F);
 	}
 
 	ReadDelta(Track);
@@ -609,9 +723,9 @@ void CMIDIPlayer::ProcessEvent(TTrack& Track, bool bSend)
 // Zprávy enginu
 // ---------------------------------------------------------------------------
 
-void CMIDIPlayer::SendChannelMessage(u8 nStatus, u8 nData1, u8 nData2)
+// Stav kanálu před filtrem, aby ho dostal i engine vybraný později
+void CMIDIPlayer::TrackChannelMessage(u8 nStatus, u8 nData1, u8 nData2)
 {
-	// Stav kanálu před filtrem, aby ho dostal i engine vybraný později
 	TChannel& Channel = m_Channels[nStatus & 0x0F];
 	switch (nStatus & 0xF0)
 	{
@@ -634,6 +748,11 @@ void CMIDIPlayer::SendChannelMessage(u8 nStatus, u8 nData1, u8 nData2)
 		default:
 			break;
 	}
+}
+
+void CMIDIPlayer::SendChannelMessage(u8 nStatus, u8 nData1, u8 nData2)
+{
+	TrackChannelMessage(nStatus, nData1, nData2);
 	SendFiltered(nStatus, nData1, nData2);
 }
 
